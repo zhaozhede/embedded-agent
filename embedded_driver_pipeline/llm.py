@@ -1,0 +1,311 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import mimetypes
+import os
+import socket
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+
+@dataclass(frozen=True)
+class ChatResponse:
+    model: str
+    content: str
+    raw: dict[str, Any]
+    elapsed_seconds: float
+
+
+class OpenAICompatibleClient:
+    def __init__(self, base_url: str, api_key_env: str, model: str, call_log: Path, timeout_seconds: int) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.api_key_env = api_key_env
+        self.model = model
+        self.call_log = call_log
+        self.timeout_seconds = timeout_seconds
+
+    def chat_completions(self, payload: dict[str, Any], input_files: list[Path] | None = None) -> ChatResponse:
+        api_key = os.environ.get(self.api_key_env)
+        if not api_key:
+            raise RuntimeError(f"missing API key environment variable: {self.api_key_env}")
+
+        payload = dict(payload)
+        payload["model"] = payload.get("model", self.model)
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            url=f"{self.base_url}/chat/completions",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+
+        started = time.time()
+        status = "ok"
+        error = None
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                if payload.get("stream"):
+                    raw = self._read_streaming_response(response)
+                else:
+                    raw_text = response.read().decode("utf-8")
+                    raw = json.loads(raw_text)
+        except urllib.error.HTTPError as exc:
+            status = "http_error"
+            error = exc.read().decode("utf-8", errors="replace")
+            self._log_call(payload, input_files, started, status, error)
+            raise RuntimeError(f"{self.model} HTTP {exc.code}: {error}") from exc
+        except urllib.error.URLError as exc:
+            status = "url_error"
+            error = str(exc.reason)
+            self._log_call(payload, input_files, started, status, error)
+            raise RuntimeError(f"{self.model} request failed: {error}") from exc
+        except (TimeoutError, socket.timeout) as exc:
+            status = "timeout"
+            error = str(exc) or f"request timed out after {self.timeout_seconds}s"
+            self._log_call(payload, input_files, started, status, error)
+            raise RuntimeError(f"{self.model} request timed out after {self.timeout_seconds}s: {error}") from exc
+        except json.JSONDecodeError as exc:
+            status = "bad_json"
+            error = str(exc)
+            self._log_call(payload, input_files, started, status, error)
+            raise RuntimeError(f"{self.model} returned invalid JSON") from exc
+
+        elapsed = time.time() - started
+        content = _extract_content(raw)
+        self._log_call(payload, input_files, started, status, None, raw)
+        return ChatResponse(model=payload["model"], content=content, raw=raw, elapsed_seconds=elapsed)
+
+    def _read_streaming_response(self, response: Any) -> dict[str, Any]:
+        content_parts: list[str] = []
+        reasoning_parts: list[str] = []
+        usage: dict[str, Any] | None = None
+        finish_reason: str | None = None
+        response_id: str | None = None
+        last_progress = time.time()
+
+        for raw_line in response:
+            line = raw_line.decode("utf-8", errors="replace").strip()
+            if not line or not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                chunk = json.loads(data)
+            except json.JSONDecodeError:
+                continue
+            response_id = response_id or chunk.get("id")
+            if chunk.get("usage"):
+                usage = chunk["usage"]
+            choices = chunk.get("choices") or []
+            if choices:
+                choice = choices[0]
+                finish_reason = choice.get("finish_reason") or finish_reason
+                delta = choice.get("delta") or {}
+                if delta.get("reasoning_content"):
+                    reasoning_parts.append(str(delta["reasoning_content"]))
+                if delta.get("content"):
+                    content_parts.append(str(delta["content"]))
+            now = time.time()
+            if now - last_progress >= 10:
+                print(
+                    f"[llm] streaming response: {sum(len(part) for part in content_parts)} content chars, "
+                    f"{sum(len(part) for part in reasoning_parts)} reasoning chars",
+                    flush=True,
+                )
+                last_progress = now
+
+        return {
+            "id": response_id,
+            "object": "chat.completion",
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {
+                        "role": "assistant",
+                        "content": "".join(content_parts),
+                        "reasoning_content": "".join(reasoning_parts) if reasoning_parts else None,
+                    },
+                    "finish_reason": finish_reason or "stop",
+                }
+            ],
+            "usage": usage,
+        }
+
+    def upload_file(self, path: Path, purpose: str) -> dict[str, Any]:
+        api_key = os.environ.get(self.api_key_env)
+        if not api_key:
+            raise RuntimeError(f"missing API key environment variable: {self.api_key_env}")
+
+        started = time.time()
+        boundary = f"----embedded-driver-{int(started * 1000)}"
+        body = _multipart_body(path, purpose, boundary)
+        request = urllib.request.Request(
+            url=f"{self.base_url}/files",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                raw_text = response.read().decode("utf-8")
+                raw = json.loads(raw_text)
+        except urllib.error.HTTPError as exc:
+            error = exc.read().decode("utf-8", errors="replace")
+            self._log_upload(path, purpose, started, "http_error", error)
+            raise RuntimeError(f"{self.model} file upload HTTP {exc.code}: {error}") from exc
+        except urllib.error.URLError as exc:
+            error = str(exc.reason)
+            self._log_upload(path, purpose, started, "url_error", error)
+            raise RuntimeError(f"{self.model} file upload failed: {error}") from exc
+        except (TimeoutError, socket.timeout) as exc:
+            error = str(exc) or f"file upload timed out after {self.timeout_seconds}s"
+            self._log_upload(path, purpose, started, "timeout", error)
+            raise RuntimeError(f"{self.model} file upload timed out after {self.timeout_seconds}s: {error}") from exc
+        except json.JSONDecodeError as exc:
+            self._log_upload(path, purpose, started, "bad_json", str(exc))
+            raise RuntimeError(f"{self.model} file upload returned invalid JSON") from exc
+
+        self._log_upload(path, purpose, started, "ok", None, raw)
+        return raw
+
+    def _log_call(
+        self,
+        payload: dict[str, Any],
+        input_files: list[Path] | None,
+        started: float,
+        status: str,
+        error: str | None,
+        raw: dict[str, Any] | None = None,
+    ) -> None:
+        self.call_log.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+            "model": payload.get("model", self.model),
+            "base_url": self.base_url,
+            "api_key_env": self.api_key_env,
+            "status": status,
+            "elapsed_seconds": round(time.time() - started, 3),
+            "timeout_seconds": self.timeout_seconds,
+            "input_files": [_file_digest(path) for path in input_files or []],
+            "request_summary": _payload_summary(payload),
+            "response_summary": _response_summary(raw) if raw else None,
+            "error": error,
+        }
+        with self.call_log.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+    def _log_upload(
+        self,
+        path: Path,
+        purpose: str,
+        started: float,
+        status: str,
+        error: str | None,
+        raw: dict[str, Any] | None = None,
+    ) -> None:
+        self.call_log.parent.mkdir(parents=True, exist_ok=True)
+        record = {
+            "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+            "operation": "file_upload",
+            "base_url": self.base_url,
+            "api_key_env": self.api_key_env,
+            "purpose": purpose,
+            "status": status,
+            "elapsed_seconds": round(time.time() - started, 3),
+            "timeout_seconds": self.timeout_seconds,
+            "input_file": _file_digest(path),
+            "response_summary": {
+                "id": raw.get("id"),
+                "bytes": raw.get("bytes"),
+                "filename": raw.get("filename"),
+                "status": raw.get("status"),
+                "purpose": raw.get("purpose"),
+            }
+            if raw
+            else None,
+            "error": error,
+        }
+        with self.call_log.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _extract_content(raw: dict[str, Any]) -> str:
+    choices = raw.get("choices") or []
+    if not choices:
+        return ""
+    message = choices[0].get("message") or {}
+    content = message.get("content", "")
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and "text" in item:
+                parts.append(str(item["text"]))
+        return "\n".join(parts)
+    return str(content)
+
+
+def _file_digest(path: Path) -> dict[str, Any]:
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            size += len(chunk)
+            digest.update(chunk)
+    return {
+        "path": str(path),
+        "bytes": size,
+        "sha256": digest.hexdigest(),
+    }
+
+
+def _payload_summary(payload: dict[str, Any]) -> dict[str, Any]:
+    messages = payload.get("messages", [])
+    return {
+        "message_count": len(messages),
+        "response_format": payload.get("response_format"),
+        "thinking": payload.get("thinking"),
+        "reasoning_effort": payload.get("reasoning_effort"),
+        "stream": payload.get("stream", False),
+    }
+
+
+def _response_summary(raw: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not raw:
+        return None
+    usage = raw.get("usage")
+    choices = raw.get("choices") or []
+    finish_reason = choices[0].get("finish_reason") if choices else None
+    return {
+        "id": raw.get("id"),
+        "usage": usage,
+        "finish_reason": finish_reason,
+    }
+
+
+def _multipart_body(path: Path, purpose: str, boundary: str) -> bytes:
+    mime_type = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    chunks = [
+        f"--{boundary}\r\n".encode("utf-8"),
+        b'Content-Disposition: form-data; name="purpose"\r\n\r\n',
+        purpose.encode("utf-8"),
+        b"\r\n",
+        f"--{boundary}\r\n".encode("utf-8"),
+        f'Content-Disposition: form-data; name="file"; filename="{path.name}"\r\n'.encode("utf-8"),
+        f"Content-Type: {mime_type}\r\n\r\n".encode("utf-8"),
+        path.read_bytes(),
+        b"\r\n",
+        f"--{boundary}--\r\n".encode("utf-8"),
+    ]
+    return b"".join(chunks)

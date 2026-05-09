@@ -1,0 +1,53 @@
+{
+  "project_name": "demo-stm32-driver",
+  "schematic_files": [
+    "../hardware/demo_schematic.pdf"
+  ],
+  "target_vendor": "STMicroelectronics",
+  "target_chip": "STM32F103C8T6",
+  "target_package": "LQFP48",
+  "sdk_path": "../sdks/stm32/st_sdks/STM32CubeF1",
+  "output_dir": "../out/demo-stm32-driver",
+  "module_docs": [],
+  "flash": {
+    "command": "openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c \"program build/firmware.elf verify reset exit\""
+  },
+  "verify": {
+    "command": "./scripts/smoke_verify.sh /dev/ttyUSB0 115200"
+  },
+  "make_build": {
+    "command": "make clean build",
+    "timeout_seconds": 300
+  },
+  "make_flash": {
+    "command": "make flash",
+    "timeout_seconds": 300
+  },
+  "make_verify": {
+    "command": "make verify",
+    "timeout_seconds": 300
+  },
+  "models": {
+    "kimi_model": "kimi-k2.6",
+    "kimi_base_url": "https://api.moonshot.cn/v1",
+    "kimi_api_key_env": "MOONSHOT_API_KEY",
+    "deepseek_model": "deepseek-v4-pro",
+    "deepseek_base_url": "https://api.deepseek.com",
+    "deepseek_api_key_env": "DEEPSEEK_API_KEY",
+    "reasoning_effort": "high",
+    "kimi_timeout_seconds": 600,
+    "deepseek_timeout_seconds": 600,
+    "kimi_thinking_enabled": false,
+    "kimi_max_completion_tokens": 4096,
+    "kimi_image_input_mode": "file",
+    "deepseek_max_tokens": 16000,
+    "deepseek_stream": true
+  },
+  "pdf_dpi": 150,
+  "max_repair_rounds": 2,
+  "sdk_max_files": 5000,
+  "sdk_max_api_entries": 2500,
+  "reuse_schematic_artifacts": true,
+  "reuse_sdk_index": true,
+  "reuse_generated_project": true
+}
