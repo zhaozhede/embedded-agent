@@ -6,13 +6,14 @@ from typing import Any
 from .config import ModelConfig
 from .document_router import select_relevant_chunks
 from .llm import OpenAICompatibleClient
-from .project_workspace import ProjectWorkspace, append_chat, read_chat, refresh_project_context
+from .project_workspace import ProjectWorkspace, append_chat, parsed_artifact_context, read_chat, refresh_project_context
 
 
 def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: ModelConfig | None = None) -> dict[str, Any]:
     models = models or ModelConfig()
     context = refresh_project_context(workspace)
     retrieved_chunks = select_relevant_chunks(workspace.root, user_message)
+    parsed_hardware = parsed_artifact_context(workspace)
     history = read_chat(workspace, limit=20)
     client = OpenAICompatibleClient(
         base_url=models.deepseek_base_url,
@@ -22,7 +23,7 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
         timeout_seconds=models.deepseek_timeout_seconds,
     )
 
-    messages = _messages(workspace.name, context, retrieved_chunks, history, user_message)
+    messages = _messages(workspace.name, context, retrieved_chunks, parsed_hardware, history, user_message)
     append_chat(workspace, "user", user_message)
     response = client.chat_completions(
         {
@@ -50,6 +51,10 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
             {key: value for key, value in chunk.items() if key != "text"}
             for chunk in retrieved_chunks
         ],
+        "parsed_artifacts": [
+            {key: value for key, value in item.items() if key != "text"}
+            for item in parsed_hardware
+        ],
     }
 
 
@@ -57,6 +62,7 @@ def _messages(
     project_name: str,
     context: dict[str, Any],
     retrieved_chunks: list[dict[str, Any]],
+    parsed_hardware: list[dict[str, Any]],
     history: list[dict[str, Any]],
     user_message: str,
 ) -> list[dict[str, str]]:
@@ -65,6 +71,10 @@ def _messages(
         "context_digest": context.get("digest"),
         "files": context.get("files", []),
         "document_index": context.get("document_index", {}),
+        "parsed_artifacts": [
+            {key: value for key, value in item.items() if key != "text_excerpt"}
+            for item in context.get("parsed_artifacts", [])
+        ],
     }
     messages: list[dict[str, str]] = [
         {
@@ -85,6 +95,15 @@ def _messages(
             "content": "已读取稳定项目上下文。请继续提供或确认本轮需求。",
         },
     ]
+    if parsed_hardware:
+        messages.append(
+            {
+                "role": "user",
+                "content": "Kimi 已解析的原理图硬件证据，优先用于回答硬件连接/引脚/外设问题:\n"
+                + _stable_json({"parsed_artifacts": parsed_hardware}),
+            }
+        )
+        messages.append({"role": "assistant", "content": "已读取 Kimi 原理图解析结果。"})
     if retrieved_chunks:
         messages.append(
             {

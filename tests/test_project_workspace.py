@@ -7,6 +7,7 @@ from embedded_driver_pipeline.project_workspace import (
     create_project,
     list_project_files,
     module_documents,
+    parsed_artifact_context,
     refresh_project_context,
     save_upload,
     vision_documents,
@@ -52,6 +53,24 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertIn("module_knowledge.md", text)
             self.assertTrue(any(path.name == "module_knowledge.md" for path in module_documents(workspace)))
             self.assertIn(str(workspace.output_dir), text)
+
+    def test_context_includes_kimi_parsed_artifacts(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "parsed")
+
+            save_upload(workspace, "board.txt", b"STM32F103")
+            before = refresh_project_context(workspace)
+            self.assertEqual(before["parsed_artifacts"], [])
+
+            (workspace.output_dir / "hardware_knowledge.md").write_text("USART3_TX is PB10\nLED is PB5", encoding="utf-8")
+            (workspace.output_dir / "pin_map.json").write_text('{"pins":[{"pin":"PB10","signal":"USART3_TX"}]}', encoding="utf-8")
+            after = refresh_project_context(workspace)
+
+            self.assertNotEqual(before["digest"], after["digest"])
+            self.assertEqual([item["path"] for item in after["parsed_artifacts"]], ["output/hardware_knowledge.md", "output/pin_map.json"])
+            parsed_text = "\n".join(item["text"] for item in parsed_artifact_context(workspace))
+            self.assertIn("USART3_TX", parsed_text)
 
 
 if __name__ == "__main__":

@@ -225,6 +225,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 "generated_at": context.get("generated_at"),
                 "file_count": len(context.get("files", [])),
                 "document_index": context.get("document_index", {}),
+                "parsed_artifacts": context.get("parsed_artifacts", []),
             },
             "reports": reports,
             "summary": summary,

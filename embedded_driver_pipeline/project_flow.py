@@ -21,17 +21,18 @@ from .schematic import analyze_schematics
 
 
 def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
-    context = refresh_project_context(workspace)
+    refresh_project_context(workspace)
     docs = vision_documents(workspace)
     if not docs:
         artifacts = _write_text_only_artifacts(workspace)
         update_metadata(workspace, {"status": "text_documents_parsed"})
+        refreshed_context = refresh_project_context(workspace)
         return {
             "hardware_knowledge_path": str(artifacts["hardware_knowledge_path"]),
             "pin_map_path": str(artifacts["pin_map_path"]),
             "raw_pages_path": str(artifacts["raw_pages_path"]),
             "inferred": {},
-            "routing": context.get("document_index", {}),
+            "routing": refreshed_context.get("document_index", {}),
             "kimi_visual_pages": 0,
         }
 
@@ -59,12 +60,13 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
         update_metadata(workspace, {**inferred, "status": "documents_parsed"})
     else:
         update_metadata(workspace, {"status": "documents_parsed"})
+    refreshed_context = refresh_project_context(workspace)
     return {
         "hardware_knowledge_path": str(artifacts.hardware_knowledge_path),
         "pin_map_path": str(artifacts.pin_map_path),
         "raw_pages_path": str(artifacts.raw_pages_path),
         "inferred": inferred,
-        "routing": context.get("document_index", {}),
+        "routing": refreshed_context.get("document_index", {}),
         "kimi_visual_pages": len(docs),
     }
 

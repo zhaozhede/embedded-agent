@@ -70,6 +70,7 @@ Web 项目工作区：
 - 新建项目后写入 `user_file/<project_name>`；
 - 上传原理图、模块手册、需求资料到项目目录；
 - 在项目内与 DeepSeek V4 Pro 对话，聊天记录写入 `chat_history.jsonl`，生成需求上下文 `requirements.md`；
+- 项目对话会读取 Kimi 已解析产物 `output/hardware_knowledge.md` 与 `output/pin_map.json`，用于回答硬件连接、引脚、外设映射问题；
 - 上传资料后先本地做文档路由：文本文件和可抽文本 PDF 写入 `derived/document_index.json` 与 `derived/module_knowledge.md`，DeepSeek 按需求检索相关文本块；
 - 只有原理图、图片、扫描短 PDF、带时序图/引脚图/电路图关键词的 PDF 页面会进入 `derived/vision_pages/` 并调用 Kimi；
 - 点击 Kimi 解析，把路由出来的视觉页转成 `hardware_knowledge.md` 与 `pin_map.json`；纯文本项目会生成 text-only 硬件知识，不调用 Kimi；

@@ -16,6 +16,7 @@ DEFAULT_USER_FILE_ROOT = Path("user_file")
 TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
 VISUAL_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
 CONTROL_FILES = {"project.json", "chat_history.jsonl", "project_context.json", "project_config.json", "requirements.md"}
+PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
 
 
 @dataclass(frozen=True)
@@ -146,12 +147,13 @@ def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
 def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
     files = list_project_files(workspace)
     document_index = build_document_index(workspace.root, files)
-    digest_source = {"files": files, "document_index": document_index.get("digest")}
+    parsed = parsed_artifacts(workspace, include_text=False)
+    digest_source = {"files": files, "document_index": document_index.get("digest"), "parsed_artifacts": parsed}
     digest = hashlib.sha256(json.dumps(digest_source, sort_keys=True).encode("utf-8")).hexdigest()
     existing = None
     if workspace.context_path.exists():
         existing = json.loads(workspace.context_path.read_text(encoding="utf-8"))
-    if existing and existing.get("digest") == digest and existing.get("document_index"):
+    if existing and existing.get("digest") == digest and existing.get("document_index") and "parsed_artifacts" in existing:
         return existing
 
     snippets = []
@@ -175,6 +177,7 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
         "files": files,
         "snippets": snippets,
         "document_index": summarize_document_index(document_index),
+        "parsed_artifacts": parsed_artifacts(workspace, include_text=True, text_limit=6000),
         "cache_note": "Keep this deterministic project context as the stable prefix for DeepSeek context caching.",
     }
     workspace.context_path.write_text(dumps_pretty(context), encoding="utf-8")
@@ -230,6 +233,47 @@ def module_documents(workspace: ProjectWorkspace) -> list[Path]:
     if module_knowledge.exists():
         candidates.append(module_knowledge)
     return candidates
+
+
+def parsed_artifacts(workspace: ProjectWorkspace, include_text: bool = False, text_limit: int = 8000) -> list[dict[str, Any]]:
+    artifacts: list[dict[str, Any]] = []
+    for rel in PARSED_ARTIFACTS:
+        path = workspace.root / rel
+        if not path.exists() or not path.is_file():
+            continue
+        stat = path.stat()
+        item: dict[str, Any] = {
+            "path": rel,
+            "bytes": stat.st_size,
+            "sha256": sha256_file(path),
+            "kind": file_kind(path),
+            "updated_at": int(stat.st_mtime),
+        }
+        if include_text:
+            item["text_excerpt"] = extract_text_excerpt(path, limit=text_limit)
+        artifacts.append(item)
+    return artifacts
+
+
+def parsed_artifact_context(workspace: ProjectWorkspace, total_limit: int = 60_000) -> list[dict[str, Any]]:
+    artifacts: list[dict[str, Any]] = []
+    remaining = total_limit
+    for rel in PARSED_ARTIFACTS:
+        if remaining <= 0:
+            break
+        path = workspace.root / rel
+        if not path.exists() or not path.is_file():
+            continue
+        text = extract_text_excerpt(path, limit=remaining)
+        remaining -= len(text)
+        artifacts.append(
+            {
+                "path": rel,
+                "sha256": sha256_file(path),
+                "text": text,
+            }
+        )
+    return artifacts
 
 
 def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Path:
