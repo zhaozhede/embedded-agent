@@ -47,7 +47,7 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
     )
     usage = response.raw.get("usage") or {}
     append_chat(workspace, "assistant", response.content, usage=usage)
-    _write_requirements_log(workspace)
+    write_requirements_log(workspace)
     return {
         "reply": response.content,
         "usage": usage,
@@ -151,7 +151,7 @@ def _stable_json(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2)
 
 
-def _write_requirements_log(workspace: ProjectWorkspace) -> None:
+def write_requirements_log(workspace: ProjectWorkspace) -> None:
     history = read_chat(workspace, limit=200)
     facts = hardware_facts(workspace)
     lines = [

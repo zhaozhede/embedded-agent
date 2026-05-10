@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from embedded_driver_pipeline.generator import parse_and_write_file_blocks
+from embedded_driver_pipeline.generator import parse_and_write_file_blocks, postprocess_generated_project
 
 
 class GeneratorTest(unittest.TestCase):
@@ -25,6 +25,31 @@ int main(void) { return 0; }
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(ValueError):
                 parse_and_write_file_blocks("```file: ../bad\nx\n```", Path(temp))
+
+    def test_postprocess_adds_hal_conf_and_patches_build_dir_target(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Src").mkdir()
+            (root / "Inc").mkdir()
+            (root / "Src" / "main.c").write_text('// Target STM32F103C8T6\n#include "stm32f1xx_hal.h"\nint main(void){return 0;}\n', encoding="utf-8")
+            (root / "Makefile").write_text(
+                ".PHONY: build\nBUILD_DIR = build\nLD_SCRIPT = $(BUILD_DIR)/bad.ld\nLDFLAGS = -mcpu=cortex-m3 --specs=nosys.specs -Wl,--start-group -lc -lm -Wl,--end-group\nbuild: $(BUILD_DIR)/firmware.elf\n$(BUILD_DIR):\n\tmkdir -p $@\n$(BUILD_DIR)/firmware.elf: $(OBJS) | $(BUILD_DIR)\n\t$(CC) $(LDFLAGS) -T$(LD_SCRIPT) -o $@ $(OBJS)\n",
+                encoding="utf-8",
+            )
+
+            written = postprocess_generated_project(root)
+
+            self.assertIn(root / "Inc" / "stm32f1xx_hal_conf.h", written)
+            self.assertIn(root / "Src" / "syscalls.c", written)
+            makefile = (root / "Makefile").read_text(encoding="utf-8")
+            self.assertIn(root / "Linker" / "stm32f103c8.ld", written)
+            self.assertTrue((root / "Linker" / "stm32f103c8.ld").exists())
+            self.assertTrue((root / "Src" / "syscalls.c").exists())
+            self.assertIn("LD_SCRIPT = Linker/stm32f103c8.ld", makefile)
+            self.assertIn("$(BUILD_DIR)/.dir:", makefile)
+            self.assertIn("| $(BUILD_DIR)/.dir", makefile)
+            self.assertIn("LDLIBS", makefile)
+            self.assertIn("$(OBJS) $(LDLIBS)", makefile)
 
 
 if __name__ == "__main__":

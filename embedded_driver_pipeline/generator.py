@@ -67,6 +67,7 @@ def generate_driver_project(
     files_written = parse_and_write_file_blocks(response.content, project_dir)
     if not files_written:
         (project_dir / "MODEL_RESPONSE.md").write_text(response.content, encoding="utf-8")
+    files_written.extend(postprocess_generated_project(project_dir))
     return GeneratedProject(project_dir=project_dir, response_path=response_path, files_written=tuple(files_written))
 
 
@@ -82,6 +83,15 @@ def parse_and_write_file_blocks(text: str, project_dir: Path) -> list[Path]:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
         written.append(target)
+    return written
+
+
+def postprocess_generated_project(project_dir: Path) -> list[Path]:
+    written: list[Path] = []
+    written.extend(_ensure_hal_conf(project_dir))
+    written.extend(_ensure_linker_script(project_dir))
+    written.extend(_ensure_syscalls(project_dir))
+    written.extend(_patch_makefile(project_dir))
     return written
 
 
@@ -114,7 +124,7 @@ SDK manifest:
 Relevant SDK API subset:
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-Project requirements and module notes:
+Project requirements and module notes. Treat this as the primary product requirement:
 {_module_docs_context(config.module_docs)}
 
 Flash command expected inside Makefile target 'flash':
@@ -123,8 +133,11 @@ Flash command expected inside Makefile target 'flash':
 Verify command expected inside Makefile target 'verify':
 {config.verify_recipe or "echo configure verify.command in project config"}
 
-Output a minimal standalone driver project for the detected board peripherals. Use file blocks only:
+Output a minimal standalone driver project for the project requirements above. Use file blocks only:
 ```file: Makefile
+...
+```
+```file: Inc/stm32f1xx_hal_conf.h
 ...
 ```
 ```file: Inc/driver_api.h
@@ -136,7 +149,9 @@ Output a minimal standalone driver project for the detected board peripherals. U
 
 The Makefile must provide help, clean, build, flash, and verify targets.
 The build target must compile the generated project and finish with zero warnings.
-Keep the first version small: board init, GPIO, UART, I2C EEPROM, SPI Flash chip ID smoke test stubs, and verification script hooks are enough.
+Implement the requested application behavior first. Do not add unrelated EEPROM/SPI/LED blink smoke-test features unless the user requirement explicitly asks for them.
+Use only pin assignments from pin_map/project requirements. Do not substitute common STM32F103 board defaults.
+For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Makefile target-name conflicts such as using the same target name for the build command and build directory.
 {repair_text}
 """.strip()
     return {
@@ -180,6 +195,320 @@ def _module_docs_context(paths: tuple[Path, ...]) -> str:
         remaining -= len(text)
         sections.append(f"## {path.name}\n{text}")
     return "\n\n".join(sections)
+
+
+def _ensure_hal_conf(project_dir: Path) -> list[Path]:
+    inc_dir = project_dir / "Inc"
+    source_paths = list(project_dir.rglob("*.c")) + list(project_dir.rglob("*.h")) + list(project_dir.rglob("Makefile"))
+    uses_stm32f1_hal = any("stm32f1xx_hal" in path.read_text(encoding="utf-8", errors="ignore") for path in source_paths)
+    if not uses_stm32f1_hal:
+        return []
+    target = inc_dir / "stm32f1xx_hal_conf.h"
+    if target.exists():
+        return []
+    inc_dir.mkdir(parents=True, exist_ok=True)
+    target.write_text(_stm32f1_hal_conf(), encoding="utf-8")
+    return [target]
+
+
+def _patch_makefile(project_dir: Path) -> list[Path]:
+    makefile = project_dir / "Makefile"
+    if not makefile.exists():
+        return []
+    text = makefile.read_text(encoding="utf-8", errors="ignore")
+    patched = text
+    patched = re.sub(r"\|\s*\$\(BUILD_DIR\)(?=\s|$)", "| $(BUILD_DIR)/.dir", patched)
+    patched = patched.replace("$(BUILD_DIR):\n\tmkdir -p $@", "$(BUILD_DIR)/.dir:\n\tmkdir -p $(BUILD_DIR)\n\ttouch $@")
+    patched = patched.replace("$(BUILD_DIR):\n\t@mkdir -p $@", "$(BUILD_DIR)/.dir:\n\t@mkdir -p $(BUILD_DIR)\n\t@touch $@")
+    patched = _patch_link_libraries_after_objects(patched)
+    if patched == text:
+        return []
+    makefile.write_text(patched, encoding="utf-8")
+    return [makefile]
+
+
+def _ensure_linker_script(project_dir: Path) -> list[Path]:
+    makefile = project_dir / "Makefile"
+    if not makefile.exists():
+        return []
+    text = makefile.read_text(encoding="utf-8", errors="ignore")
+    if "STM32F103" not in text.upper() and "STM32F103" not in _read_project_text(project_dir).upper():
+        return []
+    linker_dir = project_dir / "Linker"
+    linker = linker_dir / "stm32f103c8.ld"
+    linker_dir.mkdir(parents=True, exist_ok=True)
+    if not linker.exists():
+        linker.write_text(_stm32f103c8_linker_script(), encoding="utf-8")
+
+    patched = re.sub(r"^LD_SCRIPT\s*=.*$", "LD_SCRIPT = Linker/stm32f103c8.ld", text, flags=re.MULTILINE)
+    if patched != text:
+        makefile.write_text(patched, encoding="utf-8")
+        return [linker, makefile]
+    return [linker]
+
+
+def _ensure_syscalls(project_dir: Path) -> list[Path]:
+    source_paths = list(project_dir.rglob("*.c")) + list(project_dir.rglob("Makefile"))
+    text = "\n".join(path.read_text(encoding="utf-8", errors="ignore")[:8000] for path in source_paths)
+    if "arm-none-eabi" not in text and "stm32f1xx_hal" not in text:
+        return []
+    target = project_dir / "Src" / "syscalls.c"
+    if target.exists():
+        return []
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(_syscalls_c(), encoding="utf-8")
+    return [target]
+
+
+def _patch_link_libraries_after_objects(text: str) -> str:
+    if "LDLIBS" not in text and "-lc" in text:
+        text = re.sub(
+            r"^(LDFLAGS\s*=.*?)(\s+-Wl,--start-group\s+-lc\s+-lm(?:\s+-lnosys)?\s+-Wl,--end-group)(.*)$",
+            r"\1\3\nLDLIBS   = -Wl,--start-group -lc -lm -lnosys -Wl,--end-group",
+            text,
+            flags=re.MULTILINE,
+        )
+    text = re.sub(
+        r"^(\s*\$\(CC\)\s+\$\(LDFLAGS\)\s+-T\$\(LD_SCRIPT\)\s+-o\s+\$@\s+\$\(OBJS\))(?!\s+\$\(LDLIBS\))\s*$",
+        r"\1 $(LDLIBS)",
+        text,
+        flags=re.MULTILINE,
+    )
+    return text
+
+
+def _read_project_text(project_dir: Path) -> str:
+    parts = []
+    for path in list(project_dir.glob("*.md")) + list((project_dir / "Inc").glob("*.h")) + list((project_dir / "Src").glob("*.c")):
+        parts.append(path.read_text(encoding="utf-8", errors="ignore")[:4000])
+    return "\n".join(parts)
+
+
+def _stm32f1_hal_conf() -> str:
+    return """#ifndef __STM32F1xx_HAL_CONF_H
+#define __STM32F1xx_HAL_CONF_H
+
+#define HAL_MODULE_ENABLED
+#define HAL_ADC_MODULE_ENABLED
+#define HAL_CORTEX_MODULE_ENABLED
+#define HAL_DMA_MODULE_ENABLED
+#define HAL_FLASH_MODULE_ENABLED
+#define HAL_GPIO_MODULE_ENABLED
+#define HAL_I2C_MODULE_ENABLED
+#define HAL_PWR_MODULE_ENABLED
+#define HAL_RCC_MODULE_ENABLED
+#define HAL_SPI_MODULE_ENABLED
+#define HAL_TIM_MODULE_ENABLED
+#define HAL_UART_MODULE_ENABLED
+
+#define HSE_VALUE               8000000U
+#define HSE_STARTUP_TIMEOUT     100U
+#define HSI_VALUE               8000000U
+#define LSE_VALUE               32768U
+#define LSE_STARTUP_TIMEOUT     5000U
+#define LSI_VALUE               40000U
+#define VDD_VALUE               3300U
+#define TICK_INT_PRIORITY       0U
+#define USE_RTOS                0U
+#define PREFETCH_ENABLE         1U
+
+#ifdef HAL_RCC_MODULE_ENABLED
+#include "stm32f1xx_hal_rcc.h"
+#endif
+#ifdef HAL_GPIO_MODULE_ENABLED
+#include "stm32f1xx_hal_gpio.h"
+#endif
+#ifdef HAL_DMA_MODULE_ENABLED
+#include "stm32f1xx_hal_dma.h"
+#endif
+#ifdef HAL_CORTEX_MODULE_ENABLED
+#include "stm32f1xx_hal_cortex.h"
+#endif
+#ifdef HAL_ADC_MODULE_ENABLED
+#include "stm32f1xx_hal_adc.h"
+#endif
+#ifdef HAL_FLASH_MODULE_ENABLED
+#include "stm32f1xx_hal_flash.h"
+#endif
+#ifdef HAL_I2C_MODULE_ENABLED
+#include "stm32f1xx_hal_i2c.h"
+#endif
+#ifdef HAL_PWR_MODULE_ENABLED
+#include "stm32f1xx_hal_pwr.h"
+#endif
+#ifdef HAL_SPI_MODULE_ENABLED
+#include "stm32f1xx_hal_spi.h"
+#endif
+#ifdef HAL_TIM_MODULE_ENABLED
+#include "stm32f1xx_hal_tim.h"
+#endif
+#ifdef HAL_UART_MODULE_ENABLED
+#include "stm32f1xx_hal_uart.h"
+#endif
+
+#define assert_param(expr) ((void)0U)
+
+#endif
+"""
+
+
+def _stm32f103c8_linker_script() -> str:
+    return """ENTRY(Reset_Handler)
+
+_estack = ORIGIN(RAM) + LENGTH(RAM);
+_Min_Heap_Size = 0x200;
+_Min_Stack_Size = 0x400;
+
+MEMORY
+{
+  RAM (xrw)  : ORIGIN = 0x20000000, LENGTH = 20K
+  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 64K
+}
+
+SECTIONS
+{
+  .isr_vector :
+  {
+    . = ALIGN(4);
+    KEEP(*(.isr_vector))
+    . = ALIGN(4);
+  } >FLASH
+
+  .text :
+  {
+    . = ALIGN(4);
+    *(.text)
+    *(.text*)
+    *(.glue_7)
+    *(.glue_7t)
+    *(.eh_frame)
+    KEEP(*(.init))
+    KEEP(*(.fini))
+    . = ALIGN(4);
+    _etext = .;
+  } >FLASH
+
+  .rodata :
+  {
+    . = ALIGN(4);
+    *(.rodata)
+    *(.rodata*)
+    . = ALIGN(4);
+  } >FLASH
+
+  .ARM.extab : { *(.ARM.extab* .gnu.linkonce.armextab.*) } >FLASH
+  .ARM : {
+    __exidx_start = .;
+    *(.ARM.exidx*)
+    __exidx_end = .;
+  } >FLASH
+
+  _sidata = LOADADDR(.data);
+
+  .data :
+  {
+    . = ALIGN(4);
+    _sdata = .;
+    *(.data)
+    *(.data*)
+    . = ALIGN(4);
+    _edata = .;
+  } >RAM AT> FLASH
+
+  .bss :
+  {
+    . = ALIGN(4);
+    _sbss = .;
+    __bss_start__ = _sbss;
+    *(.bss)
+    *(.bss*)
+    *(COMMON)
+    . = ALIGN(4);
+    _ebss = .;
+    __bss_end__ = _ebss;
+  } >RAM
+
+  ._user_heap_stack :
+  {
+    . = ALIGN(8);
+    PROVIDE(end = .);
+    PROVIDE(_end = .);
+    . = . + _Min_Heap_Size;
+    . = . + _Min_Stack_Size;
+    . = ALIGN(8);
+  } >RAM
+
+  /DISCARD/ :
+  {
+    libc.a ( * )
+    libm.a ( * )
+    libgcc.a ( * )
+  }
+}
+"""
+
+
+def _syscalls_c() -> str:
+    return """#include <errno.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
+
+int _close(int file)
+{
+    (void)file;
+    return -1;
+}
+
+int _fstat(int file, struct stat *st)
+{
+    (void)file;
+    st->st_mode = S_IFCHR;
+    return 0;
+}
+
+int _getpid(void)
+{
+    return 1;
+}
+
+int _isatty(int file)
+{
+    (void)file;
+    return 1;
+}
+
+int _kill(int pid, int sig)
+{
+    (void)pid;
+    (void)sig;
+    errno = EINVAL;
+    return -1;
+}
+
+off_t _lseek(int file, off_t ptr, int dir)
+{
+    (void)file;
+    (void)ptr;
+    (void)dir;
+    return 0;
+}
+
+ssize_t _read(int file, void *ptr, size_t len)
+{
+    (void)file;
+    (void)ptr;
+    (void)len;
+    return 0;
+}
+
+ssize_t _write(int file, const void *ptr, size_t len)
+{
+    (void)file;
+    (void)ptr;
+    return (ssize_t)len;
+}
+"""
 
 
 def _build_relevant_sdk_context(pin_map_path: Path, sdk_api_index_path: Path) -> str:

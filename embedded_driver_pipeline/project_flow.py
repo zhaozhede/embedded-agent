@@ -8,6 +8,7 @@ from .config import ProjectConfig
 from .document_router import build_document_index, summarize_document_index
 from .json_tools import dumps_pretty
 from .pipeline import run_pipeline
+from .project_chat import write_requirements_log
 from .project_workspace import (
     ProjectWorkspace,
     list_project_files,
@@ -73,6 +74,7 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
 
 def generate_project(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
     refresh_project_context(workspace)
+    write_requirements_log(workspace)
     if not vision_documents(workspace) and not _schematic_artifacts_exist(workspace):
         _write_text_only_artifacts(workspace)
     config_path = write_project_config(workspace, catalog_path)
