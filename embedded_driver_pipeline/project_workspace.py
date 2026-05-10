@@ -3,13 +3,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-import shutil
-import subprocess
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .document_router import build_document_index, summarize_document_index
 from .json_tools import dumps_pretty
 
 
@@ -129,7 +128,7 @@ def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
         if not path.is_file():
             continue
         rel = path.relative_to(workspace.root).as_posix()
-        if rel in CONTROL_FILES or rel.startswith(("output/", "logs/")):
+        if rel in CONTROL_FILES or rel.startswith(("output/", "logs/", "derived/")):
             continue
         stat = path.stat()
         files.append(
@@ -146,15 +145,19 @@ def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
 
 def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
     files = list_project_files(workspace)
-    digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode("utf-8")).hexdigest()
+    document_index = build_document_index(workspace.root, files)
+    digest_source = {"files": files, "document_index": document_index.get("digest")}
+    digest = hashlib.sha256(json.dumps(digest_source, sort_keys=True).encode("utf-8")).hexdigest()
     existing = None
     if workspace.context_path.exists():
         existing = json.loads(workspace.context_path.read_text(encoding="utf-8"))
-    if existing and existing.get("digest") == digest:
+    if existing and existing.get("digest") == digest and existing.get("document_index"):
         return existing
 
     snippets = []
     for item in files:
+        if item["kind"] not in {"text"}:
+            continue
         path = workspace.root / item["path"]
         snippets.append(
             {
@@ -162,7 +165,7 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
                 "kind": item["kind"],
                 "bytes": item["bytes"],
                 "sha256": item["sha256"],
-                "text_excerpt": extract_text_excerpt(path, limit=5000),
+                "text_excerpt": extract_text_excerpt(path, limit=1500),
             }
         )
     context = {
@@ -171,6 +174,7 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
         "generated_at": _now(),
         "files": files,
         "snippets": snippets,
+        "document_index": summarize_document_index(document_index),
         "cache_note": "Keep this deterministic project context as the stable prefix for DeepSeek context caching.",
     }
     workspace.context_path.write_text(dumps_pretty(context), encoding="utf-8")
@@ -205,24 +209,39 @@ def visual_documents(workspace: ProjectWorkspace) -> list[Path]:
     return candidates
 
 
+def vision_documents(workspace: ProjectWorkspace) -> list[Path]:
+    index = build_document_index(workspace.root, list_project_files(workspace))
+    candidates = []
+    for item in index.get("vision_pages", []):
+        image_path = Path(str(item.get("image_path", "")))
+        path = image_path if image_path.is_absolute() else workspace.root / image_path
+        if path.exists():
+            candidates.append(path)
+    return candidates
+
+
 def module_documents(workspace: ProjectWorkspace) -> list[Path]:
     candidates = []
     requirements_path = workspace.root / "requirements.md"
     if requirements_path.exists():
         candidates.append(requirements_path)
-    for item in list_project_files(workspace):
-        path = workspace.root / item["path"]
-        if path.suffix.lower() in TEXT_SUFFIXES:
-            candidates.append(path)
+    index = build_document_index(workspace.root, list_project_files(workspace))
+    module_knowledge = workspace.root / str(index.get("module_knowledge_path", "derived/module_knowledge.md"))
+    if module_knowledge.exists():
+        candidates.append(module_knowledge)
     return candidates
 
 
 def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Path:
     metadata = read_metadata(workspace)
-    schematic_files = [str(path) for path in visual_documents(workspace)]
+    schematic_files = [str(path) for path in vision_documents(workspace)]
     module_docs = [str(path) for path in module_documents(workspace)]
-    if not schematic_files:
-        raise ValueError("project has no PDF/image schematic or manual files")
+    artifacts_exist = all(
+        (workspace.output_dir / name).exists()
+        for name in ("hardware_knowledge.md", "pin_map.json", "raw_schematic_pages.json")
+    )
+    if not schematic_files and not artifacts_exist:
+        raise ValueError("project has no routed Kimi visual pages or parsed text artifacts")
     target_chip = metadata.get("target_chip") or "UNKNOWN"
     target_package = metadata.get("target_package") or "UNKNOWN"
     config = {
@@ -293,19 +312,6 @@ def extract_text_excerpt(path: Path, limit: int) -> str:
     suffix = path.suffix.lower()
     if suffix in TEXT_SUFFIXES:
         return path.read_text(encoding="utf-8", errors="ignore")[:limit]
-    if suffix == ".pdf" and shutil.which("pdftotext"):
-        try:
-            result = subprocess.run(
-                ["pdftotext", str(path), "-"],
-                check=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-                timeout=20,
-            )
-            return result.stdout[:limit]
-        except (subprocess.SubprocessError, OSError):
-            return ""
     return ""
 
 

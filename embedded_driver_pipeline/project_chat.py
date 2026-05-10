@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ModelConfig
+from .document_router import select_relevant_chunks
 from .llm import OpenAICompatibleClient
 from .project_workspace import ProjectWorkspace, append_chat, read_chat, refresh_project_context
 
@@ -11,6 +12,7 @@ from .project_workspace import ProjectWorkspace, append_chat, read_chat, refresh
 def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: ModelConfig | None = None) -> dict[str, Any]:
     models = models or ModelConfig()
     context = refresh_project_context(workspace)
+    retrieved_chunks = select_relevant_chunks(workspace.root, user_message)
     history = read_chat(workspace, limit=20)
     client = OpenAICompatibleClient(
         base_url=models.deepseek_base_url,
@@ -20,7 +22,7 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
         timeout_seconds=models.deepseek_timeout_seconds,
     )
 
-    messages = _messages(workspace.name, context, history, user_message)
+    messages = _messages(workspace.name, context, retrieved_chunks, history, user_message)
     append_chat(workspace, "user", user_message)
     response = client.chat_completions(
         {
@@ -44,15 +46,25 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
             "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens", 0),
             "prompt_cache_miss_tokens": usage.get("prompt_cache_miss_tokens", 0),
         },
+        "retrieved_chunks": [
+            {key: value for key, value in chunk.items() if key != "text"}
+            for chunk in retrieved_chunks
+        ],
     }
 
 
-def _messages(project_name: str, context: dict[str, Any], history: list[dict[str, Any]], user_message: str) -> list[dict[str, str]]:
+def _messages(
+    project_name: str,
+    context: dict[str, Any],
+    retrieved_chunks: list[dict[str, Any]],
+    history: list[dict[str, Any]],
+    user_message: str,
+) -> list[dict[str, str]]:
     stable_context = {
         "project_name": project_name,
         "context_digest": context.get("digest"),
         "files": context.get("files", []),
-        "snippets": context.get("snippets", []),
+        "document_index": context.get("document_index", {}),
     }
     messages: list[dict[str, str]] = [
         {
@@ -73,6 +85,14 @@ def _messages(project_name: str, context: dict[str, Any], history: list[dict[str
             "content": "已读取稳定项目上下文。请继续提供或确认本轮需求。",
         },
     ]
+    if retrieved_chunks:
+        messages.append(
+            {
+                "role": "user",
+                "content": "本轮从项目模块手册/文本资料检索到的相关内容:\n" + _stable_json({"chunks": retrieved_chunks}),
+            }
+        )
+        messages.append({"role": "assistant", "content": "已读取本轮相关文本资料。"})
     for record in history[-12:]:
         role = record.get("role")
         content = record.get("content")
