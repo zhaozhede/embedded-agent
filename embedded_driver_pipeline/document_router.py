@@ -14,11 +14,11 @@ from .json_tools import dumps_pretty
 TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 PDF_SUFFIX = ".pdf"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CHUNK_CHARS = 1800
 CHUNK_OVERLAP = 180
 MAX_CHUNKS_PER_DOC = 80
-MAX_VISION_PAGES_PER_DOC = 16
+MAX_VISION_PAGES_PER_DOC = 4
 
 SCHEMATIC_NAME_KEYWORDS = (
     "schematic",
@@ -32,19 +32,17 @@ VISION_PAGE_KEYWORDS = (
     "circuit",
     "原理图",
     "电路图",
-    "timing",
-    "时序",
-    "waveform",
-    "波形",
+    "timing diagram",
+    "时序图",
+    "waveform diagram",
+    "波形图",
     "pinout",
-    "pin assignment",
-    "引脚",
-    "管脚",
-    "diagram",
+    "pin assignment diagram",
+    "引脚图",
+    "引脚分配图",
+    "管脚图",
     "框图",
     "block diagram",
-    "layout",
-    "封装",
 )
 
 
@@ -348,6 +346,8 @@ def _render_pdf_page(path: Path, page: int, vision_dir: Path) -> Path | None:
 def _vision_reason(path: str, text: str, page_count: int, filename_hint: bool) -> str:
     if filename_hint:
         return "schematic/circuit filename"
+    if page_count > 6:
+        return ""
     if _has_any(text, VISION_PAGE_KEYWORDS):
         return "visual keyword on page"
     if 0 < page_count <= 6 and _looks_like_schematic_text(text):
