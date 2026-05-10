@@ -1,21 +1,29 @@
-# 填写这两个 Key 后运行 make run / Fill these two keys, then run make run
-MOONSHOT_API_KEY ?= sk-htbNN4LyJXf5ZxwxZgPYWf86iYaNSNvNuyTq9DnUvnxoEZYe
-DEEPSEEK_API_KEY ?= sk-d4ecd70a8a0348bcb37a004caa5de881
+# 可在 .env 或环境变量中填写 Key 后运行 make run / Set keys in .env or environment, then run make run
+-include .env
+MOONSHOT_API_KEY ?= ...
+DEEPSEEK_API_KEY ?= ...
 
 PYTHON ?= python3
 CONFIG ?= examples/project_config.json
 SDK_PATH ?= sdks/stm32/st_sdks/STM32CubeF1
 SDK_OUT ?= out/sdk-index
+CATALOG ?= out/stm32_catalog.json
+WEB_HOST ?= 127.0.0.1
+WEB_PORT ?= 4173
+CHIP ?= STM32F103C8T6
 
 export MOONSHOT_API_KEY
 export DEEPSEEK_API_KEY
 
-.PHONY: help run index-sdk test compile check-keys
+.PHONY: help run index-sdk st-catalog resolve-chip web test compile check-keys
 
 help:
 	@echo "可用伪指令 / Available targets:"
 	@echo "  make run        运行 原理图 -> SDK -> 驱动 -> 编译/烧录/验证 流水线 / Run schematic -> SDK -> driver -> build/flash/verify pipeline"
 	@echo "  make index-sdk  仅索引 SDK / Index SDK only"
+	@echo "  make st-catalog 扫描已下载 ST 全系芯片 / Scan downloaded ST chip catalog"
+	@echo "  make resolve-chip CHIP=STM32F103C8T6  解析芯片到 SDK / Resolve chip to SDK"
+	@echo "  make web        启动本地可视化界面 / Start local visualization UI"
 	@echo "  make test       运行单元测试 / Run unit tests"
 	@echo "  make compile    编译检查 Python 文件 / Compile Python files"
 	@echo ""
@@ -23,6 +31,8 @@ help:
 	@echo "  CONFIG=$(CONFIG)"
 	@echo "  SDK_PATH=$(SDK_PATH)"
 	@echo "  SDK_OUT=$(SDK_OUT)"
+	@echo "  CATALOG=$(CATALOG)"
+	@echo "  WEB=http://$(WEB_HOST):$(WEB_PORT)"
 
 check-keys:
 	@test "$(MOONSHOT_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
@@ -33,6 +43,15 @@ run: check-keys
 
 index-sdk:
 	$(PYTHON) -m embedded_driver_pipeline index-sdk --sdk-path $(SDK_PATH) --out-dir $(SDK_OUT)
+
+st-catalog:
+	$(PYTHON) -m embedded_driver_pipeline st-catalog --out $(CATALOG)
+
+resolve-chip:
+	$(PYTHON) -m embedded_driver_pipeline resolve-chip --chip $(CHIP) --catalog $(CATALOG)
+
+web:
+	$(PYTHON) -m embedded_driver_pipeline web --host $(WEB_HOST) --port $(WEB_PORT) --catalog $(CATALOG) --config $(CONFIG)
 
 test:
 	$(PYTHON) -m unittest discover -v

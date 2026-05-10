@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Embedded Driver Pipeline</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>嵌入式驱动流水线</h1>
+        <p>ST 芯片目录、SDK 解析、生成工程、烧录验证</p>
+      </div>
+      <button id="refreshBtn" class="icon-button" title="刷新 / Refresh">↻</button>
+    </header>
+
+    <main class="layout">
+      <section class="band overview">
+        <div class="metric">
+          <span class="label">芯片 / Chips</span>
+          <strong id="chipCount">-</strong>
+        </div>
+        <div class="metric">
+          <span class="label">家族 / Families</span>
+          <strong id="familyCount">-</strong>
+        </div>
+        <div class="metric">
+          <span class="label">状态 / Status</span>
+          <strong id="pipelineStatus">-</strong>
+        </div>
+        <div class="metric">
+          <span class="label">目标 / Target</span>
+          <strong id="targetChip">-</strong>
+        </div>
+      </section>
+
+      <section class="split">
+        <div class="panel">
+          <div class="section-head">
+            <h2>芯片目录</h2>
+            <div class="controls">
+              <input id="chipSearch" type="search" placeholder="搜索芯片，例如 STM32F103C8T6" />
+              <select id="familySelect"></select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>芯片</th>
+                  <th>宏定义</th>
+                  <th>家族</th>
+                  <th>SDK</th>
+                  <th>启动文件</th>
+                  <th>链接脚本</th>
+                </tr>
+              </thead>
+              <tbody id="chipTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2>芯片解析</h2>
+          </div>
+          <div class="resolve-box">
+            <input id="resolveInput" type="text" value="STM32F103C8T6" />
+            <button id="resolveBtn">解析 / Resolve</button>
+          </div>
+          <pre id="resolveOutput"></pre>
+        </div>
+      </section>
+
+      <section class="split">
+        <div class="panel">
+          <div class="section-head">
+            <h2>流水线报告</h2>
+          </div>
+          <div id="reports" class="reports"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head">
+            <h2>产物</h2>
+          </div>
+          <div class="artifact-list">
+            <button data-artifact="out/demo-stm32-driver/hardware_knowledge.md">hardware_knowledge.md</button>
+            <button data-artifact="out/demo-stm32-driver/pin_map.json">pin_map.json</button>
+            <button data-artifact="out/demo-stm32-driver/generated_project_round_0/Makefile">generated Makefile</button>
+            <button data-artifact="out/demo-stm32-driver/generated_project_round_0/Src/driver_api.c">driver_api.c</button>
+          </div>
+          <pre id="artifactViewer"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

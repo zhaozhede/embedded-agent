@@ -6,7 +6,9 @@
   "target_vendor": "STMicroelectronics",
   "target_chip": "STM32F103C8T6",
   "target_package": "LQFP48",
-  "sdk_path": "../sdks/stm32/st_sdks/STM32CubeF1",
+  "sdk_path": "auto",
+  "st_catalog_path": "../out/stm32_catalog.json",
+  "auto_resolve_st_sdk": true,
   "output_dir": "../out/demo-stm32-driver",
   "module_docs": [],
   "flash": {

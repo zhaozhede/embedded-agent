@@ -7,6 +7,8 @@ from pathlib import Path
 from .config import ProjectConfig
 from .pipeline import run_pipeline
 from .sdk_indexer import index_sdk
+from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
+from .web_server import run_web_server
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -22,6 +24,24 @@ def main(argv: list[str] | None = None) -> int:
     index_parser.add_argument("--max-files", type=int, default=5000)
     index_parser.add_argument("--max-api-entries", type=int, default=2500)
 
+    catalog_parser = subparsers.add_parser("st-catalog", help="scan downloaded STM32 Cube/CMSIS data")
+    catalog_parser.add_argument("--sdk-root", default="sdks/stm32/st_sdks")
+    catalog_parser.add_argument("--chip-data-root", default="sdks/stm32/chip_data/chip-data")
+    catalog_parser.add_argument("--out", default="out/stm32_catalog.json")
+
+    resolve_parser = subparsers.add_parser("resolve-chip", help="resolve an STM32 part number")
+    resolve_parser.add_argument("--chip", required=True)
+    resolve_parser.add_argument("--catalog", default="out/stm32_catalog.json")
+    resolve_parser.add_argument("--sdk-root", default="sdks/stm32/st_sdks")
+    resolve_parser.add_argument("--chip-data-root", default="sdks/stm32/chip_data/chip-data")
+
+    web_parser = subparsers.add_parser("web", help="serve local visualization UI")
+    web_parser.add_argument("--host", default="127.0.0.1")
+    web_parser.add_argument("--port", type=int, default=4173)
+    web_parser.add_argument("--catalog", default="out/stm32_catalog.json")
+    web_parser.add_argument("--config", default="examples/project_config.json")
+    web_parser.add_argument("--output-dir", default="out/demo-stm32-driver")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "run":
@@ -36,6 +56,36 @@ def main(argv: list[str] | None = None) -> int:
             artifacts = index_sdk(Path(args.sdk_path), Path(args.out_dir), args.max_files, args.max_api_entries)
             print(f"sdk_manifest={artifacts.manifest_path}")
             print(f"sdk_api_index={artifacts.api_index_path}")
+            return 0
+        if args.command == "st-catalog":
+            catalog = build_st_catalog(Path(args.sdk_root), Path(args.chip_data_root))
+            output = catalog.write(Path(args.out))
+            print(f"catalog={output}")
+            print(f"families={len(catalog.families)}")
+            print(f"chips={len(catalog.chips)}")
+            return 0
+        if args.command == "resolve-chip":
+            catalog_path = Path(args.catalog)
+            catalog = load_st_catalog(catalog_path) if catalog_path.exists() else build_st_catalog(Path(args.sdk_root), Path(args.chip_data_root))
+            resolved = resolve_st_chip(args.chip, catalog)
+            print(f"query={resolved.query}")
+            print(f"chip_id={resolved.chip.chip_id}")
+            print(f"define_symbol={resolved.chip.define_symbol}")
+            print(f"family={resolved.chip.family}")
+            print(f"sdk_path={resolved.chip.sdk_path}")
+            print(f"startup_path={resolved.chip.startup_path}")
+            print(f"linker_path={resolved.chip.linker_path}")
+            print(f"confidence={resolved.confidence}")
+            print(f"reason={resolved.reason}")
+            return 0
+        if args.command == "web":
+            run_web_server(
+                host=args.host,
+                port=args.port,
+                catalog_path=Path(args.catalog),
+                config_path=Path(args.config),
+                output_dir=Path(args.output_dir),
+            )
             return 0
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)

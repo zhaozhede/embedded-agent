@@ -50,6 +50,21 @@ SDK 单独索引：
 make index-sdk
 ```
 
+ST 全系芯片目录：
+
+```bash
+make st-catalog
+make resolve-chip CHIP=STM32F103C8T6
+```
+
+本地可视化界面：
+
+```bash
+make web
+```
+
+默认地址：`http://127.0.0.1:4173`
+
 ## 配置文件
 
 见 `examples/project_config.json`。
@@ -58,7 +73,9 @@ make index-sdk
 
 - `schematic_files`：原理图 PDF 或图片；
 - `target_vendor`、`target_chip`、`target_package`：目标芯片信息；
-- `sdk_path`：厂商 SDK 路径；
+- `sdk_path`：厂商 SDK 路径，ST 芯片可填 `auto`；
+- `st_catalog_path`：ST 芯片目录 JSON；
+- `auto_resolve_st_sdk`：按目标芯片自动解析 STM32Cube SDK；
 - `flash.command`：写入生成 Makefile 的烧录命令；
 - `verify.command`：写入生成 Makefile 的验证命令；
 - `make_build`、`make_flash`、`make_verify`：流水线实际执行的 Makefile target。
