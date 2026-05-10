@@ -51,6 +51,50 @@ int main(void) { return 0; }
             self.assertIn("LDLIBS", makefile)
             self.assertIn("$(OBJS) $(LDLIBS)", makefile)
 
+    def test_postprocess_replaces_incomplete_hal_conf(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Src").mkdir()
+            (root / "Inc").mkdir()
+            (root / "Src" / "main.c").write_text('#include "stm32f1xx_hal.h"\n', encoding="utf-8")
+            (root / "Inc" / "stm32f1xx_hal_conf.h").write_text(
+                "#ifndef __STM32F1xx_HAL_CONF_H\n#define __STM32F1xx_HAL_CONF_H\n#define HAL_MODULE_ENABLED\n#endif\n",
+                encoding="utf-8",
+            )
+
+            written = postprocess_generated_project(root)
+
+            self.assertIn(root / "Inc" / "stm32f1xx_hal_conf.h", written)
+            hal_conf = (root / "Inc" / "stm32f1xx_hal_conf.h").read_text(encoding="utf-8")
+            self.assertIn('#include "stm32f1xx_hal_def.h"', hal_conf)
+            self.assertIn('#include "stm32f1xx_hal_gpio.h"', hal_conf)
+            self.assertIn('#include "stm32f1xx_hal_uart.h"', hal_conf)
+
+    def test_postprocess_adds_required_stm32f1_sources_and_flags(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Src").mkdir()
+            (root / "Inc").mkdir()
+            (root / "Src" / "main.c").write_text('#include "stm32f1xx_hal.h"\n', encoding="utf-8")
+            (root / "Makefile").write_text(
+                "SDK_BASE = /opt/STM32CubeF1\nHAL_SRC = \\\n"
+                "    $(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c\n"
+                "PROJECT_SRC = \\\n"
+                "    Src/main.c\n"
+                "SRC = $(PROJECT_SRC) $(HAL_SRC)\n"
+                "CFLAGS = -Wall -Wextra -Wundef -Wno-pointer-sign\n",
+                encoding="utf-8",
+            )
+
+            postprocess_generated_project(root)
+
+            makefile = (root / "Makefile").read_text(encoding="utf-8")
+            self.assertIn("Src/syscalls.c", makefile)
+            self.assertIn("stm32f1xx_hal_dma.c", makefile)
+            self.assertIn("stm32f1xx_hal_rcc_ex.c", makefile)
+            self.assertIn("-Wno-undef", makefile)
+            self.assertIn("-Wno-discarded-qualifiers", makefile)
+
 
 if __name__ == "__main__":
     unittest.main()

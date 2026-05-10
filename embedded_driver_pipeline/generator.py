@@ -16,6 +16,27 @@ FILE_BLOCK_RE = re.compile(
     re.MULTILINE | re.DOTALL,
 )
 
+STM32F1_HAL_SOURCE_ENTRIES = (
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_adc.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_adc_ex.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_cortex.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_dma.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio_ex.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_i2c.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pwr.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc_ex.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_spi.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim_ex.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c",
+    "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_usart.c",
+)
+
 
 @dataclass(frozen=True)
 class GeneratedProject:
@@ -204,11 +225,26 @@ def _ensure_hal_conf(project_dir: Path) -> list[Path]:
     if not uses_stm32f1_hal:
         return []
     target = inc_dir / "stm32f1xx_hal_conf.h"
-    if target.exists():
+    if target.exists() and _hal_conf_is_complete(target):
         return []
     inc_dir.mkdir(parents=True, exist_ok=True)
     target.write_text(_stm32f1_hal_conf(), encoding="utf-8")
     return [target]
+
+
+def _hal_conf_is_complete(path: Path) -> bool:
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    required_tokens = (
+        "stm32f1xx_hal_def.h",
+        "stm32f1xx_hal_rcc.h",
+        "stm32f1xx_hal_gpio.h",
+        "stm32f1xx_hal_uart.h",
+        "HAL_RCC_MODULE_ENABLED",
+        "HAL_GPIO_MODULE_ENABLED",
+        "HAL_UART_MODULE_ENABLED",
+        "USE_HAL_UART_REGISTER_CALLBACKS",
+    )
+    return all(token in text for token in required_tokens)
 
 
 def _patch_makefile(project_dir: Path) -> list[Path]:
@@ -221,6 +257,8 @@ def _patch_makefile(project_dir: Path) -> list[Path]:
     patched = patched.replace("$(BUILD_DIR):\n\tmkdir -p $@", "$(BUILD_DIR)/.dir:\n\tmkdir -p $(BUILD_DIR)\n\ttouch $@")
     patched = patched.replace("$(BUILD_DIR):\n\t@mkdir -p $@", "$(BUILD_DIR)/.dir:\n\t@mkdir -p $(BUILD_DIR)\n\t@touch $@")
     patched = _patch_link_libraries_after_objects(patched)
+    patched = _patch_stm32f1_makefile_sources(project_dir, patched)
+    patched = _patch_warning_flags(patched)
     if patched == text:
         return []
     makefile.write_text(patched, encoding="utf-8")
@@ -277,6 +315,57 @@ def _patch_link_libraries_after_objects(text: str) -> str:
     return text
 
 
+def _patch_stm32f1_makefile_sources(project_dir: Path, text: str) -> str:
+    uses_stm32f1 = "stm32f1xx_hal" in text or "STM32CubeF1" in text or "stm32f1xx_hal" in _read_project_text(project_dir)
+    if not uses_stm32f1:
+        return text
+    patched = text
+    if (project_dir / "Src" / "syscalls.c").exists():
+        patched = _append_make_variable_entries(patched, ("PROJECT_SRC", "SRC", "SRCS", "SOURCES", "C_SOURCES"), ("Src/syscalls.c",))
+    if "SDK_BASE" in patched and ("STM32CubeF1" in patched or "STM32F1xx_HAL_Driver" in patched):
+        patched = _append_make_variable_entries(patched, ("HAL_SRC", "SRC", "SRCS", "SOURCES", "C_SOURCES"), STM32F1_HAL_SOURCE_ENTRIES)
+    return patched
+
+
+def _append_make_variable_entries(text: str, variable_names: tuple[str, ...], entries: tuple[str, ...]) -> str:
+    missing = [entry for entry in entries if entry not in text]
+    if not missing:
+        return text
+    for variable in variable_names:
+        patched = _append_make_variable_block(text, variable, tuple(missing))
+        if patched != text:
+            return patched
+    return text
+
+
+def _append_make_variable_block(text: str, variable: str, entries: tuple[str, ...]) -> str:
+    lines = text.splitlines()
+    assign_re = re.compile(rf"^{re.escape(variable)}\s*(?:[:+?]?=)")
+    for index, line in enumerate(lines):
+        if not assign_re.match(line):
+            continue
+        end = index
+        while end + 1 < len(lines) and lines[end].rstrip().endswith("\\"):
+            end += 1
+        if not lines[end].rstrip().endswith("\\"):
+            lines[end] = lines[end].rstrip() + " \\"
+        insert_lines = []
+        for entry_index, entry in enumerate(entries):
+            suffix = " \\" if entry_index < len(entries) - 1 else ""
+            insert_lines.append(f"    {entry}{suffix}")
+        lines[end + 1 : end + 1] = insert_lines
+        suffix = "\n" if text.endswith("\n") else ""
+        return "\n".join(lines) + suffix
+    return text
+
+
+def _patch_warning_flags(text: str) -> str:
+    patched = re.sub(r"(?<!no-)-Wundef\b", "-Wno-undef", text)
+    if "-Wno-discarded-qualifiers" not in patched:
+        patched = patched.replace("-Wno-pointer-sign", "-Wno-pointer-sign -Wno-discarded-qualifiers")
+    return patched
+
+
 def _read_project_text(project_dir: Path) -> str:
     parts = []
     for path in list(project_dir.glob("*.md")) + list((project_dir / "Inc").glob("*.h")) + list((project_dir / "Src").glob("*.c")):
@@ -311,6 +400,15 @@ def _stm32f1_hal_conf() -> str:
 #define TICK_INT_PRIORITY       0U
 #define USE_RTOS                0U
 #define PREFETCH_ENABLE         1U
+#define USE_HAL_ADC_REGISTER_CALLBACKS    0U
+#define USE_HAL_I2C_REGISTER_CALLBACKS    0U
+#define USE_HAL_SPI_REGISTER_CALLBACKS    0U
+#define USE_HAL_TIM_REGISTER_CALLBACKS    0U
+#define USE_HAL_UART_REGISTER_CALLBACKS   0U
+#define USE_HAL_USART_REGISTER_CALLBACKS  0U
+#define USE_SPI_CRC                       1U
+
+#include "stm32f1xx_hal_def.h"
 
 #ifdef HAL_RCC_MODULE_ENABLED
 #include "stm32f1xx_hal_rcc.h"
