@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from .config import ModelConfig
+from .llm import OpenAICompatibleClient
+from .project_workspace import ProjectWorkspace, append_chat, read_chat, refresh_project_context
+
+
+def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: ModelConfig | None = None) -> dict[str, Any]:
+    models = models or ModelConfig()
+    context = refresh_project_context(workspace)
+    history = read_chat(workspace, limit=20)
+    client = OpenAICompatibleClient(
+        base_url=models.deepseek_base_url,
+        api_key_env=models.deepseek_api_key_env,
+        model=models.deepseek_model,
+        call_log=workspace.root / "logs" / "model_calls.jsonl",
+        timeout_seconds=models.deepseek_timeout_seconds,
+    )
+
+    messages = _messages(workspace.name, context, history, user_message)
+    append_chat(workspace, "user", user_message)
+    response = client.chat_completions(
+        {
+            "model": models.deepseek_model,
+            "messages": messages,
+            "thinking": {"type": "enabled"},
+            "reasoning_effort": models.reasoning_effort,
+            "max_tokens": min(models.deepseek_max_tokens, 12000),
+            "stream": models.deepseek_stream,
+            "stream_options": {"include_usage": True} if models.deepseek_stream else None,
+        },
+        input_files=[workspace.context_path],
+    )
+    usage = response.raw.get("usage") or {}
+    append_chat(workspace, "assistant", response.content, usage=usage)
+    _write_requirements_log(workspace)
+    return {
+        "reply": response.content,
+        "usage": usage,
+        "cache": {
+            "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens", 0),
+            "prompt_cache_miss_tokens": usage.get("prompt_cache_miss_tokens", 0),
+        },
+    }
+
+
+def _messages(project_name: str, context: dict[str, Any], history: list[dict[str, Any]], user_message: str) -> list[dict[str, str]]:
+    stable_context = {
+        "project_name": project_name,
+        "context_digest": context.get("digest"),
+        "files": context.get("files", []),
+        "snippets": context.get("snippets", []),
+    }
+    messages: list[dict[str, str]] = [
+        {
+            "role": "system",
+            "content": (
+                "你是嵌入式 STM32 需求澄清与工程规划助手。"
+                "你必须优先依据项目目录中的原理图、手册、BOM、已有报告和用户消息。"
+                "先澄清目标芯片、开发板功能、外设、验证方式；再形成可执行的驱动生成需求。"
+                "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
+            ),
+        },
+        {
+            "role": "user",
+            "content": "稳定项目上下文 / Stable project context:\n" + _stable_json(stable_context),
+        },
+        {
+            "role": "assistant",
+            "content": "已读取稳定项目上下文。请继续提供或确认本轮需求。",
+        },
+    ]
+    for record in history[-12:]:
+        role = record.get("role")
+        content = record.get("content")
+        if role in {"user", "assistant"} and isinstance(content, str):
+            messages.append({"role": role, "content": content})
+    messages.append({"role": "user", "content": user_message})
+    return messages
+
+
+def _stable_json(data: dict[str, Any]) -> str:
+    import json
+
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2)
+
+
+def _write_requirements_log(workspace: ProjectWorkspace) -> None:
+    history = read_chat(workspace, limit=200)
+    lines = [
+        f"# Project Requirements: {workspace.name}",
+        "",
+        "This file is generated from the project chat and is passed into driver generation.",
+        "",
+    ]
+    for record in history:
+        role = record.get("role", "unknown")
+        content = str(record.get("content", "")).strip()
+        if not content:
+            continue
+        lines.extend([f"## {role}", "", content, ""])
+    (workspace.root / "requirements.md").write_text("\n".join(lines), encoding="utf-8")

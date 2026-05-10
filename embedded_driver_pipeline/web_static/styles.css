@@ -110,13 +110,17 @@ p,
 }
 
 .controls,
-.resolve-box {
+.resolve-box,
+.inline-form,
+.action-row,
+.chat-compose {
   display: flex;
   gap: 8px;
 }
 
 input,
 select,
+textarea,
 button {
   min-height: 36px;
   border: 1px solid var(--line);
@@ -127,8 +131,15 @@ button {
 }
 
 input,
-select {
+select,
+textarea {
   padding: 0 10px;
+}
+
+textarea {
+  min-height: 92px;
+  padding: 10px;
+  resize: vertical;
 }
 
 button {
@@ -218,6 +229,102 @@ pre {
   padding: 14px 16px;
 }
 
+.project-tools {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.project-tools select,
+.project-tools input,
+.chat-compose textarea {
+  width: 100%;
+}
+
+.metadata-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.metadata-grid label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.upload-box {
+  display: grid;
+  gap: 8px;
+}
+
+.file-list {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.file-row,
+.empty {
+  display: grid;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.file-row span,
+.empty,
+.cache-stats {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chat-panel {
+  display: grid;
+  grid-template-rows: auto minmax(260px, 1fr) auto auto;
+}
+
+.chat-log {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 260px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chat-message {
+  display: grid;
+  gap: 6px;
+  max-width: 88%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfe;
+  white-space: pre-wrap;
+}
+
+.chat-message.user {
+  justify-self: end;
+  background: #eef6ff;
+  border-color: #b8d7f3;
+}
+
+.chat-compose {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chat-compose button {
+  min-width: 96px;
+}
+
 @media (max-width: 900px) {
   .overview,
   .split {
@@ -226,8 +333,13 @@ pre {
 
   .section-head,
   .controls,
-  .resolve-box {
+  .resolve-box,
+  .inline-form,
+  .action-row,
+  .chat-compose,
+  .metadata-grid {
     align-items: stretch;
     flex-direction: column;
+    grid-template-columns: 1fr;
   }
 }

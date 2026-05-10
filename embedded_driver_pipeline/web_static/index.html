@@ -35,6 +35,55 @@
         </div>
       </section>
 
+      <section class="split workspace">
+        <div class="panel">
+          <div class="section-head">
+            <h2>项目工作区</h2>
+            <button id="reloadProjectsBtn">刷新项目 / Reload</button>
+          </div>
+          <div class="project-tools">
+            <div class="inline-form">
+              <input id="projectNameInput" type="text" placeholder="project_name" />
+              <button id="createProjectBtn">新建 / Create</button>
+            </div>
+            <select id="projectSelect"></select>
+            <div class="metadata-grid">
+              <label>
+                <span>芯片 / Chip</span>
+                <input id="projectChipInput" type="text" placeholder="STM32F103C8T6" />
+              </label>
+              <label>
+                <span>封装 / Package</span>
+                <input id="projectPackageInput" type="text" placeholder="LQFP48" />
+              </label>
+              <button id="saveMetadataBtn">保存目标 / Save</button>
+            </div>
+            <form id="uploadForm" class="upload-box">
+              <input id="fileInput" type="file" multiple />
+              <button type="submit">上传资料 / Upload</button>
+            </form>
+            <div class="action-row">
+              <button id="parseProjectBtn">Kimi 解析 / Parse</button>
+              <button id="generateProjectBtn">生成工程 / Generate</button>
+            </div>
+            <div id="projectFiles" class="file-list"></div>
+          </div>
+        </div>
+
+        <div class="panel chat-panel">
+          <div class="section-head">
+            <h2>需求对话</h2>
+            <span id="cacheStats" class="cache-stats">cache hit: -</span>
+          </div>
+          <div id="chatLog" class="chat-log"></div>
+          <div class="chat-compose">
+            <textarea id="chatInput" rows="4" placeholder="输入本项目需求"></textarea>
+            <button id="sendChatBtn">发送 / Send</button>
+          </div>
+          <pre id="projectOutput"></pre>
+        </div>
+      </section>
+
       <section class="split">
         <div class="panel">
           <div class="section-head">

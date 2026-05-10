@@ -52,6 +52,7 @@ def generate_driver_project(
         repair_context_path,
     )
     input_files = [hardware_knowledge_path, pin_map_path, sdk_manifest_path, sdk_api_index_path]
+    input_files.extend(config.module_docs)
     if repair_context_path:
         input_files.append(repair_context_path)
     response = client.chat_completions(payload, input_files=input_files)
@@ -113,6 +114,9 @@ SDK manifest:
 Relevant SDK API subset:
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
+Project requirements and module notes:
+{_module_docs_context(config.module_docs)}
+
 Flash command expected inside Makefile target 'flash':
 {config.flash_recipe or "echo configure flash.command in project config"}
 
@@ -161,6 +165,21 @@ def _read_limited(path: Path, limit: int) -> str:
     if len(text) <= limit:
         return text
     return text[:limit] + "\n...[truncated]..."
+
+
+def _module_docs_context(paths: tuple[Path, ...]) -> str:
+    if not paths:
+        return "(none)"
+    sections = []
+    remaining = 60_000
+    for path in paths:
+        if remaining <= 0:
+            sections.append("...[module docs truncated]...")
+            break
+        text = _read_limited(path, min(20_000, remaining))
+        remaining -= len(text)
+        sections.append(f"## {path.name}\n{text}")
+    return "\n\n".join(sections)
 
 
 def _build_relevant_sdk_context(pin_map_path: Path, sdk_api_index_path: Path) -> str:

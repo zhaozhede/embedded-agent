@@ -4,3 +4,4 @@ out/
 .pytest_cache/
 .env
 sdks/
+user_file/

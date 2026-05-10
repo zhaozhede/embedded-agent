@@ -2,14 +2,43 @@ const state = {
   catalog: null,
   family: "",
   query: "",
+  projects: [],
+  activeProject: "",
+  projectState: null,
 };
 
 const $ = (id) => document.getElementById(id);
 
 async function getJson(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  return res.json();
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+  return data;
+}
+
+async function postJson(url, payload = {}) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+  return data;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function showError(error) {
+  const message = error?.stack || error?.message || String(error);
+  $("projectOutput").textContent = message;
 }
 
 function statusText(report) {
@@ -23,6 +52,10 @@ function pathTail(path) {
   return parts.slice(-3).join("/");
 }
 
+function activeProjectName() {
+  return state.activeProject || $("projectSelect").value || "";
+}
+
 async function refresh() {
   const [appState, catalog] = await Promise.all([
     getJson("/api/state"),
@@ -32,12 +65,12 @@ async function refresh() {
 
   $("chipCount").textContent = catalog.summary?.chip_count ?? "-";
   $("familyCount").textContent = catalog.summary?.family_count ?? "-";
-  $("pipelineStatus").textContent = appState.summary?.status ?? "-";
-  $("targetChip").textContent = appState.config?.target_chip ?? "-";
+  $("pipelineStatus").textContent = state.projectState?.summary?.status || appState.summary?.status || "-";
+  $("targetChip").textContent = state.projectState?.metadata?.target_chip || appState.config?.target_chip || "-";
 
   renderFamilies(catalog);
-  renderReports(appState.reports || {});
-  await renderChips();
+  renderReports(state.projectState?.reports || appState.reports || {});
+  await Promise.all([renderChips(), loadProjects(state.activeProject)]);
 }
 
 function renderFamilies(catalog) {
@@ -45,7 +78,7 @@ function renderFamilies(catalog) {
   const current = select.value;
   const families = Object.keys(catalog.families || {}).sort();
   select.innerHTML = `<option value="">全部家族 / All families</option>` +
-    families.map((family) => `<option value="${family}">${family}</option>`).join("");
+    families.map((family) => `<option value="${escapeHtml(family)}">${escapeHtml(family)}</option>`).join("");
   select.value = families.includes(current) ? current : "";
 }
 
@@ -58,12 +91,12 @@ async function renderChips() {
   const tbody = $("chipTable");
   tbody.innerHTML = data.chips.map((chip) => `
     <tr>
-      <td><strong>${chip.chip_id}</strong></td>
-      <td>${chip.define_symbol}</td>
-      <td>${chip.family}</td>
-      <td>${chip.sdk_name || "-"}</td>
-      <td class="path" title="${chip.startup_path || ""}">${pathTail(chip.startup_path)}</td>
-      <td class="path" title="${chip.linker_path || ""}">${pathTail(chip.linker_path)}</td>
+      <td><strong>${escapeHtml(chip.chip_id)}</strong></td>
+      <td>${escapeHtml(chip.define_symbol)}</td>
+      <td>${escapeHtml(chip.family)}</td>
+      <td>${escapeHtml(chip.sdk_name || "-")}</td>
+      <td class="path" title="${escapeHtml(chip.startup_path || "")}">${escapeHtml(pathTail(chip.startup_path))}</td>
+      <td class="path" title="${escapeHtml(chip.linker_path || "")}">${escapeHtml(pathTail(chip.linker_path))}</td>
     </tr>
   `).join("");
 }
@@ -74,14 +107,179 @@ function renderReports(reports) {
     const report = reports[name];
     const status = statusText(report);
     return `
-      <div class="report ${status}">
-        <div><strong>${name}</strong> · ${status}</div>
-        <div>returncode: ${report?.returncode ?? "-"}</div>
-        <div>warnings: ${report?.warnings ?? "-"} · errors: ${report?.errors ?? "-"}</div>
-        <div>elapsed: ${report?.elapsed_seconds ?? "-"}s</div>
+      <div class="report ${escapeHtml(status)}">
+        <div><strong>${name}</strong> · ${escapeHtml(status)}</div>
+        <div>returncode: ${escapeHtml(report?.returncode ?? "-")}</div>
+        <div>warnings: ${escapeHtml(report?.warnings ?? "-")} · errors: ${escapeHtml(report?.errors ?? "-")}</div>
+        <div>elapsed: ${escapeHtml(report?.elapsed_seconds ?? "-")}s</div>
       </div>
     `;
   }).join("");
+}
+
+async function loadProjects(preferred = "") {
+  const data = await getJson("/api/projects");
+  state.projects = data.projects || [];
+  const select = $("projectSelect");
+  const names = state.projects.map((project) => project.project_name);
+  select.innerHTML = names.length
+    ? names.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")
+    : `<option value="">无项目 / No project</option>`;
+  const next = preferred && names.includes(preferred) ? preferred : (names[0] || "");
+  select.value = next;
+  if (next) {
+    await selectProject(next);
+  } else {
+    state.activeProject = "";
+    state.projectState = null;
+    renderProjectState(null);
+  }
+}
+
+async function selectProject(name) {
+  if (!name) {
+    renderProjectState(null);
+    return;
+  }
+  state.activeProject = name;
+  state.projectState = await getJson(`/api/projects/${encodeURIComponent(name)}/state`);
+  renderProjectState(state.projectState);
+}
+
+function renderProjectState(projectState) {
+  if (!projectState) {
+    $("projectChipInput").value = "";
+    $("projectPackageInput").value = "";
+    $("projectFiles").innerHTML = "";
+    $("chatLog").innerHTML = "";
+    $("projectOutput").textContent = "";
+    $("cacheStats").textContent = "cache hit: -";
+    return;
+  }
+  const metadata = projectState.metadata || {};
+  $("projectChipInput").value = metadata.target_chip || "";
+  $("projectPackageInput").value = metadata.target_package || "";
+  $("pipelineStatus").textContent = projectState.summary?.status || metadata.status || "-";
+  $("targetChip").textContent = metadata.target_chip || "-";
+  renderReports(projectState.reports || {});
+  renderProjectFiles(projectState.files || []);
+  renderChat(projectState.chat || []);
+  $("projectOutput").textContent = JSON.stringify({
+    status: metadata.status,
+    context: projectState.context,
+    generated_project_dir: projectState.generated_project_dir,
+    output_dir: projectState.output_dir,
+  }, null, 2);
+}
+
+function renderProjectFiles(files) {
+  const root = $("projectFiles");
+  if (!files.length) {
+    root.innerHTML = `<div class="empty">暂无文件 / No files</div>`;
+    return;
+  }
+  root.innerHTML = files.map((file) => `
+    <div class="file-row">
+      <strong>${escapeHtml(file.path)}</strong>
+      <span>${escapeHtml(file.kind)} · ${escapeHtml(file.bytes)} bytes</span>
+    </div>
+  `).join("");
+}
+
+function renderChat(messages) {
+  const root = $("chatLog");
+  root.innerHTML = messages.map((message) => `
+    <div class="chat-message ${escapeHtml(message.role)}">
+      <strong>${escapeHtml(message.role)}</strong>
+      <div>${escapeHtml(message.content)}</div>
+    </div>
+  `).join("");
+  root.scrollTop = root.scrollHeight;
+}
+
+async function createProject() {
+  const projectName = $("projectNameInput").value.trim();
+  if (!projectName) return;
+  const data = await postJson("/api/projects", { project_name: projectName });
+  $("projectNameInput").value = "";
+  await loadProjects(data.project?.project_name || projectName);
+}
+
+async function saveProjectMetadata() {
+  const name = activeProjectName();
+  if (!name) return;
+  const data = await postJson(`/api/projects/${encodeURIComponent(name)}/metadata`, {
+    target_chip: $("projectChipInput").value.trim(),
+    target_package: $("projectPackageInput").value.trim(),
+    target_vendor: "STMicroelectronics",
+  });
+  state.projectState = data.state;
+  renderProjectState(data.state);
+}
+
+async function uploadFiles(event) {
+  event.preventDefault();
+  const name = activeProjectName();
+  const input = $("fileInput");
+  if (!name || !input.files.length) return;
+  const form = new FormData();
+  for (const file of input.files) form.append("file", file, file.name);
+  const res = await fetch(`/api/projects/${encodeURIComponent(name)}/files`, {
+    method: "POST",
+    body: form,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+  input.value = "";
+  state.projectState = data.state;
+  renderProjectState(data.state);
+}
+
+async function sendChat() {
+  const name = activeProjectName();
+  const message = $("chatInput").value.trim();
+  if (!name || !message) return;
+  $("sendChatBtn").disabled = true;
+  try {
+    const data = await postJson(`/api/projects/${encodeURIComponent(name)}/chat`, { message });
+    $("chatInput").value = "";
+    state.projectState = data.state;
+    renderProjectState(data.state);
+    $("cacheStats").textContent =
+      `cache hit: ${data.cache?.prompt_cache_hit_tokens ?? 0} / miss: ${data.cache?.prompt_cache_miss_tokens ?? 0}`;
+  } finally {
+    $("sendChatBtn").disabled = false;
+  }
+}
+
+async function parseProject() {
+  const name = activeProjectName();
+  if (!name) return;
+  $("parseProjectBtn").disabled = true;
+  $("projectOutput").textContent = "Kimi parsing...";
+  try {
+    const data = await postJson(`/api/projects/${encodeURIComponent(name)}/parse`);
+    state.projectState = data.state;
+    renderProjectState(data.state);
+    $("projectOutput").textContent = JSON.stringify(data.result, null, 2);
+  } finally {
+    $("parseProjectBtn").disabled = false;
+  }
+}
+
+async function generateProject() {
+  const name = activeProjectName();
+  if (!name) return;
+  $("generateProjectBtn").disabled = true;
+  $("projectOutput").textContent = "Generating STM32 project...";
+  try {
+    const data = await postJson(`/api/projects/${encodeURIComponent(name)}/generate`);
+    state.projectState = data.state;
+    renderProjectState(data.state);
+    $("projectOutput").textContent = JSON.stringify(data.result, null, 2);
+  } finally {
+    $("generateProjectBtn").disabled = false;
+  }
 }
 
 async function resolveChip() {
@@ -96,20 +294,28 @@ async function loadArtifact(path) {
   $("artifactViewer").textContent = data.content;
 }
 
-$("refreshBtn").addEventListener("click", refresh);
+$("refreshBtn").addEventListener("click", () => refresh().catch(showError));
+$("reloadProjectsBtn").addEventListener("click", () => loadProjects(state.activeProject).catch(showError));
+$("createProjectBtn").addEventListener("click", () => createProject().catch(showError));
+$("saveMetadataBtn").addEventListener("click", () => saveProjectMetadata().catch(showError));
+$("uploadForm").addEventListener("submit", (event) => uploadFiles(event).catch(showError));
+$("sendChatBtn").addEventListener("click", () => sendChat().catch(showError));
+$("parseProjectBtn").addEventListener("click", () => parseProject().catch(showError));
+$("generateProjectBtn").addEventListener("click", () => generateProject().catch(showError));
+$("projectSelect").addEventListener("change", (event) => selectProject(event.target.value).catch(showError));
 $("chipSearch").addEventListener("input", (event) => {
   state.query = event.target.value.trim();
-  renderChips();
+  renderChips().catch(showError);
 });
 $("familySelect").addEventListener("change", (event) => {
   state.family = event.target.value;
-  renderChips();
+  renderChips().catch(showError);
 });
-$("resolveBtn").addEventListener("click", resolveChip);
+$("resolveBtn").addEventListener("click", () => resolveChip().catch(showError));
 document.querySelectorAll("[data-artifact]").forEach((button) => {
-  button.addEventListener("click", () => loadArtifact(button.dataset.artifact));
+  button.addEventListener("click", () => loadArtifact(button.dataset.artifact).catch(showError));
 });
 
 refresh().catch((error) => {
-  document.body.innerHTML = `<pre>${error.stack || error.message}</pre>`;
+  document.body.innerHTML = `<pre>${escapeHtml(error.stack || error.message)}</pre>`;
 });

@@ -9,7 +9,7 @@
 
 ## 环境变量
 
-可以直接写在根目录 `Makefile` 顶部：
+可以写在根目录 `.env`，也可以直接写在根目录 `Makefile` 顶部：
 
 ```make
 MOONSHOT_API_KEY ?= ...
@@ -64,6 +64,17 @@ make web
 ```
 
 默认地址：`http://127.0.0.1:4173`
+
+Web 项目工作区：
+
+- 新建项目后写入 `user_file/<project_name>`；
+- 上传原理图、模块手册、需求资料到项目目录；
+- 在项目内与 DeepSeek V4 Pro 对话，聊天记录写入 `chat_history.jsonl`，生成需求上下文 `requirements.md`；
+- 点击 Kimi 解析，把项目内 PDF/图片资料转成 `hardware_knowledge.md` 与 `pin_map.json`；
+- 点击生成工程，继续执行 SDK 解析、DeepSeek 生成代码、编译、烧录、验证流程；
+- 每个项目的配置、聊天、上传资料、输出工程和报告都独立保存在项目目录。
+
+DeepSeek 官方上下文缓存默认开启。项目对话把稳定的文件清单和文本摘录固定放在消息前缀，聊天历史放在后面；接口返回的 `prompt_cache_hit_tokens` 与 `prompt_cache_miss_tokens` 会记录到 `logs/model_calls.jsonl`，Web 里也会显示最近一次命中情况。
 
 ## 配置文件
 

@@ -2,22 +2,44 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .json_tools import dumps_pretty
+from .project_chat import chat_with_project
+from .project_flow import generate_project, parse_project_documents
+from .project_workspace import (
+    create_project,
+    list_project_files,
+    list_projects,
+    read_chat,
+    read_metadata,
+    refresh_project_context,
+    save_upload,
+    update_metadata,
+    workspace_for,
+)
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, search_chips
 
 
 STATIC_DIR = Path(__file__).resolve().parent / "web_static"
 
 
-def run_web_server(host: str, port: int, catalog_path: Path, config_path: Path, output_dir: Path) -> None:
+def run_web_server(
+    host: str,
+    port: int,
+    catalog_path: Path,
+    config_path: Path,
+    output_dir: Path,
+    user_file_root: Path,
+) -> None:
     repo_root = Path.cwd().resolve()
     catalog_path = _resolve_path(catalog_path, repo_root)
     config_path = _resolve_path(config_path, repo_root)
     output_dir = _resolve_path(output_dir, repo_root)
+    user_file_root = _resolve_path(user_file_root, repo_root)
 
     class Handler(EmbeddedDashboardHandler):
         pass
@@ -26,11 +48,13 @@ def run_web_server(host: str, port: int, catalog_path: Path, config_path: Path, 
     Handler.catalog_path = catalog_path
     Handler.config_path = config_path
     Handler.output_dir = output_dir
+    Handler.user_file_root = user_file_root
 
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"Web UI: http://{host}:{port}")
     print(f"Catalog: {catalog_path}")
     print(f"Output: {output_dir}")
+    print(f"User files: {user_file_root}")
     server.serve_forever()
 
 
@@ -39,6 +63,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
     catalog_path: Path
     config_path: Path
     output_dir: Path
+    user_file_root: Path
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -74,6 +99,25 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             elif path == "/api/artifact":
                 relative = query.get("path", [""])[0]
                 self._artifact(relative)
+            elif path == "/api/projects":
+                self._json({"root": str(self.user_file_root), "projects": list_projects(self.user_file_root)})
+            elif path.startswith("/api/projects/"):
+                self._project_get(path)
+            else:
+                self._json({"error": "not found"}, status=404)
+        except Exception as exc:
+            self._json({"error": str(exc)}, status=500)
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        path = parsed.path
+        try:
+            if path == "/api/projects":
+                payload = self._read_json_body()
+                workspace = create_project(self.user_file_root, str(payload.get("project_name", "")))
+                self._json({"project": read_metadata(workspace), "state": self._project_state(workspace)}, status=201)
+            elif path.startswith("/api/projects/"):
+                self._project_post(path)
             else:
                 self._json({"error": "not found"}, status=404)
         except Exception as exc:
@@ -97,6 +141,94 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             "catalog_summary": catalog.get("summary", {}),
             "generated_project_dir": generated_dir,
             "output_dir": str(self.output_dir),
+        }
+
+    def _project_get(self, path: str) -> None:
+        workspace, action = self._project_route(path)
+        if not workspace.root.exists():
+            self._json({"error": "project not found"}, status=404)
+            return
+        if action in {"", "state"}:
+            self._json(self._project_state(workspace))
+        elif action == "files":
+            self._json({"files": list_project_files(workspace)})
+        elif action == "chat":
+            self._json({"messages": read_chat(workspace, limit=100)})
+        elif action == "context":
+            self._json(refresh_project_context(workspace))
+        else:
+            self._json({"error": "not found"}, status=404)
+
+    def _project_post(self, path: str) -> None:
+        workspace, action = self._project_route(path)
+        if not workspace.root.exists():
+            self._json({"error": "project not found"}, status=404)
+            return
+        if action == "files":
+            body = self._read_body_bytes()
+            files = _multipart_files(body, self.headers.get("Content-Type", ""))
+            if not files:
+                self._json({"error": "missing uploaded file"}, status=400)
+                return
+            saved = []
+            for filename, data in files:
+                saved_path = save_upload(workspace, filename, data)
+                saved.append({"path": str(saved_path.relative_to(workspace.root)), "bytes": len(data)})
+            self._json({"saved": saved, "state": self._project_state(workspace)})
+        elif action == "metadata":
+            payload = self._read_json_body()
+            allowed = {key: payload[key] for key in ("target_vendor", "target_chip", "target_package") if key in payload}
+            metadata = update_metadata(workspace, allowed)
+            self._json({"metadata": metadata, "state": self._project_state(workspace)})
+        elif action == "chat":
+            payload = self._read_json_body()
+            message = str(payload.get("message", "")).strip()
+            if not message:
+                self._json({"error": "message is required"}, status=400)
+                return
+            result = chat_with_project(workspace, message)
+            self._json({**result, "state": self._project_state(workspace)})
+        elif action == "parse":
+            result = parse_project_documents(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "generate":
+            result = generate_project(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "context":
+            self._json(refresh_project_context(workspace))
+        else:
+            self._json({"error": "not found"}, status=404)
+
+    def _project_route(self, path: str):
+        parts = [part for part in path.split("/") if part]
+        if len(parts) < 3 or parts[0] != "api" or parts[1] != "projects":
+            raise ValueError("invalid project route")
+        workspace = workspace_for(self.user_file_root, unquote(parts[2]))
+        action = unquote(parts[3]) if len(parts) > 3 else "state"
+        return workspace, action
+
+    def _project_state(self, workspace) -> dict[str, object]:
+        summary_path = workspace.output_dir / "pipeline_summary.json"
+        summary = _read_json(summary_path) if summary_path.exists() else None
+        reports = {name: _read_report(workspace.output_dir, name) for name in ("build", "flash", "verify")}
+        context = refresh_project_context(workspace)
+        metadata = read_metadata(workspace)
+        generated_project_dir = metadata.get("generated_project_dir")
+        if not generated_project_dir and summary:
+            generated_project_dir = summary.get("generated_project_dir")
+        return {
+            "metadata": metadata,
+            "files": list_project_files(workspace),
+            "chat": read_chat(workspace, limit=100),
+            "context": {
+                "digest": context.get("digest"),
+                "generated_at": context.get("generated_at"),
+                "file_count": len(context.get("files", [])),
+            },
+            "reports": reports,
+            "summary": summary,
+            "output_dir": str(workspace.output_dir),
+            "generated_project_dir": generated_project_dir,
         }
 
     def _serve_static(self, relative: str) -> None:
@@ -134,6 +266,16 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _read_body_bytes(self) -> bytes:
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        return self.rfile.read(length)
+
+    def _read_json_body(self) -> dict[str, object]:
+        body = self._read_body_bytes()
+        if not body.strip():
+            return {}
+        return json.loads(body.decode("utf-8"))
+
 
 def _catalog(path: Path):
     if path.exists():
@@ -169,3 +311,33 @@ def _within(path: Path, root: Path) -> bool:
         return True
     except ValueError:
         return False
+
+
+def _multipart_files(body: bytes, content_type: str) -> list[tuple[str, bytes]]:
+    match = re.search(r'boundary="?([^";]+)"?', content_type)
+    if not match:
+        raise ValueError("missing multipart boundary")
+    boundary = match.group(1).encode("utf-8")
+    delimiter = b"--" + boundary
+    files: list[tuple[str, bytes]] = []
+    for part in body.split(delimiter):
+        if not part or part in {b"--\r\n", b"--", b"\r\n"}:
+            continue
+        if part.startswith(b"\r\n"):
+            part = part[2:]
+        if part.endswith(b"--\r\n"):
+            part = part[:-4]
+        elif part.endswith(b"--"):
+            part = part[:-2]
+        if part.endswith(b"\r\n"):
+            part = part[:-2]
+        if b"\r\n\r\n" not in part:
+            continue
+        header_blob, data = part.split(b"\r\n\r\n", 1)
+        headers = header_blob.decode("utf-8", errors="replace")
+        disposition = next((line for line in headers.splitlines() if line.lower().startswith("content-disposition:")), "")
+        filename_match = re.search(r'filename="([^"]*)"', disposition)
+        if not filename_match or not filename_match.group(1):
+            continue
+        files.append((filename_match.group(1), data))
+    return files

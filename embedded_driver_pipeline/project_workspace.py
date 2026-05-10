@@ -1,0 +1,321 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from .json_tools import dumps_pretty
+
+
+DEFAULT_USER_FILE_ROOT = Path("user_file")
+TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
+VISUAL_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
+CONTROL_FILES = {"project.json", "chat_history.jsonl", "project_context.json", "project_config.json", "requirements.md"}
+
+
+@dataclass(frozen=True)
+class ProjectWorkspace:
+    name: str
+    root: Path
+    metadata_path: Path
+    chat_path: Path
+    context_path: Path
+    output_dir: Path
+
+
+def safe_project_name(value: str) -> str:
+    name = re.sub(r"[^A-Za-z0-9_.-]+", "_", value.strip())
+    name = name.strip("._-")
+    if not name:
+        raise ValueError("project_name is required")
+    if name in {".", ".."}:
+        raise ValueError("invalid project_name")
+    return name[:80]
+
+
+def create_project(root: Path, project_name: str) -> ProjectWorkspace:
+    workspace = workspace_for(root, project_name)
+    workspace.root.mkdir(parents=True, exist_ok=True)
+    (workspace.root / "uploads").mkdir(exist_ok=True)
+    workspace.output_dir.mkdir(exist_ok=True)
+    if not workspace.metadata_path.exists():
+        metadata = {
+            "project_name": workspace.name,
+            "created_at": _now(),
+            "updated_at": _now(),
+            "target_vendor": "STMicroelectronics",
+            "target_chip": "",
+            "target_package": "",
+            "status": "created",
+        }
+        workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    if not workspace.chat_path.exists():
+        workspace.chat_path.write_text("", encoding="utf-8")
+    return workspace
+
+
+def workspace_for(root: Path, project_name: str) -> ProjectWorkspace:
+    name = safe_project_name(project_name)
+    project_root = (root / name).resolve()
+    base = root.resolve()
+    try:
+        project_root.relative_to(base)
+    except ValueError as exc:
+        raise ValueError("project path escapes user_file root") from exc
+    return ProjectWorkspace(
+        name=name,
+        root=project_root,
+        metadata_path=project_root / "project.json",
+        chat_path=project_root / "chat_history.jsonl",
+        context_path=project_root / "project_context.json",
+        output_dir=project_root / "output",
+    )
+
+
+def list_projects(root: Path) -> list[dict[str, Any]]:
+    root.mkdir(parents=True, exist_ok=True)
+    projects: list[dict[str, Any]] = []
+    for path in sorted(root.iterdir()):
+        if not path.is_dir():
+            continue
+        workspace = workspace_for(root, path.name)
+        metadata = read_metadata(workspace)
+        metadata["file_count"] = len(list_project_files(workspace))
+        metadata["root"] = str(workspace.root)
+        projects.append(metadata)
+    return projects
+
+
+def read_metadata(workspace: ProjectWorkspace) -> dict[str, Any]:
+    if not workspace.metadata_path.exists():
+        return {"project_name": workspace.name, "status": "missing_metadata"}
+    return json.loads(workspace.metadata_path.read_text(encoding="utf-8"))
+
+
+def update_metadata(workspace: ProjectWorkspace, updates: dict[str, Any]) -> dict[str, Any]:
+    metadata = read_metadata(workspace)
+    metadata.update(updates)
+    metadata["updated_at"] = _now()
+    workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    return metadata
+
+
+def save_upload(workspace: ProjectWorkspace, filename: str, data: bytes) -> Path:
+    upload_dir = workspace.root / "uploads"
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = _safe_filename(filename)
+    target = upload_dir / safe_name
+    if target.exists():
+        stem = target.stem
+        suffix = target.suffix
+        target = upload_dir / f"{stem}_{int(time.time())}{suffix}"
+    target.write_bytes(data)
+    update_metadata(workspace, {"status": "files_uploaded"})
+    refresh_project_context(workspace)
+    return target
+
+
+def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
+    files: list[dict[str, Any]] = []
+    if not workspace.root.exists():
+        return files
+    for path in sorted(workspace.root.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(workspace.root).as_posix()
+        if rel in CONTROL_FILES or rel.startswith(("output/", "logs/")):
+            continue
+        stat = path.stat()
+        files.append(
+            {
+                "path": rel,
+                "bytes": stat.st_size,
+                "sha256": sha256_file(path),
+                "kind": file_kind(path),
+                "updated_at": int(stat.st_mtime),
+            }
+        )
+    return files
+
+
+def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
+    files = list_project_files(workspace)
+    digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode("utf-8")).hexdigest()
+    existing = None
+    if workspace.context_path.exists():
+        existing = json.loads(workspace.context_path.read_text(encoding="utf-8"))
+    if existing and existing.get("digest") == digest:
+        return existing
+
+    snippets = []
+    for item in files:
+        path = workspace.root / item["path"]
+        snippets.append(
+            {
+                "path": item["path"],
+                "kind": item["kind"],
+                "bytes": item["bytes"],
+                "sha256": item["sha256"],
+                "text_excerpt": extract_text_excerpt(path, limit=5000),
+            }
+        )
+    context = {
+        "project_name": workspace.name,
+        "digest": digest,
+        "generated_at": _now(),
+        "files": files,
+        "snippets": snippets,
+        "cache_note": "Keep this deterministic project context as the stable prefix for DeepSeek context caching.",
+    }
+    workspace.context_path.write_text(dumps_pretty(context), encoding="utf-8")
+    return context
+
+
+def append_chat(workspace: ProjectWorkspace, role: str, content: str, usage: dict[str, Any] | None = None) -> None:
+    record = {
+        "time": _now(),
+        "role": role,
+        "content": content,
+        "usage": usage,
+    }
+    with workspace.chat_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def read_chat(workspace: ProjectWorkspace, limit: int = 50) -> list[dict[str, Any]]:
+    if not workspace.chat_path.exists():
+        return []
+    lines = workspace.chat_path.read_text(encoding="utf-8").splitlines()
+    records = [json.loads(line) for line in lines if line.strip()]
+    return records[-limit:]
+
+
+def visual_documents(workspace: ProjectWorkspace) -> list[Path]:
+    candidates = []
+    for item in list_project_files(workspace):
+        path = workspace.root / item["path"]
+        if path.suffix.lower() in VISUAL_SUFFIXES:
+            candidates.append(path)
+    return candidates
+
+
+def module_documents(workspace: ProjectWorkspace) -> list[Path]:
+    candidates = []
+    requirements_path = workspace.root / "requirements.md"
+    if requirements_path.exists():
+        candidates.append(requirements_path)
+    for item in list_project_files(workspace):
+        path = workspace.root / item["path"]
+        if path.suffix.lower() in TEXT_SUFFIXES:
+            candidates.append(path)
+    return candidates
+
+
+def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Path:
+    metadata = read_metadata(workspace)
+    schematic_files = [str(path) for path in visual_documents(workspace)]
+    module_docs = [str(path) for path in module_documents(workspace)]
+    if not schematic_files:
+        raise ValueError("project has no PDF/image schematic or manual files")
+    target_chip = metadata.get("target_chip") or "UNKNOWN"
+    target_package = metadata.get("target_package") or "UNKNOWN"
+    config = {
+        "project_name": workspace.name,
+        "schematic_files": schematic_files,
+        "target_vendor": metadata.get("target_vendor") or "STMicroelectronics",
+        "target_chip": target_chip,
+        "target_package": target_package,
+        "sdk_path": "auto" if target_chip != "UNKNOWN" else "",
+        "st_catalog_path": str(catalog_path.resolve()),
+        "auto_resolve_st_sdk": target_chip != "UNKNOWN",
+        "output_dir": str(workspace.output_dir),
+        "module_docs": module_docs,
+        "flash": {
+            "command": "openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c \"program build/firmware.elf verify reset exit\""
+        },
+        "verify": {"command": "./scripts/smoke_verify.sh /dev/ttyUSB0 115200"},
+        "make_build": {"command": "make clean build", "timeout_seconds": 300},
+        "make_flash": {"command": "make flash", "timeout_seconds": 300},
+        "make_verify": {"command": "make verify", "timeout_seconds": 300},
+        "models": {
+            "kimi_model": "kimi-k2.6",
+            "kimi_base_url": "https://api.moonshot.cn/v1",
+            "kimi_api_key_env": "MOONSHOT_API_KEY",
+            "deepseek_model": "deepseek-v4-pro",
+            "deepseek_base_url": "https://api.deepseek.com",
+            "deepseek_api_key_env": "DEEPSEEK_API_KEY",
+            "reasoning_effort": "high",
+            "kimi_timeout_seconds": 600,
+            "deepseek_timeout_seconds": 600,
+            "kimi_thinking_enabled": False,
+            "kimi_max_completion_tokens": 4096,
+            "kimi_image_input_mode": "file",
+            "deepseek_max_tokens": 16000,
+            "deepseek_stream": True,
+        },
+        "pdf_dpi": 150,
+        "max_repair_rounds": 2,
+        "sdk_max_files": 5000,
+        "sdk_max_api_entries": 2500,
+        "reuse_schematic_artifacts": True,
+        "reuse_sdk_index": True,
+        "reuse_generated_project": False,
+    }
+    path = workspace.root / "project_config.json"
+    path.write_text(dumps_pretty(config), encoding="utf-8")
+    return path
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def file_kind(path: Path) -> str:
+    suffix = path.suffix.lower()
+    if suffix in VISUAL_SUFFIXES:
+        return "visual_doc"
+    if suffix in TEXT_SUFFIXES:
+        return "text"
+    return "binary"
+
+
+def extract_text_excerpt(path: Path, limit: int) -> str:
+    suffix = path.suffix.lower()
+    if suffix in TEXT_SUFFIXES:
+        return path.read_text(encoding="utf-8", errors="ignore")[:limit]
+    if suffix == ".pdf" and shutil.which("pdftotext"):
+        try:
+            result = subprocess.run(
+                ["pdftotext", str(path), "-"],
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                timeout=20,
+            )
+            return result.stdout[:limit]
+        except (subprocess.SubprocessError, OSError):
+            return ""
+    return ""
+
+
+def _safe_filename(value: str) -> str:
+    name = Path(value).name
+    name = re.sub(r"[^A-Za-z0-9_.() -]+", "_", name).strip()
+    if not name:
+        return f"upload_{int(time.time())}"
+    return name[:160]
+
+
+def _now() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

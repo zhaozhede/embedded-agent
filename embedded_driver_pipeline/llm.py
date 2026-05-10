@@ -287,9 +287,16 @@ def _response_summary(raw: dict[str, Any] | None) -> dict[str, Any] | None:
     usage = raw.get("usage")
     choices = raw.get("choices") or []
     finish_reason = choices[0].get("finish_reason") if choices else None
+    cache = {}
+    if isinstance(usage, dict):
+        cache = {
+            "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens", 0),
+            "prompt_cache_miss_tokens": usage.get("prompt_cache_miss_tokens", 0),
+        }
     return {
         "id": raw.get("id"),
         "usage": usage,
+        "cache": cache,
         "finish_reason": finish_reason,
     }
 

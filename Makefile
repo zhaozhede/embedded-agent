@@ -10,6 +10,7 @@ SDK_OUT ?= out/sdk-index
 CATALOG ?= out/stm32_catalog.json
 WEB_HOST ?= 127.0.0.1
 WEB_PORT ?= 4173
+USER_FILE_ROOT ?= user_file
 CHIP ?= STM32F103C8T6
 
 export MOONSHOT_API_KEY
@@ -33,6 +34,7 @@ help:
 	@echo "  SDK_OUT=$(SDK_OUT)"
 	@echo "  CATALOG=$(CATALOG)"
 	@echo "  WEB=http://$(WEB_HOST):$(WEB_PORT)"
+	@echo "  USER_FILE_ROOT=$(USER_FILE_ROOT)"
 
 check-keys:
 	@test "$(MOONSHOT_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
@@ -51,7 +53,7 @@ resolve-chip:
 	$(PYTHON) -m embedded_driver_pipeline resolve-chip --chip $(CHIP) --catalog $(CATALOG)
 
 web:
-	$(PYTHON) -m embedded_driver_pipeline web --host $(WEB_HOST) --port $(WEB_PORT) --catalog $(CATALOG) --config $(CONFIG)
+	$(PYTHON) -m embedded_driver_pipeline web --host $(WEB_HOST) --port $(WEB_PORT) --catalog $(CATALOG) --config $(CONFIG) --user-file-root $(USER_FILE_ROOT)
 
 test:
 	$(PYTHON) -m unittest discover -v
