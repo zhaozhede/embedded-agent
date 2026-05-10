@@ -6,7 +6,14 @@ from typing import Any
 from .config import ModelConfig
 from .document_router import select_relevant_chunks
 from .llm import OpenAICompatibleClient
-from .project_workspace import ProjectWorkspace, append_chat, parsed_artifact_context, read_chat, refresh_project_context
+from .project_workspace import (
+    ProjectWorkspace,
+    append_chat,
+    hardware_facts,
+    parsed_artifact_context,
+    read_chat,
+    refresh_project_context,
+)
 
 
 def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: ModelConfig | None = None) -> dict[str, Any]:
@@ -14,6 +21,7 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
     context = refresh_project_context(workspace)
     retrieved_chunks = select_relevant_chunks(workspace.root, user_message)
     parsed_hardware = parsed_artifact_context(workspace)
+    facts = hardware_facts(workspace)
     history = read_chat(workspace, limit=20)
     client = OpenAICompatibleClient(
         base_url=models.deepseek_base_url,
@@ -23,7 +31,7 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
         timeout_seconds=models.deepseek_timeout_seconds,
     )
 
-    messages = _messages(workspace.name, context, retrieved_chunks, parsed_hardware, history, user_message)
+    messages = _messages(workspace.name, context, retrieved_chunks, parsed_hardware, facts, history, user_message)
     append_chat(workspace, "user", user_message)
     response = client.chat_completions(
         {
@@ -55,6 +63,7 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
             {key: value for key, value in item.items() if key != "text"}
             for item in parsed_hardware
         ],
+        "hardware_facts": facts,
     }
 
 
@@ -63,6 +72,7 @@ def _messages(
     context: dict[str, Any],
     retrieved_chunks: list[dict[str, Any]],
     parsed_hardware: list[dict[str, Any]],
+    facts: dict[str, Any],
     history: list[dict[str, Any]],
     user_message: str,
 ) -> list[dict[str, str]]:
@@ -75,13 +85,16 @@ def _messages(
             {key: value for key, value in item.items() if key != "text_excerpt"}
             for item in context.get("parsed_artifacts", [])
         ],
+        "hardware_facts_available": bool(facts),
     }
     messages: list[dict[str, str]] = [
         {
             "role": "system",
             "content": (
                 "你是嵌入式 STM32 需求澄清与工程规划助手。"
-                "你必须优先依据项目目录中的原理图、手册、BOM、已有报告和用户消息。"
+                "你必须优先依据项目目录中的原理图、手册、BOM、已解析硬件证据和用户消息。"
+                "如果历史 assistant 回复、常见开发板默认值、或你的先验知识与 pin_map/hardware_facts 冲突，必须以 pin_map/hardware_facts 为准。"
+                "不要把通用 STM32F103/BluePill 默认引脚当成本项目事实。"
                 "先澄清目标芯片、开发板功能、外设、验证方式；再形成可执行的驱动生成需求。"
                 "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
             ),
@@ -99,7 +112,7 @@ def _messages(
         messages.append(
             {
                 "role": "user",
-                "content": "Kimi 已解析的原理图硬件证据，优先用于回答硬件连接/引脚/外设问题:\n"
+                "content": "Kimi 已解析的原理图硬件证据，优先用于回答硬件连接/引脚/外设问题。不要用历史猜测覆盖这些证据:\n"
                 + _stable_json({"parsed_artifacts": parsed_hardware}),
             }
         )
@@ -115,8 +128,19 @@ def _messages(
     for record in history[-12:]:
         role = record.get("role")
         content = record.get("content")
+        if role == "assistant" and facts:
+            continue
         if role in {"user", "assistant"} and isinstance(content, str):
             messages.append({"role": role, "content": content})
+    if facts:
+        messages.append(
+            {
+                "role": "user",
+                "content": "当前权威硬件事实，来自 output/pin_map.json。回答当前问题和生成需求时必须以此为准:\n"
+                + _stable_json(facts),
+            }
+        )
+        messages.append({"role": "assistant", "content": "已读取当前权威硬件事实，并会忽略与其冲突的历史推测。"})
     messages.append({"role": "user", "content": user_message})
     return messages
 
@@ -129,16 +153,31 @@ def _stable_json(data: dict[str, Any]) -> str:
 
 def _write_requirements_log(workspace: ProjectWorkspace) -> None:
     history = read_chat(workspace, limit=200)
+    facts = hardware_facts(workspace)
     lines = [
         f"# Project Requirements: {workspace.name}",
         "",
-        "This file is generated from the project chat and is passed into driver generation.",
+        "This file is generated from user requirements and authoritative parsed hardware facts.",
         "",
     ]
+    if facts:
+        lines.extend(
+            [
+                "## Authoritative Hardware Facts",
+                "",
+                "```json",
+                _stable_json(facts),
+                "```",
+                "",
+            ]
+        )
+    lines.extend(["## User Requirements", ""])
     for record in history:
         role = record.get("role", "unknown")
+        if role != "user":
+            continue
         content = str(record.get("content", "")).strip()
         if not content:
             continue
-        lines.extend([f"## {role}", "", content, ""])
+        lines.extend(["### user", "", content, ""])
     (workspace.root / "requirements.md").write_text("\n".join(lines), encoding="utf-8")

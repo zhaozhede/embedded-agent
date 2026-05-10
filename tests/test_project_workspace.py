@@ -7,6 +7,7 @@ from embedded_driver_pipeline.project_workspace import (
     create_project,
     list_project_files,
     module_documents,
+    hardware_facts,
     parsed_artifact_context,
     refresh_project_context,
     save_upload,
@@ -71,6 +72,41 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual([item["path"] for item in after["parsed_artifacts"]], ["output/hardware_knowledge.md", "output/pin_map.json"])
             parsed_text = "\n".join(item["text"] for item in parsed_artifact_context(workspace))
             self.assertIn("USART3_TX", parsed_text)
+
+    def test_hardware_facts_extract_relevant_pin_roles(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "facts")
+            workspace.output_dir.mkdir(exist_ok=True)
+            (workspace.output_dir / "pin_map.json").write_text(
+                """
+{
+  "modules": [
+    {"name": "用户LED", "interface": "GPIO", "evidence": "D2 blue User LED driven by PA1"},
+    {"name": "P5_ESP8266_WIFI", "interface": "UART/GPIO", "evidence": "ESP8266 connected to USART2_TX/RX"}
+  ],
+  "peripherals": [
+    {"name": "USART2", "type": "UART", "pins": ["PA2", "PA3"], "evidence": "P5 ESP8266 module uses USART2_TX/RX"}
+  ],
+  "pins": [
+    {"pin": "PA1", "signal": "PA1", "net": "LED", "evidence": "D2 blue User LED"},
+    {"pin": "PA2", "signal": "USART2_TX", "net": "USART2_TX", "evidence": "ESP8266 RXD"},
+    {"pin": "PA3", "signal": "USART2_RX", "net": "USART2_RX", "evidence": "ESP8266 TXD"},
+    {"pin": "PB10", "signal": "I2C2_SCL", "net": "I2C2_SCL", "evidence": "not UART"}
+  ]
+}
+""",
+                encoding="utf-8",
+            )
+
+            facts = hardware_facts(workspace)
+
+            self.assertTrue(facts["authoritative"])
+            self.assertIn("PA1", facts["pin_roles"])
+            self.assertIn("PA2", facts["pin_roles"])
+            self.assertIn("PA3", facts["pin_roles"])
+            self.assertIn("PB10", facts["pin_roles"])
+            self.assertEqual(facts["pin_roles"]["PB10"][0]["signal"], "I2C2_SCL")
 
 
 if __name__ == "__main__":

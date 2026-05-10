@@ -276,6 +276,71 @@ def parsed_artifact_context(workspace: ProjectWorkspace, total_limit: int = 60_0
     return artifacts
 
 
+def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
+    pin_map_path = workspace.output_dir / "pin_map.json"
+    if not pin_map_path.exists():
+        return {}
+    try:
+        pin_map = json.loads(pin_map_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+    modules = [item for item in pin_map.get("modules", []) if isinstance(item, dict)]
+    peripherals = [item for item in pin_map.get("peripherals", []) if isinstance(item, dict)]
+    pins = [item for item in pin_map.get("pins", []) if isinstance(item, dict)]
+
+    led_modules = _matching_records(modules, ("用户led", "user led", "blue led", "power led", "电源led", "d2 blue"))
+    esp_modules = _matching_records(modules, ("esp8266", "wifi"))
+    uart_peripherals = [
+        item
+        for item in peripherals
+        if _record_contains(item, ("uart", "usart", "esp8266"))
+        and str(item.get("type", "")).lower() in {"uart", ""}
+    ]
+    relevant_pins = _matching_records(
+        pins,
+        (
+            "用户led",
+            "user led",
+            "blue led",
+            "d2",
+            "esp8266",
+            "usart2",
+            "usart3",
+            "uart",
+            "gpio0",
+            "gpio2",
+            "rst",
+            "reset",
+            "en",
+            "ch_pd",
+            "i2c2",
+            "pc13",
+            "pa1",
+            "pa2",
+            "pa3",
+            "pb10",
+            "pb11",
+        ),
+    )
+    pin_roles = _pin_roles(relevant_pins)
+
+    return {
+        "source": "output/pin_map.json",
+        "target": pin_map.get("target", {}),
+        "authoritative": True,
+        "rule": (
+            "Use these facts over previous assistant guesses and over common STM32 board defaults. "
+            "If a pin role is not present here, report it as unknown instead of inventing it."
+        ),
+        "led_modules": led_modules[:8],
+        "esp8266_modules": esp_modules[:8],
+        "uart_peripherals": uart_peripherals[:8],
+        "relevant_pins": relevant_pins[:40],
+        "pin_roles": pin_roles,
+    }
+
+
 def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Path:
     metadata = read_metadata(workspace)
     schematic_files = [str(path) for path in vision_documents(workspace)]
@@ -365,6 +430,45 @@ def _safe_filename(value: str) -> str:
     if not name:
         return f"upload_{int(time.time())}"
     return name[:160]
+
+
+def _matching_records(records: list[dict[str, Any]], keywords: tuple[str, ...]) -> list[dict[str, Any]]:
+    return [_compact_record(record) for record in records if _record_contains(record, keywords)]
+
+
+def _record_contains(record: dict[str, Any], keywords: tuple[str, ...]) -> bool:
+    text = json.dumps(record, ensure_ascii=False).lower()
+    return any(keyword.lower() in text for keyword in keywords)
+
+
+def _compact_record(record: dict[str, Any]) -> dict[str, Any]:
+    keep = ("name", "interface", "type", "pins", "pin", "signal", "net", "evidence")
+    return {key: record[key] for key in keep if key in record}
+
+
+def _pin_roles(records: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]:
+    roles: dict[str, list[dict[str, str]]] = {}
+    for record in records:
+        pin = _gpio_name(record)
+        if not pin:
+            continue
+        roles.setdefault(pin, []).append(
+            {
+                "signal": str(record.get("signal", "")),
+                "net": str(record.get("net", "")),
+                "evidence": str(record.get("evidence", ""))[:240],
+            }
+        )
+    return roles
+
+
+def _gpio_name(record: dict[str, Any]) -> str:
+    for key in ("pin", "signal", "net", "evidence"):
+        value = str(record.get(key, "")).upper()
+        match = re.search(r"\bP[A-K][0-9]{1,2}\b", value)
+        if match:
+            return match.group(0)
+    return ""
 
 
 def _now() -> str:
