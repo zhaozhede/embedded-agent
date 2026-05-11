@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,12 @@ class OpenAICompatibleClient:
         self.call_log = call_log
         self.timeout_seconds = timeout_seconds
 
-    def chat_completions(self, payload: dict[str, Any], input_files: list[Path] | None = None) -> ChatResponse:
+    def chat_completions(
+        self,
+        payload: dict[str, Any],
+        input_files: list[Path] | None = None,
+        on_stream_delta: Callable[[dict[str, Any]], None] | None = None,
+    ) -> ChatResponse:
         api_key = os.environ.get(self.api_key_env)
         if not api_key:
             raise RuntimeError(f"missing API key environment variable: {self.api_key_env}")
@@ -54,7 +59,7 @@ class OpenAICompatibleClient:
         try:
             with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
                 if payload.get("stream"):
-                    raw = self._read_streaming_response(response)
+                    raw = self._read_streaming_response(response, on_stream_delta=on_stream_delta)
                 else:
                     raw_text = response.read().decode("utf-8")
                     raw = json.loads(raw_text)
@@ -84,7 +89,11 @@ class OpenAICompatibleClient:
         self._log_call(payload, input_files, started, status, None, raw)
         return ChatResponse(model=payload["model"], content=content, raw=raw, elapsed_seconds=elapsed)
 
-    def _read_streaming_response(self, response: Any) -> dict[str, Any]:
+    def _read_streaming_response(
+        self,
+        response: Any,
+        on_stream_delta: Callable[[dict[str, Any]], None] | None = None,
+    ) -> dict[str, Any]:
         content_parts: list[str] = []
         reasoning_parts: list[str] = []
         usage: dict[str, Any] | None = None
@@ -111,10 +120,23 @@ class OpenAICompatibleClient:
                 choice = choices[0]
                 finish_reason = choice.get("finish_reason") or finish_reason
                 delta = choice.get("delta") or {}
+                reasoning_delta = ""
+                content_delta = ""
                 if delta.get("reasoning_content"):
-                    reasoning_parts.append(str(delta["reasoning_content"]))
+                    reasoning_delta = str(delta["reasoning_content"])
+                    reasoning_parts.append(reasoning_delta)
                 if delta.get("content"):
-                    content_parts.append(str(delta["content"]))
+                    content_delta = str(delta["content"])
+                    content_parts.append(content_delta)
+                if on_stream_delta and (content_delta or reasoning_delta):
+                    on_stream_delta(
+                        {
+                            "content": content_delta,
+                            "reasoning_content": reasoning_delta,
+                            "content_chars": sum(len(part) for part in content_parts),
+                            "reasoning_chars": sum(len(part) for part in reasoning_parts),
+                        }
+                    )
             now = time.time()
             if now - last_progress >= 10:
                 print(

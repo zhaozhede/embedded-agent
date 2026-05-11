@@ -184,13 +184,21 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
     return context
 
 
-def append_chat(workspace: ProjectWorkspace, role: str, content: str, usage: dict[str, Any] | None = None) -> None:
+def append_chat(
+    workspace: ProjectWorkspace,
+    role: str,
+    content: str,
+    usage: dict[str, Any] | None = None,
+    reasoning_content: str | None = None,
+) -> None:
     record = {
         "time": _now(),
         "role": role,
         "content": content,
         "usage": usage,
     }
+    if reasoning_content:
+        record["reasoning_content"] = reasoning_content
     with workspace.chat_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 

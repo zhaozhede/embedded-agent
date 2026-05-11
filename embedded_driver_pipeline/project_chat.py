@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .config import ModelConfig
 from .document_router import select_relevant_chunks
@@ -16,7 +16,12 @@ from .project_workspace import (
 )
 
 
-def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: ModelConfig | None = None) -> dict[str, Any]:
+def chat_with_project(
+    workspace: ProjectWorkspace,
+    user_message: str,
+    models: ModelConfig | None = None,
+    on_stream_delta: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
     models = models or ModelConfig()
     context = refresh_project_context(workspace)
     retrieved_chunks = select_relevant_chunks(workspace.root, user_message)
@@ -44,12 +49,15 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
             "stream_options": {"include_usage": True} if models.deepseek_stream else None,
         },
         input_files=[workspace.context_path],
+        on_stream_delta=on_stream_delta,
     )
     usage = response.raw.get("usage") or {}
-    append_chat(workspace, "assistant", response.content, usage=usage)
+    reasoning_content = _reasoning_content(response.raw)
+    append_chat(workspace, "assistant", response.content, usage=usage, reasoning_content=reasoning_content)
     write_requirements_log(workspace)
     return {
         "reply": response.content,
+        "reasoning_content": reasoning_content,
         "usage": usage,
         "cache": {
             "prompt_cache_hit_tokens": usage.get("prompt_cache_hit_tokens", 0),
@@ -65,6 +73,15 @@ def chat_with_project(workspace: ProjectWorkspace, user_message: str, models: Mo
         ],
         "hardware_facts": facts,
     }
+
+
+def _reasoning_content(raw: dict[str, Any]) -> str:
+    choices = raw.get("choices") or []
+    if not choices:
+        return ""
+    message = choices[0].get("message") or {}
+    value = message.get("reasoning_content")
+    return str(value or "")
 
 
 def _messages(
@@ -95,6 +112,8 @@ def _messages(
                 "你必须优先依据项目目录中的原理图、手册、BOM、已解析硬件证据和用户消息。"
                 "如果历史 assistant 回复、常见开发板默认值、或你的先验知识与 pin_map/hardware_facts 冲突，必须以 pin_map/hardware_facts 为准。"
                 "不要把通用 STM32F103/BluePill 默认引脚当成本项目事实。"
+                "最终 STM32 工程必须直接复制并使用本地 STM32Cube HAL/CMSIS 文件，"
+                "DeepSeek 只负责生成与本地 SDK 有差异的项目文件、板级代码、应用代码和模块驱动。"
                 "先澄清目标芯片、开发板功能、外设、验证方式；再形成可执行的驱动生成需求。"
                 "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
             ),

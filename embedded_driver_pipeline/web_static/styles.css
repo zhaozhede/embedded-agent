@@ -310,6 +310,33 @@ pre {
   white-space: pre-wrap;
 }
 
+.chat-content,
+.reasoning-content {
+  overflow-wrap: anywhere;
+}
+
+.chat-reasoning {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chat-reasoning summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.reasoning-content {
+  max-height: 180px;
+  overflow: auto;
+  margin-top: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #f4f6f8;
+  color: #3d4858;
+}
+
 .chat-message.user {
   justify-self: end;
   background: #eef6ff;

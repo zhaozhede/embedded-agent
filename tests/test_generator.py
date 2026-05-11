@@ -2,7 +2,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from embedded_driver_pipeline.generator import generated_project_dir, parse_and_write_file_blocks, postprocess_generated_project
+from embedded_driver_pipeline.config import ProjectConfig
+from embedded_driver_pipeline.generator import (
+    generated_project_dir,
+    materialize_stm32_sdk,
+    parse_and_write_file_blocks,
+    postprocess_generated_project,
+)
 
 
 class GeneratorTest(unittest.TestCase):
@@ -109,6 +115,50 @@ int main(void) { return 0; }
 
     def test_generated_project_dir_is_stable(self):
         self.assertEqual(generated_project_dir(Path("/tmp/work")).name, "stm32_project")
+
+    def test_materialize_stm32_sdk_copies_local_hal_subset(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk = root / "STM32CubeF1"
+            (sdk / "Drivers" / "CMSIS" / "Include").mkdir(parents=True)
+            (sdk / "Drivers" / "CMSIS" / "Include" / "core_cm3.h").write_text("cmsis", encoding="utf-8")
+            device = sdk / "Drivers" / "CMSIS" / "Device" / "ST" / "STM32F1xx"
+            (device / "Include").mkdir(parents=True)
+            (device / "Include" / "stm32f1xx.h").write_text("device", encoding="utf-8")
+            (device / "Source" / "Templates" / "gcc").mkdir(parents=True)
+            (device / "Source" / "Templates" / "system_stm32f1xx.c").write_text("system", encoding="utf-8")
+            (device / "Source" / "Templates" / "gcc" / "startup_stm32f103xb.s").write_text("startup", encoding="utf-8")
+            (device / "Source" / "Templates" / "gcc" / "STM32F103XB_FLASH.ld").write_text("linker", encoding="utf-8")
+            hal = sdk / "Drivers" / "STM32F1xx_HAL_Driver"
+            (hal / "Inc").mkdir(parents=True)
+            (hal / "Inc" / "stm32f1xx_hal.h").write_text("hal header", encoding="utf-8")
+            (hal / "Src").mkdir(parents=True)
+            (hal / "Src" / "stm32f1xx_hal_gpio.c").write_text("hal gpio", encoding="utf-8")
+            project = root / "project"
+            project.mkdir()
+            (project / "Makefile").write_text(
+                "SDK_BASE = /old/STM32CubeF1\nLD_SCRIPT = old.ld\nSRC = Src/main.c\n",
+                encoding="utf-8",
+            )
+
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+            )
+            written = materialize_stm32_sdk(config, project)
+            postprocess_generated_project(project)
+
+            makefile = (project / "Makefile").read_text(encoding="utf-8")
+            self.assertTrue((project / "ThirdParty" / "STM32Cube" / "Drivers" / "CMSIS" / "Include" / "core_cm3.h").exists())
+            self.assertTrue((project / "ThirdParty" / "STM32Cube" / "Drivers" / "STM32F1xx_HAL_Driver" / "Src" / "stm32f1xx_hal_gpio.c").exists())
+            self.assertTrue((project / "SDK_COPY_MANIFEST.json").exists())
+            self.assertTrue(written)
+            self.assertIn("SDK_BASE = ThirdParty/STM32Cube", makefile)
 
 
 if __name__ == "__main__":

@@ -188,13 +188,81 @@ function renderProjectFiles(files) {
 
 function renderChat(messages) {
   const root = $("chatLog");
-  root.innerHTML = messages.map((message) => `
-    <div class="chat-message ${escapeHtml(message.role)}">
-      <strong>${escapeHtml(message.role)}</strong>
-      <div>${escapeHtml(message.content)}</div>
-    </div>
-  `).join("");
+  root.innerHTML = "";
+  for (const message of messages) {
+    appendChatMessage(message.role, message.content, { reasoning: message.reasoning_content || "" });
+  }
   root.scrollTop = root.scrollHeight;
+}
+
+function appendChatMessage(role, content, options = {}) {
+  const root = $("chatLog");
+  const item = document.createElement("div");
+  item.className = `chat-message ${role}`;
+  const label = document.createElement("strong");
+  label.textContent = role;
+  const contentNode = document.createElement("div");
+  contentNode.className = "chat-content";
+  contentNode.textContent = content || "";
+  item.append(label, contentNode);
+  let reasoningNode = null;
+  if (role === "assistant") {
+    const details = document.createElement("details");
+    details.className = "chat-reasoning";
+    details.open = Boolean(options.reasoning || options.streaming);
+    const summary = document.createElement("summary");
+    summary.textContent = "思维链 / Reasoning";
+    reasoningNode = document.createElement("div");
+    reasoningNode.className = "reasoning-content";
+    reasoningNode.textContent = options.reasoning || "";
+    details.append(summary, reasoningNode);
+    item.append(details);
+  }
+  root.append(item);
+  root.scrollTop = root.scrollHeight;
+  return { item, contentNode, reasoningNode };
+}
+
+async function postEventStream(url, payload, onEvent) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `${res.status} ${res.statusText}`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let splitAt;
+    while ((splitAt = buffer.indexOf("\n\n")) >= 0) {
+      const block = buffer.slice(0, splitAt);
+      buffer = buffer.slice(splitAt + 2);
+      const event = parseSseBlock(block);
+      if (event) onEvent(event);
+    }
+  }
+  if (buffer.trim()) {
+    const event = parseSseBlock(buffer);
+    if (event) onEvent(event);
+  }
+}
+
+function parseSseBlock(block) {
+  let type = "message";
+  const data = [];
+  for (const line of block.split(/\r?\n/)) {
+    if (line.startsWith("event:")) type = line.slice(6).trim();
+    if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  }
+  if (!data.length) return null;
+  return { type, data: JSON.parse(data.join("\n")) };
 }
 
 async function createProject() {
@@ -240,13 +308,29 @@ async function sendChat() {
   const message = $("chatInput").value.trim();
   if (!name || !message) return;
   $("sendChatBtn").disabled = true;
+  $("chatInput").value = "";
+  appendChatMessage("user", message);
+  const assistant = appendChatMessage("assistant", "", { streaming: true });
   try {
-    const data = await postJson(`/api/projects/${encodeURIComponent(name)}/chat`, { message });
-    $("chatInput").value = "";
-    state.projectState = data.state;
-    renderProjectState(data.state);
-    $("cacheStats").textContent =
-      `cache hit: ${data.cache?.prompt_cache_hit_tokens ?? 0} / miss: ${data.cache?.prompt_cache_miss_tokens ?? 0}`;
+    await postEventStream(`/api/projects/${encodeURIComponent(name)}/chat-stream`, { message }, (event) => {
+      const data = event.data;
+      if (event.type === "delta") {
+        if (data.reasoning_content && assistant.reasoningNode) {
+          assistant.reasoningNode.textContent += data.reasoning_content;
+        }
+        if (data.content) {
+          assistant.contentNode.textContent += data.content;
+        }
+        $("chatLog").scrollTop = $("chatLog").scrollHeight;
+      } else if (event.type === "done") {
+        state.projectState = data.state;
+        renderProjectState(data.state);
+        $("cacheStats").textContent =
+          `cache hit: ${data.cache?.prompt_cache_hit_tokens ?? 0} / miss: ${data.cache?.prompt_cache_miss_tokens ?? 0}`;
+      } else if (event.type === "error") {
+        throw new Error(data.error || "chat stream failed");
+      }
+    });
   } finally {
     $("sendChatBtn").disabled = false;
   }

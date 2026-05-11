@@ -69,6 +69,7 @@ def generate_driver_project(
     if round_index == 0 and project_dir.exists() and not config.reuse_generated_project:
         shutil.rmtree(project_dir)
     project_dir.mkdir(parents=True, exist_ok=True)
+    materialize_stm32_sdk(config, project_dir)
 
     payload = _deepseek_payload(
         config,
@@ -92,12 +93,149 @@ def generate_driver_project(
     files_written = parse_and_write_file_blocks(response.content, project_dir)
     if not files_written:
         (project_dir / "MODEL_RESPONSE.md").write_text(response.content, encoding="utf-8")
+    files_written.extend(materialize_stm32_sdk(config, project_dir))
     files_written.extend(postprocess_generated_project(project_dir))
     return GeneratedProject(project_dir=project_dir, response_path=response_path, files_written=tuple(files_written))
 
 
 def generated_project_dir(work_dir: Path) -> Path:
     return work_dir / "stm32_project"
+
+
+def materialize_stm32_sdk(config: ProjectConfig, project_dir: Path) -> list[Path]:
+    if "st" not in config.target_vendor.lower():
+        return []
+    sdk_path = config.sdk_path.resolve()
+    if not sdk_path.exists() or not sdk_path.is_dir():
+        return []
+
+    target_root = project_dir / "ThirdParty" / "STM32Cube"
+    family_token = _stm32_family_token(sdk_path)
+    written: list[Path] = []
+
+    copy_dirs = [
+        sdk_path / "Drivers" / "CMSIS" / "Include",
+        sdk_path / "Drivers" / "CMSIS" / "Device" / "ST" / family_token / "Include",
+        sdk_path / "Drivers" / "STM32F1xx_HAL_Driver" / "Inc",
+    ]
+    hal_driver = _first_existing(sdk_path.glob("Drivers/STM32*xx_HAL_Driver"))
+    if hal_driver:
+        copy_dirs[-1] = hal_driver / "Inc"
+        written.extend(_copy_hal_sources(hal_driver, sdk_path, target_root))
+
+    for source_dir in copy_dirs:
+        if source_dir.exists():
+            written.extend(_copy_tree(source_dir, target_root / source_dir.relative_to(sdk_path)))
+
+    device_root = sdk_path / "Drivers" / "CMSIS" / "Device" / "ST" / family_token
+    written.extend(_copy_first_matching(device_root / "Source" / "Templates", "system_*.c", sdk_path, target_root))
+    written.extend(_copy_startup_and_linker(config, sdk_path, target_root, project_dir))
+    manifest = {
+        "sdk_source": str(sdk_path),
+        "sdk_local_root": "ThirdParty/STM32Cube",
+        "family": family_token,
+        "rule": "Vendor HAL/CMSIS files are copied from the local STM32Cube SDK. DeepSeek should generate only project-specific files.",
+    }
+    manifest_path = project_dir / "SDK_COPY_MANIFEST.json"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    written.append(manifest_path)
+    return written
+
+
+def _stm32_family_token(sdk_path: Path) -> str:
+    family = sdk_path.name.removeprefix("STM32Cube").upper()
+    if re.fullmatch(r"[A-Z]\d[A-Z]?", family):
+        return f"STM32{family}xx"
+    cmsis = _first_existing(sdk_path.glob("Drivers/CMSIS/Device/ST/STM32*xx"))
+    return cmsis.name if cmsis else "STM32F1xx"
+
+
+def _copy_tree(source_dir: Path, target_dir: Path) -> list[Path]:
+    written: list[Path] = []
+    for source in sorted(source_dir.rglob("*")):
+        if not source.is_file():
+            continue
+        target = target_dir / source.relative_to(source_dir)
+        if _copy_if_changed(source, target):
+            written.append(target)
+    return written
+
+
+def _copy_hal_sources(hal_driver: Path, sdk_path: Path, target_root: Path) -> list[Path]:
+    src_dir = hal_driver / "Src"
+    if not src_dir.exists():
+        return []
+    written: list[Path] = []
+    for source in sorted(src_dir.glob("stm32*hal*.c")):
+        target = target_root / source.relative_to(sdk_path)
+        if _copy_if_changed(source, target):
+            written.append(target)
+    return written
+
+
+def _copy_first_matching(root: Path, pattern: str, sdk_path: Path, target_root: Path) -> list[Path]:
+    if not root.exists():
+        return []
+    source = _first_existing(root.rglob(pattern))
+    if not source:
+        return []
+    target = target_root / source.relative_to(sdk_path)
+    return [target] if _copy_if_changed(source, target) else []
+
+
+def _copy_startup_and_linker(config: ProjectConfig, sdk_path: Path, target_root: Path, project_dir: Path) -> list[Path]:
+    sources: list[Path] = []
+    try:
+        from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
+
+        catalog = load_st_catalog(config.st_catalog_path) if config.st_catalog_path.exists() else build_st_catalog()
+        chip = resolve_st_chip(config.target_chip, catalog).chip
+        if chip.startup_path:
+            sources.append(Path(chip.startup_path))
+        if chip.linker_path:
+            sources.append(Path(chip.linker_path))
+    except Exception:
+        sources.extend(sorted(sdk_path.rglob("startup_stm32*.s"))[:1])
+        sources.extend(sorted(sdk_path.rglob("*FLASH.ld"))[:1])
+
+    written: list[Path] = []
+    for source in sources:
+        if not source.exists():
+            continue
+        if _within_path(source.resolve(), sdk_path):
+            target = target_root / source.resolve().relative_to(sdk_path)
+            if _copy_if_changed(source, target):
+                written.append(target)
+        if source.suffix == ".ld":
+            linker_target = project_dir / "Linker" / source.name
+            if _copy_if_changed(source, linker_target):
+                written.append(linker_target)
+    return written
+
+
+def _copy_if_changed(source: Path, target: Path) -> bool:
+    data = source.read_bytes()
+    if target.exists() and target.read_bytes() == data:
+        return False
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    shutil.copystat(source, target, follow_symlinks=True)
+    return True
+
+
+def _first_existing(paths) -> Path | None:
+    for path in paths:
+        if path.exists():
+            return path
+    return None
+
+
+def _within_path(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
 
 
 def parse_and_write_file_blocks(text: str, project_dir: Path) -> list[Path]:
@@ -161,6 +299,7 @@ Target vendor: {config.target_vendor}
 Target chip: {config.target_chip}
 Target package: {config.target_package}
 Local project directory: {project_dir}
+Local STM32Cube copy: {project_dir / "ThirdParty" / "STM32Cube"}
 
 Hardware knowledge:
 {_read_limited(hardware_knowledge_path, 80_000)}
@@ -172,6 +311,7 @@ SDK manifest:
 {_read_limited(sdk_manifest_path, 20_000)}
 
 Relevant SDK API subset:
+The SDK paths below are relative to ThirdParty/STM32Cube and describe how to include or compile copied local vendor files.
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
 Project requirements and module notes. Treat this as the primary product requirement:
@@ -201,7 +341,8 @@ Output a standalone STM32 project for the project requirements above. Use file b
 
 The Makefile must provide help, clean, build, flash, and verify targets.
 The build target must compile the generated project and finish with zero warnings.
-Use the downloaded local STM32Cube HAL/CMSIS library instead of copying vendor driver code into the project.
+Use the copied local STM32Cube HAL/CMSIS files under ThirdParty/STM32Cube.
+Do not regenerate or rewrite ST vendor HAL/CMSIS files; generate only files that differ from the local SDK, such as Makefile, application code, board glue, and module drivers.
 Implement in small milestones: first a minimal buildable board foundation, then each requested module behind a clear C API.
 Write code comments in Chinese.
 Implement the requested application behavior first. Do not add unrelated EEPROM/SPI/LED blink smoke-test features unless the user requirement explicitly asks for them.
@@ -216,6 +357,8 @@ For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Ma
                 "content": (
                     "You are an embedded firmware driver engineer. Generate maintainable C/C++ driver code "
                     "from schematic knowledge and SDK evidence. Prefer official HAL, LL, or SDK APIs. "
+                    "Use the copied local STM32Cube HAL/CMSIS files and never rewrite vendor SDK files. "
+                    "Generate only project-specific files that differ from the local SDK. "
                     "You are maintaining a local STM32 project incrementally: inspect the provided current files "
                     "and build errors, then return complete changed files in fenced file blocks only."
                 ),
@@ -263,7 +406,7 @@ def _project_snapshot(project_dir: Path, limit: int) -> str:
         if not path.is_file():
             continue
         relative = path.relative_to(project_dir)
-        if relative.parts and relative.parts[0] in {".git", "build"}:
+        if relative.parts and relative.parts[0] in {".git", "build", "ThirdParty"}:
             continue
         if path.name not in allowed_names and path.suffix not in allowed_suffixes:
             continue
@@ -319,6 +462,7 @@ def _patch_makefile(project_dir: Path) -> list[Path]:
         return []
     text = makefile.read_text(encoding="utf-8", errors="ignore")
     patched = text
+    patched = _patch_sdk_base_to_local(patched)
     patched = re.sub(r"\|\s*\$\(BUILD_DIR\)(?=\s|$)", "| $(BUILD_DIR)/.dir", patched)
     patched = patched.replace("$(BUILD_DIR):\n\tmkdir -p $@", "$(BUILD_DIR)/.dir:\n\tmkdir -p $(BUILD_DIR)\n\ttouch $@")
     patched = patched.replace("$(BUILD_DIR):\n\t@mkdir -p $@", "$(BUILD_DIR)/.dir:\n\t@mkdir -p $(BUILD_DIR)\n\t@touch $@")
@@ -336,9 +480,16 @@ def _ensure_linker_script(project_dir: Path) -> list[Path]:
     if not makefile.exists():
         return []
     text = makefile.read_text(encoding="utf-8", errors="ignore")
+    linker_dir = project_dir / "Linker"
+    copied_linker = _first_existing(linker_dir.glob("*FLASH.ld")) if linker_dir.exists() else None
+    if copied_linker:
+        patched = re.sub(r"^LD_SCRIPT\s*=.*$", f"LD_SCRIPT = Linker/{copied_linker.name}", text, flags=re.MULTILINE)
+        if patched != text:
+            makefile.write_text(patched, encoding="utf-8")
+            return [makefile]
+        return []
     if "STM32F103" not in text.upper() and "STM32F103" not in _read_project_text(project_dir).upper():
         return []
-    linker_dir = project_dir / "Linker"
     linker = linker_dir / "stm32f103c8.ld"
     linker_dir.mkdir(parents=True, exist_ok=True)
     if not linker.exists():
@@ -378,6 +529,15 @@ def _patch_link_libraries_after_objects(text: str) -> str:
         text,
         flags=re.MULTILINE,
     )
+    return text
+
+
+def _patch_sdk_base_to_local(text: str) -> str:
+    local = "SDK_BASE = ThirdParty/STM32Cube"
+    if re.search(r"^SDK_BASE\s*=", text, flags=re.MULTILINE):
+        return re.sub(r"^SDK_BASE\s*=.*$", local, text, flags=re.MULTILINE)
+    if "STM32Cube" in text or "STM32F1xx_HAL_Driver" in text:
+        return local + "\n" + text
     return text
 
 

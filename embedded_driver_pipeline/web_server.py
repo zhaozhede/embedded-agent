@@ -188,6 +188,13 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 return
             result = chat_with_project(workspace, message)
             self._json({**result, "state": self._project_state(workspace)})
+        elif action == "chat-stream":
+            payload = self._read_json_body()
+            message = str(payload.get("message", "")).strip()
+            if not message:
+                self._json({"error": "message is required"}, status=400)
+                return
+            self._project_chat_stream(workspace, message)
         elif action == "parse":
             result = parse_project_documents(workspace, self.catalog_path)
             self._json({"result": result, "state": self._project_state(workspace)})
@@ -198,6 +205,30 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             self._json(refresh_project_context(workspace))
         else:
             self._json({"error": "not found"}, status=404)
+
+    def _project_chat_stream(self, workspace, message: str) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        def send_event(event: str, payload: dict[str, object]) -> None:
+            data = json.dumps(payload, ensure_ascii=False)
+            self.wfile.write(f"event: {event}\n".encode("utf-8"))
+            self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
+            self.wfile.flush()
+
+        try:
+            send_event("start", {"ok": True})
+            result = chat_with_project(
+                workspace,
+                message,
+                on_stream_delta=lambda delta: send_event("delta", delta),
+            )
+            send_event("done", {**result, "state": self._project_state(workspace)})
+        except Exception as exc:
+            send_event("error", {"error": str(exc)})
 
     def _project_route(self, path: str):
         parts = [part for part in path.split("/") if part]

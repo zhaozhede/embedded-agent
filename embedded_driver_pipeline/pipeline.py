@@ -6,7 +6,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import ProjectConfig
-from .generator import GeneratedProject, generate_driver_project, generated_project_dir, postprocess_generated_project
+from .generator import (
+    GeneratedProject,
+    generate_driver_project,
+    generated_project_dir,
+    materialize_stm32_sdk,
+    postprocess_generated_project,
+)
 from .project_git import GitEvent, checkout_project_branch, commit_project_milestone, ensure_project_repo
 from .runner import make_repair_context, run_make_target
 from .schematic import analyze_schematics
@@ -143,6 +149,7 @@ def _generated_project(config: ProjectConfig, work_dir: Path) -> GeneratedProjec
     makefile = project_dir / "Makefile"
     if config.reuse_generated_project and makefile.exists():
         print("[pipeline] reusing existing local STM32 project", flush=True)
+        materialize_stm32_sdk(config, project_dir)
         postprocess_generated_project(project_dir)
         files = tuple(path for path in project_dir.rglob("*") if path.is_file())
         return GeneratedProject(
