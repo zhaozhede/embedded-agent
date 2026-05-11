@@ -133,6 +133,8 @@ def build_pin_map(config: ProjectConfig, pages: list[dict[str, Any]]) -> dict[st
     pins: list[dict[str, Any]] = []
     peripherals: list[dict[str, Any]] = []
     modules: list[dict[str, Any]] = []
+    led_circuits: list[dict[str, Any]] = []
+    circuits: list[dict[str, Any]] = []
 
     for page in pages:
         pins.extend(_list_field(page, "pins"))
@@ -140,6 +142,8 @@ def build_pin_map(config: ProjectConfig, pages: list[dict[str, Any]]) -> dict[st
         peripherals.extend(_list_field(page, "peripherals"))
         modules.extend(_list_field(page, "modules"))
         modules.extend(_list_field(page, "external_modules"))
+        led_circuits.extend(_list_field(page, "led_circuits"))
+        circuits.extend(_list_field(page, "circuits"))
 
     return {
         "target": {
@@ -150,6 +154,8 @@ def build_pin_map(config: ProjectConfig, pages: list[dict[str, Any]]) -> dict[st
         "pins": _dedupe_dicts(pins),
         "peripherals": _dedupe_dicts(peripherals),
         "modules": _dedupe_dicts(modules),
+        "led_circuits": _dedupe_dicts(led_circuits),
+        "circuits": _dedupe_dicts(circuits),
     }
 
 
@@ -171,9 +177,44 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
     schema = {
         "chip": "string",
         "package": "string",
-        "pins": [{"pin": "PA9", "signal": "USART1_TX", "net": "string", "evidence": "string"}],
+        "pins": [
+            {
+                "pin": "PA9",
+                "signal": "USART1_TX",
+                "net": "string",
+                "connected_to": "component pin or net",
+                "circuit_role": "UART/GPIO/LED/RESET/etc",
+                "active_level": "high|low|unknown",
+                "evidence": "string",
+            }
+        ],
         "peripherals": [{"name": "USART1", "type": "UART", "pins": ["PA9", "PA10"]}],
         "modules": [{"name": "module name", "interface": "I2C/SPI/UART/GPIO", "evidence": "string"}],
+        "led_circuits": [
+            {
+                "name": "USER_LED/D2/etc",
+                "refdes": "D2",
+                "gpio_pin": "PA1",
+                "gpio_net": "PA1 or LED net name",
+                "anode_net": "VCC/3V3/PA1/etc",
+                "cathode_net": "GND/PA1/etc",
+                "series_resistor": "Rxx",
+                "resistor_value": "string or unknown",
+                "drive_polarity": "active_high|active_low|unknown",
+                "on_level": "GPIO_HIGH|GPIO_LOW|unknown",
+                "evidence": "include visible net labels and component path",
+            }
+        ],
+        "circuits": [
+            {
+                "type": "LED/button/power/reset/boot/etc",
+                "name": "string",
+                "gpio_pin": "string or unknown",
+                "connection": "concise electrical connection",
+                "active_level": "high|low|unknown",
+                "evidence": "string",
+            }
+        ],
         "confidence": "high|medium|low",
         "open_questions": ["string"],
     }
@@ -185,7 +226,11 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
                 "role": "system",
                 "content": (
                     "You are an embedded hardware schematic analysis expert. "
-                    "Extract chip, package, pins, peripherals, modules, interfaces, and evidence. "
+                    "Extract chip, package, pins, peripherals, modules, interfaces, circuits, and evidence. "
+                    "For every LED connected to an MCU GPIO, explicitly report led_circuits with GPIO pin, "
+                    "LED reference designator, resistor, anode/cathode nets, drive polarity, and on_level. "
+                    "Infer active_high when GPIO drives LED/resistor toward GND, and active_low when GPIO sinks current from VCC. "
+                    "If polarity is unclear, set unknown and explain the missing evidence in open_questions. "
                     "Return strict JSON only."
                 ),
             },
@@ -201,7 +246,9 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
                         "text": (
                             f"Analyze schematic page {page_index}. "
                             f"Target vendor: {config.target_vendor}; chip: {config.target_chip}; "
-                            f"package: {config.target_package}. JSON schema: {json.dumps(schema, ensure_ascii=False)}"
+                            f"package: {config.target_package}. "
+                            "Pay special attention to user LEDs such as PA1/D2/LED nets and describe exactly how the LED circuit is connected. "
+                            f"JSON schema: {json.dumps(schema, ensure_ascii=False)}"
                         ),
                     },
                 ],

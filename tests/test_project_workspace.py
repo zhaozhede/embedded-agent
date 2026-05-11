@@ -86,6 +86,19 @@ class ProjectWorkspaceTest(unittest.TestCase):
     {"name": "用户LED", "interface": "GPIO", "evidence": "D2 blue User LED driven by PA1"},
     {"name": "P5_ESP8266_WIFI", "interface": "UART/GPIO", "evidence": "ESP8266 connected to USART2_TX/RX"}
   ],
+  "led_circuits": [
+    {
+      "name": "用户LED",
+      "refdes": "D2",
+      "gpio_pin": "PA1",
+      "series_resistor": "R5",
+      "anode_net": "3V3",
+      "cathode_net": "PA1",
+      "drive_polarity": "active_low",
+      "on_level": "GPIO_LOW",
+      "evidence": "D2 anode to 3V3 via R5, cathode to PA1"
+    }
+  ],
   "peripherals": [
     {"name": "USART2", "type": "UART", "pins": ["PA2", "PA3"], "evidence": "P5 ESP8266 module uses USART2_TX/RX"}
   ],
@@ -108,6 +121,8 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertIn("PA3", facts["pin_roles"])
             self.assertIn("PB10", facts["pin_roles"])
             self.assertEqual(facts["pin_roles"]["PB10"][0]["signal"], "I2C2_SCL")
+            self.assertEqual(facts["led_circuits"][0]["gpio_pin"], "PA1")
+            self.assertEqual(facts["led_circuits"][0]["on_level"], "GPIO_LOW")
 
 
 if __name__ == "__main__":

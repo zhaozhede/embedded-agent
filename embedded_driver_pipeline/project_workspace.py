@@ -296,8 +296,14 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
     modules = [item for item in pin_map.get("modules", []) if isinstance(item, dict)]
     peripherals = [item for item in pin_map.get("peripherals", []) if isinstance(item, dict)]
     pins = [item for item in pin_map.get("pins", []) if isinstance(item, dict)]
+    led_circuits = [item for item in pin_map.get("led_circuits", []) if isinstance(item, dict)]
+    circuits = [item for item in pin_map.get("circuits", []) if isinstance(item, dict)]
 
     led_modules = _matching_records(modules, ("用户led", "user led", "blue led", "power led", "电源led", "d2 blue"))
+    led_circuit_facts = _matching_records(
+        led_circuits + circuits,
+        ("用户led", "user led", "blue led", "power led", "电源led", "d2", "led", "pa1"),
+    )
     esp_modules = _matching_records(modules, ("esp8266", "wifi"))
     uart_peripherals = [
         item
@@ -339,9 +345,11 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
         "authoritative": True,
         "rule": (
             "Use these facts over previous assistant guesses and over common STM32 board defaults. "
-            "If a pin role is not present here, report it as unknown instead of inventing it."
+            "If a pin role is not present here, report it as unknown instead of inventing it. "
+            "For LEDs, use led_circuits drive_polarity/on_level to decide whether GPIO high or low turns the LED on."
         ),
         "led_modules": led_modules[:8],
+        "led_circuits": led_circuit_facts[:12],
         "esp8266_modules": esp_modules[:8],
         "uart_peripherals": uart_peripherals[:8],
         "relevant_pins": relevant_pins[:40],
@@ -450,7 +458,27 @@ def _record_contains(record: dict[str, Any], keywords: tuple[str, ...]) -> bool:
 
 
 def _compact_record(record: dict[str, Any]) -> dict[str, Any]:
-    keep = ("name", "interface", "type", "pins", "pin", "signal", "net", "evidence")
+    keep = (
+        "name",
+        "refdes",
+        "interface",
+        "type",
+        "pins",
+        "pin",
+        "gpio_pin",
+        "signal",
+        "net",
+        "gpio_net",
+        "anode_net",
+        "cathode_net",
+        "series_resistor",
+        "resistor_value",
+        "drive_polarity",
+        "on_level",
+        "active_level",
+        "connection",
+        "evidence",
+    )
     return {key: record[key] for key in keep if key in record}
 
 
@@ -471,7 +499,7 @@ def _pin_roles(records: list[dict[str, Any]]) -> dict[str, list[dict[str, str]]]
 
 
 def _gpio_name(record: dict[str, Any]) -> str:
-    for key in ("pin", "signal", "net", "evidence"):
+    for key in ("pin", "gpio_pin", "signal", "net", "gpio_net", "evidence"):
         value = str(record.get(key, "")).upper()
         match = re.search(r"\bP[A-K][0-9]{1,2}\b", value)
         if match:

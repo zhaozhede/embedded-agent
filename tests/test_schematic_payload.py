@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from embedded_driver_pipeline.config import ModelConfig, ProjectConfig
-from embedded_driver_pipeline.schematic import _kimi_payload, analyze_schematics
+from embedded_driver_pipeline.schematic import _kimi_payload, analyze_schematics, build_pin_map
 
 
 class SchematicPayloadTest(unittest.TestCase):
@@ -33,6 +33,15 @@ class SchematicPayloadTest(unittest.TestCase):
             self.assertNotIn("top_p", payload)
             self.assertIsInstance(payload["messages"][1]["content"], list)
             self.assertEqual(payload["messages"][1]["content"][0]["image_url"]["url"], "ms://file-123")
+            prompt_text = payload["messages"][1]["content"][1]["text"]
+            system_text = payload["messages"][0]["content"]
+            self.assertIn("led_circuits", prompt_text)
+            self.assertIn("drive_polarity", prompt_text)
+            self.assertIn("anode", prompt_text)
+            self.assertIn("cathode", prompt_text)
+            self.assertIn("series_resistor", prompt_text)
+            self.assertIn("PA1", prompt_text)
+            self.assertIn("active_low", system_text)
 
     def test_kimi_payload_uses_base64_without_uploaded_file(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -81,6 +90,42 @@ class SchematicPayloadTest(unittest.TestCase):
                 payload = client.chat_completions.call_args.args[0]
                 image_url = payload["messages"][1]["content"][0]["image_url"]["url"]
                 self.assertTrue(image_url.startswith("data:image/png;base64,"))
+
+    def test_pin_map_preserves_led_circuit_details(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root,
+                output_dir=root / "out",
+            )
+
+            pin_map = build_pin_map(
+                config,
+                [
+                    {
+                        "pins": [{"pin": "PA1", "signal": "GPIO_Output", "net": "LED_PA1"}],
+                        "led_circuits": [
+                            {
+                                "name": "USER_LED",
+                                "refdes": "D2",
+                                "gpio_pin": "PA1",
+                                "series_resistor": "R5",
+                                "drive_polarity": "active_low",
+                                "on_level": "GPIO_LOW",
+                                "evidence": "D2 anode to 3V3 via R5, cathode to PA1",
+                            }
+                        ],
+                    }
+                ],
+            )
+
+            self.assertEqual(pin_map["led_circuits"][0]["gpio_pin"], "PA1")
+            self.assertEqual(pin_map["led_circuits"][0]["drive_polarity"], "active_low")
 
 
 if __name__ == "__main__":
