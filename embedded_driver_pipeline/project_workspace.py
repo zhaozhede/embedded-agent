@@ -383,7 +383,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             "deepseek_timeout_seconds": 600,
             "kimi_thinking_enabled": False,
             "kimi_max_completion_tokens": 4096,
-            "kimi_image_input_mode": "file",
+            "kimi_image_input_mode": "base64",
             "deepseek_max_tokens": 16000,
             "deepseek_stream": True,
         },

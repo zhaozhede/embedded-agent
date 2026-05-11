@@ -54,6 +54,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertIn("module_knowledge.md", text)
             self.assertTrue(any(path.name == "module_knowledge.md" for path in module_documents(workspace)))
             self.assertIn(str(workspace.output_dir), text)
+            self.assertIn('"kimi_image_input_mode": "base64"', text)
 
     def test_context_includes_kimi_parsed_artifacts(self):
         with TemporaryDirectory() as tmp:

@@ -25,7 +25,7 @@ class ModelConfig:
     deepseek_timeout_seconds: int = 900
     kimi_thinking_enabled: bool = False
     kimi_max_completion_tokens: int = 4096
-    kimi_image_input_mode: str = "file"
+    kimi_image_input_mode: str = "base64"
     deepseek_max_tokens: int = 32000
     deepseek_stream: bool = True
 
@@ -106,7 +106,7 @@ class ProjectConfig:
                 deepseek_timeout_seconds=int(models.get("deepseek_timeout_seconds", 900)),
                 kimi_thinking_enabled=bool(models.get("kimi_thinking_enabled", False)),
                 kimi_max_completion_tokens=int(models.get("kimi_max_completion_tokens", models.get("kimi_max_tokens", 4096))),
-                kimi_image_input_mode=str(models.get("kimi_image_input_mode", "file")),
+                kimi_image_input_mode=str(models.get("kimi_image_input_mode", "base64")),
                 deepseek_max_tokens=int(models.get("deepseek_max_tokens", 32000)),
                 deepseek_stream=bool(models.get("deepseek_stream", True)),
             ),

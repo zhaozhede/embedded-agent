@@ -41,13 +41,20 @@ def analyze_schematics(config: ProjectConfig, work_dir: Path) -> SchematicArtifa
     for index, page in enumerate(pages, start=1):
         print(f"[schematic] analyzing page {index}/{len(pages)} with {config.models.kimi_model}: {page}", flush=True)
         image_ref = None
-        if config.models.kimi_image_input_mode == "file":
+        if config.models.kimi_image_input_mode in {"file", "auto"}:
             print(f"[schematic] uploading page {index}/{len(pages)} to Kimi file API", flush=True)
-            upload = client.upload_file(page, purpose="image")
-            file_id = upload.get("id")
-            if not file_id:
-                raise RuntimeError(f"Kimi file upload did not return id: {upload}")
-            image_ref = f"ms://{file_id}"
+            try:
+                upload = client.upload_file(page, purpose="image")
+                file_id = upload.get("id")
+                if not file_id:
+                    raise RuntimeError(f"Kimi file upload did not return id: {upload}")
+                image_ref = f"ms://{file_id}"
+            except RuntimeError as exc:
+                print(
+                    f"[schematic] Kimi file upload failed, falling back to base64 image input: {exc}",
+                    flush=True,
+                )
+                image_ref = None
         elif config.models.kimi_image_input_mode != "base64":
             raise ValueError(f"unsupported kimi_image_input_mode: {config.models.kimi_image_input_mode}")
         response = client.chat_completions(

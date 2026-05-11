@@ -5,6 +5,7 @@ import json
 import mimetypes
 import os
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -145,40 +146,52 @@ class OpenAICompatibleClient:
         if not api_key:
             raise RuntimeError(f"missing API key environment variable: {self.api_key_env}")
 
-        started = time.time()
-        boundary = f"----embedded-driver-{int(started * 1000)}"
-        body = _multipart_body(path, purpose, boundary)
-        request = urllib.request.Request(
-            url=f"{self.base_url}/files",
-            data=body,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": f"multipart/form-data; boundary={boundary}",
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
-                raw_text = response.read().decode("utf-8")
-                raw = json.loads(raw_text)
-        except urllib.error.HTTPError as exc:
-            error = exc.read().decode("utf-8", errors="replace")
-            self._log_upload(path, purpose, started, "http_error", error)
-            raise RuntimeError(f"{self.model} file upload HTTP {exc.code}: {error}") from exc
-        except urllib.error.URLError as exc:
-            error = str(exc.reason)
-            self._log_upload(path, purpose, started, "url_error", error)
-            raise RuntimeError(f"{self.model} file upload failed: {error}") from exc
-        except (TimeoutError, socket.timeout) as exc:
-            error = str(exc) or f"file upload timed out after {self.timeout_seconds}s"
-            self._log_upload(path, purpose, started, "timeout", error)
-            raise RuntimeError(f"{self.model} file upload timed out after {self.timeout_seconds}s: {error}") from exc
-        except json.JSONDecodeError as exc:
-            self._log_upload(path, purpose, started, "bad_json", str(exc))
-            raise RuntimeError(f"{self.model} file upload returned invalid JSON") from exc
+        last_error: tuple[str, str] | None = None
+        for attempt in range(1, 4):
+            started = time.time()
+            boundary = f"----embedded-driver-{int(started * 1000)}-{attempt}"
+            body = _multipart_body(path, purpose, boundary)
+            request = urllib.request.Request(
+                url=f"{self.base_url}/files",
+                data=body,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": f"multipart/form-data; boundary={boundary}",
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                    raw_text = response.read().decode("utf-8")
+                    raw = json.loads(raw_text)
+            except urllib.error.HTTPError as exc:
+                error = exc.read().decode("utf-8", errors="replace")
+                self._log_upload(path, purpose, started, "http_error", error, attempt=attempt)
+                if not _retryable_http_status(exc.code) or attempt == 3:
+                    raise RuntimeError(f"{self.model} file upload HTTP {exc.code}: {error}") from exc
+                last_error = ("http_error", error)
+            except urllib.error.URLError as exc:
+                error = str(exc.reason)
+                self._log_upload(path, purpose, started, "url_error", error, attempt=attempt)
+                if attempt == 3:
+                    raise RuntimeError(f"{self.model} file upload failed after {attempt} attempts: {error}") from exc
+                last_error = ("url_error", error)
+            except (TimeoutError, socket.timeout, ssl.SSLError) as exc:
+                error = str(exc) or f"file upload timed out after {self.timeout_seconds}s"
+                self._log_upload(path, purpose, started, "timeout", error, attempt=attempt)
+                if attempt == 3:
+                    raise RuntimeError(f"{self.model} file upload timed out after {attempt} attempts: {error}") from exc
+                last_error = ("timeout", error)
+            except json.JSONDecodeError as exc:
+                self._log_upload(path, purpose, started, "bad_json", str(exc), attempt=attempt)
+                raise RuntimeError(f"{self.model} file upload returned invalid JSON") from exc
+            else:
+                self._log_upload(path, purpose, started, "ok", None, raw, attempt=attempt)
+                return raw
+            time.sleep(0.5 * attempt)
 
-        self._log_upload(path, purpose, started, "ok", None, raw)
-        return raw
+        status, error = last_error or ("failed", "unknown upload failure")
+        raise RuntimeError(f"{self.model} file upload {status}: {error}")
 
     def _log_call(
         self,
@@ -188,6 +201,7 @@ class OpenAICompatibleClient:
         status: str,
         error: str | None,
         raw: dict[str, Any] | None = None,
+        attempt: int | None = None,
     ) -> None:
         self.call_log.parent.mkdir(parents=True, exist_ok=True)
         record = {
@@ -225,6 +239,7 @@ class OpenAICompatibleClient:
             "status": status,
             "elapsed_seconds": round(time.time() - started, 3),
             "timeout_seconds": self.timeout_seconds,
+            "attempt": attempt,
             "input_file": _file_digest(path),
             "response_summary": {
                 "id": raw.get("id"),
@@ -299,6 +314,10 @@ def _response_summary(raw: dict[str, Any] | None) -> dict[str, Any] | None:
         "cache": cache,
         "finish_reason": finish_reason,
     }
+
+
+def _retryable_http_status(status: int) -> bool:
+    return status in {408, 409, 425, 429, 500, 502, 503, 504}
 
 
 def _multipart_body(path: Path, purpose: str, boundary: str) -> bytes:
