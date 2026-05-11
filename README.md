@@ -93,7 +93,7 @@ DeepSeek 官方上下文缓存默认开启。项目对话把稳定的文件清�
 - `flash.command`：写入生成 Makefile 的烧录命令；
 - `verify.command`：写入生成 Makefile 的验证命令；
 - `make_build`、`make_flash`、`make_verify`：流水线实际执行的 Makefile target。
-- `reuse_schematic_artifacts`、`reuse_sdk_index`、`reuse_generated_project`：调试时复用已有中间产物，减少重复模型调用。
+- `reuse_schematic_artifacts`、`reuse_sdk_index`、`reuse_generated_project`：调试时复用已有中间产物和本地 STM32 工程，减少重复模型调用。
 
 ## 输出
 
@@ -104,9 +104,10 @@ DeepSeek 官方上下文缓存默认开启。项目对话把稳定的文件清�
 - `sdk_manifest.json`
 - `sdk_api_index.json`
 - `validation_report.json`
-- `generated_project_round_*`
+- `stm32_project/`：DeepSeek 维护的本地 STM32 工程，内部带独立 git 仓库和 `scripts/project_git.sh`
 - `build_report.json`
 - `flash_report.json`
 - `verify_report.json`
 - `pipeline_summary.json`
+- `git_events.jsonl`
 - `logs/model_calls.jsonl`

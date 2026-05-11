@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -63,14 +64,21 @@ def generate_driver_project(
         timeout_seconds=config.models.deepseek_timeout_seconds,
     )
 
-    print(f"[generator] generating driver project round {round_index} with {config.models.deepseek_model}", flush=True)
+    print(f"[generator] editing STM32 project round {round_index} with {config.models.deepseek_model}", flush=True)
+    project_dir = generated_project_dir(work_dir)
+    if round_index == 0 and project_dir.exists() and not config.reuse_generated_project:
+        shutil.rmtree(project_dir)
+    project_dir.mkdir(parents=True, exist_ok=True)
+
     payload = _deepseek_payload(
         config,
+        project_dir,
         hardware_knowledge_path,
         pin_map_path,
         sdk_manifest_path,
         sdk_api_index_path,
         repair_context_path,
+        round_index,
     )
     input_files = [hardware_knowledge_path, pin_map_path, sdk_manifest_path, sdk_api_index_path]
     input_files.extend(config.module_docs)
@@ -81,15 +89,15 @@ def generate_driver_project(
     response_path = work_dir / f"deepseek_response_round_{round_index}.md"
     response_path.write_text(response.content, encoding="utf-8")
 
-    project_dir = work_dir / f"generated_project_round_{round_index}"
-    if project_dir.exists():
-        shutil.rmtree(project_dir)
-    project_dir.mkdir(parents=True)
     files_written = parse_and_write_file_blocks(response.content, project_dir)
     if not files_written:
         (project_dir / "MODEL_RESPONSE.md").write_text(response.content, encoding="utf-8")
     files_written.extend(postprocess_generated_project(project_dir))
     return GeneratedProject(project_dir=project_dir, response_path=response_path, files_written=tuple(files_written))
+
+
+def generated_project_dir(work_dir: Path) -> Path:
+    return work_dir / "stm32_project"
 
 
 def parse_and_write_file_blocks(text: str, project_dir: Path) -> list[Path]:
@@ -113,25 +121,46 @@ def postprocess_generated_project(project_dir: Path) -> list[Path]:
     written.extend(_ensure_linker_script(project_dir))
     written.extend(_ensure_syscalls(project_dir))
     written.extend(_patch_makefile(project_dir))
+    written.extend(_ensure_project_git_files(project_dir))
     return written
 
 
 def _deepseek_payload(
     config: ProjectConfig,
+    project_dir: Path,
     hardware_knowledge_path: Path,
     pin_map_path: Path,
     sdk_manifest_path: Path,
     sdk_api_index_path: Path,
     repair_context_path: Path | None,
+    round_index: int,
 ) -> dict[str, Any]:
-    repair_text = ""
+    mode_text = """
+Current phase:
+- Round 0: create a tiny, buildable STM32 HAL foundation first.
+- Bring up clock, GPIO, UART and board support in small steps.
+- Leave later application modules behind clear APIs if needed, but keep the first build simple and stable.
+""".strip()
     if repair_context_path:
-        repair_text = f"\n\nRepair context:\n{_read_limited(repair_context_path, 30_000)}"
+        mode_text = f"""
+Current phase:
+- Round {round_index}: edit the existing local STM32 project in place.
+- Read the current project snapshot and build report.
+- Return only complete files that must change.
+- Keep successful code, fix the exact compiler/linker errors, and avoid replacing the whole project.
+
+Current project snapshot:
+{_project_snapshot(project_dir, 70_000)}
+
+Repair context:
+{_read_limited(repair_context_path, 30_000)}
+""".strip()
     user_content = f"""
 Project: {config.project_name}
 Target vendor: {config.target_vendor}
 Target chip: {config.target_chip}
 Target package: {config.target_package}
+Local project directory: {project_dir}
 
 Hardware knowledge:
 {_read_limited(hardware_knowledge_path, 80_000)}
@@ -154,7 +183,9 @@ Flash command expected inside Makefile target 'flash':
 Verify command expected inside Makefile target 'verify':
 {config.verify_recipe or "echo configure verify.command in project config"}
 
-Output a minimal standalone driver project for the project requirements above. Use file blocks only:
+{mode_text}
+
+Output a standalone STM32 project for the project requirements above. Use file blocks only:
 ```file: Makefile
 ...
 ```
@@ -170,10 +201,12 @@ Output a minimal standalone driver project for the project requirements above. U
 
 The Makefile must provide help, clean, build, flash, and verify targets.
 The build target must compile the generated project and finish with zero warnings.
+Use the downloaded local STM32Cube HAL/CMSIS library instead of copying vendor driver code into the project.
+Implement in small milestones: first a minimal buildable board foundation, then each requested module behind a clear C API.
+Write code comments in Chinese.
 Implement the requested application behavior first. Do not add unrelated EEPROM/SPI/LED blink smoke-test features unless the user requirement explicitly asks for them.
 Use only pin assignments from pin_map/project requirements. Do not substitute common STM32F103 board defaults.
 For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Makefile target-name conflicts such as using the same target name for the build command and build directory.
-{repair_text}
 """.strip()
     return {
         "model": config.models.deepseek_model,
@@ -183,7 +216,8 @@ For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Ma
                 "content": (
                     "You are an embedded firmware driver engineer. Generate maintainable C/C++ driver code "
                     "from schematic knowledge and SDK evidence. Prefer official HAL, LL, or SDK APIs. "
-                    "Return complete files in fenced file blocks only."
+                    "You are maintaining a local STM32 project incrementally: inspect the provided current files "
+                    "and build errors, then return complete changed files in fenced file blocks only."
                 ),
             },
             {"role": "user", "content": user_content},
@@ -216,6 +250,38 @@ def _module_docs_context(paths: tuple[Path, ...]) -> str:
         remaining -= len(text)
         sections.append(f"## {path.name}\n{text}")
     return "\n\n".join(sections)
+
+
+def _project_snapshot(project_dir: Path, limit: int) -> str:
+    if not project_dir.exists():
+        return "(empty project)"
+    allowed_names = {"Makefile"}
+    allowed_suffixes = {".c", ".h", ".s", ".S", ".ld", ".mk", ".md", ".sh"}
+    sections: list[str] = []
+    remaining = limit
+    for path in sorted(project_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(project_dir)
+        if relative.parts and relative.parts[0] in {".git", "build"}:
+            continue
+        if path.name not in allowed_names and path.suffix not in allowed_suffixes:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        header = f"\n```file: {relative}\n"
+        footer = "\n```\n"
+        budget = remaining - len(header) - len(footer)
+        if budget <= 0:
+            sections.append("...[project snapshot truncated]...")
+            break
+        if len(text) > budget:
+            text = text[:budget] + "\n...[truncated]..."
+        sections.append(f"{header}{text}{footer}")
+        remaining -= len(header) + len(text) + len(footer)
+        if remaining <= 0:
+            sections.append("...[project snapshot truncated]...")
+            break
+    return "\n".join(sections) if sections else "(empty project)"
 
 
 def _ensure_hal_conf(project_dir: Path) -> list[Path]:
@@ -364,6 +430,76 @@ def _patch_warning_flags(text: str) -> str:
     if "-Wno-discarded-qualifiers" not in patched:
         patched = patched.replace("-Wno-pointer-sign", "-Wno-pointer-sign -Wno-discarded-qualifiers")
     return patched
+
+
+def _ensure_project_git_files(project_dir: Path) -> list[Path]:
+    written: list[Path] = []
+    gitignore = project_dir / ".gitignore"
+    if not gitignore.exists():
+        gitignore.write_text("build/\n*.elf\n*.bin\n*.hex\n*.map\n*.lst\n*.o\n", encoding="utf-8")
+        written.append(gitignore)
+
+    script = project_dir / "scripts" / "project_git.sh"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    content = _project_git_script()
+    if not script.exists() or script.read_text(encoding="utf-8", errors="ignore") != content:
+        script.write_text(content, encoding="utf-8")
+        script.chmod(script.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        written.append(script)
+    return written
+
+
+def _project_git_script() -> str:
+    return """#!/usr/bin/env sh
+set -eu
+
+# 这个脚本只管理当前生成的 STM32 工程仓库。
+# 流水线会在构建、烧录、验证等里程碑调用同样的 git 操作。
+cd "$(dirname "$0")/.."
+
+cmd="${1:-status}"
+
+ensure_repo() {
+    if [ ! -d .git ]; then
+        git init
+    fi
+    git config user.name "embedded-agent"
+    git config user.email "embedded-agent@local"
+}
+
+case "$cmd" in
+    init)
+        ensure_repo
+        ;;
+    commit)
+        ensure_repo
+        msg="${2:-工程里程碑}"
+        git add .
+        if git diff --cached --quiet; then
+            echo "没有需要提交的改动"
+        else
+            git commit -m "$msg"
+        fi
+        ;;
+    branch)
+        ensure_repo
+        branch="${2:?需要分支名}"
+        git checkout -B "$branch"
+        ;;
+    status)
+        ensure_repo
+        git status --short --branch
+        ;;
+    log)
+        ensure_repo
+        git log --oneline --decorate -12
+        ;;
+    *)
+        echo "用法: $0 init|commit <消息>|branch <分支>|status|log" >&2
+        exit 2
+        ;;
+esac
+"""
 
 
 def _read_project_text(project_dir: Path) -> str:

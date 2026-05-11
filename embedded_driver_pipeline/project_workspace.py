@@ -393,7 +393,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
         "sdk_max_api_entries": 2500,
         "reuse_schematic_artifacts": True,
         "reuse_sdk_index": True,
-        "reuse_generated_project": False,
+        "reuse_generated_project": True,
     }
     path = workspace.root / "project_config.json"
     path.write_text(dumps_pretty(config), encoding="utf-8")

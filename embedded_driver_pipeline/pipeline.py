@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import ProjectConfig
-from .generator import GeneratedProject, generate_driver_project
+from .generator import GeneratedProject, generate_driver_project, generated_project_dir, postprocess_generated_project
+from .project_git import GitEvent, checkout_project_branch, commit_project_milestone, ensure_project_repo
 from .runner import make_repair_context, run_make_target
 from .schematic import analyze_schematics
 from .schematic import SchematicArtifacts
@@ -44,9 +45,12 @@ def run_pipeline(config: ProjectConfig) -> PipelineResult:
     repair_context: Path | None = None
     generated: GeneratedProject | None = None
     status = "failed"
+    project_dir = generated_project_dir(work_dir)
     for round_index in range(config.max_repair_rounds + 1):
-        print(f"[pipeline] stage 4/5: driver generation round {round_index}", flush=True)
-        generated = _generated_project(config, work_dir, round_index)
+        print(f"[pipeline] stage 4/5: STM32 project edit round {round_index}", flush=True)
+        if round_index > 0 and project_dir.exists():
+            _record_git_event(work_dir, checkout_project_branch(project_dir, f"repair/round-{round_index}"))
+        generated = _generated_project(config, work_dir) if round_index == 0 else None
         if generated is None:
             generated = generate_driver_project(
                 config,
@@ -58,6 +62,9 @@ def run_pipeline(config: ProjectConfig) -> PipelineResult:
                 repair_context_path=repair_context,
                 round_index=round_index,
             )
+        _record_git_event(work_dir, ensure_project_repo(generated.project_dir))
+        if round_index == 0:
+            _record_git_event(work_dir, checkout_project_branch(generated.project_dir, "bootstrap"))
         build_report = run_make_target(
             "build",
             config.make_build,
@@ -68,6 +75,10 @@ def run_pipeline(config: ProjectConfig) -> PipelineResult:
         print(f"[pipeline] build round {round_index}: {build_report.status}", flush=True)
         if build_report.status == "passed":
             status = "build_passed"
+            _record_git_event(
+                work_dir,
+                commit_project_milestone(generated.project_dir, f"构建通过：round {round_index} 基础工程可编译"),
+            )
             break
         repair_context = make_repair_context(
             generated.project_dir,
@@ -78,15 +89,19 @@ def run_pipeline(config: ProjectConfig) -> PipelineResult:
     if not generated or status != "build_passed":
         return _finalize(work_dir, generated, "build_failed")
 
+    _record_git_event(work_dir, checkout_project_branch(generated.project_dir, "feature/flash-verify"))
     print("[pipeline] stage 5/5: flash", flush=True)
     flash_report = run_make_target("flash", config.make_flash, generated.project_dir, work_dir / "flash_report.json")
     if flash_report.status != "passed":
         return _finalize(work_dir, generated, "flash_failed")
+    _record_git_event(work_dir, commit_project_milestone(generated.project_dir, "烧录通过：固件已写入开发板"))
 
+    _record_git_event(work_dir, checkout_project_branch(generated.project_dir, "feature/runtime-verify"))
     print("[pipeline] stage 5/5: verify", flush=True)
     verify_report = run_make_target("verify", config.make_verify, generated.project_dir, work_dir / "verify_report.json")
     if verify_report.status != "passed":
         return _finalize(work_dir, generated, "verify_failed")
+    _record_git_event(work_dir, commit_project_milestone(generated.project_dir, "验证通过：运行检查完成"))
 
     return _finalize(work_dir, generated, "passed")
 
@@ -123,15 +138,16 @@ def _sdk_artifacts(config: ProjectConfig, work_dir: Path) -> SdkArtifacts:
     )
 
 
-def _generated_project(config: ProjectConfig, work_dir: Path, round_index: int) -> GeneratedProject | None:
-    project_dir = work_dir / f"generated_project_round_{round_index}"
+def _generated_project(config: ProjectConfig, work_dir: Path) -> GeneratedProject | None:
+    project_dir = generated_project_dir(work_dir)
     makefile = project_dir / "Makefile"
     if config.reuse_generated_project and makefile.exists():
-        print(f"[pipeline] reusing existing generated project round {round_index}", flush=True)
+        print("[pipeline] reusing existing local STM32 project", flush=True)
+        postprocess_generated_project(project_dir)
         files = tuple(path for path in project_dir.rglob("*") if path.is_file())
         return GeneratedProject(
             project_dir=project_dir,
-            response_path=work_dir / f"deepseek_response_round_{round_index}.md",
+            response_path=work_dir / "deepseek_response_existing.md",
             files_written=files,
         )
     return None
@@ -149,3 +165,16 @@ def _finalize(work_dir: Path, generated: GeneratedProject | None, status: str) -
         generated_project_dir=generated.project_dir if generated else None,
         status=status,
     )
+
+
+def _record_git_event(work_dir: Path, event: GitEvent) -> None:
+    path = work_dir / "git_events.jsonl"
+    payload = {
+        "action": event.action,
+        "message": event.message,
+        "returncode": event.returncode,
+        "stdout": event.stdout[-4000:],
+        "stderr": event.stderr[-4000:],
+    }
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False) + "\n")

@@ -75,7 +75,10 @@ def make_repair_context(project_dir: Path, reports: list[Path], output_path: Pat
     payload = {
         "project_dir": str(project_dir),
         "reports": [json.loads(path.read_text(encoding="utf-8")) for path in reports if path.exists()],
-        "instruction": "Fix the generated project and return a complete replacement project in file blocks.",
+        "instruction": (
+            "Edit the existing local STM32 project incrementally. Return only complete files that must change "
+            "in fenced file blocks. Keep already working files unless the report proves they are involved."
+        ),
     }
     output_path.write_text(dumps_pretty(payload), encoding="utf-8")
     return output_path

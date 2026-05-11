@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from embedded_driver_pipeline.generator import parse_and_write_file_blocks, postprocess_generated_project
+from embedded_driver_pipeline.generator import generated_project_dir, parse_and_write_file_blocks, postprocess_generated_project
 
 
 class GeneratorTest(unittest.TestCase):
@@ -94,6 +94,21 @@ int main(void) { return 0; }
             self.assertIn("stm32f1xx_hal_rcc_ex.c", makefile)
             self.assertIn("-Wno-undef", makefile)
             self.assertIn("-Wno-discarded-qualifiers", makefile)
+
+    def test_postprocess_adds_local_git_script(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            written = postprocess_generated_project(root)
+
+            script = root / "scripts" / "project_git.sh"
+            self.assertIn(root / ".gitignore", written)
+            self.assertIn(script, written)
+            self.assertTrue(script.exists())
+            self.assertIn("工程里程碑", script.read_text(encoding="utf-8"))
+
+    def test_generated_project_dir_is_stable(self):
+        self.assertEqual(generated_project_dir(Path("/tmp/work")).name, "stm32_project")
 
 
 if __name__ == "__main__":
