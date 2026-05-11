@@ -4,6 +4,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import re
 import socket
 import ssl
 import time
@@ -36,9 +37,7 @@ class OpenAICompatibleClient:
         input_files: list[Path] | None = None,
         on_stream_delta: Callable[[dict[str, Any]], None] | None = None,
     ) -> ChatResponse:
-        api_key = os.environ.get(self.api_key_env)
-        if not api_key:
-            raise RuntimeError(f"missing API key environment variable: {self.api_key_env}")
+        api_key = _api_key_from_env(self.api_key_env)
 
         payload = dict(payload)
         payload["model"] = payload.get("model", self.model)
@@ -65,9 +64,9 @@ class OpenAICompatibleClient:
                     raw = json.loads(raw_text)
         except urllib.error.HTTPError as exc:
             status = "http_error"
-            error = exc.read().decode("utf-8", errors="replace")
+            error = _sanitize_provider_error(exc.read().decode("utf-8", errors="replace"))
             self._log_call(payload, input_files, started, status, error)
-            raise RuntimeError(f"{self.model} HTTP {exc.code}: {error}") from exc
+            raise RuntimeError(_http_error_message(self.model, self.api_key_env, exc.code, error, api_key)) from exc
         except urllib.error.URLError as exc:
             status = "url_error"
             error = str(exc.reason)
@@ -164,9 +163,7 @@ class OpenAICompatibleClient:
         }
 
     def upload_file(self, path: Path, purpose: str) -> dict[str, Any]:
-        api_key = os.environ.get(self.api_key_env)
-        if not api_key:
-            raise RuntimeError(f"missing API key environment variable: {self.api_key_env}")
+        api_key = _api_key_from_env(self.api_key_env)
 
         last_error: tuple[str, str] | None = None
         for attempt in range(1, 4):
@@ -187,10 +184,10 @@ class OpenAICompatibleClient:
                     raw_text = response.read().decode("utf-8")
                     raw = json.loads(raw_text)
             except urllib.error.HTTPError as exc:
-                error = exc.read().decode("utf-8", errors="replace")
+                error = _sanitize_provider_error(exc.read().decode("utf-8", errors="replace"))
                 self._log_upload(path, purpose, started, "http_error", error, attempt=attempt)
                 if not _retryable_http_status(exc.code) or attempt == 3:
-                    raise RuntimeError(f"{self.model} file upload HTTP {exc.code}: {error}") from exc
+                    raise RuntimeError(_http_error_message(self.model, self.api_key_env, exc.code, error, api_key, operation="file upload")) from exc
                 last_error = ("http_error", error)
             except urllib.error.URLError as exc:
                 error = str(exc.reason)
@@ -250,6 +247,7 @@ class OpenAICompatibleClient:
         status: str,
         error: str | None,
         raw: dict[str, Any] | None = None,
+        attempt: int | None = None,
     ) -> None:
         self.call_log.parent.mkdir(parents=True, exist_ok=True)
         record = {
@@ -276,6 +274,64 @@ class OpenAICompatibleClient:
         }
         with self.call_log.open("a", encoding="utf-8") as handle:
             handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _api_key_from_env(name: str) -> str:
+    raw = os.environ.get(name)
+    if raw is None:
+        raise RuntimeError(f"missing API key environment variable: {name}")
+    value = raw.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+        value = value[1:-1].strip()
+    if not value or value == "...":
+        raise RuntimeError(f"missing API key environment variable: {name}")
+    return value
+
+
+def _http_error_message(
+    model: str,
+    api_key_env: str,
+    status_code: int,
+    error: str,
+    api_key: str,
+    operation: str = "request",
+) -> str:
+    provider_message = _provider_error_message(error)
+    if status_code in {401, 403} or "authentication" in provider_message.lower() or "api key" in provider_message.lower():
+        return (
+            f"{model} {operation} HTTP {status_code}: API Key 认证失败 / API key authentication failed. "
+            f"当前进程读取的是 {api_key_env} ({_api_key_fingerprint(api_key)})。"
+            "请在 .env 或启动 make web 的终端设置新的有效 Key，然后重启 make web。"
+            f"Provider message: {provider_message}"
+        )
+    return f"{model} {operation} HTTP {status_code}: {error}"
+
+
+def _provider_error_message(error: str) -> str:
+    try:
+        raw = json.loads(error)
+    except json.JSONDecodeError:
+        return _sanitize_provider_error(error)
+    if isinstance(raw, dict):
+        detail = raw.get("error")
+        if isinstance(detail, dict) and detail.get("message"):
+            return _sanitize_provider_error(str(detail["message"]))
+        if raw.get("message"):
+            return _sanitize_provider_error(str(raw["message"]))
+    return _sanitize_provider_error(error)
+
+
+def _sanitize_provider_error(error: str) -> str:
+    sanitized = re.sub(r"sk-[A-Za-z0-9_-]{6,}", "sk-<redacted>", error)
+    sanitized = re.sub(r"Bearer\s+[A-Za-z0-9._~+/=-]+", "Bearer <redacted>", sanitized, flags=re.IGNORECASE)
+    return sanitized
+
+
+def _api_key_fingerprint(api_key: str) -> str:
+    cleaned = api_key.strip()
+    digest = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()[:8]
+    suffix = cleaned[-4:] if len(cleaned) >= 4 else "short"
+    return f"sha256:{digest}, suffix:{suffix}, length:{len(cleaned)}"
 
 
 def _extract_content(raw: dict[str, Any]) -> str:

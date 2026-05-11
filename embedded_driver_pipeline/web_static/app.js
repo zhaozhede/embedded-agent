@@ -37,7 +37,7 @@ function escapeHtml(value) {
 }
 
 function showError(error) {
-  const message = error?.stack || error?.message || String(error);
+  const message = error?.message || String(error);
   $("projectOutput").textContent = message;
 }
 
@@ -331,6 +331,14 @@ async function sendChat() {
         throw new Error(data.error || "chat stream failed");
       }
     });
+  } catch (error) {
+    const messageText = error?.message || String(error);
+    assistant.item.classList.add("error");
+    assistant.contentNode.textContent = messageText;
+    if (assistant.reasoningNode && !assistant.reasoningNode.textContent) {
+      assistant.reasoningNode.textContent = "请求未完成 / Request did not complete.";
+    }
+    $("projectOutput").textContent = messageText;
   } finally {
     $("sendChatBtn").disabled = false;
   }

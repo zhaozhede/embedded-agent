@@ -39,6 +39,8 @@ help:
 check-keys:
 	@test "$(MOONSHOT_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
 	@test "$(DEEPSEEK_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 DEEPSEEK_API_KEY / Please set DEEPSEEK_API_KEY in Makefile or environment"; exit 1)
+	@test "$(MOONSHOT_API_KEY)" != "\"...\"" || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
+	@test "$(DEEPSEEK_API_KEY)" != "\"...\"" || (echo "请在 Makefile 或环境变量中设置 DEEPSEEK_API_KEY / Please set DEEPSEEK_API_KEY in Makefile or environment"; exit 1)
 
 run: check-keys
 	$(PYTHON) -m embedded_driver_pipeline run --config $(CONFIG)
@@ -52,7 +54,7 @@ st-catalog:
 resolve-chip:
 	$(PYTHON) -m embedded_driver_pipeline resolve-chip --chip $(CHIP) --catalog $(CATALOG)
 
-web:
+web: check-keys
 	$(PYTHON) -m embedded_driver_pipeline web --host $(WEB_HOST) --port $(WEB_PORT) --catalog $(CATALOG) --config $(CONFIG) --user-file-root $(USER_FILE_ROOT)
 
 test:

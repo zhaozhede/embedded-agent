@@ -343,6 +343,11 @@ pre {
   border-color: #b8d7f3;
 }
 
+.chat-message.error {
+  border-color: #f1b5b5;
+  background: #fff1f1;
+}
+
 .chat-compose {
   padding: 14px 16px;
   border-bottom: 1px solid var(--line);
