@@ -129,7 +129,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
     def _state(self) -> dict[str, object]:
         reports = {name: _read_report(self.output_dir, name) for name in ("build", "flash", "verify")}
         summary_path = self.output_dir / "pipeline_summary.json"
-        config = _read_json(self.config_path)
+        config = _read_json(self.config_path) if self.config_path.exists() else {}
         catalog = _catalog_dict(self.catalog_path)
         generated_dir = None
         if summary_path.exists():
