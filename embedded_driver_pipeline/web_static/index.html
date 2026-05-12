@@ -35,6 +35,20 @@
         </div>
       </section>
 
+      <section class="band panel">
+        <div class="section-head">
+          <h2>手册库</h2>
+          <button id="reloadManualsBtn">刷新手册 / Reload</button>
+        </div>
+        <div class="manual-tools">
+          <form id="manualUploadForm" class="upload-box">
+            <input id="manualFileInput" type="file" accept=".pdf" multiple />
+            <button type="submit">上传手册 / Upload manuals</button>
+          </form>
+          <div id="manualList" class="manual-list"></div>
+        </div>
+      </section>
+
       <section class="split workspace">
         <div class="panel">
           <div class="section-head">
@@ -60,8 +74,15 @@
             </div>
             <form id="uploadForm" class="upload-box">
               <input id="fileInput" type="file" multiple />
-              <button type="submit">上传资料 / Upload</button>
+              <button type="submit">上传原理图 / Upload schematics</button>
             </form>
+            <div class="manual-select-box">
+              <div class="small-head">
+                <strong>项目引用手册 / Project manuals</strong>
+                <button id="saveProjectManualsBtn" type="button">保存选择 / Save</button>
+              </div>
+              <div id="projectManualSelector" class="manual-selector"></div>
+            </div>
             <div class="action-row">
               <button id="parseProjectBtn">Kimi 解析 / Parse</button>
               <button id="generateProjectBtn">生成工程 / Generate</button>

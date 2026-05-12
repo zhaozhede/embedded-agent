@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}第 {{ page.page }} 页 - Local AI PDF Parser{% endblock %}
+{% block content %}
+<h1>第 {{ page.page }} 页</h1>
+<div class="page-meta">
+    <p><strong>类型:</strong> {{ page.page_type }}</p>
+    <p><strong>需要视觉模型:</strong> {{ page.needs_vision }}</p>
+    <p><strong>需要复核:</strong> {{ page.needs_review }}</p>
+</div>
+
+<h2>Markdown</h2>
+<div class="markdown-content">
+    <pre>{{ page.markdown }}</pre>
+</div>
+
+<h2>文本块</h2>
+{% for block in page.text_blocks %}
+<div class="text-block">
+    <p>{{ block.text }}</p>
+</div>
+{% endfor %}
+
+<h2>表格</h2>
+{% for table in page.tables %}
+<div class="table-block">
+    <table>
+        {% for row in table.rows %}
+        <tr>
+            {% for cell in row %}
+            <td>{{ cell }}</td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+
+<h2>代码块</h2>
+{% for code in page.code_blocks %}
+<div class="code-block">
+    <pre><code>{{ code.text }}</code></pre>
+</div>
+{% endfor %}
+
+<h2>图像</h2>
+{% for fig in page.figures %}
+<div class="figure-block">
+    <p><a href="/documents/{{ doc_id }}/figures/{{ fig.figure_id }}">{{ fig.caption }}</a></p>
+</div>
+{% endfor %}
+
+{% if page.warnings %}
+<h2>Warnings</h2>
+<ul>
+    {% for w in page.warnings %}
+    <li>{{ w }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+<a href="/documents/{{ doc_id }}" class="btn">返回文档详情</a>
+{% endblock %}

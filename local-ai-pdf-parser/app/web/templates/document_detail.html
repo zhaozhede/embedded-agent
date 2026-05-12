@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.filename }} - Local AI PDF Parser{% endblock %}
+{% block content %}
+<h1>{{ doc.filename }}</h1>
+<div class="doc-meta">
+    <p><strong>ID:</strong> {{ doc.doc_id }}</p>
+    <p><strong>大小:</strong> {{ doc.size_bytes }} bytes</p>
+    <p><strong>SHA256:</strong> {{ doc.sha256 }}</p>
+    <p><strong>页数:</strong> {{ doc.page_count or '-' }}</p>
+    <p><strong>状态:</strong> <span class="status status-{{ doc.status }}">{{ doc.status }}</span></p>
+    <p><strong>创建时间:</strong> {{ doc.created_at }}</p>
+</div>
+
+<div class="actions">
+    <button class="btn" onclick="parseDoc('{{ doc.doc_id }}')">开始解析</button>
+    <a href="/documents/{{ doc.doc_id }}/logs" class="btn btn-secondary">查看日志</a>
+</div>
+
+<h2>输出文件</h2>
+<ul class="output-list">
+    {% for out in outputs %}
+    <li>
+        <span class="filename">{{ out.name }}</span>
+        {% if out.exists %}
+        <div class="file-actions">
+            <a href="/api/files/documents/{{ doc.doc_id }}/outputs/{{ out.name }}?preview=1" class="btn btn-small" target="_blank">预览</a>
+            <a href="/api/files/documents/{{ doc.doc_id }}/outputs/{{ out.name }}" class="btn btn-small btn-secondary">下载</a>
+        </div>
+        {% else %}
+        <span class="muted">未生成</span>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+
+<h2>页面列表</h2>
+<ul class="page-list">
+    {% for page in pages %}
+    <li>
+        <a href="/documents/{{ doc.doc_id }}/pages/{{ page.page_no }}">第 {{ page.page_no }} 页</a>
+        <span class="muted">({{ page.page_type }})</span>
+    </li>
+    {% else %}
+    <li class="muted">暂无页面数据</li>
+    {% endfor %}
+</ul>
+
+<h2>图像列表</h2>
+<ul class="figure-list">
+    {% for fig in figures %}
+    <li>
+        <a href="/documents/{{ doc.doc_id }}/figures/{{ fig.figure_id }}">{{ fig.figure_id }}</a>
+        <span class="muted">第 {{ fig.page_no }} 页</span>
+    </li>
+    {% else %}
+    <li class="muted">暂无图像数据</li>
+    {% endfor %}
+</ul>
+
+<script>
+function parseDoc(docId) {
+    fetch('/api/documents/' + docId + '/parse', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({force: false, use_vision: true})
+    }).then(function(r) { return r.json(); })
+      .then(function(data) {
+          alert('解析任务已启动: ' + data.job_id);
+          location.reload();
+      });
+}
+</script>
+{% endblock %}

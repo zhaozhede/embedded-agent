@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}日志 - Local AI PDF Parser{% endblock %}
+{% block content %}
+<h1>解析日志</h1>
+
+<h2>parse.log</h2>
+<div class="log-box">
+    <pre>{{ parse_log or '无日志' }}</pre>
+</div>
+<a href="/api/documents/{{ doc_id }}/logs/parse.log" class="btn btn-small" target="_blank">下载</a>
+
+<h2>vision.log</h2>
+<div class="log-box">
+    <pre>{{ vision_log or '无日志' }}</pre>
+</div>
+<a href="/api/documents/{{ doc_id }}/logs/vision.log" class="btn btn-small" target="_blank">下载</a>
+
+<br><br>
+<a href="/documents/{{ doc_id }}" class="btn">返回文档详情</a>
+{% endblock %}

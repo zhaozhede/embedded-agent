@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ figure_id }} - Local AI PDF Parser{% endblock %}
+{% block content %}
+<h1>{{ figure_id }}</h1>
+
+{% if image_exists %}
+<div class="figure-image">
+    <img src="/api/files/documents/{{ doc_id }}/figures/images/{{ figure_id }}.png" alt="{{ figure_id }}">
+</div>
+{% endif %}
+
+<div class="figure-meta">
+    <p><strong>图号:</strong> {{ figure.figure_id or figure_id }}</p>
+    <p><strong>所属页码:</strong> {{ figure.page or '-' }}</p>
+    <p><strong>图像类型:</strong> {{ figure.figure_type or '-' }}</p>
+    <p><strong>置信度:</strong> {{ figure.confidence or '-' }}</p>
+    <p><strong>状态:</strong> {{ figure.status or 'parsed' }}</p>
+</div>
+
+{% if figure.semantic_description %}
+<h2>语义描述</h2>
+<p>{{ figure.semantic_description }}</p>
+{% endif %}
+
+{% if figure.signals %}
+<h2>信号</h2>
+<ul>
+    {% for s in figure.signals %}
+    <li>{{ s.name }} ({{ s.direction }}) - {{ s.description }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if figure.uncertain_parts %}
+<h2>不确定项</h2>
+<ul>
+    {% for u in figure.uncertain_parts %}
+    <li>{{ u }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if figure.error %}
+<div class="alert alert-error">
+    <p><strong>错误:</strong> {{ figure.error }}</p>
+</div>
+{% endif %}
+
+<a href="/documents/{{ doc_id }}" class="btn">返回文档详情</a>
+<a href="/api/files/documents/{{ doc_id }}/figures/json/{{ figure_id }}.json" class="btn btn-secondary" target="_blank">下载 JSON</a>
+{% endblock %}

@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     web_parser.add_argument("--config", default="examples/project_config.json")
     web_parser.add_argument("--output-dir", default="out/demo-stm32-driver")
     web_parser.add_argument("--user-file-root", default="user_file")
+    web_parser.add_argument("--manual-root", default="manual_library")
 
     args = parser.parse_args(argv)
     try:
@@ -87,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
                 config_path=Path(args.config),
                 output_dir=Path(args.output_dir),
                 user_file_root=Path(args.user_file_root),
+                manual_root=Path(args.manual_root),
             )
             return 0
     except Exception as exc:

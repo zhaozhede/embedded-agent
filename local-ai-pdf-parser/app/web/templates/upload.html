@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}上传 PDF - Local AI PDF Parser{% endblock %}
+{% block content %}
+<h1>上传 PDF</h1>
+<div class="upload-area" id="upload-area">
+    <p>拖拽 PDF 到此处，或点击选择文件</p>
+    <input type="file" id="file-input" accept=".pdf" style="display:none;">
+    <button class="btn" onclick="document.getElementById('file-input').click()">选择文件</button>
+</div>
+<div id="upload-status"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var area = document.getElementById('upload-area');
+    var input = document.getElementById('file-input');
+    var status = document.getElementById('upload-status');
+
+    area.addEventListener('dragover', function(e) { e.preventDefault(); area.classList.add('dragover'); });
+    area.addEventListener('dragleave', function(e) { e.preventDefault(); area.classList.remove('dragover'); });
+    area.addEventListener('drop', function(e) {
+        e.preventDefault();
+        area.classList.remove('dragover');
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    input.addEventListener('change', function() { if (input.files.length) handleFile(input.files[0]); });
+
+    function handleFile(file) {
+        if (!file.name.endsWith('.pdf')) { status.textContent = '只接受 PDF 文件'; return; }
+        var form = new FormData();
+        form.append('file', file);
+        status.textContent = '上传中...';
+        fetch('/upload', { method: 'POST', body: form })
+            .then(function(r) {
+                if (r.redirected) { window.location.href = r.url; }
+                else { return r.json(); }
+            })
+            .then(function(data) {
+                if (data && data.doc_id) { window.location.href = '/documents/' + data.doc_id; }
+            })
+            .catch(function(e) { status.textContent = '上传失败: ' + e; });
+    }
+});
+</script>
+{% endblock %}

@@ -8,6 +8,13 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .json_tools import dumps_pretty
+from .manual_library import (
+    list_manuals,
+    parse_manual,
+    save_manual_upload,
+    selected_manuals_for_project,
+    sync_project_manuals,
+)
 from .project_chat import chat_with_project
 from .project_flow import generate_project, parse_project_documents
 from .project_workspace import (
@@ -34,12 +41,14 @@ def run_web_server(
     config_path: Path,
     output_dir: Path,
     user_file_root: Path,
+    manual_root: Path,
 ) -> None:
     repo_root = Path.cwd().resolve()
     catalog_path = _resolve_path(catalog_path, repo_root)
     config_path = _resolve_path(config_path, repo_root)
     output_dir = _resolve_path(output_dir, repo_root)
     user_file_root = _resolve_path(user_file_root, repo_root)
+    manual_root = _resolve_path(manual_root, repo_root)
 
     class Handler(EmbeddedDashboardHandler):
         pass
@@ -49,12 +58,14 @@ def run_web_server(
     Handler.config_path = config_path
     Handler.output_dir = output_dir
     Handler.user_file_root = user_file_root
+    Handler.manual_root = manual_root
 
     server = ThreadingHTTPServer((host, port), Handler)
     print(f"Web UI: http://{host}:{port}")
     print(f"Catalog: {catalog_path}")
     print(f"Output: {output_dir}")
     print(f"User files: {user_file_root}")
+    print(f"Manual library: {manual_root}")
     server.serve_forever()
 
 
@@ -64,6 +75,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
     config_path: Path
     output_dir: Path
     user_file_root: Path
+    manual_root: Path
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -101,6 +113,8 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self._artifact(relative)
             elif path == "/api/projects":
                 self._json({"root": str(self.user_file_root), "projects": list_projects(self.user_file_root)})
+            elif path == "/api/manuals":
+                self._json({"root": str(self.manual_root), "manuals": list_manuals(self.manual_root)})
             elif path.startswith("/api/projects/"):
                 self._project_get(path)
             else:
@@ -118,6 +132,8 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self._json({"project": read_metadata(workspace), "state": self._project_state(workspace)}, status=201)
             elif path.startswith("/api/projects/"):
                 self._project_post(path)
+            elif path.startswith("/api/manuals"):
+                self._manual_post(path)
             else:
                 self._json({"error": "not found"}, status=404)
         except Exception as exc:
@@ -180,6 +196,13 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             allowed = {key: payload[key] for key in ("target_vendor", "target_chip", "target_package") if key in payload}
             metadata = update_metadata(workspace, allowed)
             self._json({"metadata": metadata, "state": self._project_state(workspace)})
+        elif action == "manuals":
+            payload = self._read_json_body()
+            manual_ids = [str(value) for value in payload.get("manual_ids", []) if str(value).strip()]
+            metadata = update_metadata(workspace, {"manual_ids": manual_ids})
+            sync_project_manuals(workspace, self.manual_root, manual_ids)
+            refresh_project_context(workspace)
+            self._json({"metadata": metadata, "state": self._project_state(workspace)})
         elif action == "chat":
             payload = self._read_json_body()
             message = str(payload.get("message", "")).strip()
@@ -205,6 +228,32 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             self._json(refresh_project_context(workspace))
         else:
             self._json({"error": "not found"}, status=404)
+
+    def _manual_post(self, path: str) -> None:
+        parts = [part for part in path.split("/") if part]
+        if parts == ["api", "manuals"]:
+            body = self._read_body_bytes()
+            files = _multipart_files(body, self.headers.get("Content-Type", ""))
+            if not files:
+                self._json({"error": "missing uploaded manual PDF"}, status=400)
+                return
+            saved = []
+            for filename, data in files:
+                saved.append(save_manual_upload(self.manual_root, filename, data))
+            self._json({"saved": saved, "manuals": list_manuals(self.manual_root)}, status=201)
+            return
+        if len(parts) == 4 and parts[:2] == ["api", "manuals"] and parts[3] == "parse":
+            manual_id = unquote(parts[2])
+            payload = self._read_json_body()
+            manual = parse_manual(
+                self.manual_root,
+                manual_id,
+                force=bool(payload.get("force", False)),
+                use_vision=bool(payload.get("use_vision", True)),
+            )
+            self._json({"manual": manual, "manuals": list_manuals(self.manual_root)})
+            return
+        self._json({"error": "not found"}, status=404)
 
     def _project_chat_stream(self, workspace, message: str) -> None:
         self.send_response(200)
@@ -250,6 +299,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         return {
             "metadata": metadata,
             "files": list_project_files(workspace),
+            "selected_manuals": selected_manuals_for_project(workspace, self.manual_root),
             "chat": read_chat(workspace, limit=100),
             "context": {
                 "digest": context.get("digest"),

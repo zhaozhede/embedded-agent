@@ -5,3 +5,4 @@ out/
 .env
 sdks/
 user_file/
+manual_library/

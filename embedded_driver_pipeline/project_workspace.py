@@ -16,6 +16,7 @@ DEFAULT_USER_FILE_ROOT = Path("user_file")
 TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
 VISUAL_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
 CONTROL_FILES = {"project.json", "chat_history.jsonl", "project_context.json", "project_config.json", "requirements.md"}
+PROJECT_DERIVED_INPUTS = {"derived/selected_manuals.md"}
 PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
 
 
@@ -129,7 +130,9 @@ def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
         if not path.is_file():
             continue
         rel = path.relative_to(workspace.root).as_posix()
-        if rel in CONTROL_FILES or rel.startswith(("output/", "logs/", "derived/")):
+        if rel in CONTROL_FILES or rel.startswith(("output/", "logs/")):
+            continue
+        if rel.startswith("derived/") and rel not in PROJECT_DERIVED_INPUTS:
             continue
         stat = path.stat()
         files.append(

@@ -235,8 +235,15 @@ pre {
   padding: 14px 16px;
 }
 
+.manual-tools {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
 .project-tools select,
 .project-tools input,
+.manual-tools input,
 .chat-compose textarea {
   width: 100%;
 }
@@ -267,7 +274,20 @@ pre {
   overflow: auto;
 }
 
+.manual-list,
+.manual-selector {
+  display: grid;
+  gap: 8px;
+}
+
+.manual-list {
+  max-height: 260px;
+  overflow: auto;
+}
+
 .file-row,
+.manual-row,
+.manual-choice,
 .empty {
   display: grid;
   gap: 3px;
@@ -276,7 +296,42 @@ pre {
   border-radius: 8px;
 }
 
+.manual-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.manual-row div,
+.manual-choice span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.manual-choice {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.manual-select-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.small-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .file-row span,
+.manual-row span,
+.manual-choice small,
 .empty,
 .cache-stats {
   color: var(--muted);

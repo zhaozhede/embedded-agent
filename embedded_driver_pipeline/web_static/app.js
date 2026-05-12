@@ -3,6 +3,7 @@ const state = {
   family: "",
   query: "",
   projects: [],
+  manuals: [],
   activeProject: "",
   projectState: null,
 };
@@ -57,11 +58,13 @@ function activeProjectName() {
 }
 
 async function refresh() {
-  const [appState, catalog] = await Promise.all([
+  const [appState, catalog, manuals] = await Promise.all([
     getJson("/api/state"),
     getJson("/api/st-catalog"),
+    getJson("/api/manuals"),
   ]);
   state.catalog = catalog;
+  state.manuals = manuals.manuals || [];
 
   $("chipCount").textContent = catalog.summary?.chip_count ?? "-";
   $("familyCount").textContent = catalog.summary?.family_count ?? "-";
@@ -69,6 +72,7 @@ async function refresh() {
   $("targetChip").textContent = state.projectState?.metadata?.target_chip || appState.config?.target_chip || "-";
 
   renderFamilies(catalog);
+  renderManualLibrary();
   renderReports(state.projectState?.reports || appState.reports || {});
   await Promise.all([renderChips(), loadProjects(state.activeProject)]);
 }
@@ -154,6 +158,7 @@ function renderProjectState(projectState) {
     $("chatLog").innerHTML = "";
     $("projectOutput").textContent = "";
     $("cacheStats").textContent = "cache hit: -";
+    $("projectManualSelector").innerHTML = "";
     return;
   }
   const metadata = projectState.metadata || {};
@@ -163,6 +168,7 @@ function renderProjectState(projectState) {
   $("targetChip").textContent = metadata.target_chip || "-";
   renderReports(projectState.reports || {});
   renderProjectFiles(projectState.files || []);
+  renderProjectManualSelector(projectState);
   renderChat(projectState.chat || []);
   $("projectOutput").textContent = JSON.stringify({
     status: metadata.status,
@@ -170,6 +176,45 @@ function renderProjectState(projectState) {
     generated_project_dir: projectState.generated_project_dir,
     output_dir: projectState.output_dir,
   }, null, 2);
+}
+
+function renderManualLibrary() {
+  const root = $("manualList");
+  if (!state.manuals.length) {
+    root.innerHTML = `<div class="empty">暂无手册 / No manuals</div>`;
+    return;
+  }
+  root.innerHTML = state.manuals.map((manual) => `
+    <div class="manual-row">
+      <div>
+        <strong>${escapeHtml(manual.filename || manual.manual_id)}</strong>
+        <span>${escapeHtml(manual.status || "-")} · chunks: ${escapeHtml(manual.chunk_count ?? "-")}</span>
+        <span class="path">${escapeHtml(manual.manual_id)}</span>
+      </div>
+      <button data-parse-manual="${escapeHtml(manual.manual_id)}">解析 / Parse</button>
+    </div>
+  `).join("");
+  document.querySelectorAll("[data-parse-manual]").forEach((button) => {
+    button.addEventListener("click", () => parseManual(button.dataset.parseManual).catch(showError));
+  });
+}
+
+function renderProjectManualSelector(projectState) {
+  const root = $("projectManualSelector");
+  const selected = new Set(projectState?.metadata?.manual_ids || []);
+  if (!state.manuals.length) {
+    root.innerHTML = `<div class="empty">先在手册库上传并解析手册 / Upload and parse manuals first</div>`;
+    return;
+  }
+  root.innerHTML = state.manuals.map((manual) => `
+    <label class="manual-choice">
+      <input type="checkbox" value="${escapeHtml(manual.manual_id)}" ${selected.has(manual.manual_id) ? "checked" : ""} />
+      <span>
+        <strong>${escapeHtml(manual.filename || manual.manual_id)}</strong>
+        <small>${escapeHtml(manual.status || "-")} · chunks: ${escapeHtml(manual.chunk_count ?? "-")}</small>
+      </span>
+    </label>
+  `).join("");
 }
 
 function renderProjectFiles(files) {
@@ -303,6 +348,52 @@ async function uploadFiles(event) {
   renderProjectState(data.state);
 }
 
+async function uploadManuals(event) {
+  event.preventDefault();
+  const input = $("manualFileInput");
+  if (!input.files.length) return;
+  const form = new FormData();
+  for (const file of input.files) form.append("file", file, file.name);
+  const res = await fetch("/api/manuals", {
+    method: "POST",
+    body: form,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+  input.value = "";
+  state.manuals = data.manuals || [];
+  renderManualLibrary();
+  renderProjectManualSelector(state.projectState);
+  $("projectOutput").textContent = JSON.stringify(data.saved, null, 2);
+}
+
+async function parseManual(manualId) {
+  if (!manualId) return;
+  $("projectOutput").textContent = `Parsing manual ${manualId}...`;
+  const data = await postJson(`/api/manuals/${encodeURIComponent(manualId)}/parse`, { force: false, use_vision: true });
+  state.manuals = data.manuals || [];
+  renderManualLibrary();
+  renderProjectManualSelector(state.projectState);
+  $("projectOutput").textContent = JSON.stringify(data.manual, null, 2);
+}
+
+async function reloadManuals() {
+  const data = await getJson("/api/manuals");
+  state.manuals = data.manuals || [];
+  renderManualLibrary();
+  renderProjectManualSelector(state.projectState);
+}
+
+async function saveProjectManuals() {
+  const name = activeProjectName();
+  if (!name) return;
+  const manualIds = Array.from($("projectManualSelector").querySelectorAll("input[type=checkbox]:checked"))
+    .map((input) => input.value);
+  const data = await postJson(`/api/projects/${encodeURIComponent(name)}/manuals`, { manual_ids: manualIds });
+  state.projectState = data.state;
+  renderProjectState(data.state);
+}
+
 async function sendChat() {
   const name = activeProjectName();
   const message = $("chatInput").value.trim();
@@ -388,9 +479,12 @@ async function loadArtifact(path) {
 
 $("refreshBtn").addEventListener("click", () => refresh().catch(showError));
 $("reloadProjectsBtn").addEventListener("click", () => loadProjects(state.activeProject).catch(showError));
+$("reloadManualsBtn").addEventListener("click", () => reloadManuals().catch(showError));
 $("createProjectBtn").addEventListener("click", () => createProject().catch(showError));
 $("saveMetadataBtn").addEventListener("click", () => saveProjectMetadata().catch(showError));
 $("uploadForm").addEventListener("submit", (event) => uploadFiles(event).catch(showError));
+$("manualUploadForm").addEventListener("submit", (event) => uploadManuals(event).catch(showError));
+$("saveProjectManualsBtn").addEventListener("click", () => saveProjectManuals().catch(showError));
 $("sendChatBtn").addEventListener("click", () => sendChat().catch(showError));
 $("parseProjectBtn").addEventListener("click", () => parseProject().catch(showError));
 $("generateProjectBtn").addEventListener("click", () => generateProject().catch(showError));
