@@ -49,15 +49,13 @@ def parse_manual_pdf_to_dir(
     if not parser_root.exists():
         raise FileNotFoundError(f"local manual parser not found: {parser_root}")
 
-    python = parser_root / ".venv" / "bin" / "python"
-    if not python.exists():
-        python = Path(sys.executable)
+    python = manual_parser_python()
 
     env = os.environ.copy()
     env.setdefault("OPEN_BROWSER", "false")
     env["DATA_DIR"] = str(data_dir.resolve())
-    if not env.get("KIMI_API_KEY") and env.get("MOONSHOT_API_KEY"):
-        env["KIMI_API_KEY"] = env["MOONSHOT_API_KEY"]
+    if not env.get("MOONSHOT_API_KEY") and env.get("KIMI_API_KEY"):
+        env["MOONSHOT_API_KEY"] = env["KIMI_API_KEY"]
 
     output_dir.mkdir(parents=True, exist_ok=True)
     command = [
@@ -173,6 +171,14 @@ def read_manual_outputs(output_dir: Path) -> ManualParseResult:
 
 def local_parser_root() -> Path:
     return Path(__file__).resolve().parents[1] / "local-ai-pdf-parser"
+
+
+def manual_parser_python() -> Path:
+    repo_root = Path(__file__).resolve().parents[1]
+    root_venv_python = repo_root / ".venv" / "bin" / "python"
+    if root_venv_python.exists():
+        return root_venv_python
+    return Path(sys.executable)
 
 
 def _title_from_text(text: str) -> str:

@@ -55,7 +55,7 @@ class KimiProvider(VisionModelProvider):
     _global_api_key_invalid = False
 
     def __init__(self):
-        self.api_key = (settings.KIMI_API_KEY or settings.MOONSHOT_API_KEY or "").strip().strip("'\"")
+        self.api_key = (settings.MOONSHOT_API_KEY or settings.KIMI_API_KEY or "").strip().strip("'\"")
         self.base_url = settings.KIMI_BASE_URL.rstrip("/")
         self.model = settings.KIMI_MODEL
         # Check if global error cache exists (e.g. from previous provider instance)
@@ -82,10 +82,10 @@ class KimiProvider(VisionModelProvider):
 
     def parse_figure(self, image_path: str, context: dict) -> dict:
         if not self.api_key:
-            logger.warning("KIMI_API_KEY not set, skipping vision parse")
+            logger.warning("MOONSHOT_API_KEY not set, skipping vision parse")
             return {
                 "status": "vision_skipped_no_api_key",
-                "error": "未配置视觉模型 API Key，已跳过图像语义解析。"
+                "error": "未配置 MOONSHOT_API_KEY，已跳过图像语义解析。"
             }
 
         # Check global API key invalid flag
@@ -93,7 +93,7 @@ class KimiProvider(VisionModelProvider):
             logger.warning("Kimi API Key marked invalid earlier, skipping vision parse")
             return {
                 "status": "vision_skipped_api_key_invalid",
-                "error": "Kimi API Key 无效（401 Unauthorized），已跳过后续图像语义解析。请检查 .env 中的 KIMI_API_KEY。"
+                "error": "Kimi API Key 无效（401 Unauthorized），已跳过后续图像语义解析。请检查 embedded-agent 根目录 .env 中的 MOONSHOT_API_KEY。"
             }
 
         image_bytes = _prepare_image_for_kimi(Path(image_path).read_bytes())
@@ -152,7 +152,7 @@ class KimiProvider(VisionModelProvider):
                 KimiProvider._global_api_key_invalid = True
                 error_result = {
                     "status": "vision_skipped_api_key_invalid",
-                    "error": "Kimi API Key 无效（401 Unauthorized）。可能原因：1. Key 未填写 2. Key 错误 3. Key 已过期/被禁用。请在 .env 中检查 KIMI_API_KEY 后重试。"
+                    "error": "Kimi API Key 无效（401 Unauthorized）。可能原因：1. Key 未填写 2. Key 错误 3. Key 已过期/被禁用。请在 embedded-agent 根目录 .env 中检查 MOONSHOT_API_KEY 后重试。"
                 }
                 self._get_global_error_cache_path().write_text(
                     json.dumps(error_result, ensure_ascii=False), encoding="utf-8"

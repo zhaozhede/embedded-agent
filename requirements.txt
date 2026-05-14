@@ -1,0 +1,2 @@
+-r local-ai-pdf-parser/requirements.txt
+pyserial>=3.5

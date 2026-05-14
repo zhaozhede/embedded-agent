@@ -1,55 +1,58 @@
 # Local AI PDF Parser
 
-本地 AI 可读 PDF 解析器，将技术类 PDF 解析成本地可管理、可检索、可供 AI 使用的 Markdown、JSON、JSONL 文件。
+这是 embedded-agent 的内置手册解析模块，用来把技术类 PDF 解析成本地可管理、可预览、可检索、可供大模型按需查询的 Markdown、JSON 和 JSONL 文件。
 
-## 快速开始
+它不再维护独立虚拟环境。依赖由 embedded-agent 根目录统一安装：
 
 ```bash
+cd ..
 make install
+```
+
+## 运行
+
+推荐从 embedded-agent 根目录运行：
+
+```bash
+make manual-web
+make manual-test
+```
+
+也可以在本目录运行兼容命令，它们仍然使用根目录 `.venv`：
+
+```bash
 make web
+make test
 ```
 
-然后打开浏览器访问 http://127.0.0.1:7860
+独立 Web 默认地址：`http://127.0.0.1:7860`。
 
-## 功能特性
+## API Key
 
-- **本地 Web 管理**：上传、解析、查看、下载一站式完成
-- **文本层优先**：优先使用 PDF 自带文本层，不默认全页 OCR
-- **智能页面分类**：自动识别文本、表格、代码、图像、扫描页等类型
-- **图像语义解析**：对波形图、时序图、框图等调用视觉模型解析技术含义
-- **结构化输出**：生成 `document.md`、`document.json`、`chunks.jsonl` 等 AI 易读格式
-- **断点续跑**：已解析页面和图像结果缓存，避免重复调用模型
-- **本地存储**：所有数据保存在本地，不上传第三方服务
+手册解析图像语义使用 embedded-agent 统一的 Kimi API Key：
 
-## 目录结构
-
+```env
+MOONSHOT_API_KEY=sk-...
 ```
-local-ai-pdf-parser/
-├── Makefile
-├── README.md
-├── requirements.txt
-├── .env.example
-├── app/
-│   ├── main.py
-│   ├── config.py
-│   ├── database.py
-│   ├── models.py
-│   ├── web/
-│   ├── api/
-│   ├── parser/
-│   ├── providers/
-│   └── utils/
-├── data/
-│   ├── uploads/
-│   ├── library/
-│   ├── cache/
-│   └── tmp/
-└── tests/
-```
+
+`KIMI_API_KEY` 仅作为旧配置兼容，不建议再单独填写。
+
+## 功能
+
+- 优先使用 PDF 文本层；
+- 识别章节、段落、表格和代码块；
+- 保守识别表格，避免普通段落被误判；
+- 将 PDF 断行整理为更可读的 Markdown；
+- 对波形图、时序图、框图、原理图片段等调用 Kimi K2.6 生成中文语义说明；
+- 输出适合人读的 `document.md` / `document.html`；
+- 输出适合检索的 `chunks.jsonl`；
+- 供 embedded-agent 的 `manual_search` 本地工具按需检索。
+
+## 输出目录
 
 解析后的每个文档目录结构：
 
-```
+```text
 data/library/<doc_id>/
 ├── source/original.pdf
 ├── metadata/document_meta.json
@@ -59,6 +62,8 @@ data/library/<doc_id>/
 ├── figures/json/figure_XXX.json
 ├── outputs/
 │   ├── document.md
+│   ├── document.pdf_like.md
+│   ├── document.html
 │   ├── document.json
 │   ├── chunks.jsonl
 │   ├── manifest.json
@@ -68,50 +73,6 @@ data/library/<doc_id>/
     └── vision.log
 ```
 
-## 配置
+## 模块边界
 
-复制 `.env.example` 为 `.env`，按需修改：
-
-```env
-APP_HOST=127.0.0.1
-APP_PORT=7860
-DATA_DIR=./data
-
-VISION_PROVIDER=kimi
-KIMI_API_KEY=your_key_here
-KIMI_BASE_URL=https://api.moonshot.cn/v1
-KIMI_MODEL=kimi-k2.6
-
-MAX_UPLOAD_MB=500
-MAX_PARSE_WORKERS=2
-MAX_VISION_WORKERS=1
-
-ENABLE_VISION=true
-OPEN_BROWSER=true
-```
-
-## 命令
-
-| 命令 | 说明 |
-|------|------|
-| `make install` | 创建虚拟环境并安装依赖 |
-| `make web` | 启动 Web 服务并打开浏览器 |
-| `make clean` | 清理临时文件和缓存 |
-| `make clean-all` | 删除全部数据（需二次确认） |
-| `make test` | 运行测试 |
-
-## 技术栈
-
-- **后端**：Python 3.11+, FastAPI, Uvicorn, SQLite
-- **PDF 处理**：PyMuPDF, pdfplumber
-- **前端**：HTML + CSS + JavaScript + Jinja2
-- **视觉模型**：Kimi Vision Provider（可扩展）
-
-## 开发阶段
-
-- [x] 阶段 1：基础 Web 和文件管理
-- [x] 阶段 2：文本层解析
-- [x] 阶段 3：表格、代码、章节结构
-- [x] 阶段 4：图像检测和裁剪
-- [x] 阶段 5：视觉模型解析
-- [x] 阶段 6：AI/RAG 输出
+本模块只负责手册解析和本地检索数据准备。项目选择手册、同步到工作区、DeepSeek 调用 `manual_search`、生成工程等逻辑由 `embedded_driver_pipeline` 负责。

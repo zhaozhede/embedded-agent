@@ -3,7 +3,10 @@
 MOONSHOT_API_KEY ?= ...
 DEEPSEEK_API_KEY ?= ...
 
-PYTHON ?= python3
+ROOT_DIR := $(CURDIR)
+VENV ?= $(ROOT_DIR)/.venv
+PYTHON ?= $(VENV)/bin/python
+PIP ?= $(PYTHON) -m pip
 CONFIG ?= examples/project_config.json
 SDK_PATH ?= sdks/stm32/st_sdks/STM32CubeF1
 SDK_OUT ?= out/sdk-index
@@ -18,23 +21,25 @@ MANUAL_PARSER_DIR ?= local-ai-pdf-parser
 export MOONSHOT_API_KEY
 export DEEPSEEK_API_KEY
 
-.PHONY: help run index-sdk st-catalog resolve-chip web manual-install manual-web manual-test test compile check-keys
+.PHONY: help install run index-sdk st-catalog resolve-chip web manual-install manual-web manual-test test compile check-keys check-kimi-key
 
 help:
 	@echo "可用伪指令 / Available targets:"
+	@echo "  make install    创建根目录统一虚拟环境并安装依赖 / Create the single root virtualenv and install dependencies"
 	@echo "  make run        运行 原理图 -> SDK -> 驱动 -> 编译/烧录/验证 流水线 / Run schematic -> SDK -> driver -> build/flash/verify pipeline"
 	@echo "  make index-sdk  仅索引 SDK / Index SDK only"
 	@echo "  make st-catalog 扫描已下载 ST 全系芯片 / Scan downloaded ST chip catalog"
 	@echo "  make resolve-chip CHIP=STM32F103C8T6  解析芯片到 SDK / Resolve chip to SDK"
 	@echo "  make web        启动本地可视化界面 / Start local visualization UI"
 	@echo "                  会自动释放同一仓库遗留的 Web 端口占用 / Auto-releases stale web server from this repo"
-	@echo "  make manual-install 安装手册解析器依赖 / Install manual parser dependencies"
-	@echo "  make manual-web 启动手册解析器独立界面 / Start standalone manual parser UI"
-	@echo "  make manual-test 运行手册解析器测试 / Run manual parser tests"
+	@echo "  make manual-install 等同 make install，兼容旧命令 / Alias for make install"
+	@echo "  make manual-web 启动手册解析模块独立界面 / Start standalone manual parser UI"
+	@echo "  make manual-test 运行手册解析模块测试 / Run manual parser tests"
 	@echo "  make test       运行单元测试 / Run unit tests"
 	@echo "  make compile    编译检查 Python 文件 / Compile Python files"
 	@echo ""
 	@echo "变量 / Variables:"
+	@echo "  PYTHON=$(PYTHON)"
 	@echo "  CONFIG=$(CONFIG)"
 	@echo "  SDK_PATH=$(SDK_PATH)"
 	@echo "  SDK_OUT=$(SDK_OUT)"
@@ -45,10 +50,22 @@ help:
 	@echo "  MANUAL_PARSER_DIR=$(MANUAL_PARSER_DIR)"
 
 check-keys:
+	@test -n "$(MOONSHOT_API_KEY)" || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
+	@test -n "$(DEEPSEEK_API_KEY)" || (echo "请在 Makefile 或环境变量中设置 DEEPSEEK_API_KEY / Please set DEEPSEEK_API_KEY in Makefile or environment"; exit 1)
 	@test "$(MOONSHOT_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
 	@test "$(DEEPSEEK_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 DEEPSEEK_API_KEY / Please set DEEPSEEK_API_KEY in Makefile or environment"; exit 1)
 	@test "$(MOONSHOT_API_KEY)" != "\"...\"" || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
 	@test "$(DEEPSEEK_API_KEY)" != "\"...\"" || (echo "请在 Makefile 或环境变量中设置 DEEPSEEK_API_KEY / Please set DEEPSEEK_API_KEY in Makefile or environment"; exit 1)
+
+check-kimi-key:
+	@test -n "$(MOONSHOT_API_KEY)" || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
+	@test "$(MOONSHOT_API_KEY)" != "..." || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
+	@test "$(MOONSHOT_API_KEY)" != "\"...\"" || (echo "请在 Makefile 或环境变量中设置 MOONSHOT_API_KEY / Please set MOONSHOT_API_KEY in Makefile or environment"; exit 1)
+
+install:
+	python3 -m venv $(VENV)
+	$(PIP) install --upgrade pip
+	$(PIP) install -r requirements.txt
 
 run: check-keys
 	$(PYTHON) -m embedded_driver_pipeline run --config $(CONFIG)
@@ -65,18 +82,16 @@ resolve-chip:
 web: check-keys
 	$(PYTHON) -m embedded_driver_pipeline web --host $(WEB_HOST) --port $(WEB_PORT) --catalog $(CATALOG) --config $(CONFIG) --user-file-root $(USER_FILE_ROOT) --manual-root $(MANUAL_ROOT)
 
-manual-install:
-	$(MAKE) -C $(MANUAL_PARSER_DIR) install
+manual-install: install
 
-manual-web: check-keys
-	@if [ -n "$$MOONSHOT_API_KEY" ] && [ -z "$$KIMI_API_KEY" ]; then export KIMI_API_KEY="$$MOONSHOT_API_KEY"; fi; \
-	$(MAKE) -C $(MANUAL_PARSER_DIR) web
+manual-web: check-kimi-key
+	cd $(MANUAL_PARSER_DIR) && PYTHONPATH=$(ROOT_DIR)/$(MANUAL_PARSER_DIR) $(PYTHON) -m app.main --web --open-browser
 
 manual-test:
-	$(MAKE) -C $(MANUAL_PARSER_DIR) test
+	PYTHONPATH=$(ROOT_DIR)/$(MANUAL_PARSER_DIR) $(PYTHON) -m pytest $(MANUAL_PARSER_DIR)/tests -q
 
 test:
 	$(PYTHON) -m unittest discover -v
 
 compile:
-	$(PYTHON) -m compileall embedded_driver_pipeline tests
+	$(PYTHON) -m compileall embedded_driver_pipeline tests $(MANUAL_PARSER_DIR)/app $(MANUAL_PARSER_DIR)/tests

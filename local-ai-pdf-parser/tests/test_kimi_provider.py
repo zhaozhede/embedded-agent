@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
+from app.config import settings
 from app.providers.kimi import KimiProvider
 
 
@@ -46,3 +47,12 @@ def test_kimi_payload_matches_k26_vision_requirements(tmp_path):
     assert "top_p" not in payload
     assert isinstance(payload["messages"][1]["content"], list)
     assert payload["messages"][1]["content"][0]["type"] == "image_url"
+
+
+def test_kimi_provider_prefers_embedded_agent_moonshot_key(monkeypatch):
+    monkeypatch.setattr(settings, "MOONSHOT_API_KEY", "sk-moonshot")
+    monkeypatch.setattr(settings, "KIMI_API_KEY", "sk-legacy")
+
+    provider = KimiProvider()
+
+    assert provider.api_key == "sk-moonshot"

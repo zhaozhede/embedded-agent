@@ -1,113 +1,128 @@
-# Embedded Driver Pipeline
+# Embedded Agent
 
-本项目按 `嵌入式开发平台需求文档.md` 实现一个本地 CLI 流水线：
+本项目是一个本地运行的嵌入式开发智能体，面向 STM32 等 MCU 项目完成资料解析、需求澄清、工程生成、编译、烧录和串口验证。
 
-1. 调用 Kimi K2.6 解析原理图；
-2. 本地扫描 SDK 并生成索引；
-3. 调用 DeepSeek V4 Pro 生成驱动工程；
-4. 执行 `make build`、`make flash`、`make verify` 并归档报告。
+核心流程：
 
-## 环境变量
+1. Kimi K2.6 解析原理图、图片页和手册图表；
+2. 本地解析技术手册和 SDK；
+3. DeepSeek V4 Pro 进行需求对话、工程计划、代码生成和小步修复；
+4. 本地执行 `make build`、`make flash`、串口日志验证和静态质量检查；
+5. 将项目资料、生成工程、报告、模型调用日志和调试经验保存在本地工作区。
 
-可以写在根目录 `.env`，也可以直接写在根目录 `Makefile` 顶部：
+## 环境
 
-```make
-MOONSHOT_API_KEY ?= ...
-DEEPSEEK_API_KEY ?= ...
-```
-
-也可以在 shell 里提前导出同名环境变量。
-
-## 模型接口
-
-- Kimi K2.6：`https://api.moonshot.cn/v1/chat/completions`，模型 `kimi-k2.6`；
-- DeepSeek V4 Pro：`https://api.deepseek.com/chat/completions`，模型 `deepseek-v4-pro`。
-- DeepSeek 代码生成默认使用官方 SSE 流式输出，终端会显示内容字符数进度。
-
-Kimi K2.6 参数按官方文档约束配置：
-
-- 视觉输入使用 `message.content` 的数组格式，图片字段为 `image_url`；
-- 默认先通过 Kimi 文件接口上传图片，`purpose=image`，再用 `ms://<file_id>` 引用；
-- `thinking` 使用 `{"type": "disabled"}` 或 `{"type": "enabled"}`；
-- 输出长度使用 `max_completion_tokens`；
-- 采样类参数使用模型默认值。
-
-官方参考：
-
-- https://platform.kimi.com/docs/api/overview
-- https://platform.kimi.com/docs/guide/use-kimi-vision-model
-- https://api-docs.deepseek.com/zh-cn/
-
-## 运行
+项目统一使用根目录一个虚拟环境，不再给 `local-ai-pdf-parser` 单独维护 `.venv`。
 
 ```bash
-make run
+cp .env.example .env
+make install
 ```
 
-SDK 单独索引：
+在根目录 `.env` 填写：
+
+```env
+MOONSHOT_API_KEY=sk-...
+DEEPSEEK_API_KEY=sk-...
+```
+
+`MOONSHOT_API_KEY` 是 embedded-agent 统一的 Kimi API Key，原理图解析和手册解析图像语义都使用它。`KIMI_API_KEY` 只保留旧配置兼容，新配置不要再单独填写。
+
+默认 Python：
 
 ```bash
-make index-sdk
+.venv/bin/python
 ```
 
-ST 全系芯片目录：
+## 常用命令
+
+```bash
+make web
+```
+
+启动本地 Web 工作台，默认地址：`http://127.0.0.1:4173`。
 
 ```bash
 make st-catalog
 make resolve-chip CHIP=STM32F103C8T6
 ```
 
-本地可视化界面：
+扫描已下载 ST SDK 并解析具体芯片型号。
 
 ```bash
-make web
+make manual-web
 ```
 
-默认地址：`http://127.0.0.1:4173`
+启动内置手册解析模块的独立界面，默认地址：`http://127.0.0.1:7860`。
 
-Web 项目工作区：
+```bash
+make test
+make manual-test
+```
 
-- 新建项目后写入 `user_file/<project_name>`；
-- 上传原理图、模块手册、需求资料到项目目录；
-- 在项目内与 DeepSeek V4 Pro 对话，聊天记录写入 `chat_history.jsonl`，生成需求上下文 `requirements.md`；
-- 项目对话会读取 Kimi 已解析产物 `output/hardware_knowledge.md` 与 `output/pin_map.json`，用于回答硬件连接、引脚、外设映射问题；
-- 上传资料后先本地做文档路由：文本文件和可抽文本 PDF 写入 `derived/document_index.json` 与 `derived/module_knowledge.md`，DeepSeek 按需求检索相关文本块；
-- 只有原理图、图片、扫描短 PDF、带时序图/引脚图/电路图关键词的 PDF 页面会进入 `derived/vision_pages/` 并调用 Kimi；
-- 点击 Kimi 解析，把路由出来的视觉页转成 `hardware_knowledge.md` 与 `pin_map.json`；纯文本项目会生成 text-only 硬件知识，不调用 Kimi；
-- 点击生成工程，继续执行 SDK 解析、DeepSeek 生成代码、编译、烧录、验证流程；
-- 每个项目的配置、聊天、上传资料、输出工程和报告都独立保存在项目目录。
+分别运行主项目 unittest 和手册解析模块 pytest。
 
-DeepSeek 官方上下文缓存默认开启。项目对话把稳定的文件清单和文本摘录固定放在消息前缀，聊天历史放在后面；接口返回的 `prompt_cache_hit_tokens` 与 `prompt_cache_miss_tokens` 会记录到 `logs/model_calls.jsonl`，Web 里也会显示最近一次命中情况。
+## Web 项目工作区
 
-## 配置文件
+项目工作区位于 `user_file/<project_name>`。
 
-见 `examples/project_config.json`。
+主要能力：
 
-关键字段：
+- 新建项目时必须选择芯片目录中的具体芯片，避免手输型号误识别；
+- 上传原理图、模块手册和需求资料；
+- 原理图/图片/扫描页进入 Kimi 解析，文本型 PDF 和 Markdown 本地解析；
+- 手册进入 `manual_library` 后可被项目选择，DeepSeek 可通过本地 `manual_search` 工具检索手册片段；
+- 需求对话保存到 `chat_history.jsonl`，并生成 `requirements.md`；
+- 生成工程使用本地 STM32 模板基座，DeepSeek 按计划分批生成和修复；
+- 修复轮只允许小补丁，静态扫描禁止 TODO、空函数和占位逻辑通过；
+- 开发板预检会检查烧录方式、串口和调试工具；
+- 运行验证需要串口出现与实际逻辑匹配的 `[BOOT]`、`[INIT]`、ESP8266 AT 等日志；
+- 可删除/回退生成工程，保留或重置需求对话按按钮语义执行。
 
-- `schematic_files`：原理图 PDF 或图片；
-- `target_vendor`、`target_chip`、`target_package`：目标芯片信息；
-- `sdk_path`：厂商 SDK 路径，ST 芯片可填 `auto`；
-- `st_catalog_path`：ST 芯片目录 JSON；
-- `auto_resolve_st_sdk`：按目标芯片自动解析 STM32Cube SDK；
-- `flash.command`：写入生成 Makefile 的烧录命令；
-- `verify.command`：写入生成 Makefile 的验证命令；
-- `make_build`、`make_flash`、`make_verify`：流水线实际执行的 Makefile target。
-- `reuse_schematic_artifacts`、`reuse_sdk_index`、`reuse_generated_project`：调试时复用已有中间产物和本地 STM32 工程，减少重复模型调用。
+## 手册解析模块
+
+`local-ai-pdf-parser` 现在作为 embedded-agent 的内置模块存在，依赖由根目录 `requirements.txt` 统一安装。
+
+它负责：
+
+- 解析技术手册 PDF 的文本层；
+- 识别章节、表格、代码块和图表；
+- 将图表按需交给 Kimi K2.6 做中文语义解析；
+- 输出 `document.md`、`document.pdf_like.md`、`document.json`、`chunks.jsonl`、`document.html`；
+- 为项目对话提供可检索的手册片段，而不是一次性把整本手册塞给 DeepSeek。
+
+主项目通过 `embedded_driver_pipeline/manual_parser_bridge.py` 调用该模块。桥接层优先使用根目录 `.venv/bin/python`。
+
+## 模型接口
+
+- Kimi K2.6：`https://api.moonshot.cn/v1/chat/completions`，模型 `kimi-k2.6`，API Key 为 `MOONSHOT_API_KEY`；
+- DeepSeek V4 Pro：`https://api.deepseek.com/chat/completions`，模型 `deepseek-v4-pro`，API Key 为 `DEEPSEEK_API_KEY`。
+
+默认所有提示词和可见输出使用中文。DeepSeek 工具调用会明确说明调用的是本地工具，例如 `manual_search`。
+
+## 关键目录
+
+- `embedded_driver_pipeline/`：主流水线、Web 后端、项目工作区、模型调用、工程生成和验证；
+- `embedded_driver_pipeline/web_static/`：本地 Web 前端；
+- `local-ai-pdf-parser/`：内置手册解析模块；
+- `manual_library/`：上传并解析后的全局手册库；
+- `user_file/`：用户项目工作区；
+- `templates/stm32/`：本地 STM32 模板基座；
+- `out/`：芯片目录和 SDK 索引等缓存输出；
+- `logs/model_calls.jsonl`：项目内模型调用日志。
 
 ## 输出
 
-运行目录由 `output_dir` 指定，包含：
+项目输出通常包含：
 
 - `hardware_knowledge.md`
 - `pin_map.json`
-- `sdk_manifest.json`
-- `sdk_api_index.json`
-- `validation_report.json`
-- `stm32_project/`：DeepSeek 维护的本地 STM32 工程，内部带独立 git 仓库和 `scripts/project_git.sh`
+- `derived/document_index.json`
+- `derived/module_knowledge.md`
+- `derived/selected_manuals.md`
+- `output/stm32_project/`
 - `build_report.json`
 - `flash_report.json`
 - `verify_report.json`
 - `pipeline_summary.json`
-- `git_events.jsonl`
-- `logs/model_calls.jsonl`
+- `experience/experience.jsonl`
