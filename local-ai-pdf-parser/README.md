@@ -18,13 +18,6 @@ make manual-web
 make manual-test
 ```
 
-也可以在本目录运行兼容命令，它们仍然使用根目录 `.venv`：
-
-```bash
-make web
-make test
-```
-
 独立 Web 默认地址：`http://127.0.0.1:7860`。
 
 ## API Key
