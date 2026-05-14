@@ -108,6 +108,11 @@ class ParsePipeline:
             images = analyzer.get_page_images(page_no)
             code_blocks = self.extractor.detect_code_blocks(raw_text)
             tables = self.extractor.detect_tables(raw_text)
+            excluded_ranges = [
+                (int(block["start_line"]), int(block["end_line"]))
+                for block in [*code_blocks, *tables]
+                if "start_line" in block and "end_line" in block
+            ]
 
             cls = self.classifier.classify(raw_text, len(images), len(tables))
             page_type = cls["page_type"]
@@ -117,7 +122,7 @@ class ParsePipeline:
             if (page_no + 1) in section_map:
                 current_section = section_map[page_no + 1]
 
-            text_blocks = self.extractor.extract_blocks(raw_text)
+            text_blocks = self.extractor.extract_blocks(raw_text, exclude_line_ranges=excluded_ranges)
 
             # Detect figures and captions
             captions = self.detector.detect_figure_captions(raw_text)

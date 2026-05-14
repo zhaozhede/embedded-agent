@@ -232,6 +232,13 @@ def _generate_manual_html(output_dir: Path, filename: str, result: ManualParseRe
   .chunk {{ margin-bottom: 24px; padding: 12px 16px; border-left: 3px solid #0071e3; background: #fafbfc; border-radius: 0 8px 8px 0; }}
   .page-label {{ font-size: 12px; color: #86868b; display: block; margin-bottom: 4px; }}
   .stats {{ font-size: 13px; color: #86868b; margin-bottom: 20px; }}
+  @media (prefers-color-scheme: dark) {{
+    h1 {{ border-color: #2c2c2e; }}
+    h3 {{ color: #c7c7cc; }}
+    th, td {{ border-color: #3a3a3c; }}
+    th {{ background: #1c1c1e; }}
+    .chunk {{ background: #171719; }}
+  }}
 </style>
 </head>
 <body>
@@ -252,19 +259,66 @@ def _md_to_html(md: str) -> str:
     in_code = False
     in_table = False
     table_rows: list[str] = []
+    list_tag = ""
+    list_items: list[str] = []
 
     def flush_table() -> None:
         nonlocal table_rows, in_table
         if not table_rows:
             return
-        out.append("<table>")
-        for ri, row in enumerate(table_rows):
-            tag = "th" if ri == 0 else "td"
-            cells = "".join(f"<{tag}>{_html.escape(c.strip())}</{tag}>" for c in row.split("|"))
-            out.append(f"<tr>{cells}</tr>")
-        out.append("</table>")
+        parsed_rows = [_split_md_table_row(row) for row in table_rows if not _is_table_separator(row)]
+        parsed_rows = [row for row in parsed_rows if row and any(cell.strip() for cell in row)]
+        if parsed_rows:
+            width = max(len(row) for row in parsed_rows)
+            out.append("<table>")
+            for ri, row in enumerate(parsed_rows):
+                tag = "th" if ri == 0 else "td"
+                padded = row + [""] * (width - len(row))
+                cells = "".join(f"<{tag}>{_html.escape(c.strip())}</{tag}>" for c in padded)
+                out.append(f"<tr>{cells}</tr>")
+            out.append("</table>")
         table_rows.clear()
         in_table = False
+
+    def flush_list() -> None:
+        nonlocal list_tag, list_items
+        if not list_tag or not list_items:
+            return
+        out.append(f"<{list_tag}>")
+        for item in list_items:
+            out.append(f"<li>{_html.escape(item)}</li>")
+        out.append(f"</{list_tag}>")
+        list_tag = ""
+        list_items = []
+
+    def _split_md_table_row(row: str) -> list[str]:
+        text = row.strip()
+        if text.startswith("|"):
+            text = text[1:]
+        if text.endswith("|"):
+            text = text[:-1]
+        cells: list[str] = []
+        buf: list[str] = []
+        escaped = False
+        for char in text:
+            if escaped:
+                buf.append(char)
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == "|":
+                cells.append("".join(buf).strip())
+                buf = []
+            else:
+                buf.append(char)
+        if escaped:
+            buf.append("\\")
+        cells.append("".join(buf).strip())
+        return cells
+
+    def _is_table_separator(row: str) -> bool:
+        cells = _split_md_table_row(row)
+        return bool(cells) and all(re.fullmatch(r":?-{3,}:?", cell.strip()) for cell in cells if cell.strip())
 
     while i < len(lines):
         line = lines[i]
@@ -275,6 +329,8 @@ def _md_to_html(md: str) -> str:
                 out.append("")
             elif in_table:
                 flush_table()
+            else:
+                flush_list()
             i += 1
             continue
 
@@ -284,6 +340,7 @@ def _md_to_html(md: str) -> str:
                 in_code = False
             else:
                 flush_table()
+                flush_list()
                 lang = stripped[3:].strip()
                 out.append(f'<pre><code class="language-{_html.escape(lang)}">')
                 in_code = True
@@ -297,14 +354,17 @@ def _md_to_html(md: str) -> str:
 
         if stripped.startswith("#"):
             flush_table()
+            flush_list()
             level = len(stripped) - len(stripped.lstrip("#"))
             text = stripped[level:].strip()
+            level = min(max(level, 1), 6)
             out.append(f"<h{level}>{_html.escape(text)}</h{level}>")
             i += 1
             continue
 
         if re.match(r"^\|.+\|$", stripped):
-            if re.match(r"^\|[\s\-:]+\|$", stripped):
+            flush_list()
+            if _is_table_separator(stripped):
                 i += 1
                 continue
             if not in_table:
@@ -316,19 +376,26 @@ def _md_to_html(md: str) -> str:
 
         if stripped.startswith("- ") or stripped.startswith("* "):
             flush_table()
+            if list_tag != "ul":
+                flush_list()
+                list_tag = "ul"
             text = stripped[2:].strip()
-            out.append(f"<ul><li>{_html.escape(text)}</li></ul>")
+            list_items.append(text)
             i += 1
             continue
 
         if re.match(r"^\d+\.\s", stripped):
             flush_table()
+            if list_tag != "ol":
+                flush_list()
+                list_tag = "ol"
             text = re.sub(r"^\d+\.\s", "", stripped)
-            out.append(f"<ol><li>{_html.escape(text)}</li></ol>")
+            list_items.append(text)
             i += 1
             continue
 
         flush_table()
+        flush_list()
         out.append(f"<p>{_html.escape(stripped)}</p>")
         i += 1
 
@@ -336,5 +403,6 @@ def _md_to_html(md: str) -> str:
         out.append("</code></pre>")
     if in_table:
         flush_table()
+    flush_list()
 
     return "\n".join(out)
