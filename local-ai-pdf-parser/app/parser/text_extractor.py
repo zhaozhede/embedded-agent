@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from typing import List, Dict, Any
 
 
@@ -108,6 +109,52 @@ class TextExtractor:
             self._append_table_if_valid(tables, rows, start, len(lines) - 1)
         return tables
 
+    def remove_repeated_marginalia(
+        self,
+        pages: List[Dict[str, Any]],
+        *,
+        top_lines: int = 4,
+        bottom_lines: int = 4,
+    ) -> int:
+        """Remove repeated page headers/footers before Markdown and chunks are generated."""
+        if len(pages) < 2:
+            return 0
+
+        counter: Counter[str] = Counter()
+        for page in pages:
+            page_keys = {
+                key
+                for _line_no, line in self._marginal_text_lines(page, top_lines, bottom_lines)
+                if (key := self._marginal_key(line))
+            }
+            counter.update(page_keys)
+
+        min_hits = 2 if len(pages) <= 3 else max(2, int(len(pages) * 0.4))
+        repeated = {key for key, count in counter.items() if count >= min_hits}
+        if not repeated:
+            return 0
+
+        removed = 0
+        for page in pages:
+            raw_line_count = int(page.get("raw_line_count") or 0)
+            filtered_blocks = []
+            for block in page.get("text_blocks", []):
+                start_line = int(block.get("start_line", 0) or 0)
+                kept_lines = []
+                for offset, line in enumerate(str(block.get("text", "")).splitlines()):
+                    line_no = start_line + offset
+                    key = self._marginal_key(line)
+                    if key in repeated and self._is_margin_line(line_no, raw_line_count, top_lines, bottom_lines):
+                        removed += 1
+                        continue
+                    kept_lines.append(line)
+                if kept_lines:
+                    next_block = dict(block)
+                    next_block["text"] = "\n".join(kept_lines)
+                    filtered_blocks.append(next_block)
+            page["text_blocks"] = self._renumber_blocks(filtered_blocks)
+        return removed
+
     def _text_block(
         self,
         blocks: List[Dict[str, Any]],
@@ -122,6 +169,49 @@ class TextExtractor:
             "start_line": start_line if start_line is not None else end_line,
             "end_line": end_line,
         }
+
+    def _marginal_text_lines(
+        self,
+        page: Dict[str, Any],
+        top_lines: int,
+        bottom_lines: int,
+    ) -> list[tuple[int, str]]:
+        raw_line_count = int(page.get("raw_line_count") or 0)
+        result: list[tuple[int, str]] = []
+        for block in page.get("text_blocks", []):
+            start_line = int(block.get("start_line", 0) or 0)
+            for offset, line in enumerate(str(block.get("text", "")).splitlines()):
+                line_no = start_line + offset
+                if self._is_margin_line(line_no, raw_line_count, top_lines, bottom_lines):
+                    result.append((line_no, line))
+        return result
+
+    def _is_margin_line(self, line_no: int, raw_line_count: int, top_lines: int, bottom_lines: int) -> bool:
+        if raw_line_count <= 0:
+            return False
+        return line_no < top_lines or line_no >= max(0, raw_line_count - bottom_lines)
+
+    def _marginal_key(self, text: str) -> str:
+        normalized = re.sub(r"\s+", " ", str(text).strip()).casefold()
+        if not normalized:
+            return ""
+        if len(normalized) > 120:
+            return ""
+        if normalized.startswith(("- ", "* ", "• ")):
+            return ""
+        # Page numbers differ from page to page; normalizing digits catches
+        # variants such as "Page 3 of 20" and simple numeric footers.
+        normalized = re.sub(r"\d+", "#", normalized)
+        normalized = re.sub(r"[·•|_\-—–]+", " ", normalized)
+        return re.sub(r"\s+", " ", normalized).strip(" .,:;，。；：")
+
+    def _renumber_blocks(self, blocks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        renumbered = []
+        for index, block in enumerate(blocks, start=1):
+            next_block = dict(block)
+            next_block["id"] = f"text_{index:03d}"
+            renumbered.append(next_block)
+        return renumbered
 
     def _excluded_lines(self, ranges: List[tuple[int, int]] | None) -> set[int]:
         excluded: set[int] = set()

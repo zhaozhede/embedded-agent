@@ -44,3 +44,27 @@ def test_extract_blocks_can_exclude_table_and_code_ranges():
     blocks = extractor.extract_blocks(raw_text, exclude_line_ranges=ranges)
 
     assert [block["text"] for block in blocks] == ["Intro text", "Tail text"]
+
+
+def test_remove_repeated_marginalia_drops_headers_and_footers_only():
+    extractor = TextExtractor()
+    pages = [
+        {
+            "raw_line_count": 4,
+            "text_blocks": [
+                {"id": "text_001", "start_line": 0, "end_line": 3, "text": "ACME Manual\nImportant content\nShared body phrase\nPage 1 of 2"},
+            ],
+        },
+        {
+            "raw_line_count": 4,
+            "text_blocks": [
+                {"id": "text_001", "start_line": 0, "end_line": 3, "text": "ACME Manual\nOther content\nShared body phrase\nPage 2 of 2"},
+            ],
+        },
+    ]
+
+    removed = extractor.remove_repeated_marginalia(pages, top_lines=1, bottom_lines=1)
+
+    assert removed == 4
+    assert pages[0]["text_blocks"][0]["text"] == "Important content\nShared body phrase"
+    assert pages[1]["text_blocks"][0]["text"] == "Other content\nShared body phrase"

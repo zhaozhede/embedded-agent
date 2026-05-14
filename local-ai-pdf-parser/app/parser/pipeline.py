@@ -104,6 +104,7 @@ class ParsePipeline:
         for page_no in range(page_count):
             self.logger.info(f"Processing page {page_no + 1}/{page_count}")
             raw_text = analyzer.get_page_text(page_no)
+            raw_line_count = len(raw_text.splitlines())
             styled_blocks = analyzer.get_page_text_with_style(page_no)
             images = analyzer.get_page_images(page_no)
             code_blocks = self.extractor.detect_code_blocks(raw_text)
@@ -236,6 +237,7 @@ class ParsePipeline:
                 },
                 "page_type": page_type,
                 "needs_vision": needs_vision,
+                "raw_line_count": raw_line_count,
                 "text_blocks": text_blocks,
                 "styled_blocks": styled_blocks,
                 "heading_candidates": heading_candidates,
@@ -265,6 +267,14 @@ class ParsePipeline:
         analyzer.close()
         db_conn.commit()
         db_conn.close()
+
+        removed_marginalia = self.extractor.remove_repeated_marginalia(all_pages)
+        if removed_marginalia:
+            warnings.append(f"已移除 {removed_marginalia} 行重复页眉页脚。")
+            for page in all_pages:
+                page["markdown"] = self._build_page_markdown(page)
+                page_json_path = get_pages_dir(self.doc_id) / f"page_{page['page']:03d}.json"
+                page_json_path.write_text(json.dumps(page, ensure_ascii=False, indent=2), encoding="utf-8")
 
         # Generate outputs
         document_json = self.merger.merge_document(doc_meta, all_pages, all_figures)
@@ -337,3 +347,25 @@ class ParsePipeline:
             "vision_pages": len(vision_pages),
             "figures": len(all_figures),
         }
+
+    def _build_page_markdown(self, page: Dict[str, Any]) -> str:
+        md_lines = []
+        for tb in page.get("text_blocks", []):
+            md_lines.append(tb["text"])
+            md_lines.append("")
+        for t in page.get("tables", []):
+            rows = t.get("rows", [])
+            if not rows:
+                continue
+            md_lines.append("| " + " | ".join(rows[0]) + " |")
+            md_lines.append("| " + " | ".join(["---"] * len(rows[0])) + " |")
+            for row in rows[1:]:
+                md_lines.append("| " + " | ".join(row) + " |")
+            md_lines.append("")
+        for c in page.get("code_blocks", []):
+            md_lines.append(f"```c\n{c.get('text', '')}\n```")
+            md_lines.append("")
+        for f in page.get("figures", []):
+            md_lines.append(f"#### {f.get('caption', '')}")
+            md_lines.append("")
+        return "\n".join(md_lines)
