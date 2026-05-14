@@ -7,6 +7,7 @@ from unittest.mock import patch
 from embedded_driver_pipeline.config import ProjectConfig
 from embedded_driver_pipeline.generator import (
     _deepseek_payload,
+    _tool_apply_patch,
     apply_project_template,
     generate_driver_project,
     generated_project_dir,
@@ -41,6 +42,28 @@ int main(void) { return 0; }
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(ValueError):
                 parse_and_write_file_blocks("```file: ../bad\nx\n```", Path(temp))
+
+    def test_apply_patch_tool_changes_files_under_ignored_project_dir(self):
+        project_parent = Path.cwd() / "user_file"
+        project_parent.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=project_parent) as temp:
+            project = Path(temp)
+            (project / "Inc").mkdir()
+            target = project / "Inc" / "board_config.h"
+            target.write_text("#define BOARD_HAS_STATUS_LED 0\n", encoding="utf-8")
+            patch_text = """diff --git a/Inc/board_config.h b/Inc/board_config.h
+--- a/Inc/board_config.h
++++ b/Inc/board_config.h
+@@ -1 +1 @@
+-#define BOARD_HAS_STATUS_LED 0
++#define BOARD_HAS_STATUS_LED 1
+"""
+
+            result = _tool_apply_patch(project, patch_text)
+
+            self.assertIn("#define BOARD_HAS_STATUS_LED 1", target.read_text(encoding="utf-8"))
+            self.assertIn('"ok": true', result.content)
+            self.assertEqual([path.relative_to(project).as_posix() for path in result.written], ["Inc/board_config.h"])
 
     def test_postprocess_adds_hal_conf_and_patches_build_dir_target(self):
         with tempfile.TemporaryDirectory() as temp:

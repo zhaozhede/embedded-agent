@@ -11,6 +11,10 @@ CONFIG ?= examples/project_config.json
 SDK_PATH ?= sdks/stm32/st_sdks/STM32CubeF1
 SDK_OUT ?= out/sdk-index
 CATALOG ?= out/stm32_catalog.json
+ST_SDK_ROOT ?= sdks/stm32/st_sdks
+ST_CHIP_DATA_ROOT ?= sdks/stm32/chip_data/chip-data
+ST_SDK_FAMILIES ?= F1
+ST_INCLUDE_CMSIS_SVD ?= 0
 WEB_HOST ?= 127.0.0.1
 WEB_PORT ?= 4173
 USER_FILE_ROOT ?= user_file
@@ -21,13 +25,21 @@ MANUAL_PARSER_DIR ?= local-ai-pdf-parser
 export MOONSHOT_API_KEY
 export DEEPSEEK_API_KEY
 
-.PHONY: help install run index-sdk st-catalog resolve-chip web manual-install manual-web manual-test test compile check-keys check-kimi-key
+ST_DOWNLOAD_EXTRA :=
+ifeq ($(ST_INCLUDE_CMSIS_SVD),1)
+ST_DOWNLOAD_EXTRA += --include-cmsis-svd
+endif
+
+.PHONY: help install run index-sdk download-st-sdk download-st-sdk-all fix-st-sdk-submodules sdk-setup st-catalog resolve-chip web manual-install manual-web manual-test test compile check-keys check-kimi-key
 
 help:
 	@echo "可用伪指令 / Available targets:"
 	@echo "  make install    创建根目录统一虚拟环境并安装依赖 / Create the single root virtualenv and install dependencies"
 	@echo "  make run        运行 原理图 -> SDK -> 驱动 -> 编译/烧录/验证 流水线 / Run schematic -> SDK -> driver -> build/flash/verify pipeline"
 	@echo "  make index-sdk  仅索引 SDK / Index SDK only"
+	@echo "  make download-st-sdk ST_SDK_FAMILIES=F1  下载 STM32Cube SDK 和芯片数据 / Download STM32Cube SDK and chip data"
+	@echo "  make download-st-sdk-all                 下载 ST 全系列 SDK / Download all ST SDK families"
+	@echo "  make sdk-setup                           下载默认 SDK 并刷新芯片目录 / Download default SDK and rebuild catalog"
 	@echo "  make st-catalog 扫描已下载 ST 全系芯片 / Scan downloaded ST chip catalog"
 	@echo "  make resolve-chip CHIP=STM32F103C8T6  解析芯片到 SDK / Resolve chip to SDK"
 	@echo "  make web        启动本地可视化界面 / Start local visualization UI"
@@ -44,6 +56,10 @@ help:
 	@echo "  SDK_PATH=$(SDK_PATH)"
 	@echo "  SDK_OUT=$(SDK_OUT)"
 	@echo "  CATALOG=$(CATALOG)"
+	@echo "  ST_SDK_ROOT=$(ST_SDK_ROOT)"
+	@echo "  ST_CHIP_DATA_ROOT=$(ST_CHIP_DATA_ROOT)"
+	@echo "  ST_SDK_FAMILIES=$(ST_SDK_FAMILIES)"
+	@echo "  ST_INCLUDE_CMSIS_SVD=$(ST_INCLUDE_CMSIS_SVD)"
 	@echo "  WEB=http://$(WEB_HOST):$(WEB_PORT)"
 	@echo "  USER_FILE_ROOT=$(USER_FILE_ROOT)"
 	@echo "  MANUAL_ROOT=$(MANUAL_ROOT)"
@@ -73,11 +89,24 @@ run: check-keys
 index-sdk:
 	$(PYTHON) -m embedded_driver_pipeline index-sdk --sdk-path $(SDK_PATH) --out-dir $(SDK_OUT)
 
+download-st-sdk:
+	$(PYTHON) -m embedded_driver_pipeline download-st-sdk --families "$(ST_SDK_FAMILIES)" --sdk-root "$(ST_SDK_ROOT)" --chip-data-root "$(ST_CHIP_DATA_ROOT)" --fix-submodules $(ST_DOWNLOAD_EXTRA)
+
+download-st-sdk-all:
+	$(MAKE) download-st-sdk ST_SDK_FAMILIES=all
+
+fix-st-sdk-submodules:
+	$(PYTHON) -m embedded_driver_pipeline fix-st-sdk-submodules --sdk-root "$(ST_SDK_ROOT)" --families "$(ST_SDK_FAMILIES)"
+
+sdk-setup:
+	$(MAKE) download-st-sdk
+	$(MAKE) st-catalog
+
 st-catalog:
-	$(PYTHON) -m embedded_driver_pipeline st-catalog --out $(CATALOG)
+	$(PYTHON) -m embedded_driver_pipeline st-catalog --sdk-root "$(ST_SDK_ROOT)" --chip-data-root "$(ST_CHIP_DATA_ROOT)" --out $(CATALOG)
 
 resolve-chip:
-	$(PYTHON) -m embedded_driver_pipeline resolve-chip --chip $(CHIP) --catalog $(CATALOG)
+	$(PYTHON) -m embedded_driver_pipeline resolve-chip --chip $(CHIP) --catalog $(CATALOG) --sdk-root "$(ST_SDK_ROOT)" --chip-data-root "$(ST_CHIP_DATA_ROOT)"
 
 web: check-keys
 	$(PYTHON) -m embedded_driver_pipeline web --host $(WEB_HOST) --port $(WEB_PORT) --catalog $(CATALOG) --config $(CONFIG) --user-file-root $(USER_FILE_ROOT) --manual-root $(MANUAL_ROOT)

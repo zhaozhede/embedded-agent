@@ -8,6 +8,7 @@ from .config import ProjectConfig
 from .pipeline import run_pipeline
 from .port_guard import release_owned_web_port
 from .sdk_indexer import index_sdk
+from .sdk_downloader import fix_st_sdk_submodules, has_failures, run_stm32_sdk_download, summarize_results
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
 from .web_server import run_web_server
 
@@ -35,6 +36,22 @@ def main(argv: list[str] | None = None) -> int:
     resolve_parser.add_argument("--catalog", default="out/stm32_catalog.json")
     resolve_parser.add_argument("--sdk-root", default="sdks/stm32/st_sdks")
     resolve_parser.add_argument("--chip-data-root", default="sdks/stm32/chip_data/chip-data")
+
+    download_parser = subparsers.add_parser("download-st-sdk", help="download STM32Cube SDK and chip data")
+    download_parser.add_argument("--sdk-root", default="sdks/stm32/st_sdks")
+    download_parser.add_argument("--chip-data-root", default="sdks/stm32/chip_data/chip-data")
+    download_parser.add_argument("--families", default="F1", help="comma/space separated STM32 families, e.g. F1,F4 or all")
+    download_parser.add_argument("--no-chip-data", action="store_true", help="only download STM32Cube SDKs")
+    download_parser.add_argument("--include-cmsis-svd", action="store_true", help="also download posborne/cmsis-svd")
+    download_parser.add_argument("--fix-submodules", action="store_true", help="repair missing STM32Cube submodules after download")
+    download_parser.add_argument("--keep-git", action="store_true", help="keep .git metadata in downloaded repositories")
+    download_parser.add_argument("--dry-run", action="store_true", help="show planned downloads without cloning")
+
+    fix_submodules_parser = subparsers.add_parser("fix-st-sdk-submodules", help="repair missing submodules in downloaded STM32Cube SDKs")
+    fix_submodules_parser.add_argument("--sdk-root", default="sdks/stm32/st_sdks")
+    fix_submodules_parser.add_argument("--families", default="all", help="comma/space separated STM32 families, e.g. F1,F4 or all")
+    fix_submodules_parser.add_argument("--keep-git", action="store_true")
+    fix_submodules_parser.add_argument("--dry-run", action="store_true")
 
     web_parser = subparsers.add_parser("web", help="serve local visualization UI")
     web_parser.add_argument("--host", default="127.0.0.1")
@@ -81,6 +98,34 @@ def main(argv: list[str] | None = None) -> int:
             print(f"confidence={resolved.confidence}")
             print(f"reason={resolved.reason}")
             return 0
+        if args.command == "download-st-sdk":
+            results = run_stm32_sdk_download(
+                sdk_root=Path(args.sdk_root),
+                chip_data_root=Path(args.chip_data_root),
+                families=args.families,
+                include_chip_data=not args.no_chip_data,
+                include_cmsis_svd=args.include_cmsis_svd,
+                fix_submodules=args.fix_submodules,
+                keep_git=args.keep_git,
+                dry_run=args.dry_run,
+            )
+            for result in results:
+                suffix = f" ({result.message})" if result.message else ""
+                print(f"[{result.status}] {result.name}: {result.target}{suffix}")
+            print(f"summary={summarize_results(results)}")
+            return 1 if has_failures(results) else 0
+        if args.command == "fix-st-sdk-submodules":
+            results = fix_st_sdk_submodules(
+                Path(args.sdk_root),
+                families=args.families,
+                keep_git=args.keep_git,
+                dry_run=args.dry_run,
+            )
+            for result in results:
+                suffix = f" ({result.message})" if result.message else ""
+                print(f"[{result.status}] {result.name}: {result.target}{suffix}")
+            print(f"summary={summarize_results(results)}")
+            return 1 if has_failures(results) else 0
         if args.command == "web":
             release_owned_web_port(args.host, args.port, Path.cwd())
             run_web_server(

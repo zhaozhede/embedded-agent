@@ -43,11 +43,22 @@ make web
 启动本地 Web 工作台，默认地址：`http://127.0.0.1:4173`。
 
 ```bash
+make download-st-sdk ST_SDK_FAMILIES=F1
 make st-catalog
 make resolve-chip CHIP=STM32F103C8T6
 ```
 
-扫描已下载 ST SDK 并解析具体芯片型号。
+下载默认 STM32F1 SDK 和芯片数据，扫描本地 ST SDK 并解析具体芯片型号。需要全系列时使用：
+
+```bash
+make download-st-sdk-all
+```
+
+下载脚本已经整合进主项目，也可以直接调用：
+
+```bash
+scripts/download_stm32_sdk.sh --families F1 --fix-submodules
+```
 
 ```bash
 make manual-web
@@ -105,6 +116,7 @@ make manual-test
 - `embedded_driver_pipeline/`：主流水线、Web 后端、项目工作区、模型调用、工程生成和验证；
 - `embedded_driver_pipeline/web_static/`：本地 Web 前端；
 - `local-ai-pdf-parser/`：内置手册解析模块；
+- `scripts/download_stm32_sdk.sh`：主项目维护的 STM32Cube SDK 下载入口；
 - `manual_library/`：上传并解析后的全局手册库；
 - `user_file/`：用户项目工作区；
 - `templates/stm32/`：本地 STM32 模板基座；

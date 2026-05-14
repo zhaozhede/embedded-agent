@@ -236,28 +236,12 @@
             <button id="rollbackGeneratedProjectBtn" type="button" class="text-btn danger-text">回退生成工程</button>
             <button id="deleteGeneratedProjectBtn" type="button" class="text-btn danger-text">删除并恢复模板</button>
             <button id="openGeneratePromptBtn" type="button" class="text-btn">必要提示</button>
+            <button id="openGenerateLogBtn" type="button" class="text-btn">事件日志</button>
             <button id="clearGenerateConsoleBtn" type="button" class="text-btn">清空</button>
             <button id="closeGenerateConsoleBtn" type="button" class="text-btn">关闭</button>
           </div>
         </div>
-        <div class="parse-console-grid">
-          <section>
-            <h3>终端输出</h3>
-            <pre id="generateConsoleTerminal"></pre>
-          </section>
-          <section>
-            <h3>Reasoning</h3>
-            <pre id="generateConsoleReasoning"></pre>
-          </section>
-          <section>
-            <h3>输出内容</h3>
-            <pre id="generateConsoleContent"></pre>
-          </section>
-          <section>
-            <h3>事件日志</h3>
-            <pre id="generateConsoleLog"></pre>
-          </section>
-        </div>
+        <div id="generateConsoleTimeline" class="generate-console-timeline"></div>
       </div>
     </div>
 

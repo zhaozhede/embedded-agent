@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -1522,8 +1523,9 @@ def _tool_apply_patch(project_dir: Path, patch_text: str) -> GenerationToolResul
     if not changed_relatives:
         return GenerationToolResult(_tool_json({"ok": False, "tool": "apply_patch", "error": "未识别到 patch 修改路径"}), [], [])
     before_sizes = {relative: _file_size(project_dir / relative) for relative in changed_relatives}
+    before_fingerprints = {relative: _file_fingerprint(project_dir / relative) for relative in changed_relatives}
     check = subprocess.run(
-        ["git", "apply", "--check", "--whitespace=nowarn"],
+        ["patch", "-p1", "--dry-run", "--batch", "--forward"],
         cwd=project_dir,
         input=patch_text,
         text=True,
@@ -1548,7 +1550,7 @@ def _tool_apply_patch(project_dir: Path, patch_text: str) -> GenerationToolResul
             [],
         )
     applied = subprocess.run(
-        ["git", "apply", "--whitespace=nowarn"],
+        ["patch", "-p1", "--batch", "--forward"],
         cwd=project_dir,
         input=patch_text,
         text=True,
@@ -1572,7 +1574,30 @@ def _tool_apply_patch(project_dir: Path, patch_text: str) -> GenerationToolResul
             [],
             [],
         )
-    written = [project_dir / relative for relative in changed_relatives if (project_dir / relative).exists()]
+    after_fingerprints = {relative: _file_fingerprint(project_dir / relative) for relative in changed_relatives}
+    effective_relatives = [
+        relative
+        for relative in changed_relatives
+        if before_fingerprints.get(relative) != after_fingerprints.get(relative)
+    ]
+    if not effective_relatives:
+        return GenerationToolResult(
+            _tool_json(
+                {
+                    "ok": False,
+                    "tool": "apply_patch",
+                    "status": "no_effect",
+                    "returncode": applied.returncode,
+                    "stdout": applied.stdout[-4000:],
+                    "stderr": applied.stderr[-4000:],
+                    "paths": [path.as_posix() for path in changed_relatives],
+                    "error": "patch 命令返回成功，但目标工程文件内容没有变化",
+                }
+            ),
+            [],
+            [],
+        )
+    written = [project_dir / relative for relative in effective_relatives if (project_dir / relative).exists()]
     records = [
         {
             "path": relative.as_posix(),
@@ -1580,7 +1605,7 @@ def _tool_apply_patch(project_dir: Path, patch_text: str) -> GenerationToolResul
             "old_bytes": before_sizes.get(relative, 0),
             "new_bytes": _file_size(project_dir / relative),
         }
-        for relative in changed_relatives
+        for relative in effective_relatives
     ]
     return GenerationToolResult(
         _tool_json(
@@ -1589,6 +1614,7 @@ def _tool_apply_patch(project_dir: Path, patch_text: str) -> GenerationToolResul
                 "tool": "apply_patch",
                 "status": "applied",
                 "paths": [path.as_posix() for path in changed_relatives],
+                "effective_paths": [path.as_posix() for path in effective_relatives],
                 "stdout": applied.stdout[-2000:],
                 "stderr": applied.stderr[-2000:],
             }
@@ -1637,6 +1663,15 @@ def _file_size(path: Path) -> int:
         return path.stat().st_size if path.exists() else 0
     except OSError:
         return 0
+
+
+def _file_fingerprint(path: Path) -> str | None:
+    try:
+        if not path.exists() or not path.is_file():
+            return None
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
 
 
 def _tool_report_excerpt(path: Path, limit: int = 6000) -> dict[str, str]:

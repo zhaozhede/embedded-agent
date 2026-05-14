@@ -29,6 +29,8 @@ const generateConsoleState = {
   reasoning: "",
   content: "",
   log: "",
+  timeline: [],
+  timelineActive: {},
 };
 
 const PARSE_CONSOLE_AUTO_RESUME_MS = 10000;
@@ -49,10 +51,7 @@ const parseConsoleScrollState = Object.fromEntries(
 
 const GENERATE_CONSOLE_AUTO_RESUME_MS = 10000;
 const GENERATE_CONSOLE_PANE_IDS = [
-  "generateConsoleTerminal",
-  "generateConsoleReasoning",
-  "generateConsoleContent",
-  "generateConsoleLog",
+  "generateConsoleTimeline",
 ];
 const generateConsoleScrollState = Object.fromEntries(
   GENERATE_CONSOLE_PANE_IDS.map((id) => [id, {
@@ -777,6 +776,8 @@ function resetGenerateConsole() {
   generateConsoleState.reasoning = "";
   generateConsoleState.content = "";
   generateConsoleState.log = "";
+  generateConsoleState.timeline = [];
+  generateConsoleState.timelineActive = {};
   resetGenerateConsoleScrollState();
   renderGenerateConsole();
 }
@@ -814,31 +815,127 @@ function appendGeneratePrompt(value) {
 
 function appendGenerateTerminal(value) {
   generateConsoleState.terminal += value;
+  appendGenerateTimeline("terminal", "工具 / 终端", value, { merge: true });
   renderGenerateConsole();
 }
 
 function appendGenerateReasoning(value) {
   generateConsoleState.reasoning += value;
+  appendGenerateTimeline("reasoning", "思考", value, { merge: true, activeKey: "llm" });
   renderGenerateConsole();
 }
 
 function appendGenerateContent(value) {
   generateConsoleState.content += value;
+  appendGenerateTimeline("answer", "输出", value, { merge: true, activeKey: "llm" });
   renderGenerateConsole();
 }
 
 function appendGenerateLog(value) {
   generateConsoleState.log += value;
+  renderPromptViewerIfOpen("工程生成事件日志", generateConsoleState.log);
   renderGenerateConsole();
+}
+
+function appendGenerateTimeline(type, title, value, options = {}) {
+  const text = String(value || "");
+  if (!text.trim()) return;
+  const timeline = generateConsoleState.timeline;
+  const activeKey = options.activeKey ? `${type}:${title}:${options.activeKey}` : "";
+  if (options.merge && activeKey) {
+    const activeIndex = generateConsoleState.timelineActive[activeKey];
+    const active = Number.isInteger(activeIndex) ? timeline[activeIndex] : null;
+    if (active && active.type === type && active.title === title) {
+      active.text += text;
+      return;
+    }
+  }
+  const last = timeline[timeline.length - 1];
+  if (options.merge && last && last.type === type && last.title === title) {
+    last.text += text;
+    if (activeKey) generateConsoleState.timelineActive[activeKey] = timeline.length - 1;
+    return;
+  }
+  timeline.push({
+    type,
+    title,
+    text,
+    time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+    activeKey,
+  });
+  if (activeKey) generateConsoleState.timelineActive[activeKey] = timeline.length - 1;
+  compactGenerateTimeline();
+}
+
+function compactGenerateTimeline() {
+  const maxItems = 240;
+  const timeline = generateConsoleState.timeline;
+  if (timeline.length <= maxItems) return;
+  const removed = timeline.length - maxItems;
+  generateConsoleState.timeline = timeline.slice(-maxItems);
+  for (const [key, index] of Object.entries(generateConsoleState.timelineActive)) {
+    const nextIndex = index - removed;
+    if (nextIndex < 0) {
+      delete generateConsoleState.timelineActive[key];
+    } else {
+      generateConsoleState.timelineActive[key] = nextIndex;
+    }
+  }
+}
+
+function closeGenerateTimelineGroup(activeKey = "llm") {
+  for (const key of Object.keys(generateConsoleState.timelineActive)) {
+    if (key.endsWith(`:${activeKey}`)) delete generateConsoleState.timelineActive[key];
+  }
 }
 
 function renderGenerateConsole() {
   props("generateConsoleStatus", "textContent", generateConsoleState.status || "idle");
-  props("generateConsoleTerminal", "textContent", generateConsoleState.terminal || "等待终端输出...");
-  props("generateConsoleReasoning", "textContent", generateConsoleState.reasoning || "等待 DeepSeek reasoning...");
-  props("generateConsoleContent", "textContent", generateConsoleState.content || "等待模型输出或构建报告...");
-  props("generateConsoleLog", "textContent", generateConsoleState.log || "暂无事件。");
-  GENERATE_CONSOLE_PANE_IDS.forEach(maybeAutoScrollGenerateConsolePane);
+  renderGenerateTimeline();
+  GENERATE_CONSOLE_PANE_IDS.forEach(scheduleGenerateConsoleAutoScroll);
+}
+
+function renderGenerateTimeline() {
+  const root = $("generateConsoleTimeline");
+  if (!root) return;
+  if (!generateConsoleState.timeline.length) {
+    root.innerHTML = `<div class="timeline-empty">等待工程生成输出...</div>`;
+    return;
+  }
+  const running = generateConsoleState.status === "running";
+  const activeIndexes = new Set(Object.values(generateConsoleState.timelineActive));
+  root.innerHTML = generateConsoleState.timeline
+    .map((item, index) => renderTimelineItem(item, { running, active: activeIndexes.has(index) }))
+    .join("");
+}
+
+function renderTimelineItem(item, { running = false, active = false } = {}) {
+  const type = item.type || "answer";
+  const title = item.title || timelineTitle(type);
+  const time = item.time ? `<span>${escapeHtml(item.time)}</span>` : "";
+  const body = type === "terminal"
+    ? `<pre>${escapeHtml(item.text || "")}</pre>`
+    : `<div class="timeline-markdown markdown-body">${renderMarkdown(item.text || "")}</div>`;
+  if (type === "reasoning") {
+    return `
+      <details class="timeline-item timeline-${escapeHtml(type)}" ${running && active ? "open" : ""}>
+        <summary><strong>${escapeHtml(title)}</strong>${time}</summary>
+        <div class="timeline-body">${body}</div>
+      </details>
+    `;
+  }
+  return `
+    <article class="timeline-item timeline-${escapeHtml(type)}">
+      <div class="timeline-title"><strong>${escapeHtml(title)}</strong>${time}</div>
+      <div class="timeline-body">${body}</div>
+    </article>
+  `;
+}
+
+function timelineTitle(type) {
+  if (type === "reasoning") return "思考";
+  if (type === "terminal") return "工具 / 终端";
+  return "输出";
 }
 
 function openPromptViewer(title, content) {
@@ -882,6 +979,8 @@ function resetGenerateConsoleScrollState() {
     pane.programmatic = false;
     pane.userLocked = false;
     pane.lastUserScrollAt = 0;
+    pane.lastManualInputAt = 0;
+    pane.scrollToken = 0;
   }
 }
 
@@ -898,6 +997,18 @@ function clearGenerateConsoleResumeTimers() {
 function markGenerateConsoleUserScroll(id) {
   const pane = generateConsoleScrollState[id];
   if (!pane || pane.programmatic || generateConsoleState.status !== "running") return;
+  pane.lastManualInputAt = Date.now();
+  requestAnimationFrame(() => updateGenerateConsoleUserScrollLock(id, true));
+}
+
+function syncGenerateConsoleScrollPosition(id) {
+  updateGenerateConsoleUserScrollLock(id, false);
+}
+
+function updateGenerateConsoleUserScrollLock(id, fromManualInput) {
+  const pane = generateConsoleScrollState[id];
+  const el = $(id);
+  if (!pane || !el || pane.programmatic || generateConsoleState.status !== "running") return;
   if (isScrolledToBottom($(id))) {
     pane.userLocked = false;
     pane.lastUserScrollAt = 0;
@@ -907,6 +1018,8 @@ function markGenerateConsoleUserScroll(id) {
     }
     return;
   }
+  const manualRecently = Date.now() - (pane.lastManualInputAt || 0) < 1000;
+  if (!fromManualInput && !manualRecently) return;
   pane.userLocked = true;
   pane.lastUserScrollAt = Date.now();
   if (pane.resumeTimer) clearTimeout(pane.resumeTimer);
@@ -931,24 +1044,36 @@ function maybeAutoScrollGenerateConsolePane(id) {
   scrollGenerateConsolePaneToBottom(id);
 }
 
+function scheduleGenerateConsoleAutoScroll(id) {
+  if (generateConsoleState.status !== "running") return;
+  requestAnimationFrame(() => {
+    maybeAutoScrollGenerateConsolePane(id);
+    setTimeout(() => maybeAutoScrollGenerateConsolePane(id), 80);
+  });
+}
+
 function scrollGenerateConsolePaneToBottom(id) {
   const el = $(id);
   const pane = generateConsoleScrollState[id];
   if (!el || !pane) return;
   pane.programmatic = true;
+  const token = (pane.scrollToken || 0) + 1;
+  pane.scrollToken = token;
   el.scrollTop = el.scrollHeight;
   setTimeout(() => {
+    if (pane.scrollToken !== token) return;
     pane.programmatic = false;
-  }, 50);
+  }, 120);
 }
 
 function bindGenerateConsoleScrollEvents() {
   for (const id of GENERATE_CONSOLE_PANE_IDS) {
     const el = $(id);
     if (!el) continue;
-    el.addEventListener("scroll", () => markGenerateConsoleUserScroll(id), { passive: true });
+    el.addEventListener("scroll", () => syncGenerateConsoleScrollPosition(id), { passive: true });
     el.addEventListener("wheel", () => markGenerateConsoleUserScroll(id), { passive: true });
     el.addEventListener("touchmove", () => markGenerateConsoleUserScroll(id), { passive: true });
+    el.addEventListener("mousedown", () => markGenerateConsoleUserScroll(id));
     el.addEventListener("keydown", () => markGenerateConsoleUserScroll(id));
   }
 }
@@ -962,6 +1087,8 @@ function startChatAutoScroll() {
     pane.programmatic = false;
     pane.userLocked = false;
     pane.lastUserScrollAt = 0;
+    pane.lastManualInputAt = 0;
+    pane.scrollToken = 0;
     scrollChatToBottom(id);
   }
 }
@@ -980,6 +1107,18 @@ function markChatUserScroll(id = "chatDialogLog") {
   const pane = chatScrollStates[id];
   const log = $(id);
   if (!pane || !log || pane.programmatic || !pane.streaming) return;
+  pane.lastManualInputAt = Date.now();
+  requestAnimationFrame(() => updateChatUserScrollLock(id, true));
+}
+
+function syncChatScrollPosition(id = "chatDialogLog") {
+  updateChatUserScrollLock(id, false);
+}
+
+function updateChatUserScrollLock(id = "chatDialogLog", fromManualInput = false) {
+  const pane = chatScrollStates[id];
+  const log = $(id);
+  if (!pane || !log || pane.programmatic || !pane.streaming) return;
   if (isScrolledToBottom(log)) {
     pane.userLocked = false;
     pane.lastUserScrollAt = 0;
@@ -989,6 +1128,8 @@ function markChatUserScroll(id = "chatDialogLog") {
     }
     return;
   }
+  const manualRecently = Date.now() - (pane.lastManualInputAt || 0) < 1000;
+  if (!fromManualInput && !manualRecently) return;
   pane.userLocked = true;
   pane.lastUserScrollAt = Date.now();
   if (pane.resumeTimer) clearTimeout(pane.resumeTimer);
@@ -1014,15 +1155,25 @@ function maybeAutoScrollChat() {
   }
 }
 
+function scheduleChatAutoScroll() {
+  requestAnimationFrame(() => {
+    maybeAutoScrollChat();
+    setTimeout(maybeAutoScrollChat, 80);
+  });
+}
+
 function scrollChatToBottom(id = "chatDialogLog") {
   const log = $(id);
   const pane = chatScrollStates[id];
   if (!log || !pane) return;
   pane.programmatic = true;
+  const token = (pane.scrollToken || 0) + 1;
+  pane.scrollToken = token;
   log.scrollTop = log.scrollHeight;
   setTimeout(() => {
+    if (pane.scrollToken !== token) return;
     pane.programmatic = false;
-  }, 50);
+  }, 120);
 }
 
 function bindChatScrollEvents() {
@@ -1030,9 +1181,10 @@ function bindChatScrollEvents() {
     const log = $(id);
     if (!log) continue;
     const mark = () => markChatUserScroll(id);
-    log.addEventListener("scroll", mark, { passive: true });
+    log.addEventListener("scroll", () => syncChatScrollPosition(id), { passive: true });
     log.addEventListener("wheel", mark, { passive: true });
     log.addEventListener("touchmove", mark, { passive: true });
+    log.addEventListener("mousedown", mark);
     log.addEventListener("keydown", mark);
   }
 }
@@ -1042,6 +1194,8 @@ function createStreamingPaneScrollState() {
     programmatic: false,
     userLocked: false,
     lastUserScrollAt: 0,
+    lastManualInputAt: 0,
+    scrollToken: 0,
     resumeTimer: null,
   };
 }
@@ -1049,14 +1203,25 @@ function createStreamingPaneScrollState() {
 function bindStreamingPaneScrollEvents(el, pane, isRunning) {
   if (!el || !pane) return;
   const mark = () => markStreamingPaneUserScroll(el, pane, isRunning);
-  el.addEventListener("scroll", mark, { passive: true });
+  el.addEventListener("scroll", () => syncStreamingPaneScrollPosition(el, pane, isRunning), { passive: true });
   el.addEventListener("wheel", mark, { passive: true });
   el.addEventListener("touchmove", mark, { passive: true });
+  el.addEventListener("mousedown", mark);
   el.addEventListener("keydown", mark);
 }
 
 function markStreamingPaneUserScroll(el, pane, isRunning) {
   if (pane.programmatic || !isRunning()) return;
+  pane.lastManualInputAt = Date.now();
+  requestAnimationFrame(() => updateStreamingPaneUserScrollLock(el, pane, isRunning, true));
+}
+
+function syncStreamingPaneScrollPosition(el, pane, isRunning) {
+  updateStreamingPaneUserScrollLock(el, pane, isRunning, false);
+}
+
+function updateStreamingPaneUserScrollLock(el, pane, isRunning, fromManualInput) {
+  if (!el || !pane || pane.programmatic || !isRunning()) return;
   if (isScrolledToBottom(el)) {
     pane.userLocked = false;
     pane.lastUserScrollAt = 0;
@@ -1066,6 +1231,8 @@ function markStreamingPaneUserScroll(el, pane, isRunning) {
     }
     return;
   }
+  const manualRecently = Date.now() - (pane.lastManualInputAt || 0) < 1000;
+  if (!fromManualInput && !manualRecently) return;
   pane.userLocked = true;
   pane.lastUserScrollAt = Date.now();
   if (pane.resumeTimer) clearTimeout(pane.resumeTimer);
@@ -1097,15 +1264,18 @@ function stopStreamingPaneAutoScroll(pane) {
 function scrollStreamingPaneToBottom(el, pane) {
   if (!el || !pane) return;
   pane.programmatic = true;
+  const token = (pane.scrollToken || 0) + 1;
+  pane.scrollToken = token;
   el.scrollTop = el.scrollHeight;
   setTimeout(() => {
+    if (pane.scrollToken !== token) return;
     pane.programmatic = false;
-  }, 50);
+  }, 120);
 }
 
 function isScrolledToBottom(el) {
   if (!el) return false;
-  return el.scrollHeight - el.scrollTop - el.clientHeight <= 4;
+  return el.scrollHeight - el.scrollTop - el.clientHeight <= 24;
 }
 
 function compactStPart(value) {
@@ -1670,7 +1840,7 @@ function appendChatMessage(role, content, options = {}) {
   }
   if (!options.skipScroll) {
     if (Object.values(chatScrollStates).some((pane) => pane.streaming)) {
-      maybeAutoScrollChat();
+      scheduleChatAutoScroll();
     } else {
       for (const id of CHAT_LOG_IDS) scrollChatToBottom(id);
     }
@@ -1694,6 +1864,7 @@ function createChatMessageInstance(root, role, api, options = {}) {
   item.append(label);
   let reasoningNode = null;
   let reasoningScroll = null;
+  let reasoningDetails = null;
   let contentRenderTimer = null;
   let reasoningRenderTimer = null;
   const renderContentNow = () => {
@@ -1706,6 +1877,7 @@ function createChatMessageInstance(root, role, api, options = {}) {
     } else {
       contentNode.textContent = api.contentRaw;
     }
+    if (api.streaming) scheduleChatAutoScroll();
   };
   const renderReasoningNow = () => {
     if (reasoningRenderTimer) {
@@ -1715,6 +1887,7 @@ function createChatMessageInstance(root, role, api, options = {}) {
     if (!reasoningNode) return;
     setMarkdownContent(reasoningNode, api.reasoningRaw);
     maybeAutoScrollStreamingPane(reasoningNode, reasoningScroll, () => api.streaming);
+    if (api.streaming) scheduleChatAutoScroll();
   };
   const scheduleContentRender = () => {
     if (!api.streaming) {
@@ -1732,14 +1905,15 @@ function createChatMessageInstance(root, role, api, options = {}) {
     if (reasoningRenderTimer) return;
     reasoningRenderTimer = setTimeout(renderReasoningNow, CHAT_STREAM_RENDER_DELAY_MS);
   };
-  if (role === "assistant") {
+  if (role === "assistant" && (options.streaming || options.reasoning)) {
     const details = document.createElement("details");
     details.className = "chat-reasoning";
-    details.open = Boolean(options.reasoning || options.streaming);
+    details.open = Boolean(options.streaming);
     const summary = document.createElement("summary");
-    summary.textContent = "思维链";
+    summary.textContent = "思考";
     reasoningNode = document.createElement("div");
     reasoningNode.className = "reasoning-content markdown-body";
+    reasoningDetails = details;
     reasoningScroll = createStreamingPaneScrollState();
     bindStreamingPaneScrollEvents(reasoningNode, reasoningScroll, () => api.streaming);
     renderReasoningNow();
@@ -1758,6 +1932,10 @@ function createChatMessageInstance(root, role, api, options = {}) {
     finish() {
       renderContentNow();
       renderReasoningNow();
+      if (reasoningDetails) {
+        reasoningDetails.open = false;
+        reasoningDetails.hidden = !api.reasoningRaw;
+      }
       stopStreamingPaneAutoScroll(reasoningScroll);
     },
   };
@@ -2289,7 +2467,7 @@ async function sendChat() {
           assistant.appendContent(
             `\n\n> [stream_retry] 第 ${data.attempt}/${data.max_attempts} 次请求：${data.reason || "流式响应未完整结束"}\n`
           );
-          maybeAutoScrollChat();
+          scheduleChatAutoScroll();
           return;
         }
         if (data.reasoning_content && assistant.reasoningNode) {
@@ -2298,7 +2476,7 @@ async function sendChat() {
         if (data.content) {
           assistant.appendContent(data.content);
         }
-        maybeAutoScrollChat();
+        scheduleChatAutoScroll();
       } else if (event.type === "done") {
         assistant.finish();
         state.projectState = data.state;
@@ -2470,6 +2648,7 @@ async function generateProject() {
         } else if (event.type === "page_start") {
           appendGenerateLog(`[kimi_page_start] 第 ${data.page}/${data.total} 页: ${data.file || ""}\n`);
         } else if (event.type === "request") {
+          closeGenerateTimelineGroup("llm");
           appendGeneratePrompt(
             `--- Kimi 第 ${data.page}/${data.total} 页请求 ---\n` +
             `命令: ${data.command}\n` +
@@ -2482,6 +2661,7 @@ async function generateProject() {
           if (data.reasoning_delta) appendGenerateReasoning(data.reasoning_delta);
           if (data.content_delta) appendGenerateContent(data.content_delta);
         } else if (event.type === "page_done") {
+          closeGenerateTimelineGroup("llm");
           appendGenerateLog(
             `[kimi_page_done] 第 ${data.page} 页 · ${data.status || (data.error ? "failed" : "ok")} · ` +
             `pins: ${data.pins || 0} · 外设: ${data.peripherals || 0}` +
@@ -2500,6 +2680,7 @@ async function generateProject() {
           if (data.file_targets?.length) appendGenerateLog(`目标文件:\n${data.file_targets.join("\n")}\n`);
           if (data.required_logs?.length) appendGenerateLog(`串口验收日志:\n${data.required_logs.join("\n")}\n`);
         } else if (event.type === "llm_request") {
+          closeGenerateTimelineGroup("llm");
           const phase = data.phase ? ` · ${data.phase}` : "";
           const batch = data.batch_index ? ` · batch ${data.batch_index}/${data.batch_total} ${data.title || data.batch || ""}` : "";
           setProjectWorkStatus("DeepSeek 正在生成工程文件", `round ${data.round}${phase}${batch}`, "running");
@@ -2519,6 +2700,7 @@ async function generateProject() {
           if (data.reasoning_delta) appendGenerateReasoning(data.reasoning_delta);
           if (data.content_delta) appendGenerateContent(data.content_delta);
         } else if (event.type === "llm_done") {
+          closeGenerateTimelineGroup("llm");
           const usage = data.usage || {};
           const usageLine = Object.keys(usage).length
             ? ` · tokens prompt=${formatTokenCount(usage.prompt_tokens)} hit=${formatTokenCount(usage.prompt_cache_hit_tokens)} miss=${formatTokenCount(usage.prompt_cache_miss_tokens)} hit_ratio=${formatCacheRatio(usage.prompt_cache_hit_ratio)} completion=${formatTokenCount(usage.completion_tokens)} reasoning=${formatTokenCount(usage.reasoning_tokens)}`
@@ -2573,7 +2755,13 @@ async function generateProject() {
             const excerpt = result.excerpt || {};
             appendGenerateTerminal(`--- tool serial ${result.status || ""} ${result.port || "-"} ---\n${excerpt.stdout || excerpt.stderr || "无串口输出"}\n`);
           } else if (data.tool === "apply_patch") {
-            appendGenerateTerminal(`--- tool apply_patch ${result.status || ""} ---\n${(result.paths || []).join("\n") || result.error || "无路径"}\n`);
+            const patchLines = [];
+            if (result.error) patchLines.push(`error: ${result.error}`);
+            if (result.paths?.length) patchLines.push(`paths:\n${result.paths.join("\n")}`);
+            if (result.effective_paths?.length) patchLines.push(`effective:\n${result.effective_paths.join("\n")}`);
+            if (result.stderr) patchLines.push(`stderr:\n${result.stderr}`);
+            if (result.stdout) patchLines.push(`stdout:\n${result.stdout}`);
+            appendGenerateTerminal(`--- tool apply_patch ${result.status || ""} ---\n${patchLines.join("\n") || "无输出"}\n`);
           }
         } else if (event.type === "file_block_retry") {
           appendGenerateLog(`[file_block_retry] ${data.reason || ""}\n`);
@@ -2720,6 +2908,7 @@ function bindEvents() {
   bind($("closeGenerateConsoleBtn"), "click", closeGenerateConsole);
   bind($("clearGenerateConsoleBtn"), "click", clearGenerateConsole);
   bind($("openGeneratePromptBtn"), "click", () => openPromptViewer("工程生成必要提示", generateConsoleState.prompt));
+  bind($("openGenerateLogBtn"), "click", () => openPromptViewer("工程生成事件日志", generateConsoleState.log));
   bind($("generateProjectBtn"), "click", generateProject);
   bind($("rollbackGeneratedProjectBtn"), "click", showRollbackGeneratedProjectDialog);
   bind($("deleteGeneratedProjectBtn"), "click", showDeleteGeneratedProjectDialog);
