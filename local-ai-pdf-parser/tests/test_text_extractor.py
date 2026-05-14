@@ -1,4 +1,5 @@
 from app.parser.text_extractor import TextExtractor
+from app.parser.pipeline import ParsePipeline
 
 
 def test_detect_tables_ignores_plain_wrapped_paragraphs():
@@ -68,3 +69,17 @@ def test_remove_repeated_marginalia_drops_headers_and_footers_only():
     assert removed == 4
     assert pages[0]["text_blocks"][0]["text"] == "Important content\nShared body phrase"
     assert pages[1]["text_blocks"][0]["text"] == "Other content\nShared body phrase"
+
+
+def test_page_header_footer_cleanup_is_reported_without_warning():
+    report = ParsePipeline._parse_report(
+        total_pages=2,
+        parsed_pages=2,
+        failed_pages=[],
+        vision_pages=[],
+        warnings=[],
+        cleanup={"removed_repeated_marginalia_lines": 4},
+    )
+
+    assert report["status"] == "parsed"
+    assert report["cleanup"]["removed_repeated_marginalia_lines"] == 4

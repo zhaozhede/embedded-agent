@@ -92,6 +92,9 @@ class ParsePipeline:
         all_figures = []
         vision_pages = []
         warnings = []
+        cleanup = {
+            "removed_repeated_marginalia_lines": 0,
+        }
 
         db_conn = get_db()
         db_conn.execute("DELETE FROM pages WHERE doc_id = ?", (self.doc_id,))
@@ -270,7 +273,7 @@ class ParsePipeline:
 
         removed_marginalia = self.extractor.remove_repeated_marginalia(all_pages)
         if removed_marginalia:
-            warnings.append(f"已移除 {removed_marginalia} 行重复页眉页脚。")
+            cleanup["removed_repeated_marginalia_lines"] = removed_marginalia
             for page in all_pages:
                 page["markdown"] = self._build_page_markdown(page)
                 page_json_path = get_pages_dir(self.doc_id) / f"page_{page['page']:03d}.json"
@@ -322,20 +325,14 @@ class ParsePipeline:
         )
 
         # Parse report
-        parse_report = {
-            "status": "parsed" if not warnings else "partial",
-            "total_pages": page_count,
-            "parsed_pages": len(all_pages),
-            "failed_pages": [],
-            "vision_used_pages": list(set(vision_pages)),
-            "warnings": warnings,
-            "cost": {
-                "vision_calls": len(vision_pages),
-                "text_model_calls": 0,
-                "estimated_tokens": 0,
-            },
-            "duration_seconds": 0,
-        }
+        parse_report = self._parse_report(
+            total_pages=page_count,
+            parsed_pages=len(all_pages),
+            failed_pages=[],
+            vision_pages=list(set(vision_pages)),
+            warnings=warnings,
+            cleanup=cleanup,
+        )
         (get_outputs_dir(self.doc_id) / "parse_report.json").write_text(
             json.dumps(parse_report, ensure_ascii=False, indent=2), encoding="utf-8"
         )
@@ -369,3 +366,32 @@ class ParsePipeline:
             md_lines.append(f"#### {f.get('caption', '')}")
             md_lines.append("")
         return "\n".join(md_lines)
+
+    @staticmethod
+    def _parse_report(
+        *,
+        total_pages: int,
+        parsed_pages: int,
+        failed_pages: list[int],
+        vision_pages: list[int],
+        warnings: list[str],
+        cleanup: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        status = "parsed"
+        if failed_pages or parsed_pages < total_pages or warnings:
+            status = "partial"
+        return {
+            "status": status,
+            "total_pages": total_pages,
+            "parsed_pages": parsed_pages,
+            "failed_pages": failed_pages,
+            "vision_used_pages": vision_pages,
+            "warnings": warnings,
+            "cleanup": cleanup,
+            "cost": {
+                "vision_calls": len(vision_pages),
+                "text_model_calls": 0,
+                "estimated_tokens": 0,
+            },
+            "duration_seconds": 0,
+        }
