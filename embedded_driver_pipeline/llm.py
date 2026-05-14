@@ -15,6 +15,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 
+CHAT_COMPLETION_MAX_ATTEMPTS = 4
+
+
 @dataclass(frozen=True)
 class ChatResponse:
     model: str
@@ -39,54 +42,75 @@ class OpenAICompatibleClient:
     ) -> ChatResponse:
         api_key = _api_key_from_env(self.api_key_env)
 
-        payload = dict(payload)
-        payload["model"] = payload.get("model", self.model)
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        request = urllib.request.Request(
-            url=f"{self.base_url}/chat/completions",
-            data=body,
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
+        original_payload = dict(payload)
+        original_payload["model"] = original_payload.get("model", self.model)
+        payload_for_attempt = original_payload
+        accumulated_raw: dict[str, Any] | None = None
+        overall_started = time.time()
+        last_error = "unknown failure"
 
-        started = time.time()
-        status = "ok"
-        error = None
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
-                if payload.get("stream"):
-                    raw = self._read_streaming_response(response, on_stream_delta=on_stream_delta)
-                else:
-                    raw_text = response.read().decode("utf-8")
-                    raw = json.loads(raw_text)
-        except urllib.error.HTTPError as exc:
-            status = "http_error"
-            error = _sanitize_provider_error(exc.read().decode("utf-8", errors="replace"))
-            self._log_call(payload, input_files, started, status, error)
-            raise RuntimeError(_http_error_message(self.model, self.api_key_env, exc.code, error, api_key)) from exc
-        except urllib.error.URLError as exc:
-            status = "url_error"
-            error = str(exc.reason)
-            self._log_call(payload, input_files, started, status, error)
-            raise RuntimeError(f"{self.model} request failed: {error}") from exc
-        except (TimeoutError, socket.timeout) as exc:
-            status = "timeout"
-            error = str(exc) or f"request timed out after {self.timeout_seconds}s"
-            self._log_call(payload, input_files, started, status, error)
-            raise RuntimeError(f"{self.model} request timed out after {self.timeout_seconds}s: {error}") from exc
-        except json.JSONDecodeError as exc:
-            status = "bad_json"
-            error = str(exc)
-            self._log_call(payload, input_files, started, status, error)
-            raise RuntimeError(f"{self.model} returned invalid JSON") from exc
+        for attempt in range(1, CHAT_COMPLETION_MAX_ATTEMPTS + 1):
+            started = time.time()
+            request = _chat_completion_request(self.base_url, api_key, payload_for_attempt)
+            try:
+                with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+                    if payload_for_attempt.get("stream"):
+                        raw = self._read_streaming_response(response, on_stream_delta=on_stream_delta)
+                        if accumulated_raw:
+                            raw = _combine_chat_responses(accumulated_raw, raw)
+                        continuation_reason = _stream_continuation_reason(raw)
+                        if continuation_reason:
+                            last_error = continuation_reason
+                            self._log_call(payload_for_attempt, input_files, started, "stream_incomplete", continuation_reason, raw, attempt=attempt)
+                            next_payload = _continuation_payload(original_payload, raw, self.base_url)
+                            if next_payload and attempt < CHAT_COMPLETION_MAX_ATTEMPTS:
+                                _emit_stream_retry_event(on_stream_delta, attempt + 1, CHAT_COMPLETION_MAX_ATTEMPTS, continuation_reason, raw)
+                                accumulated_raw = raw
+                                payload_for_attempt = next_payload
+                                time.sleep(_retry_delay_seconds(attempt))
+                                continue
+                            raise RuntimeError(f"{self.model} stream incomplete after {attempt} attempt(s): {continuation_reason}")
+                    else:
+                        raw_text = response.read().decode("utf-8")
+                        raw = json.loads(raw_text)
+            except urllib.error.HTTPError as exc:
+                error = _sanitize_provider_error(exc.read().decode("utf-8", errors="replace"))
+                self._log_call(payload_for_attempt, input_files, started, "http_error", error, attempt=attempt)
+                if _retryable_http_status(exc.code) and attempt < CHAT_COMPLETION_MAX_ATTEMPTS:
+                    last_error = f"HTTP {exc.code}: {error}"
+                    _emit_stream_retry_event(on_stream_delta, attempt + 1, CHAT_COMPLETION_MAX_ATTEMPTS, last_error, accumulated_raw)
+                    time.sleep(_retry_delay_seconds(attempt))
+                    continue
+                raise RuntimeError(_http_error_message(self.model, self.api_key_env, exc.code, error, api_key)) from exc
+            except urllib.error.URLError as exc:
+                error = str(exc.reason)
+                self._log_call(payload_for_attempt, input_files, started, "url_error", error, attempt=attempt)
+                if attempt < CHAT_COMPLETION_MAX_ATTEMPTS:
+                    last_error = error
+                    _emit_stream_retry_event(on_stream_delta, attempt + 1, CHAT_COMPLETION_MAX_ATTEMPTS, error, accumulated_raw)
+                    time.sleep(_retry_delay_seconds(attempt))
+                    continue
+                raise RuntimeError(f"{self.model} request failed after {attempt} attempts: {error}") from exc
+            except (TimeoutError, socket.timeout, ssl.SSLError) as exc:
+                error = str(exc) or f"request timed out after {self.timeout_seconds}s"
+                self._log_call(payload_for_attempt, input_files, started, "timeout", error, attempt=attempt)
+                if attempt < CHAT_COMPLETION_MAX_ATTEMPTS:
+                    last_error = error
+                    _emit_stream_retry_event(on_stream_delta, attempt + 1, CHAT_COMPLETION_MAX_ATTEMPTS, error, accumulated_raw)
+                    time.sleep(_retry_delay_seconds(attempt))
+                    continue
+                raise RuntimeError(f"{self.model} request timed out after {attempt} attempts: {error}") from exc
+            except json.JSONDecodeError as exc:
+                error = str(exc)
+                self._log_call(payload_for_attempt, input_files, started, "bad_json", error, attempt=attempt)
+                raise RuntimeError(f"{self.model} returned invalid JSON") from exc
+            else:
+                elapsed = time.time() - overall_started
+                content = _extract_content(raw)
+                self._log_call(payload_for_attempt, input_files, started, "ok", None, raw, attempt=attempt)
+                return ChatResponse(model=payload_for_attempt["model"], content=content, raw=raw, elapsed_seconds=elapsed)
 
-        elapsed = time.time() - started
-        content = _extract_content(raw)
-        self._log_call(payload, input_files, started, status, None, raw)
-        return ChatResponse(model=payload["model"], content=content, raw=raw, elapsed_seconds=elapsed)
+        raise RuntimeError(f"{self.model} request failed after {CHAT_COMPLETION_MAX_ATTEMPTS} attempts: {last_error}")
 
     def _read_streaming_response(
         self,
@@ -98,19 +122,41 @@ class OpenAICompatibleClient:
         usage: dict[str, Any] | None = None
         finish_reason: str | None = None
         response_id: str | None = None
+        tool_call_parts: dict[int, dict[str, Any]] = {}
+        raw_reasoning_chars = 0
         last_progress = time.time()
+        last_delta_emit = 0.0
+        pending_content = ""
+        pending_reasoning = ""
+        saw_done = False
+        stream_error: str | None = None
+        pending_sse_data = ""
 
-        for raw_line in response:
-            line = raw_line.decode("utf-8", errors="replace").strip()
-            if not line or not line.startswith("data:"):
-                continue
-            data = line[5:].strip()
+        def _flush_pending() -> None:
+            nonlocal pending_content, pending_reasoning, last_delta_emit
+            if not pending_content and not pending_reasoning:
+                return
+            if on_stream_delta:
+                on_stream_delta({
+                    "content": pending_content,
+                    "reasoning_content": pending_reasoning,
+                })
+            pending_content = ""
+            pending_reasoning = ""
+            last_delta_emit = time.time()
+
+        def _process_sse_data(data: str) -> bool:
+            nonlocal response_id, usage, finish_reason, pending_content, pending_reasoning, saw_done, raw_reasoning_chars
+            data = data.strip()
+            if not data:
+                return False
             if data == "[DONE]":
-                break
+                saw_done = True
+                return True
             try:
                 chunk = json.loads(data)
             except json.JSONDecodeError:
-                continue
+                return False
             response_id = response_id or chunk.get("id")
             if chunk.get("usage"):
                 usage = chunk["usage"]
@@ -119,44 +165,87 @@ class OpenAICompatibleClient:
                 choice = choices[0]
                 finish_reason = choice.get("finish_reason") or finish_reason
                 delta = choice.get("delta") or {}
-                reasoning_delta = ""
-                content_delta = ""
                 if delta.get("reasoning_content"):
-                    reasoning_delta = str(delta["reasoning_content"])
-                    reasoning_parts.append(reasoning_delta)
+                    raw_reasoning = str(delta["reasoning_content"])
+                    raw_reasoning_chars += len(raw_reasoning)
+                    reasoning_parts.append(raw_reasoning)
+                    pending_reasoning += raw_reasoning
                 if delta.get("content"):
-                    content_delta = str(delta["content"])
-                    content_parts.append(content_delta)
-                if on_stream_delta and (content_delta or reasoning_delta):
-                    on_stream_delta(
-                        {
-                            "content": content_delta,
-                            "reasoning_content": reasoning_delta,
-                            "content_chars": sum(len(part) for part in content_parts),
-                            "reasoning_chars": sum(len(part) for part in reasoning_parts),
-                        }
+                    content_parts.append(str(delta["content"]))
+                    pending_content += str(delta["content"])
+                for tool_call in delta.get("tool_calls") or []:
+                    if not isinstance(tool_call, dict):
+                        continue
+                    index = int(tool_call.get("index", 0) or 0)
+                    part = tool_call_parts.setdefault(
+                        index,
+                        {"index": index, "id": "", "type": "function", "function": {"name": "", "arguments": ""}},
                     )
-            now = time.time()
-            if now - last_progress >= 10:
-                print(
-                    f"[llm] streaming response: {sum(len(part) for part in content_parts)} content chars, "
-                    f"{sum(len(part) for part in reasoning_parts)} reasoning chars",
-                    flush=True,
-                )
-                last_progress = now
+                    if tool_call.get("id"):
+                        part["id"] = tool_call.get("id")
+                    if tool_call.get("type"):
+                        part["type"] = tool_call.get("type")
+                    function = tool_call.get("function") or {}
+                    if function.get("name"):
+                        part["function"]["name"] += str(function.get("name"))
+                    if function.get("arguments"):
+                        part["function"]["arguments"] += str(function.get("arguments"))
+            return False
 
+        try:
+            for raw_line in response:
+                line = raw_line.decode("utf-8", errors="replace").strip()
+                if not line:
+                    if pending_sse_data and _process_sse_data(pending_sse_data):
+                        break
+                    pending_sse_data = ""
+                elif line.startswith("data:"):
+                    if pending_sse_data and _process_sse_data(pending_sse_data):
+                        break
+                    pending_sse_data = line[5:].strip()
+                elif pending_sse_data:
+                    pending_sse_data += "\n" + line
+                now = time.time()
+                if now - last_delta_emit >= 0.3 and (pending_content or pending_reasoning):
+                    _flush_pending()
+                if now - last_progress >= 15:
+                    print(
+                        f"[llm] stream: {sum(len(p) for p in content_parts)} content, "
+                        f"{raw_reasoning_chars} reasoning chars",
+                        flush=True,
+                    )
+                    last_progress = now
+        except Exception as exc:
+            stream_error = f"stream interrupted mid-response: {exc}"
+            print(f"[llm] {stream_error}", flush=True)
+
+        if pending_sse_data and not saw_done:
+            _process_sse_data(pending_sse_data)
+        _flush_pending()
+        status = "done" if saw_done else "incomplete"
+        print(
+            f"[llm] stream {status}: {sum(len(p) for p in content_parts)} content, "
+            f"{raw_reasoning_chars} reasoning chars, "
+            f"finish_reason={finish_reason or '-'}",
+            flush=True,
+        )
+        message: dict[str, Any] = {
+            "role": "assistant",
+            "content": "".join(content_parts),
+            "reasoning_content": "".join(reasoning_parts) if reasoning_parts else None,
+        }
+        if tool_call_parts:
+            message["tool_calls"] = [tool_call_parts[index] for index in sorted(tool_call_parts)]
         return {
             "id": response_id,
             "object": "chat.completion",
+            "_stream_complete": saw_done,
+            "_stream_error": stream_error,
             "choices": [
                 {
                     "index": 0,
-                    "message": {
-                        "role": "assistant",
-                        "content": "".join(content_parts),
-                        "reasoning_content": "".join(reasoning_parts) if reasoning_parts else None,
-                    },
-                    "finish_reason": finish_reason or "stop",
+                    "message": message,
+                    "finish_reason": finish_reason or ("stop" if saw_done else None),
                 }
             ],
             "usage": usage,
@@ -231,6 +320,7 @@ class OpenAICompatibleClient:
             "status": status,
             "elapsed_seconds": round(time.time() - started, 3),
             "timeout_seconds": self.timeout_seconds,
+            "attempt": attempt,
             "input_files": [_file_digest(path) for path in input_files or []],
             "request_summary": _payload_summary(payload),
             "response_summary": _response_summary(raw) if raw else None,
@@ -307,6 +397,93 @@ def _http_error_message(
     return f"{model} {operation} HTTP {status_code}: {error}"
 
 
+def _chat_completion_request(base_url: str, api_key: str, payload: dict[str, Any]) -> urllib.request.Request:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    return urllib.request.Request(
+        url=f"{base_url}/chat/completions",
+        data=body,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+
+
+def _stream_continuation_reason(raw: dict[str, Any]) -> str:
+    if raw.get("_stream_complete") is False:
+        finish_reason = _finish_reason(raw) or "-"
+        error = raw.get("_stream_error") or "missing data: [DONE]"
+        return f"流式响应未完整结束：{error}; finish_reason={finish_reason}"
+    if _finish_reason(raw) == "length":
+        return "模型达到输出长度上限：finish_reason=length"
+    return ""
+
+
+def _continuation_payload(original_payload: dict[str, Any], raw: dict[str, Any], base_url: str) -> dict[str, Any] | None:
+    content = _extract_content(raw)
+    reasoning_content = _extract_reasoning_content(raw)
+    if not content and not reasoning_content:
+        return dict(original_payload)
+
+    payload = dict(original_payload)
+    messages = list(original_payload.get("messages") or [])
+    assistant_message: dict[str, Any] = {"role": "assistant", "content": content}
+    if _supports_kimi_partial_mode(base_url):
+        assistant_message["partial"] = True
+    if reasoning_content:
+        assistant_message["reasoning_content"] = reasoning_content
+    messages.append(assistant_message)
+    if not _supports_kimi_partial_mode(base_url):
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "上一条 assistant 回复因为达到输出长度上限而中断。"
+                    "请从上一条 assistant 内容的末尾继续输出，不要重复已经输出的内容，"
+                    "并保持相同的格式。"
+                ),
+            }
+        )
+    payload["messages"] = messages
+    # Kimi Partial Mode continues from the assistant prefix. JSON mode is only
+    # needed for the first response and can make continuation requests brittle.
+    # Other OpenAI-compatible providers use a normal follow-up user message.
+    payload.pop("response_format", None)
+    payload["stream"] = bool(original_payload.get("stream"))
+    return payload
+
+
+def _supports_kimi_partial_mode(base_url: str) -> bool:
+    normalized = base_url.lower()
+    return "moonshot" in normalized or "kimi" in normalized
+
+
+def _emit_stream_retry_event(
+    on_stream_delta: Callable[[dict[str, Any]], None] | None,
+    attempt: int,
+    max_attempts: int,
+    reason: str,
+    raw: dict[str, Any] | None,
+) -> None:
+    if not on_stream_delta:
+        return
+    on_stream_delta(
+        {
+            "stream_event": "retry",
+            "attempt": attempt,
+            "max_attempts": max_attempts,
+            "reason": reason,
+            "prefix_content_chars": len(_extract_content(raw or {})),
+            "prefix_reasoning_chars": len(_extract_reasoning_content(raw or {})),
+        }
+    )
+
+
+def _retry_delay_seconds(attempt: int) -> float:
+    return min(3.0, 0.5 * attempt)
+
+
 def _provider_error_message(error: str) -> str:
     try:
         raw = json.loads(error)
@@ -349,6 +526,45 @@ def _extract_content(raw: dict[str, Any]) -> str:
     return str(content)
 
 
+def _extract_reasoning_content(raw: dict[str, Any]) -> str:
+    choices = raw.get("choices") or []
+    if not choices:
+        return ""
+    message = choices[0].get("message") or {}
+    value = message.get("reasoning_content")
+    return str(value) if value else ""
+
+
+def _finish_reason(raw: dict[str, Any]) -> str:
+    choices = raw.get("choices") or []
+    if not choices:
+        return ""
+    value = choices[0].get("finish_reason")
+    return str(value) if value else ""
+
+
+def _combine_chat_responses(prefix: dict[str, Any], suffix: dict[str, Any]) -> dict[str, Any]:
+    prefix_content = _extract_content(prefix)
+    suffix_content = _extract_content(suffix)
+    prefix_reasoning = _extract_reasoning_content(prefix)
+    suffix_reasoning = _extract_reasoning_content(suffix)
+
+    suffix_choices = suffix.get("choices") or []
+    suffix_choice = dict(suffix_choices[0]) if suffix_choices else {"index": 0}
+    suffix_message = dict(suffix_choice.get("message") or {})
+    suffix_message["role"] = suffix_message.get("role") or "assistant"
+    suffix_message["content"] = prefix_content + suffix_content
+    if prefix_reasoning or suffix_reasoning:
+        suffix_message["reasoning_content"] = prefix_reasoning + suffix_reasoning
+    suffix_choice["message"] = suffix_message
+
+    combined = dict(suffix)
+    combined["id"] = suffix.get("id") or prefix.get("id")
+    combined["choices"] = [suffix_choice]
+    combined["_stream_resume_prefix_chars"] = len(prefix_content)
+    return combined
+
+
 def _file_digest(path: Path) -> dict[str, Any]:
     digest = hashlib.sha256()
     size = 0
@@ -365,12 +581,16 @@ def _file_digest(path: Path) -> dict[str, Any]:
 
 def _payload_summary(payload: dict[str, Any]) -> dict[str, Any]:
     messages = payload.get("messages", [])
+    partial_mode = bool(messages and isinstance(messages[-1], dict) and messages[-1].get("partial"))
     return {
         "message_count": len(messages),
         "response_format": payload.get("response_format"),
         "thinking": payload.get("thinking"),
         "reasoning_effort": payload.get("reasoning_effort"),
         "stream": payload.get("stream", False),
+        "partial_mode": partial_mode,
+        "max_completion_tokens": payload.get("max_completion_tokens"),
+        "max_tokens": payload.get("max_tokens"),
     }
 
 
@@ -391,6 +611,9 @@ def _response_summary(raw: dict[str, Any] | None) -> dict[str, Any] | None:
         "usage": usage,
         "cache": cache,
         "finish_reason": finish_reason,
+        "stream_complete": raw.get("_stream_complete"),
+        "stream_error": raw.get("_stream_error"),
+        "stream_resume_prefix_chars": raw.get("_stream_resume_prefix_chars"),
     }
 
 

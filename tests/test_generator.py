@@ -1,14 +1,24 @@
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from embedded_driver_pipeline.config import ProjectConfig
 from embedded_driver_pipeline.generator import (
+    _deepseek_payload,
+    apply_project_template,
+    generate_driver_project,
     generated_project_dir,
+    is_template_only_project,
+    mark_project_template_modified,
     materialize_stm32_sdk,
     parse_and_write_file_blocks,
     postprocess_generated_project,
+    read_project_template_marker,
 )
+from embedded_driver_pipeline.llm import ChatResponse
+from embedded_driver_pipeline.st_catalog import build_st_catalog
 
 
 class GeneratorTest(unittest.TestCase):
@@ -116,6 +126,107 @@ int main(void) { return 0; }
     def test_generated_project_dir_is_stable(self):
         self.assertEqual(generated_project_dir(Path("/tmp/work")).name, "stm32_project")
 
+    def test_apply_stm32f1_template_uses_concrete_memory_size(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            project = root / "project"
+            project.mkdir()
+            config = ProjectConfig(
+                project_name="demo board",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+                st_catalog_path=catalog_path,
+            )
+
+            written = apply_project_template(config, project)
+
+            self.assertTrue(written)
+            makefile = (project / "Makefile").read_text(encoding="utf-8")
+            memory = (project / "Linker" / "memory.ld").read_text(encoding="utf-8")
+            self.assertIn("DEVICE_DEFINE = STM32F103xB", makefile)
+            self.assertIn("LD_SCRIPT    = Linker/memory.ld", makefile)
+            self.assertIn("startup_stm32f103xb.s", makefile)
+            self.assertIn("FLASH (rx) : ORIGIN = 0x08000000, LENGTH = 64K", memory)
+            self.assertIn("RAM (xrw)  : ORIGIN = 0x20000000, LENGTH = 20K", memory)
+            self.assertTrue((project / "scripts" / "smoke_verify.sh").exists())
+            self.assertTrue(is_template_only_project(project))
+            marker = read_project_template_marker(project)
+            self.assertEqual(marker["template"], "f1_gcc_make")
+            self.assertFalse(marker["model_modified"])
+
+    def test_template_marker_tracks_model_modification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            project = root / "project"
+            project.mkdir()
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+                st_catalog_path=catalog_path,
+            )
+            apply_project_template(config, project)
+            changed = project / "Src" / "driver_api.c"
+
+            mark_project_template_modified(project, round_index=0, files=[changed])
+
+            self.assertFalse(is_template_only_project(project))
+            marker = read_project_template_marker(project)
+            self.assertTrue(marker["model_modified"])
+            self.assertIn("Src/driver_api.c", marker["modified_files"])
+
+    def test_pipeline_does_not_reuse_template_only_project(self):
+        from embedded_driver_pipeline.pipeline import _generated_project
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            output_dir = root / "out"
+            project = output_dir / "stm32_project"
+            project.mkdir(parents=True)
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=output_dir,
+                st_catalog_path=catalog_path,
+            )
+            apply_project_template(config, project)
+
+            self.assertIsNone(_generated_project(config, output_dir))
+
+            mark_project_template_modified(project, round_index=0, files=[project / "Src" / "driver_api.c"])
+            self.assertIsNotNone(_generated_project(config, output_dir))
+
+    def test_postprocess_keeps_template_memory_linker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Linker").mkdir()
+            (root / "Linker" / "memory.ld").write_text("MEMORY {}\n", encoding="utf-8")
+            (root / "Linker" / "STM32F103XB_FLASH.ld").write_text("vendor linker\n", encoding="utf-8")
+            (root / "Makefile").write_text(
+                "SDK_BASE = ThirdParty/STM32Cube\nLD_SCRIPT = Linker/memory.ld\nSRC = Src/main.c\n",
+                encoding="utf-8",
+            )
+
+            postprocess_generated_project(root)
+
+            makefile = (root / "Makefile").read_text(encoding="utf-8")
+            self.assertIn("LD_SCRIPT = Linker/memory.ld", makefile)
+
     def test_materialize_stm32_sdk_copies_local_hal_subset(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -159,6 +270,385 @@ int main(void) { return 0; }
             self.assertTrue((project / "SDK_COPY_MANIFEST.json").exists())
             self.assertTrue(written)
             self.assertIn("SDK_BASE = ThirdParty/STM32Cube", makefile)
+
+    def test_initial_generation_uses_plan_and_file_batches(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_api_index = root / "sdk_api_index.json"
+            hardware.write_text("LED 在 PA1，低电平点亮。", encoding="utf-8")
+            pin_map.write_text('{"pin_roles":{"PA1":[{"signal":"LED"}]}}', encoding="utf-8")
+            sdk_manifest.write_text("{}", encoding="utf-8")
+            sdk_api_index.write_text("{}", encoding="utf-8")
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+                st_catalog_path=catalog_path,
+                module_docs=(root / "requirements.md",),
+            )
+            config.module_docs[0].write_text("按键控制 LED。", encoding="utf-8")
+            payloads = []
+            responses = [
+                "计划：先配置板级引脚，再实现 Driver API。",
+                "审查：未发现阻塞问题。后续必须遵守 PA1 低电平点亮。",
+                "```file: Inc/board_config.h\n#define BOARD_HAS_STATUS_LED 1\n```",
+                "```file: Inc/driver_api.h\nvoid Driver_Init(void);\nvoid Driver_Tick(void);\n```",
+                "```file: Src/driver_api.c\n#include \"driver_api.h\"\nvoid Driver_Init(void){}\nvoid Driver_Tick(void){}\n```",
+                "```file: Src/main.c\nint main(void){while(1){}}\n```",
+                "```file: README.md\n# demo\n\n模块里程碑生成。\n```",
+            ]
+
+            class FakeClient:
+                def __init__(self, *args, **kwargs):
+                    pass
+
+                def chat_completions(self, payload, input_files=None, on_stream_delta=None):
+                    payloads.append(payload)
+                    content = responses.pop(0)
+                    return ChatResponse(
+                        model=payload["model"],
+                        content=content,
+                        raw={"choices": [{"message": {"content": content}, "finish_reason": "stop"}], "usage": {}},
+                        elapsed_seconds=0.1,
+                    )
+
+            with patch("embedded_driver_pipeline.generator.OpenAICompatibleClient", FakeClient):
+                result = generate_driver_project(
+                    config,
+                    root / "out",
+                    hardware,
+                    pin_map,
+                    sdk_manifest,
+                    sdk_api_index,
+                )
+
+            self.assertEqual(len(payloads), 7)
+            self.assertIn("本轮只做计划", payloads[0]["messages"][1]["content"])
+            self.assertEqual(payloads[0]["thinking"], {"type": "disabled"})
+            self.assertIsNone(payloads[0]["reasoning_effort"])
+            self.assertIn("待审查的工程生成计划", payloads[1]["messages"][1]["content"])
+            self.assertEqual(payloads[1]["thinking"], {"type": "enabled"})
+            self.assertEqual(payloads[0]["max_tokens"], 32000)
+            self.assertEqual(payloads[1]["max_tokens"], 32000)
+            self.assertIn("第 1/5 个模块", payloads[2]["messages"][2]["content"])
+            self.assertIn("第 5/5 个模块", payloads[-1]["messages"][2]["content"])
+            self.assertIn("本模块串口验收日志", payloads[2]["messages"][2]["content"])
+            self.assertIn("计划审查结论", payloads[2]["messages"][1]["content"])
+            self.assertIn("串口调试代码契约", payloads[0]["messages"][1]["content"])
+            self.assertIn("Debug_Log/Debug_Printf", payloads[2]["messages"][1]["content"])
+            self.assertIn("写完一个模块就编译并通过 debug 串口做最小调试", payloads[2]["messages"][0]["content"])
+            self.assertTrue((result.project_dir / "Inc" / "board_config.h").exists())
+            self.assertTrue((root / "out" / "deepseek_plan_round_0.md").exists())
+            self.assertTrue((root / "out" / "deepseek_plan_review_round_0.md").exists())
+            self.assertIn("DeepSeek 模块里程碑生成记录", result.response_path.read_text(encoding="utf-8"))
+            self.assertTrue((root / "out" / "module_debug" / "debug_uart" / "events.jsonl").exists())
+
+    def test_deepseek_payload_requires_chinese_visible_reasoning(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project_dir = root / "stm32_project"
+            project_dir.mkdir()
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_api_index = root / "sdk_api_index.json"
+            for path in (hardware, pin_map, sdk_manifest, sdk_api_index):
+                path.write_text("{}", encoding="utf-8")
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root / "sdk",
+                output_dir=root / "out",
+            )
+
+            payload = _deepseek_payload(
+                config,
+                project_dir,
+                hardware,
+                pin_map,
+                sdk_manifest,
+                sdk_api_index,
+                None,
+                0,
+            )
+
+        prompt = "\n".join(message["content"] for message in payload["messages"])
+        self.assertIn("reasoning_content", prompt)
+        self.assertIn("避免输出", prompt)
+        self.assertIn("The user wants", prompt)
+
+    def test_repair_payload_uses_focused_small_fix_context(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project_dir = root / "stm32_project"
+            (project_dir / "Src").mkdir(parents=True)
+            (project_dir / "Inc").mkdir()
+            (project_dir / "Makefile").write_text("SRC = Src/app_controller.c\n", encoding="utf-8")
+            (project_dir / "Src" / "app_controller.c").write_text("static void EspEventCallback(void){}\n", encoding="utf-8")
+            (project_dir / "Inc" / "app_controller.h").write_text("#pragma once\n", encoding="utf-8")
+            (project_dir / "Src" / "unrelated.c").write_text("int unrelated(void){return 0;}\n", encoding="utf-8")
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_api_index = root / "sdk_api_index.json"
+            for path in (hardware, pin_map, sdk_manifest, sdk_api_index):
+                path.write_text("{}", encoding="utf-8")
+            repair_context = root / "repair_context.json"
+            repair_context.write_text(
+                '{"reports":[{"stderr":"Src/app_controller.c:45:13: error: EspEventCallback redeclared"}]}',
+                encoding="utf-8",
+            )
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root / "sdk",
+                output_dir=root / "out",
+            )
+
+            payload = _deepseek_payload(
+                config,
+                project_dir,
+                hardware,
+                pin_map,
+                sdk_manifest,
+                sdk_api_index,
+                repair_context,
+                1,
+            )
+            content = payload["messages"][1]["content"]
+
+            self.assertIn("只做小范围编译/链接/串口运行修复", content)
+            self.assertIn("默认使用本地工具 read_file/search_code", content)
+            self.assertIn("apply_patch 修改最小必要行", content)
+            self.assertIn("Src/app_controller.c", content)
+            self.assertNotIn("Src/unrelated.c", content)
+            self.assertIn("apply_patch 做最小修改", payload["messages"][0]["content"])
+            self.assertIn("严禁重新生成整个工程", payload["messages"][0]["content"])
+
+    def test_generation_tool_loop_applies_patch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_api_index = root / "sdk_api_index.json"
+            hardware.write_text("LED 在 PA1，低电平点亮。", encoding="utf-8")
+            pin_map.write_text('{"pin_roles":{"PA1":[{"signal":"LED"}]}}', encoding="utf-8")
+            sdk_manifest.write_text("{}", encoding="utf-8")
+            sdk_api_index.write_text("{}", encoding="utf-8")
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+                st_catalog_path=catalog_path,
+            )
+            patch_text = """diff --git a/Inc/board_config.h b/Inc/board_config.h
+--- a/Inc/board_config.h
++++ b/Inc/board_config.h
+@@ -7,7 +7,7 @@
+ #define BOARD_TARGET_PACKAGE "LQFP48"
+
+ /* 默认模板不假设任何板载 LED 或调试串口；这些值由原理图解析后再增量开启。 */
+-#define BOARD_HAS_STATUS_LED 0
++#define BOARD_HAS_STATUS_LED 1
+ #define BOARD_STATUS_LED_GPIO_PORT GPIOC
+ #define BOARD_STATUS_LED_PIN GPIO_PIN_13
+ #define BOARD_STATUS_LED_ACTIVE_LOW 1
+"""
+
+            def raw_response(content, *, tool_call=False):
+                message = {"role": "assistant", "content": content}
+                finish_reason = "stop"
+                if tool_call:
+                    finish_reason = "tool_calls"
+                    message["tool_calls"] = [
+                        {
+                            "id": "call-1",
+                            "type": "function",
+                            "function": {
+                                "name": "apply_patch",
+                                "arguments": __import__("json").dumps({"patch": patch_text}),
+                            },
+                        }
+                    ]
+                return {"choices": [{"message": message, "finish_reason": finish_reason}], "usage": {}}
+
+            responses = [
+                ("计划：用工具小步修改。", False),
+                ("审查：可以执行。", False),
+                ("需要开启 LED 宏。", True),
+                ("本批已用 patch 开启 LED。", False),
+                ("本批无需修改。", False),
+                ("本批无需修改。", False),
+                ("本批无需修改。", False),
+                ("本批无需修改。", False),
+            ]
+
+            class FakeClient:
+                def __init__(self, *args, **kwargs):
+                    pass
+
+                def chat_completions(self, payload, input_files=None, on_stream_delta=None):
+                    content, tool_call = responses.pop(0)
+                    return ChatResponse(
+                        model=payload["model"],
+                        content=content,
+                        raw=raw_response(content, tool_call=tool_call),
+                        elapsed_seconds=0.1,
+                    )
+
+            events = []
+            with patch("embedded_driver_pipeline.generator.OpenAICompatibleClient", FakeClient):
+                result = generate_driver_project(
+                    config,
+                    root / "out",
+                    hardware,
+                    pin_map,
+                    sdk_manifest,
+                    sdk_api_index,
+                    on_event=lambda event, payload: events.append((event, payload)),
+                )
+
+            self.assertIn("#define BOARD_HAS_STATUS_LED 1", (result.project_dir / "Inc" / "board_config.h").read_text(encoding="utf-8"))
+            self.assertTrue(any(event == "local_tool_done" and payload.get("tool") == "apply_patch" for event, payload in events))
+            write_events = (root / "out" / "model_write_events.jsonl").read_text(encoding="utf-8")
+            self.assertIn("patch_apply", write_events)
+
+    def test_module_milestone_repairs_same_module_before_continuing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_api_index = root / "sdk_api_index.json"
+            hardware.write_text("CH340 调试串口连接 USART1 PA9 PA10。", encoding="utf-8")
+            pin_map.write_text("{}", encoding="utf-8")
+            sdk_manifest.write_text("{}", encoding="utf-8")
+            sdk_api_index.write_text("{}", encoding="utf-8")
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+                st_catalog_path=catalog_path,
+                module_milestone_debug=True,
+            )
+            responses = [
+                "计划：先做 debug UART。",
+                "审查：可以执行。",
+                "本模块未完成，建议下一轮继续。",
+                "已补齐 debug UART 代码并通过 build_project。",
+                "业务集成完成。",
+                "文档完成。",
+                "额外模块完成。",
+                "额外模块完成。",
+                "额外模块完成。",
+            ]
+            payloads = []
+
+            class FakeClient:
+                def __init__(self, *args, **kwargs):
+                    pass
+
+                def chat_completions(self, payload, input_files=None, on_stream_delta=None):
+                    payloads.append(payload)
+                    content = responses.pop(0)
+                    return ChatResponse(
+                        model=payload["model"],
+                        content=content,
+                        raw={"choices": [{"message": {"content": content}, "finish_reason": "stop"}], "usage": {}},
+                        elapsed_seconds=0.1,
+                    )
+
+            verifications = [
+                SimpleNamespace(passed=False, failed_step="static_quality", reports=(), details={}),
+                SimpleNamespace(passed=True, failed_step="", reports=(), details={}),
+                SimpleNamespace(passed=True, failed_step="", reports=(), details={}),
+                SimpleNamespace(passed=True, failed_step="", reports=(), details={}),
+                SimpleNamespace(passed=True, failed_step="", reports=(), details={}),
+                SimpleNamespace(passed=True, failed_step="", reports=(), details={}),
+                SimpleNamespace(passed=True, failed_step="", reports=(), details={}),
+            ]
+            events = []
+            with patch("embedded_driver_pipeline.generator.OpenAICompatibleClient", FakeClient), patch(
+                "embedded_driver_pipeline.generator._verify_module_milestone",
+                side_effect=verifications,
+            ):
+                result = generate_driver_project(
+                    config,
+                    root / "out",
+                    hardware,
+                    pin_map,
+                    sdk_manifest,
+                    sdk_api_index,
+                    on_event=lambda event, payload: events.append((event, payload)),
+                )
+
+            self.assertIn("当前处于模块里程碑修复", payloads[3]["messages"][1]["content"])
+            self.assertIn("不能进入后续模块", payloads[3]["messages"][1]["content"])
+            self.assertTrue((root / "out" / "module_debug" / "debug_uart" / "repair_context_attempt_1.json").exists())
+            self.assertTrue((root / "out" / "deepseek_response_round_0_batch_01_debug_uart_repair_01.md").exists())
+            self.assertTrue((root / "out" / "experience" / "experience_log.jsonl").exists())
+            self.assertTrue(any(event == "module_milestone_repair_needed" for event, _payload in events))
+            self.assertTrue(any(event == "experience_recorded" for event, _payload in events))
+            self.assertIn("调试串口基础 修复 1", result.response_path.read_text(encoding="utf-8"))
+
+
+def _fake_f103_sdk_and_catalog(root: Path) -> tuple[Path, Path]:
+    sdk = root / "STM32CubeF1"
+    (sdk / "Drivers" / "CMSIS" / "Include").mkdir(parents=True)
+    (sdk / "Drivers" / "CMSIS" / "Include" / "core_cm3.h").write_text("cmsis", encoding="utf-8")
+    device = sdk / "Drivers" / "CMSIS" / "Device" / "ST" / "STM32F1xx"
+    (device / "Include").mkdir(parents=True)
+    (device / "Include" / "stm32f103xb.h").write_text("", encoding="utf-8")
+    (device / "Include" / "stm32f1xx.h").write_text(
+        """
+#if defined(STM32F103xB)
+#endif
+/* #define STM32F103xB */ /*!< STM32F103C8 and STM32F103CB */
+""",
+        encoding="utf-8",
+    )
+    (device / "Source" / "Templates" / "gcc" / "linker").mkdir(parents=True)
+    (device / "Source" / "Templates" / "gcc" / "startup_stm32f103xb.s").write_text("startup", encoding="utf-8")
+    (device / "Source" / "Templates" / "gcc" / "linker" / "STM32F103XB_FLASH.ld").write_text("linker", encoding="utf-8")
+    hal = sdk / "Drivers" / "STM32F1xx_HAL_Driver"
+    (hal / "Inc").mkdir(parents=True)
+    (hal / "Inc" / "stm32f1xx_hal.h").write_text("hal header", encoding="utf-8")
+    (hal / "Src").mkdir(parents=True)
+    (hal / "Src" / "stm32f1xx_hal.c").write_text("hal", encoding="utf-8")
+
+    chip_data = root / "chip-data" / "cmsis-device-f1" / "Include"
+    chip_data.mkdir(parents=True)
+    (chip_data / "stm32f103xb.h").write_text("", encoding="utf-8")
+    (chip_data / "stm32f1xx.h").write_text((device / "Include" / "stm32f1xx.h").read_text(encoding="utf-8"), encoding="utf-8")
+    catalog = build_st_catalog(root, root / "chip-data")
+    catalog_path = root / "stm32_catalog.json"
+    catalog.write(catalog_path)
+    return sdk, catalog_path
 
 
 if __name__ == "__main__":

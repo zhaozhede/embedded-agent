@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .config import ProjectConfig
 from .pipeline import run_pipeline
+from .port_guard import release_owned_web_port
 from .sdk_indexer import index_sdk
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
 from .web_server import run_web_server
@@ -81,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"reason={resolved.reason}")
             return 0
         if args.command == "web":
+            release_owned_web_port(args.host, args.port, Path.cwd())
             run_web_server(
                 host=args.host,
                 port=args.port,

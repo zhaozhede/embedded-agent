@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import time
 from pathlib import Path
 from typing import Any
@@ -12,6 +13,43 @@ from .manual_parser_bridge import parse_manual_pdf_to_dir, read_manual_outputs
 
 
 MAX_SELECTED_MANUAL_CHARS = 160_000
+MAX_SELECTED_MANUAL_TITLES = 180
+MAX_SELECTED_MANUAL_HIGHLIGHT_CHARS = 28_000
+MANUAL_HIGHLIGHT_KEYWORDS = (
+    "默认",
+    "波特率",
+    "baud",
+    "uart",
+    "usart",
+    "串口",
+    "at+ciobaud",
+    "at+uart",
+    "at command",
+    "at指令",
+    "at命令",
+    "命令",
+    "透传",
+    "wifi",
+    "esp8266",
+    "gpio",
+    "引脚",
+    "复位",
+    "reset",
+    "ch_pd",
+    "gpio0",
+    "gpio2",
+    "电源",
+    "电压",
+    "电流",
+    "时序",
+)
+MANUAL_HIGHLIGHT_PRIORITY_KEYWORDS = (
+    "默认波特率",
+    "波特率",
+    "baud",
+    "at+ciobaud",
+    "at+uart",
+)
 
 
 def list_manuals(root: Path) -> list[dict[str, Any]]:
@@ -123,6 +161,122 @@ def sync_project_manuals(workspace: Any, manual_root: Path, manual_ids: list[str
     return {"manual_ids": manual_ids, "selected": selected, "knowledge_path": str(selected_md)}
 
 
+def selected_manual_catalog_for_project(workspace: Any, manual_root: Path) -> list[dict[str, Any]]:
+    catalog: list[dict[str, Any]] = []
+    for manual in selected_manuals_for_project(workspace, manual_root):
+        if manual.get("status") not in {"parsed", "partial"}:
+            catalog.append(
+                {
+                    "manual_id": manual.get("manual_id"),
+                    "filename": manual.get("filename"),
+                    "status": manual.get("status"),
+                    "available_for_search": False,
+                    "reason": manual.get("error") or "手册未完成解析",
+                }
+            )
+            continue
+        output_dir = Path(str(manual.get("parsed_output_dir", "")))
+        result = read_manual_outputs(output_dir) if output_dir.exists() else None
+        titles = []
+        if result:
+            seen: set[str] = set()
+            for chunk in result.chunks:
+                title = _manual_chunk_title(chunk)
+                if title in seen:
+                    continue
+                seen.add(title)
+                titles.append(title)
+                if len(titles) >= MAX_SELECTED_MANUAL_TITLES:
+                    titles.append("...[目录已截断]...")
+                    break
+        catalog.append(
+            {
+                "manual_id": manual.get("manual_id"),
+                "filename": manual.get("filename"),
+                "status": manual.get("status"),
+                "chunk_count": manual.get("chunk_count", len(result.chunks) if result else 0),
+                "available_for_search": bool(result and result.chunks),
+                "topics": titles,
+            }
+        )
+    return catalog
+
+
+def search_project_manuals(
+    workspace: Any,
+    manual_root: Path,
+    query: str,
+    *,
+    limit: int = 8,
+    max_chars: int = 18_000,
+) -> list[dict[str, Any]]:
+    manual_ids = workspace_metadata_manual_ids(workspace)
+    return search_manual_chunks(manual_root, manual_ids, query, limit=limit, max_chars=max_chars)
+
+
+def search_manual_chunks(
+    manual_root: Path,
+    manual_ids: list[str],
+    query: str,
+    *,
+    limit: int = 8,
+    max_chars: int = 18_000,
+) -> list[dict[str, Any]]:
+    tokens = _manual_query_tokens(query)
+    scored: list[tuple[int, int, dict[str, Any]]] = []
+    for manual_id in [str(item) for item in manual_ids if str(item).strip()]:
+        try:
+            manual = read_manual(manual_root, manual_id)
+        except FileNotFoundError:
+            continue
+        if manual.get("status") not in {"parsed", "partial"}:
+            continue
+        output_dir = Path(str(manual.get("parsed_output_dir", "")))
+        result = read_manual_outputs(output_dir) if output_dir.exists() else None
+        if not result:
+            continue
+        filename = str(manual.get("filename", manual_id))
+        for index, chunk in enumerate(result.chunks):
+            text = str(chunk.get("text", "")).strip()
+            if not text:
+                continue
+            title = _manual_chunk_title(chunk)
+            haystack = f"{filename}\n{title}\n{text}".lower()
+            score = _manual_chunk_score(haystack, tokens, query)
+            if score <= 0:
+                continue
+            scored.append(
+                (
+                    score,
+                    index,
+                    {
+                        "manual_id": manual_id,
+                        "filename": filename,
+                        "page": chunk.get("page"),
+                        "title": title,
+                        "score": score,
+                        "text": text,
+                    },
+                )
+            )
+
+    scored.sort(key=lambda item: (-item[0], item[2].get("filename", ""), item[1]))
+    selected: list[dict[str, Any]] = []
+    used_chars = 0
+    for _score, _index, chunk in scored:
+        text = str(chunk["text"])
+        if used_chars + len(text) > max_chars and selected:
+            break
+        allowed = max(0, max_chars - used_chars)
+        if len(text) > allowed:
+            text = text[:allowed] + "\n...[手册检索结果已截断]..."
+        selected.append({**chunk, "text": text})
+        used_chars += len(text)
+        if len(selected) >= limit:
+            break
+    return selected
+
+
 def selected_manuals_for_project(workspace: Any, manual_root: Path) -> list[dict[str, Any]]:
     manual_ids = [str(item) for item in (workspace_metadata_manual_ids(workspace) or [])]
     manuals = []
@@ -146,14 +300,23 @@ def workspace_metadata_manual_ids(workspace: Any) -> list[str]:
     return [str(value) for value in values if str(value).strip()]
 
 
+def delete_manual(root: Path, manual_id: str) -> dict[str, Any]:
+    manual = read_manual(root, manual_id)
+    manual_dir = _manual_dir(root, manual_id)
+    if manual_dir.exists():
+        shutil.rmtree(manual_dir)
+    return {"deleted": manual_id, "filename": manual.get("filename", manual_id)}
+
+
 def _selected_manuals_markdown(manuals: list[dict[str, Any]]) -> str:
     lines = [
-        "# Selected Manual Knowledge",
+        "# 已选手册索引",
         "",
-        "These manuals are parsed once in the global manual library and selected for this STM32 project.",
+        "这些手册已在全局手册库中解析，并被当前 STM32 项目选用。",
+        "本文件只保存手册清单和目录索引，不复制长手册正文；需要正文依据时应使用 manual_search 工具或后端检索结果。",
+        "模型默认用中文回答；技术标识符保持原样。",
         "",
     ]
-    remaining = MAX_SELECTED_MANUAL_CHARS
     for manual in manuals:
         output_dir = Path(str(manual.get("parsed_output_dir", "")))
         lines.extend(
@@ -168,20 +331,127 @@ def _selected_manuals_markdown(manuals: list[dict[str, Any]]) -> str:
         )
         result = read_manual_outputs(output_dir) if output_dir.exists() else None
         chunks = result.chunks if result else ()
+        if not chunks:
+            lines.extend(["（未找到可检索文本块）", ""])
+            continue
+        lines.extend(["### 目录索引", ""])
+        seen: set[str] = set()
+        written = 0
         for chunk in chunks:
+            title = _manual_chunk_title(chunk)
+            if title in seen:
+                continue
+            seen.add(title)
+            lines.append(f"- {title}")
+            written += 1
+            if written >= MAX_SELECTED_MANUAL_TITLES:
+                lines.append("...[目录已截断]...")
+                break
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _selected_manual_highlights(manuals: list[dict[str, Any]]) -> list[str]:
+    scored: list[tuple[int, str, int, str, str]] = []
+    for manual in manuals:
+        output_dir = Path(str(manual.get("parsed_output_dir", "")))
+        result = read_manual_outputs(output_dir) if output_dir.exists() else None
+        if not result:
+            continue
+        filename = str(manual.get("filename", manual.get("manual_id", "manual")))
+        for index, chunk in enumerate(result.chunks):
             text = str(chunk.get("text", "")).strip()
             if not text:
                 continue
-            header = f"### page {chunk.get('page') or '-'} · {chunk.get('title') or 'chunk'}\n\n"
-            budget = remaining - len(header) - 2
-            if budget <= 0:
-                lines.append("...[selected manuals truncated]...")
-                return "\n".join(lines)
-            if len(text) > budget:
-                text = text[:budget] + "\n...[truncated]..."
-            lines.extend([header.rstrip(), "", text, ""])
-            remaining -= len(header) + len(text) + 2
-    return "\n".join(lines)
+            haystack = f"{chunk.get('title') or ''}\n{text}".lower()
+            score = sum(1 for keyword in MANUAL_HIGHLIGHT_KEYWORDS if keyword.lower() in haystack)
+            score += sum(3 for keyword in MANUAL_HIGHLIGHT_PRIORITY_KEYWORDS if keyword.lower() in haystack)
+            if score <= 0:
+                continue
+            scored.append((score, filename, index, _manual_chunk_title(chunk), text))
+    if not scored:
+        return []
+
+    scored.sort(key=lambda item: (-item[0], item[1], item[2]))
+    lines = [
+        "## 自动重点摘录",
+        "",
+        "下面是从已选手册中按嵌入式生成风险自动提前抽出的片段，供需求对话和生成工程优先读取。",
+        "",
+    ]
+    used = sum(len(line) + 1 for line in lines)
+    seen: set[tuple[str, str]] = set()
+    for score, filename, _index, title, text in scored:
+        key = (filename, title)
+        if key in seen:
+            continue
+        seen.add(key)
+        excerpt = text[:2200]
+        if len(text) > len(excerpt):
+            excerpt += "\n...[重点摘录已截断]..."
+        block = [
+            f"### {filename} · {title}",
+            "",
+            f"- 命中强度: {score}",
+            "",
+            excerpt,
+            "",
+        ]
+        block_size = sum(len(line) + 1 for line in block)
+        if used + block_size > MAX_SELECTED_MANUAL_HIGHLIGHT_CHARS:
+            lines.append("...[自动重点摘录已截断]...")
+            break
+        lines.extend(block)
+        used += block_size
+    return lines
+
+
+def _manual_chunk_title(chunk: dict[str, Any]) -> str:
+    page = chunk.get("page")
+    title = str(chunk.get("title") or "文本块").strip()
+    if page:
+        return f"第 {page} 页 · {title}"
+    return title
+
+
+def _manual_query_tokens(query: str) -> set[str]:
+    tokens = {token.lower() for token in re.findall(r"[A-Za-z0-9_+\-.]{2,}", query)}
+    tokens.update(
+        term
+        for term in (
+            "默认",
+            "波特率",
+            "命令",
+            "指令",
+            "串口",
+            "透传",
+            "引脚",
+            "复位",
+            "下载",
+            "烧录",
+            "电源",
+            "电压",
+            "电流",
+            "地址",
+            "寄存器",
+            "时序",
+            "初始化",
+            "配置",
+        )
+        if term in query
+    )
+    return tokens
+
+
+def _manual_chunk_score(haystack: str, tokens: set[str], raw_query: str) -> int:
+    score = sum(1 for token in tokens if token and token in haystack)
+    lowered_query = raw_query.strip().lower()
+    if lowered_query and lowered_query in haystack:
+        score += 4
+    for keyword in MANUAL_HIGHLIGHT_PRIORITY_KEYWORDS:
+        if keyword.lower() in haystack and keyword.lower() in lowered_query:
+            score += 3
+    return score
 
 
 def _manual_outputs(output_dir: Path) -> dict[str, str]:

@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
+import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -10,6 +12,7 @@ from typing import Any
 
 from .document_router import build_document_index, summarize_document_index
 from .json_tools import dumps_pretty
+from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 
 
 DEFAULT_USER_FILE_ROOT = Path("user_file")
@@ -18,12 +21,31 @@ VISUAL_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
 CONTROL_FILES = {"project.json", "chat_history.jsonl", "project_context.json", "project_config.json", "requirements.md"}
 PROJECT_DERIVED_INPUTS = {"derived/selected_manuals.md"}
 PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
+GENERATED_OUTPUT_KEEP = {
+    "hardware_knowledge.md",
+    "pin_map.json",
+    "raw_schematic_pages.json",
+    "schematic_pages",
+}
+GENERATED_STM32_ROLLBACK_DIRS = ("stm32_project", "reports")
+GENERATED_STM32_ROLLBACK_FILES = (
+    "pipeline_summary.json",
+    "build_report.json",
+    "flash_report.json",
+    "verify_report.json",
+)
+GENERATED_STM32_ROLLBACK_PATTERNS = (
+    "deepseek_plan*.md",
+    "deepseek_response*.md",
+    "repair_context_round_*.json",
+)
 
 
 @dataclass(frozen=True)
 class ProjectWorkspace:
     name: str
     root: Path
+    uploads_dir: Path
     metadata_path: Path
     chat_path: Path
     context_path: Path
@@ -41,24 +63,126 @@ def safe_project_name(value: str) -> str:
 
 
 def create_project(root: Path, project_name: str) -> ProjectWorkspace:
-    workspace = workspace_for(root, project_name)
+    name = safe_project_name(project_name)
+    workspace = workspace_for(root, name)
     workspace.root.mkdir(parents=True, exist_ok=True)
-    (workspace.root / "uploads").mkdir(exist_ok=True)
-    workspace.output_dir.mkdir(exist_ok=True)
-    if not workspace.metadata_path.exists():
-        metadata = {
-            "project_name": workspace.name,
-            "created_at": _now(),
-            "updated_at": _now(),
-            "target_vendor": "STMicroelectronics",
-            "target_chip": "",
-            "target_package": "",
-            "status": "created",
-        }
-        workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
-    if not workspace.chat_path.exists():
-        workspace.chat_path.write_text("", encoding="utf-8")
+    workspace.uploads_dir.mkdir(exist_ok=True)
+    workspace.output_dir.mkdir(parents=True, exist_ok=True)
+    metadata = {
+        "project_name": name,
+        "status": "created",
+        "created_at": _now(),
+        "updated_at": _now(),
+    }
+    workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
     return workspace
+
+
+def delete_project(root: Path, project_name: str) -> dict[str, Any]:
+    name = safe_project_name(project_name)
+    workspace = workspace_for(root, name)
+    if not workspace.root.exists():
+        raise FileNotFoundError(f"project not found: {name}")
+    shutil.rmtree(workspace.root)
+    return {"deleted": name}
+
+
+def delete_generated_project_outputs(workspace: ProjectWorkspace) -> dict[str, Any]:
+    if not workspace.root.exists():
+        raise FileNotFoundError(f"project not found: {workspace.name}")
+    removed: list[str] = []
+
+    for path in (workspace.chat_path, workspace.root / "requirements.md", workspace.root / "project_config.json"):
+        if path.exists():
+            path.unlink()
+            removed.append(path.relative_to(workspace.root).as_posix())
+
+    if workspace.context_path.exists():
+        workspace.context_path.unlink()
+        removed.append(workspace.context_path.relative_to(workspace.root).as_posix())
+
+    logs_dir = workspace.root / "logs"
+    if logs_dir.exists():
+        shutil.rmtree(logs_dir)
+        removed.append("logs/")
+
+    if workspace.output_dir.exists():
+        for child in sorted(workspace.output_dir.iterdir()):
+            if child.name in GENERATED_OUTPUT_KEEP:
+                continue
+            rel = child.relative_to(workspace.root).as_posix()
+            if child.is_dir():
+                shutil.rmtree(child)
+                removed.append(rel + "/")
+            else:
+                child.unlink()
+                removed.append(rel)
+
+    metadata = read_metadata(workspace)
+    metadata.pop("generated_project_dir", None)
+    metadata["status"] = "generated_cleared"
+    metadata["updated_at"] = _now()
+    workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    refresh_project_context(workspace)
+    return {
+        "removed": removed,
+        "kept": [
+            "uploads/",
+            "output/hardware_knowledge.md",
+            "output/pin_map.json",
+            "output/raw_schematic_pages.json",
+            "output/schematic_pages/",
+        ],
+    }
+
+
+def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, Any]:
+    if not workspace.root.exists():
+        raise FileNotFoundError(f"project not found: {workspace.name}")
+    removed: list[str] = []
+
+    if workspace.output_dir.exists():
+        for name in GENERATED_STM32_ROLLBACK_DIRS:
+            _remove_project_output_path(workspace, workspace.output_dir / name, removed)
+        for name in GENERATED_STM32_ROLLBACK_FILES:
+            _remove_project_output_path(workspace, workspace.output_dir / name, removed)
+        for pattern in GENERATED_STM32_ROLLBACK_PATTERNS:
+            for path in sorted(workspace.output_dir.glob(pattern)):
+                _remove_project_output_path(workspace, path, removed)
+
+    metadata = read_metadata(workspace)
+    for key in ("generated_project_dir", "template_name", "template_status", "template_error"):
+        metadata.pop(key, None)
+    metadata["status"] = "stm32_project_removed"
+    metadata["updated_at"] = _now()
+    workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    refresh_project_context(workspace)
+    return {
+        "removed": removed,
+        "kept": [
+            "chat_history.jsonl",
+            "requirements.md",
+            "project_config.json",
+            "uploads/",
+            "output/hardware_knowledge.md",
+            "output/pin_map.json",
+            "output/raw_schematic_pages.json",
+            "output/schematic_pages/",
+            "output/board_preflight_report.json",
+        ],
+    }
+
+
+def _remove_project_output_path(workspace: ProjectWorkspace, path: Path, removed: list[str]) -> None:
+    if not path.exists():
+        return
+    rel = path.relative_to(workspace.root).as_posix()
+    if path.is_dir():
+        shutil.rmtree(path)
+        removed.append(rel + "/")
+    else:
+        path.unlink()
+        removed.append(rel)
 
 
 def workspace_for(root: Path, project_name: str) -> ProjectWorkspace:
@@ -72,6 +196,7 @@ def workspace_for(root: Path, project_name: str) -> ProjectWorkspace:
     return ProjectWorkspace(
         name=name,
         root=project_root,
+        uploads_dir=project_root / "uploads",
         metadata_path=project_root / "project.json",
         chat_path=project_root / "chat_history.jsonl",
         context_path=project_root / "project_context.json",
@@ -126,11 +251,9 @@ def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
     files: list[dict[str, Any]] = []
     if not workspace.root.exists():
         return files
-    for path in sorted(workspace.root.rglob("*")):
-        if not path.is_file():
-            continue
+    for path in _iter_workspace_input_files(workspace.root):
         rel = path.relative_to(workspace.root).as_posix()
-        if rel in CONTROL_FILES or rel.startswith(("output/", "logs/")):
+        if rel in CONTROL_FILES:
             continue
         if rel.startswith("derived/") and rel not in PROJECT_DERIVED_INPUTS:
             continue
@@ -144,6 +267,24 @@ def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
                 "updated_at": int(stat.st_mtime),
             }
         )
+    return files
+
+
+def _iter_workspace_input_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    for current, dirnames, filenames in os.walk(root):
+        rel_parts = Path(current).relative_to(root).parts
+        if rel_parts and rel_parts[0] in {"output", "logs", ".git", "__pycache__"}:
+            dirnames[:] = []
+            continue
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name not in {"output", "logs", ".git", "__pycache__"}
+        ]
+        current_path = Path(current)
+        for filename in sorted(filenames):
+            files.append(current_path / filename)
     return files
 
 
@@ -181,7 +322,11 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
         "snippets": snippets,
         "document_index": summarize_document_index(document_index),
         "parsed_artifacts": parsed_artifacts(workspace, include_text=True, text_limit=6000),
-        "cache_note": "Keep this deterministic project context as the stable prefix for DeepSeek context caching.",
+        "cache_note": (
+            "这是用于 DeepSeek 上下文缓存的稳定项目前缀。"
+            "模型默认用中文回答；技术标识符保持原样。"
+            f"{CHINESE_VISIBLE_REASONING_RULE}"
+        ),
     }
     workspace.context_path.write_text(dumps_pretty(context), encoding="utf-8")
     return context
@@ -239,6 +384,9 @@ def module_documents(workspace: ProjectWorkspace) -> list[Path]:
     requirements_path = workspace.root / "requirements.md"
     if requirements_path.exists():
         candidates.append(requirements_path)
+    selected_manuals_path = workspace.root / "derived" / "selected_manuals.md"
+    if selected_manuals_path.exists():
+        candidates.append(selected_manuals_path)
     index = build_document_index(workspace.root, list_project_files(workspace))
     module_knowledge = workspace.root / str(index.get("module_knowledge_path", "derived/module_knowledge.md"))
     if module_knowledge.exists():
@@ -347,9 +495,9 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
         "target": pin_map.get("target", {}),
         "authoritative": True,
         "rule": (
-            "Use these facts over previous assistant guesses and over common STM32 board defaults. "
-            "If a pin role is not present here, report it as unknown instead of inventing it. "
-            "For LEDs, use led_circuits drive_polarity/on_level to decide whether GPIO high or low turns the LED on."
+            "必须优先使用这些事实，而不是历史 assistant 猜测或常见 STM32 开发板默认值。"
+            "如果这里没有某个引脚角色，请回答未知，不要编造。"
+            "对于 LED，必须使用 led_circuits 的 drive_polarity/on_level 判断 GPIO 高电平还是低电平点亮。"
         ),
         "led_modules": led_modules[:8],
         "led_circuits": led_circuit_facts[:12],
@@ -369,7 +517,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
         for name in ("hardware_knowledge.md", "pin_map.json", "raw_schematic_pages.json")
     )
     if not schematic_files and not artifacts_exist:
-        raise ValueError("project has no routed Kimi visual pages or parsed text artifacts")
+        raise ValueError("项目没有可供 Kimi 解析的视觉页，也没有已解析的文本产物")
     target_chip = metadata.get("target_chip") or "UNKNOWN"
     target_package = metadata.get("target_package") or "UNKNOWN"
     config = {
@@ -390,6 +538,13 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
         "make_build": {"command": "make clean build", "timeout_seconds": 300},
         "make_flash": {"command": "make flash", "timeout_seconds": 300},
         "make_verify": {"command": "make verify", "timeout_seconds": 300},
+        "serial_debug": {
+            "enabled": True,
+            "port": "auto",
+            "baud": 115200,
+            "capture_seconds": 5,
+            "max_bytes": 20000,
+        },
         "models": {
             "kimi_model": "kimi-k2.6",
             "kimi_base_url": "https://api.moonshot.cn/v1",
@@ -403,11 +558,12 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             "kimi_thinking_enabled": False,
             "kimi_max_completion_tokens": 4096,
             "kimi_image_input_mode": "base64",
-            "deepseek_max_tokens": 16000,
+            "deepseek_max_tokens": 32000,
             "deepseek_stream": True,
         },
         "pdf_dpi": 150,
         "max_repair_rounds": 2,
+        "module_milestone_debug": True,
         "sdk_max_files": 5000,
         "sdk_max_api_entries": 2500,
         "reuse_schematic_artifacts": True,

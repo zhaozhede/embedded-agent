@@ -3,27 +3,41 @@ from __future__ import annotations
 import json
 import mimetypes
 import re
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from .board_preflight import read_board_live_status, read_board_preflight_report, run_board_preflight
 from .json_tools import dumps_pretty
 from .manual_library import (
+    delete_manual,
     list_manuals,
     parse_manual,
+    read_manual,
     save_manual_upload,
     selected_manuals_for_project,
     sync_project_manuals,
 )
+from .manual_parser_bridge import read_manual_outputs
 from .project_chat import chat_with_project
-from .project_flow import generate_project, parse_project_documents
+from .project_flow import (
+    generate_project,
+    generate_project_stream,
+    initialize_project_template,
+    parse_project_documents,
+    parse_project_documents_stream,
+    reset_generated_project_to_template,
+)
 from .project_workspace import (
     create_project,
+    delete_project,
     list_project_files,
     list_projects,
     read_chat,
     read_metadata,
     refresh_project_context,
+    rollback_generated_stm32_project,
     save_upload,
     update_metadata,
     workspace_for,
@@ -88,6 +102,8 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self._serve_static(path.removeprefix("/static/"))
             elif path == "/api/state":
                 self._json(self._state())
+            elif path == "/api/board-live-status":
+                self._json(read_board_live_status())
             elif path == "/api/st-catalog":
                 self._json(_catalog_dict(self.catalog_path))
             elif path == "/api/chips":
@@ -115,6 +131,8 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self._json({"root": str(self.user_file_root), "projects": list_projects(self.user_file_root)})
             elif path == "/api/manuals":
                 self._json({"root": str(self.manual_root), "manuals": list_manuals(self.manual_root)})
+            elif path.startswith("/api/manuals/"):
+                self._manual_get(path)
             elif path.startswith("/api/projects/"):
                 self._project_get(path)
             else:
@@ -128,7 +146,11 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         try:
             if path == "/api/projects":
                 payload = self._read_json_body()
-                workspace = create_project(self.user_file_root, str(payload.get("project_name", "")))
+                project_name = str(payload.get("project_name", "")).strip()
+                if not project_name:
+                    self._json({"error": "project_name is required"}, status=400)
+                    return
+                workspace = create_project(self.user_file_root, project_name)
                 self._json({"project": read_metadata(workspace), "state": self._project_state(workspace)}, status=201)
             elif path.startswith("/api/projects/"):
                 self._project_post(path)
@@ -139,7 +161,27 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._json({"error": str(exc)}, status=500)
 
+    def do_DELETE(self) -> None:
+        parsed = urlparse(self.path)
+        path = parsed.path
+        try:
+            parts = [part for part in path.split("/") if part]
+            if len(parts) == 3 and parts[:2] == ["api", "manuals"]:
+                manual_id = unquote(parts[2])
+                result = delete_manual(self.manual_root, manual_id)
+                self._json({"result": result, "manuals": list_manuals(self.manual_root)})
+            elif len(parts) == 3 and parts[:2] == ["api", "projects"]:
+                project_name = unquote(parts[2])
+                result = delete_project(self.user_file_root, project_name)
+                self._json({"result": result, "projects": list_projects(self.user_file_root)})
+            else:
+                self._json({"error": "not found"}, status=404)
+        except Exception as exc:
+            self._json({"error": str(exc)}, status=500)
+
     def log_message(self, format: str, *args: object) -> None:
+        if self.path.startswith("/api/board-live-status"):
+            return
         print(f"[web] {self.address_string()} {format % args}")
 
     def _state(self) -> dict[str, object]:
@@ -195,7 +237,15 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             payload = self._read_json_body()
             allowed = {key: payload[key] for key in ("target_vendor", "target_chip", "target_package") if key in payload}
             metadata = update_metadata(workspace, allowed)
-            self._json({"metadata": metadata, "state": self._project_state(workspace)})
+            template_result = None
+            if any(key in allowed for key in ("target_vendor", "target_chip", "target_package")):
+                try:
+                    template_result = initialize_project_template(workspace, self.catalog_path)
+                    metadata = read_metadata(workspace)
+                except Exception as exc:
+                    metadata = update_metadata(workspace, {"template_status": "failed", "template_error": str(exc)})
+                    template_result = {"status": "failed", "reason": str(exc)}
+            self._json({"metadata": metadata, "template": template_result, "state": self._project_state(workspace)})
         elif action == "manuals":
             payload = self._read_json_body()
             manual_ids = [str(value) for value in payload.get("manual_ids", []) if str(value).strip()]
@@ -209,7 +259,8 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             if not message:
                 self._json({"error": "message is required"}, status=400)
                 return
-            result = chat_with_project(workspace, message)
+            self._sync_project_manual_selection(workspace)
+            result = chat_with_project(workspace, message, manual_root=self.manual_root)
             self._json({**result, "state": self._project_state(workspace)})
         elif action == "chat-stream":
             payload = self._read_json_body()
@@ -217,17 +268,85 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             if not message:
                 self._json({"error": "message is required"}, status=400)
                 return
+            self._sync_project_manual_selection(workspace)
             self._project_chat_stream(workspace, message)
         elif action == "parse":
             result = parse_project_documents(workspace, self.catalog_path)
             self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "parse-stream":
+            self._project_parse_stream(workspace)
         elif action == "generate":
+            self._sync_project_manual_selection(workspace)
             result = generate_project(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "generate-stream":
+            self._sync_project_manual_selection(workspace)
+            self._project_generate_stream(workspace)
+        elif action == "board-preflight":
+            result = run_board_preflight(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "generated-project":
+            payload = self._read_json_body()
+            if str(payload.get("confirm", "")).strip().lower() != "yes":
+                self._json({"error": "confirm must be yes"}, status=400)
+                return
+            result = reset_generated_project_to_template(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "generated-stm32-project":
+            payload = self._read_json_body()
+            if str(payload.get("confirm", "")).strip().lower() != "yes":
+                self._json({"error": "confirm must be yes"}, status=400)
+                return
+            result = rollback_generated_stm32_project(workspace)
             self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "context":
             self._json(refresh_project_context(workspace))
         else:
             self._json({"error": "not found"}, status=404)
+
+    def _manual_get(self, path: str) -> None:
+        parts = [part for part in path.split("/") if part]
+        if len(parts) >= 3 and parts[:2] == ["api", "manuals"]:
+            manual_id = unquote(parts[2])
+            action = parts[3] if len(parts) > 3 else ""
+            if action == "view":
+                manual = read_manual(self.manual_root, manual_id)
+                output_dir = Path(str(manual.get("parsed_output_dir", "")))
+                if not output_dir.exists():
+                    self._json({"error": "manual not parsed yet"}, status=404)
+                    return
+                result = read_manual_outputs(output_dir)
+                self._json({
+                    "manual": manual,
+                    "chunks": [chunk for chunk in result.chunks],
+                    "chunk_count": len(result.chunks),
+                    "summary": result.summary,
+                })
+                return
+            if action == "html":
+                manual = read_manual(self.manual_root, manual_id)
+                output_dir = Path(str(manual.get("parsed_output_dir", "")))
+                html_path = output_dir / "document.html"
+                if not html_path.exists():
+                    self._json({"error": "HTML not generated yet, please re-parse"}, status=404)
+                    return
+                html_content = html_path.read_text(encoding="utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(html_content.encode("utf-8"))))
+                self.end_headers()
+                self.wfile.write(html_content.encode("utf-8"))
+                return
+            if action == "progress":
+                manual = read_manual(self.manual_root, manual_id)
+                output_dir = Path(str(manual.get("parsed_output_dir", "")))
+                progress_path = output_dir / ".parse_progress.json"
+                if progress_path.exists():
+                    self._json(json.loads(progress_path.read_text(encoding="utf-8")))
+                else:
+                    self._json({"status": "idle", "total_pages": 0, "parsed_pages": 0})
+                return
+        self._json({"error": "not found"}, status=404)
 
     def _manual_post(self, path: str) -> None:
         parts = [part for part in path.split("/") if part]
@@ -242,7 +361,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 saved.append(save_manual_upload(self.manual_root, filename, data))
             self._json({"saved": saved, "manuals": list_manuals(self.manual_root)}, status=201)
             return
-        if len(parts) == 4 and parts[:2] == ["api", "manuals"] and parts[3] == "parse":
+        if parts[:2] == ["api", "manuals"] and len(parts) >= 4 and parts[3] == "parse":
             manual_id = unquote(parts[2])
             payload = self._read_json_body()
             manual = parse_manual(
@@ -273,11 +392,92 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             result = chat_with_project(
                 workspace,
                 message,
+                manual_root=self.manual_root,
                 on_stream_delta=lambda delta: send_event("delta", delta),
             )
             send_event("done", {**result, "state": self._project_state(workspace)})
         except Exception as exc:
             send_event("error", {"error": str(exc)})
+
+    def _project_parse_stream(self, workspace) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        def send_event(event: str, payload: dict[str, object]) -> None:
+            data = json.dumps(payload, ensure_ascii=False)
+            self.wfile.write(f"event: {event}\n".encode("utf-8"))
+            self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
+            self.wfile.flush()
+
+        import threading
+        stop_heartbeat = threading.Event()
+
+        def _heartbeat() -> None:
+            while not stop_heartbeat.is_set():
+                stop_heartbeat.wait(10)
+                if not stop_heartbeat.is_set():
+                    try:
+                        send_event("heartbeat", {"ts": time.time()})
+                    except Exception:
+                        break
+
+        heartbeat_thread = threading.Thread(target=_heartbeat, daemon=True)
+        heartbeat_thread.start()
+
+        try:
+            result = parse_project_documents_stream(
+                workspace,
+                self.catalog_path,
+                on_event=send_event,
+            )
+            send_event("done", {"result": result, "state": self._project_state(workspace)})
+        except Exception as exc:
+            send_event("error", {"error": str(exc)})
+        finally:
+            stop_heartbeat.set()
+
+    def _project_generate_stream(self, workspace) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        def send_event(event: str, payload: dict[str, object]) -> None:
+            data = json.dumps(payload, ensure_ascii=False)
+            self.wfile.write(f"event: {event}\n".encode("utf-8"))
+            self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
+            self.wfile.flush()
+
+        import threading
+        stop_heartbeat = threading.Event()
+
+        def _heartbeat() -> None:
+            while not stop_heartbeat.is_set():
+                stop_heartbeat.wait(10)
+                if not stop_heartbeat.is_set():
+                    try:
+                        send_event("heartbeat", {"ts": time.time()})
+                    except Exception:
+                        break
+
+        heartbeat_thread = threading.Thread(target=_heartbeat, daemon=True)
+        heartbeat_thread.start()
+
+        try:
+            result = generate_project_stream(
+                workspace,
+                self.catalog_path,
+                on_event=send_event,
+            )
+            send_event("done", {"result": result, "state": self._project_state(workspace)})
+        except Exception as exc:
+            send_event("error", {"error": str(exc), "state": self._project_state(workspace)})
+        finally:
+            stop_heartbeat.set()
 
     def _project_route(self, path: str):
         parts = [part for part in path.split("/") if part]
@@ -286,6 +486,14 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         workspace = workspace_for(self.user_file_root, unquote(parts[2]))
         action = unquote(parts[3]) if len(parts) > 3 else "state"
         return workspace, action
+
+    def _sync_project_manual_selection(self, workspace) -> None:
+        metadata = read_metadata(workspace)
+        manual_ids = [str(value) for value in metadata.get("manual_ids", []) if str(value).strip()]
+        if not manual_ids:
+            return
+        sync_project_manuals(workspace, self.manual_root, manual_ids)
+        refresh_project_context(workspace)
 
     def _project_state(self, workspace) -> dict[str, object]:
         summary_path = workspace.output_dir / "pipeline_summary.json"
@@ -309,6 +517,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 "parsed_artifacts": context.get("parsed_artifacts", []),
             },
             "reports": reports,
+            "board_preflight": read_board_preflight_report(workspace),
             "summary": summary,
             "output_dir": str(workspace.output_dir),
             "generated_project_dir": generated_project_dir,

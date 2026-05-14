@@ -1,21 +1,33 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import stat
+import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
+from .board_preflight import read_board_live_status
 from .config import ProjectConfig
+from .experience import record_experience
 from .llm import OpenAICompatibleClient
+from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
+from .runner import capture_serial_debug, run_make_target, run_runtime_log_gate, run_static_quality_gate
 
 
 FILE_BLOCK_RE = re.compile(
     r"^```(?:file|text)?[:=]\s*([^\n]+)\n(.*?)^```",
     re.MULTILINE | re.DOTALL,
 )
+MAX_GENERATION_TOOL_ROUNDS = 12
+MAX_GENERATION_TOOL_CALLS_PER_ROUND = 6
+MAX_MODULE_MILESTONE_REPAIR_ROUNDS = 3
+MAX_TOOL_RESULT_CHARS = 24_000
+SKIP_TREE_DIRS = {".git", "build", "ThirdParty", "__pycache__"}
 
 STM32F1_HAL_SOURCE_ENTRIES = (
     "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c",
@@ -38,12 +50,172 @@ STM32F1_HAL_SOURCE_ENTRIES = (
     "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_usart.c",
 )
 
+TEMPLATE_ROOT = Path(__file__).resolve().parent / "templates" / "stm32"
+TEMPLATE_MARKER = ".embedded_template.json"
+STM32_FLASH_KB_BY_CODE = {
+    "4": 16,
+    "6": 32,
+    "8": 64,
+    "B": 128,
+    "C": 256,
+    "D": 384,
+    "E": 512,
+    "F": 768,
+    "G": 1024,
+}
+STM32F1_RAM_KB_BY_FLASH_CODE = {
+    "4": 6,
+    "6": 10,
+    "8": 20,
+    "B": 20,
+    "C": 48,
+    "D": 64,
+    "E": 64,
+    "F": 96,
+    "G": 96,
+}
+
 
 @dataclass(frozen=True)
 class GeneratedProject:
     project_dir: Path
     response_path: Path
     files_written: tuple[Path, ...]
+
+
+@dataclass(frozen=True)
+class GenerationBatch:
+    name: str
+    title: str
+    file_targets: tuple[str, ...]
+    instruction: str
+    required_logs: tuple[str, ...] = ()
+    requires_runtime_probe: bool = False
+
+
+@dataclass
+class GenerationToolResult:
+    content: str
+    written: list[Path]
+    write_records: list[dict[str, Any]]
+
+
+@dataclass
+class GenerationModelResponse:
+    content: str
+    raw: dict[str, Any]
+    written: list[Path]
+    write_records: list[dict[str, Any]]
+
+
+@dataclass(frozen=True)
+class ModuleVerification:
+    passed: bool
+    failed_step: str = ""
+    reports: tuple[Path, ...] = ()
+    details: dict[str, Any] | None = None
+
+
+BASE_MODULE_MILESTONES = (
+    GenerationBatch(
+        name="debug_uart",
+        title="调试串口基础",
+        file_targets=("Inc/board_config.h", "Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
+        instruction="只建立最小启动和 debug UART 日志能力。启动后必须能输出 BOOT 和 INIT 日志，后续所有模块都依赖它。",
+        required_logs=("[BOOT]", "[INIT] DEBUG UART"),
+        requires_runtime_probe=True,
+    ),
+    GenerationBatch(
+        name="app_integration",
+        title="业务集成",
+        file_targets=("Inc/driver_api.h", "Src/driver_api.c", "Src/main.c"),
+        instruction="在已经通过模块自测的驱动 API 上集成最终业务逻辑；不要重写已通过模块，只做胶水逻辑和状态机编排。",
+        required_logs=("[STATE]",),
+        requires_runtime_probe=True,
+    ),
+    GenerationBatch(
+        name="project_docs",
+        title="构建与说明",
+        file_targets=("Makefile", "README.md"),
+        instruction="更新构建入口和 README，只描述已经实现和已调试通过的模块、调试日志和使用方式。",
+    ),
+)
+
+
+def _module_milestones_for_project(
+    config: ProjectConfig,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+) -> tuple[GenerationBatch, ...]:
+    evidence = _project_evidence_text(config, hardware_knowledge_path, pin_map_path)
+    milestones: list[GenerationBatch] = [BASE_MODULE_MILESTONES[0]]
+    if _evidence_has_any(evidence, ("led", "user_led", "status_led", "灯", "pa1")):
+        milestones.append(
+            GenerationBatch(
+                name="led_gpio",
+                title="LED GPIO 模块",
+                file_targets=("Inc/board_config.h", "Inc/led.h", "Src/led.c", "Src/main.c", "Makefile"),
+                instruction="只实现 LED GPIO 驱动和最小自测入口，验证有效电平、初始化状态和一次开关/翻转。不要接入业务协议。",
+                required_logs=("[TEST] LED", "[PASS] LED"),
+                requires_runtime_probe=True,
+            )
+        )
+    if _evidence_has_any(evidence, ("key", "button", "按键", "pa0")):
+        milestones.append(
+            GenerationBatch(
+                name="key_input",
+                title="按键输入模块",
+                file_targets=("Inc/board_config.h", "Inc/key.h", "Src/key.c", "Src/main.c", "Makefile"),
+                instruction="只实现按键输入/边沿检测和最小自测日志。硬件消抖存在时不要增加复杂软件消抖。",
+                required_logs=("[TEST] KEY", "[PASS] KEY"),
+                requires_runtime_probe=True,
+            )
+        )
+    if _evidence_has_any(evidence, ("esp8266", "wifi", "at+cw", "at+cip", "usart2")):
+        milestones.extend(
+            [
+                GenerationBatch(
+                    name="esp8266_uart",
+                    title="ESP8266 UART 通信模块",
+                    file_targets=("Inc/board_config.h", "Inc/esp8266_at.h", "Src/esp8266_at.c", "Src/main.c", "Makefile"),
+                    instruction="只验证 USART2 能向 ESP8266 发送 AT 并收到 OK；先不要实现 TCP 业务。",
+                    required_logs=("[ESP] AT", "[PASS] ESP8266 UART"),
+                    requires_runtime_probe=True,
+                ),
+                GenerationBatch(
+                    name="esp8266_tcp_server",
+                    title="ESP8266 AP/TCP Server 模块",
+                    file_targets=("Inc/esp8266_at.h", "Src/esp8266_at.c", "Src/main.c", "Makefile"),
+                    instruction="在已通过 AT 通信的基础上，只实现 AP 和 TCP Server 初始化、自检日志、CIPSERVER/CIPSEND 基础能力。禁止留下 TODO 或空发送函数。",
+                    required_logs=("[ESP] CWSAP", "[ESP] CIPSERVER", "[PASS] ESP8266 SERVER"),
+                    requires_runtime_probe=True,
+                ),
+            ]
+        )
+    milestones.extend(BASE_MODULE_MILESTONES[1:])
+    return tuple(milestones)
+
+
+def _project_evidence_text(config: ProjectConfig, hardware_knowledge_path: Path, pin_map_path: Path) -> str:
+    parts = [config.project_name, config.target_chip]
+    for path in (hardware_knowledge_path, pin_map_path, *config.module_docs):
+        if path.exists():
+            parts.append(path.read_text(encoding="utf-8", errors="ignore")[:30_000])
+    return "\n".join(parts).lower()
+
+
+def _evidence_has_any(evidence: str, terms: tuple[str, ...]) -> bool:
+    return any(term.lower() in evidence for term in terms)
+
+DEBUG_LOGGING_CONTRACT = """
+串口调试代码契约：
+- 如果 pin_map/hardware_knowledge 中存在 CH340、USB-UART、ST-Link VCP 或其它调试串口，必须在生成代码中接入调试日志。
+- 在 Inc/board_config.h 中声明 DEBUG_UART/DEBUG_USART 相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。
+- 在 driver_api.c 或独立 debug_log.c/.h 中实现 Debug_Log/Debug_Printf 或等价函数；不得使用 semihosting，不得阻塞主循环。
+- main 启动后必须通过调试串口输出短日志：BOOT、芯片/工程名、关键外设初始化结果、业务状态变化、错误码。
+- 日志格式必须稳定短行，推荐形如 [BOOT] xxx、[INIT] UART2 OK、[STATE] LED=ON，便于系统自动捕获并交给 DeepSeek 调试。
+- 如果本批次暂不负责串口初始化，也必须保留接口/宏给后续批次补齐；不得完全忽略调试日志能力。
+""".strip()
 
 
 def generate_driver_project(
@@ -55,6 +227,7 @@ def generate_driver_project(
     sdk_api_index_path: Path,
     repair_context_path: Path | None = None,
     round_index: int = 0,
+    on_event: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> GeneratedProject:
     client = OpenAICompatibleClient(
         base_url=config.models.deepseek_base_url,
@@ -69,37 +242,1641 @@ def generate_driver_project(
     if round_index == 0 and project_dir.exists() and not config.reuse_generated_project:
         shutil.rmtree(project_dir)
     project_dir.mkdir(parents=True, exist_ok=True)
+    template_written = apply_project_template(config, project_dir) if round_index == 0 else []
+    if on_event and template_written:
+        on_event(
+            "template_applied",
+            {
+                "round": round_index,
+                "template": _template_name_for_config(config),
+                "count": len(template_written),
+                "files": [str(path.relative_to(project_dir)) for path in template_written[:80]],
+            },
+        )
     materialize_stm32_sdk(config, project_dir)
 
-    payload = _deepseek_payload(
+    input_files = [hardware_knowledge_path, pin_map_path, sdk_manifest_path, sdk_api_index_path]
+    input_files.extend(config.module_docs)
+    if repair_context_path:
+        input_files.append(repair_context_path)
+
+    response_path = work_dir / f"deepseek_response_round_{round_index}.md"
+    files_written = list(template_written)
+    write_records: list[dict[str, Any]] = []
+    if round_index == 0 and repair_context_path is None:
+        response_text, model_written = _generate_initial_project_in_batches(
+            client,
+            config,
+            work_dir,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_manifest_path,
+            sdk_api_index_path,
+            input_files,
+            round_index,
+            on_event,
+        )
+        response_path.write_text(response_text, encoding="utf-8")
+    else:
+        payload = _deepseek_payload(
+            config,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_manifest_path,
+            sdk_api_index_path,
+            repair_context_path,
+            round_index,
+        )
+        response = _chat_with_generation_tools(
+            client,
+            payload,
+            input_files,
+            config,
+            work_dir,
+            project_dir,
+            round_index,
+            on_event,
+            phase="repair" if repair_context_path else "single",
+            title="编译修复" if repair_context_path else "单次生成",
+        )
+        response_text = response.content
+        response_path.write_text(response_text, encoding="utf-8")
+        if repair_context_path:
+            model_written = []
+            rejected_blocks = _file_block_summary(response_text)
+            if rejected_blocks and on_event:
+                on_event(
+                    "repair_file_block_rejected",
+                    {
+                        "round": round_index,
+                        "reason": "修复轮只允许 apply_patch 工具小改，完整 file block 已拒绝写入。",
+                        "files": rejected_blocks,
+                    },
+                )
+        else:
+            model_written = parse_and_write_file_blocks(response_text, project_dir, on_write=write_records.append)
+        model_written.extend(response.written)
+        write_records.extend(response.write_records)
+        _append_write_records(
+            work_dir,
+            round_index=round_index,
+            phase="repair" if repair_context_path else "single",
+            batch=None,
+            records=write_records,
+        )
+    files_written.extend(model_written)
+    if model_written:
+        mark_project_template_modified(project_dir, round_index=round_index, files=model_written)
+    if not model_written:
+        (project_dir / "MODEL_RESPONSE.md").write_text(response_text, encoding="utf-8")
+    files_written.extend(materialize_stm32_sdk(config, project_dir))
+    files_written.extend(postprocess_generated_project(project_dir))
+    if on_event:
+        on_event(
+            "files_written",
+            {
+                "round": round_index,
+                "count": len(files_written),
+                "files": [str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path) for path in files_written[:80]],
+                "write_modes": _write_mode_counts(write_records),
+                "model_writes": write_records[:80],
+            },
+        )
+    return GeneratedProject(project_dir=project_dir, response_path=response_path, files_written=tuple(files_written))
+
+
+def _generate_initial_project_in_batches(
+    client: OpenAICompatibleClient,
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    input_files: list[Path],
+    round_index: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> tuple[str, list[Path]]:
+    plan_payload = _deepseek_plan_payload(
         config,
         project_dir,
         hardware_knowledge_path,
         pin_map_path,
         sdk_manifest_path,
         sdk_api_index_path,
-        repair_context_path,
-        round_index,
     )
-    input_files = [hardware_knowledge_path, pin_map_path, sdk_manifest_path, sdk_api_index_path]
-    input_files.extend(config.module_docs)
-    if repair_context_path:
-        input_files.append(repair_context_path)
-    response = client.chat_completions(payload, input_files=input_files)
+    plan_response = _chat_completions_with_generator_events(
+        client,
+        plan_payload,
+        input_files,
+        config,
+        round_index,
+        on_event,
+        phase="plan",
+        title="工程生成计划",
+    )
+    plan_path = work_dir / f"deepseek_plan_round_{round_index}.md"
+    plan_path.write_text(plan_response.content, encoding="utf-8")
+    review_payload = _deepseek_plan_review_payload(
+        config,
+        project_dir,
+        hardware_knowledge_path,
+        pin_map_path,
+        sdk_manifest_path,
+        sdk_api_index_path,
+        plan_response.content,
+    )
+    review_response = _chat_completions_with_generator_events(
+        client,
+        review_payload,
+        input_files,
+        config,
+        round_index,
+        on_event,
+        phase="plan_review",
+        title="工程生成计划审查",
+    )
+    review_path = work_dir / f"deepseek_plan_review_round_{round_index}.md"
+    review_path.write_text(review_response.content, encoding="utf-8")
+    plan_contract = _plan_contract_text(plan_response.content, review_response.content)
 
-    response_path = work_dir / f"deepseek_response_round_{round_index}.md"
-    response_path.write_text(response.content, encoding="utf-8")
+    combined_sections = [
+        "# DeepSeek 模块里程碑生成记录",
+        "",
+        "## 工程生成计划",
+        "",
+        plan_response.content,
+        "",
+        "## 工程生成计划审查",
+        "",
+        review_response.content,
+    ]
+    written: list[Path] = []
+    milestones = _module_milestones_for_project(config, hardware_knowledge_path, pin_map_path)
+    total = len(milestones)
+    for index, batch in enumerate(milestones, start=1):
+        sections, batch_written, passed = _run_module_milestone_until_verified(
+            client,
+            config,
+            work_dir,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_manifest_path,
+            sdk_api_index_path,
+            input_files,
+            round_index,
+            plan_contract,
+            batch,
+            index,
+            total,
+            on_event,
+        )
+        written.extend(batch_written)
+        combined_sections.extend(sections)
+        if not passed:
+            break
+    return "\n".join(combined_sections).strip() + "\n", written
 
-    files_written = parse_and_write_file_blocks(response.content, project_dir)
-    if not files_written:
-        (project_dir / "MODEL_RESPONSE.md").write_text(response.content, encoding="utf-8")
-    files_written.extend(materialize_stm32_sdk(config, project_dir))
-    files_written.extend(postprocess_generated_project(project_dir))
-    return GeneratedProject(project_dir=project_dir, response_path=response_path, files_written=tuple(files_written))
+
+def _run_module_milestone_until_verified(
+    client: OpenAICompatibleClient,
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    input_files: list[Path],
+    round_index: int,
+    plan_contract: str,
+    batch: GenerationBatch,
+    batch_index: int,
+    batch_total: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> tuple[list[str], list[Path], bool]:
+    sections: list[str] = []
+    written: list[Path] = []
+    repair_context_path: Path | None = None
+    last_response = ""
+    max_attempts = 1
+    if config.module_milestone_debug:
+        max_attempts += max(1, min(MAX_MODULE_MILESTONE_REPAIR_ROUNDS, config.max_repair_rounds or 1))
+
+    for attempt in range(max_attempts):
+        if attempt == 0:
+            if on_event:
+                on_event(
+                    "llm_batch_start",
+                    {
+                        "round": round_index,
+                        "phase": "module_milestone",
+                        "batch": batch.name,
+                        "batch_title": batch.title,
+                        "batch_index": batch_index,
+                        "batch_total": batch_total,
+                        "file_targets": list(batch.file_targets),
+                        "required_logs": list(batch.required_logs),
+                        "requires_runtime_probe": batch.requires_runtime_probe,
+                    },
+                )
+            payload = _deepseek_batch_payload(
+                config,
+                project_dir,
+                hardware_knowledge_path,
+                pin_map_path,
+                sdk_manifest_path,
+                sdk_api_index_path,
+                plan_contract,
+                batch,
+                batch_index,
+                batch_total,
+            )
+            phase = "module_milestone"
+            title = batch.title
+        else:
+            if on_event:
+                on_event(
+                    "llm_batch_repair_start",
+                    {
+                        "round": round_index,
+                        "phase": "module_milestone_repair",
+                        "batch": batch.name,
+                        "batch_title": batch.title,
+                        "batch_index": batch_index,
+                        "batch_total": batch_total,
+                        "attempt": attempt,
+                        "max_attempts": max_attempts - 1,
+                        "repair_context": str(repair_context_path) if repair_context_path else "",
+                    },
+                )
+            payload = _deepseek_module_repair_payload(
+                config,
+                project_dir,
+                hardware_knowledge_path,
+                pin_map_path,
+                sdk_api_index_path,
+                plan_contract,
+                batch,
+                batch_index,
+                batch_total,
+                repair_context_path,
+                last_response,
+                attempt,
+                max_attempts - 1,
+            )
+            phase = "module_milestone_repair"
+            title = f"{batch.title} 修复 {attempt}/{max_attempts - 1}"
+
+        response = _chat_with_generation_tools(
+            client,
+            payload,
+            input_files if repair_context_path is None else [*input_files, repair_context_path],
+            config,
+            work_dir,
+            project_dir,
+            round_index,
+            on_event,
+            phase=phase,
+            title=title,
+            batch=batch.name,
+            batch_index=batch_index,
+            batch_total=batch_total,
+        )
+        last_response = response.content
+        suffix = "" if attempt == 0 else f"_repair_{attempt:02d}"
+        batch_path = work_dir / f"deepseek_response_round_{round_index}_batch_{batch_index:02d}_{batch.name}{suffix}.md"
+        batch_path.write_text(response.content, encoding="utf-8")
+
+        batch_write_records: list[dict[str, Any]] = []
+        if attempt > 0:
+            batch_written = []
+            rejected_blocks = _file_block_summary(response.content)
+            if rejected_blocks and on_event:
+                on_event(
+                    "module_repair_file_block_rejected",
+                    {
+                        "round": round_index,
+                        "batch": batch.name,
+                        "attempt": attempt,
+                        "reason": "模块修复轮只允许 apply_patch 工具小改，完整 file block 已拒绝写入。",
+                        "files": rejected_blocks,
+                    },
+                )
+        else:
+            batch_written = parse_and_write_file_blocks(response.content, project_dir, on_write=batch_write_records.append)
+        batch_written.extend(response.written)
+        batch_write_records.extend(response.write_records)
+        _append_write_records(work_dir, round_index=round_index, phase=phase, batch=batch.name, records=batch_write_records)
+        written.extend(batch_written)
+        _emit_module_batch_done(on_event, round_index, phase, batch, batch_index, batch_total, project_dir, batch_written, batch_write_records)
+        _append_module_debug_event(
+            work_dir,
+            batch.name,
+            {
+                "kind": "milestone_model_done" if attempt == 0 else "milestone_repair_model_done",
+                "round": round_index,
+                "milestone": batch.name,
+                "title": batch.title,
+                "index": batch_index,
+                "total": batch_total,
+                "attempt": attempt,
+                "required_logs": list(batch.required_logs),
+                "requires_runtime_probe": batch.requires_runtime_probe,
+                "files_written": [
+                    str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                    for path in batch_written[:80]
+                ],
+                "write_modes": _write_mode_counts(batch_write_records),
+                "response_path": str(batch_path),
+            },
+        )
+
+        sections.extend(
+            [
+                "",
+                f"## 模块里程碑 {batch_index}/{batch_total}: {batch.title}" + ("" if attempt == 0 else f" 修复 {attempt}"),
+                "",
+                response.content,
+            ]
+        )
+        if not config.module_milestone_debug:
+            return sections, written, True
+
+        verification = _verify_module_milestone(
+            config,
+            work_dir,
+            project_dir,
+            round_index,
+            batch,
+            batch_index,
+            on_event,
+        )
+        if verification.passed:
+            return sections, written, True
+
+        repair_context_path = _write_module_repair_context(
+            work_dir,
+            project_dir,
+            batch,
+            round_index,
+            batch_index,
+            attempt,
+            verification,
+            response.content,
+        )
+        _record_module_experience(
+            work_dir,
+            config,
+            batch,
+            verification,
+            repair_context_path,
+            on_event,
+        )
+        if on_event:
+            on_event(
+                "module_milestone_repair_needed",
+                {
+                    "round": round_index,
+                    "batch": batch.name,
+                    "batch_title": batch.title,
+                    "batch_index": batch_index,
+                    "failed_step": verification.failed_step,
+                    "reports": [str(path) for path in verification.reports],
+                    "repair_context": str(repair_context_path),
+                    "attempt": attempt,
+                    "max_attempts": max_attempts - 1,
+                },
+            )
+        if attempt + 1 >= max_attempts:
+            sections.extend(
+                [
+                    "",
+                    f"## 模块里程碑 {batch_index}/{batch_total}: {batch.title} 未完成",
+                    "",
+                    "本模块没有达到编译/静态检查/串口日志验收要求，系统已停止后续模块生成，不能标记工程生成完成。",
+                ]
+            )
+            return sections, written, False
+
+    return sections, written, False
+
+
+def _emit_module_batch_done(
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+    round_index: int,
+    phase: str,
+    batch: GenerationBatch,
+    batch_index: int,
+    batch_total: int,
+    project_dir: Path,
+    batch_written: list[Path],
+    batch_write_records: list[dict[str, Any]],
+) -> None:
+    if not on_event:
+        return
+    on_event(
+        "llm_batch_done",
+        {
+            "round": round_index,
+            "phase": phase,
+            "batch": batch.name,
+            "batch_title": batch.title,
+            "batch_index": batch_index,
+            "batch_total": batch_total,
+            "files_written": [
+                str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                for path in batch_written[:80]
+            ],
+            "write_modes": _write_mode_counts(batch_write_records),
+            "model_writes": batch_write_records[:80],
+        },
+    )
+
+
+def _record_module_experience(
+    work_dir: Path,
+    config: ProjectConfig,
+    batch: GenerationBatch,
+    verification: ModuleVerification,
+    repair_context: Path,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> None:
+    try:
+        path = record_experience(
+            work_dir,
+            source="module_milestone",
+            stage=f"module:{batch.name}:{verification.failed_step or 'verify'}",
+            outcome="needs_repair",
+            project=config.project_name,
+            chip=config.target_chip,
+            problem=f"模块《{batch.title}》未达到验收要求。",
+            resolution_hint="停留在当前模块，读取失败报告和相关文件后用 apply_patch 做最小修复，再重新执行模块验收。",
+            reports=verification.reports,
+            repair_context=repair_context,
+            tags=(batch.name, verification.failed_step, "module_milestone"),
+            extra={
+                "module": batch.name,
+                "title": batch.title,
+                "required_logs": list(batch.required_logs),
+                "requires_runtime_probe": batch.requires_runtime_probe,
+                "details": verification.details or {},
+            },
+        )
+    except Exception as exc:
+        if on_event:
+            on_event("experience_record_failed", {"stage": batch.name, "outcome": "needs_repair", "error": str(exc)})
+        return
+    if on_event:
+        on_event("experience_recorded", {"stage": batch.name, "outcome": "needs_repair", "path": str(path)})
+
+
+def _chat_completions_with_generator_events(
+    client: OpenAICompatibleClient,
+    payload: dict[str, Any],
+    input_files: list[Path],
+    config: ProjectConfig,
+    round_index: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+    *,
+    phase: str,
+    title: str,
+    batch: str | None = None,
+    batch_index: int | None = None,
+    batch_total: int | None = None,
+):
+    event_base: dict[str, Any] = {
+        "round": round_index,
+        "phase": phase,
+        "title": title,
+    }
+    if batch:
+        event_base["batch"] = batch
+    if batch_index is not None:
+        event_base["batch_index"] = batch_index
+    if batch_total is not None:
+        event_base["batch_total"] = batch_total
+    if on_event:
+        on_event(
+            "llm_request",
+            {
+                **event_base,
+                "command": f"POST {config.models.deepseek_base_url.rstrip('/')}/chat/completions",
+                "model": config.models.deepseek_model,
+                "thinking": payload.get("thinking"),
+                "reasoning_effort": payload.get("reasoning_effort"),
+                "stream": payload.get("stream", False),
+                "max_tokens": payload.get("max_tokens"),
+                "input_files": [str(path) for path in input_files],
+                "tools": _summarize_tools(payload.get("tools", [])),
+                "messages": _summarize_messages(payload.get("messages", [])),
+            },
+        )
+
+    def _delta_callback(delta: dict[str, Any]) -> None:
+        if not on_event:
+            return
+        if delta.get("stream_event"):
+            on_event(
+                "stream_retry",
+                {
+                    **event_base,
+                    "attempt": delta.get("attempt"),
+                    "max_attempts": delta.get("max_attempts"),
+                    "reason": delta.get("reason", ""),
+                    "prefix_content_chars": delta.get("prefix_content_chars", 0),
+                    "prefix_reasoning_chars": delta.get("prefix_reasoning_chars", 0),
+                },
+            )
+            return
+        on_event(
+            "llm_delta",
+            {
+                **event_base,
+                "content_delta": delta.get("content", ""),
+                "reasoning_delta": delta.get("reasoning_content", ""),
+            },
+        )
+
+    response = client.chat_completions(
+        payload,
+        input_files=input_files,
+        on_stream_delta=_delta_callback if on_event else None,
+    )
+    if on_event:
+        usage = _usage_metrics(response.raw)
+        on_event(
+            "llm_done",
+            {
+                **event_base,
+                "content_chars": len(response.content),
+                "reasoning_chars": len(str((response.raw.get("choices") or [{}])[0].get("message", {}).get("reasoning_content") or "")),
+                "finish_reason": (response.raw.get("choices") or [{}])[0].get("finish_reason"),
+                "usage": usage,
+            },
+        )
+    return response
+
+
+def _chat_with_generation_tools(
+    client: OpenAICompatibleClient,
+    payload: dict[str, Any],
+    input_files: list[Path],
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    round_index: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+    *,
+    phase: str,
+    title: str,
+    batch: str | None = None,
+    batch_index: int | None = None,
+    batch_total: int | None = None,
+) -> GenerationModelResponse:
+    tool_payload = dict(payload)
+    tool_payload["tools"] = _generation_tools()
+    tool_payload["tool_choice"] = "auto"
+    response = _chat_completions_with_generator_events(
+        client,
+        tool_payload,
+        input_files,
+        config,
+        round_index,
+        on_event,
+        phase=phase,
+        title=title,
+        batch=batch,
+        batch_index=batch_index,
+        batch_total=batch_total,
+    )
+    messages: list[dict[str, Any]] = list(tool_payload.get("messages") or [])
+    written: list[Path] = []
+    write_records: list[dict[str, Any]] = []
+    tool_rounds = 0
+    while _tool_calls(response.raw) and tool_rounds < MAX_GENERATION_TOOL_ROUNDS:
+        tool_rounds += 1
+        messages = _messages_with_generation_tool_results(
+            messages,
+            response.raw,
+            config,
+            work_dir,
+            project_dir,
+            round_index,
+            phase,
+            batch,
+            tool_rounds,
+            written,
+            write_records,
+            on_event,
+        )
+        followup_payload = dict(tool_payload)
+        followup_payload["messages"] = messages
+        response = _chat_completions_with_generator_events(
+            client,
+            followup_payload,
+            input_files,
+            config,
+            round_index,
+            on_event,
+            phase=phase,
+            title=title,
+            batch=batch,
+            batch_index=batch_index,
+            batch_total=batch_total,
+        )
+
+    if _tool_calls(response.raw):
+        messages = _messages_with_generation_tool_results(
+            messages,
+            response.raw,
+            config,
+            work_dir,
+            project_dir,
+            round_index,
+            phase,
+            batch,
+            MAX_GENERATION_TOOL_ROUNDS + 1,
+            written,
+            write_records,
+            on_event,
+            force_limit=True,
+        )
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "本轮本地工具调用次数已达系统上限。请停止继续调用工具，"
+                    "基于已完成的修改和工具返回结果，用中文输出本批次完成情况、仍未完成的问题和下一步建议。"
+                ),
+            }
+        )
+        final_payload = {key: value for key, value in tool_payload.items() if key not in {"tools", "tool_choice"}}
+        final_payload["messages"] = messages
+        response = _chat_completions_with_generator_events(
+            client,
+            final_payload,
+            input_files,
+            config,
+            round_index,
+            on_event,
+            phase=phase,
+            title=title,
+            batch=batch,
+            batch_index=batch_index,
+            batch_total=batch_total,
+        )
+
+    large_blocks = _large_file_block_summary(response.content)
+    if large_blocks:
+        if on_event:
+            on_event(
+                "file_block_retry",
+                {
+                    "round": round_index,
+                    "phase": phase,
+                    "batch": batch,
+                    "reason": "模型输出了过大的完整文件，要求改为本地 patch 工具小步修改。",
+                    "files": large_blocks,
+                },
+            )
+        messages.append({"role": "assistant", "content": _limit_text(response.content, 4_000, "过大完整文件输出")})
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "系统检测到你输出了过大的完整文件块，这容易截断、覆盖无关代码并降低缓存命中率。"
+                    "请不要继续输出完整文件。请调用 read_file/search_code 查看必要上下文，"
+                    "然后调用 apply_patch 只提交最小必要 diff；必要时调用 build_project 验证。"
+                ),
+            }
+        )
+        retry_payload = dict(tool_payload)
+        retry_payload["messages"] = messages
+        response = _chat_completions_with_generator_events(
+            client,
+            retry_payload,
+            input_files,
+            config,
+            round_index,
+            on_event,
+            phase=phase,
+            title=title,
+            batch=batch,
+            batch_index=batch_index,
+            batch_total=batch_total,
+        )
+        while _tool_calls(response.raw) and tool_rounds < MAX_GENERATION_TOOL_ROUNDS:
+            tool_rounds += 1
+            messages = _messages_with_generation_tool_results(
+                messages,
+                response.raw,
+                config,
+                work_dir,
+                project_dir,
+                round_index,
+                phase,
+                batch,
+                tool_rounds,
+                written,
+                write_records,
+                on_event,
+            )
+            followup_payload = dict(tool_payload)
+            followup_payload["messages"] = messages
+            response = _chat_completions_with_generator_events(
+                client,
+                followup_payload,
+                input_files,
+                config,
+                round_index,
+                on_event,
+                phase=phase,
+                title=title,
+                batch=batch,
+                batch_index=batch_index,
+                batch_total=batch_total,
+            )
+
+    return GenerationModelResponse(
+        content=response.content,
+        raw=response.raw,
+        written=written,
+        write_records=write_records,
+    )
+
+
+def _messages_with_generation_tool_results(
+    messages: list[dict[str, Any]],
+    raw: dict[str, Any],
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    round_index: int,
+    phase: str,
+    batch: str | None,
+    tool_round: int,
+    written: list[Path],
+    write_records: list[dict[str, Any]],
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+    *,
+    force_limit: bool = False,
+) -> list[dict[str, Any]]:
+    choices = raw.get("choices") or []
+    assistant_message = dict((choices[0].get("message") or {}) if choices else {})
+    assistant_message.setdefault("role", "assistant")
+    assistant_message.setdefault("content", "")
+    if assistant_message.get("reasoning_content") is None:
+        assistant_message.pop("reasoning_content", None)
+    elif not isinstance(assistant_message.get("reasoning_content"), str):
+        assistant_message["reasoning_content"] = str(assistant_message["reasoning_content"])
+    next_messages: list[dict[str, Any]] = list(messages)
+    next_messages.append(assistant_message)
+
+    calls = _tool_calls(raw)
+    for index, call in enumerate(calls):
+        function = call.get("function") or {}
+        name = str(function.get("name") or "")
+        tool_call_id = str(call.get("id") or f"generation-tool-{tool_round}-{index}")
+        if force_limit or index >= MAX_GENERATION_TOOL_CALLS_PER_ROUND:
+            result = {
+                "ok": False,
+                "tool": name,
+                "error": "本轮工具调用数量已达上限，未执行该工具调用。",
+            }
+            next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": _tool_json(result)})
+            continue
+        args = _tool_arguments(function.get("arguments"))
+        if on_event:
+            on_event(
+                "local_tool_start",
+                {
+                    "round": round_index,
+                    "phase": phase,
+                    "batch": batch,
+                    "tool_round": tool_round,
+                    "tool": name,
+                    "args": _summarize_tool_args(args),
+                },
+            )
+        started = time.time()
+        result = _execute_generation_tool(name, args, config, work_dir, project_dir, round_index, phase, batch, tool_round, index)
+        elapsed = round(time.time() - started, 3)
+        written.extend(result.written)
+        write_records.extend(result.write_records)
+        _append_module_debug_event(
+            work_dir,
+            batch,
+            {
+                "kind": "tool",
+                "round": round_index,
+                "phase": phase,
+                "tool_round": tool_round,
+                "tool": name,
+                "elapsed_seconds": elapsed,
+                "args": _summarize_tool_args(args),
+                "written": [
+                    str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                    for path in result.written[:80]
+                ],
+                "write_modes": _write_mode_counts(result.write_records),
+                "result": _safe_tool_result_for_event(result.content),
+            },
+        )
+        if on_event:
+            on_event(
+                "local_tool_done",
+                {
+                    "round": round_index,
+                    "phase": phase,
+                    "batch": batch,
+                    "tool_round": tool_round,
+                    "tool": name,
+                    "elapsed_seconds": elapsed,
+                    "written": [
+                        str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                        for path in result.written[:80]
+                    ],
+                    "write_modes": _write_mode_counts(result.write_records),
+                    "result": _safe_tool_result_for_event(result.content),
+                },
+            )
+        next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": result.content})
+    return next_messages
+
+
+def _execute_generation_tool(
+    name: str,
+    args: dict[str, Any],
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    round_index: int,
+    phase: str,
+    batch: str | None,
+    tool_round: int,
+    call_index: int,
+) -> GenerationToolResult:
+    try:
+        if name == "project_tree":
+            return GenerationToolResult(_tool_json(_tool_project_tree(project_dir, int(args.get("max_files") or 160))), [], [])
+        if name == "read_file":
+            relative = _safe_project_relative_path(str(args.get("path") or ""), allow_vendor=False)
+            max_chars = max(1_000, min(int(args.get("max_chars") or 20_000), 60_000))
+            return GenerationToolResult(_tool_json(_tool_read_file(project_dir, relative, max_chars)), [], [])
+        if name == "search_code":
+            query = str(args.get("query") or "")
+            file_glob = str(args.get("file_glob") or "**/*")
+            max_matches = max(1, min(int(args.get("max_matches") or 40), 120))
+            return GenerationToolResult(_tool_json(_tool_search_code(project_dir, query, file_glob, max_matches)), [], [])
+        if name == "search_docs":
+            query = str(args.get("query") or "")
+            limit = max(1, min(int(args.get("limit") or 5), 12))
+            return GenerationToolResult(_tool_json(_tool_search_docs(config.module_docs, query, limit)), [], [])
+        if name == "apply_patch":
+            patch_text = str(args.get("patch") or "")
+            return _tool_apply_patch(project_dir, patch_text)
+        if name == "build_project":
+            report_path = work_dir / "reports" / f"tool_build_round_{round_index}_{phase}_{batch or 'single'}_{tool_round}_{call_index}.json"
+            report = run_make_target("build", config.make_build, project_dir, report_path)
+            return GenerationToolResult(
+                _tool_json(
+                    {
+                        "ok": report.status == "passed",
+                        "tool": name,
+                        "status": report.status,
+                        "returncode": report.returncode,
+                        "warnings": report.warnings,
+                        "errors": report.errors,
+                        "report": str(report.path),
+                        "excerpt": _tool_report_excerpt(report.path),
+                    }
+                ),
+                [],
+                [],
+            )
+        if name == "serial_capture":
+            capture_seconds = max(0.5, min(float(args.get("capture_seconds") or config.serial_debug.capture_seconds), 30.0))
+            serial_config = type(config.serial_debug)(
+                enabled=config.serial_debug.enabled,
+                port=config.serial_debug.port,
+                baud=config.serial_debug.baud,
+                capture_seconds=capture_seconds,
+                max_bytes=config.serial_debug.max_bytes,
+            )
+            report_path = work_dir / "reports" / f"tool_serial_round_{round_index}_{phase}_{batch or 'single'}_{tool_round}_{call_index}.json"
+            report = capture_serial_debug(serial_config, project_dir, report_path)
+            return GenerationToolResult(
+                _tool_json(
+                    {
+                        "ok": report.status == "captured",
+                        "tool": name,
+                        "status": report.status,
+                        "port": report.port,
+                        "bytes_read": report.bytes_read,
+                        "report": str(report.path),
+                        "excerpt": _tool_report_excerpt(report.path),
+                    }
+                ),
+                [],
+                [],
+            )
+        if name == "board_status":
+            timeout = max(0.2, min(float(args.get("command_timeout") or 1.0), 5.0))
+            return GenerationToolResult(_tool_json({"ok": True, "tool": name, "status": read_board_live_status(command_timeout=timeout)}), [], [])
+        return GenerationToolResult(_tool_json({"ok": False, "tool": name, "error": f"未知本地工具: {name}"}), [], [])
+    except Exception as exc:
+        return GenerationToolResult(_tool_json({"ok": False, "tool": name, "error": str(exc)}), [], [])
+
+
+def _generation_tools() -> list[dict[str, Any]]:
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": "project_tree",
+                "description": "查看当前 STM32 工程的文件树。默认隐藏 ThirdParty、build、.git 等目录。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "max_files": {"type": "integer", "minimum": 20, "maximum": 500, "description": "最多返回多少个文件路径。"}
+                    },
+                    "required": ["max_files"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "read_file",
+                "description": "读取当前 STM32 工程中的项目文件。不能读取 ThirdParty 厂商 SDK 文件，也不能越过工程目录。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string", "description": "相对工程根目录的文件路径，例如 Src/main.c。"},
+                        "max_chars": {"type": "integer", "minimum": 1000, "maximum": 60000, "description": "最多返回字符数。"},
+                    },
+                    "required": ["path", "max_chars"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "search_code",
+                "description": "在当前 STM32 工程项目文件中搜索代码或文本。默认跳过 ThirdParty、build、.git。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "要搜索的字符串或简单关键词。"},
+                        "file_glob": {"type": "string", "description": "文件 glob，例如 **/*.c、Inc/*.h、Makefile。"},
+                        "max_matches": {"type": "integer", "minimum": 1, "maximum": 120, "description": "最多返回匹配行数。"},
+                    },
+                    "required": ["query", "file_glob", "max_matches"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "search_docs",
+                "description": "在项目需求、已选手册摘录、模块资料文本中检索正文片段。适合查 AT 命令、默认波特率、模块约束等。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "检索关键词。"},
+                        "limit": {"type": "integer", "minimum": 1, "maximum": 12, "description": "最多返回片段数量。"},
+                    },
+                    "required": ["query", "limit"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "apply_patch",
+                "description": "对当前 STM32 工程应用统一 diff patch。用于小范围修改或新建项目特有文件；禁止修改 ThirdParty 厂商 SDK。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "patch": {"type": "string", "description": "标准 unified diff，例如 diff --git a/Src/main.c b/Src/main.c ..."}
+                    },
+                    "required": ["patch"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "build_project",
+                "description": "在本地 STM32 工程目录执行配置中的 make build，返回精简编译/链接输出。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "target": {"type": "string", "enum": ["build"], "description": "固定传 build。"}
+                    },
+                    "required": ["target"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "serial_capture",
+                "description": "从配置的真实调试串口采集固件运行日志。通常在烧录后或运行修复阶段使用。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "capture_seconds": {"type": "number", "minimum": 0.5, "maximum": 30, "description": "采集秒数。"}
+                    },
+                    "required": ["capture_seconds"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "board_status",
+                "description": "只读检查当前电脑上的烧录器、ST-Link、串口可见状态。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "command_timeout": {"type": "number", "minimum": 0.2, "maximum": 5, "description": "外部检测命令超时时间。"}
+                    },
+                    "required": ["command_timeout"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+    ]
+
+
+def _usage_metrics(raw: dict[str, Any]) -> dict[str, Any]:
+    usage = raw.get("usage") if isinstance(raw, dict) else None
+    if not isinstance(usage, dict):
+        return {}
+    hit = int(usage.get("prompt_cache_hit_tokens") or 0)
+    miss = int(usage.get("prompt_cache_miss_tokens") or 0)
+    prompt = int(usage.get("prompt_tokens") or hit + miss or 0)
+    completion = int(usage.get("completion_tokens") or 0)
+    total = int(usage.get("total_tokens") or prompt + completion)
+    details = usage.get("completion_tokens_details")
+    reasoning = int(details.get("reasoning_tokens") or 0) if isinstance(details, dict) else 0
+    cache_total = hit + miss
+    return {
+        "prompt_tokens": prompt,
+        "prompt_cache_hit_tokens": hit,
+        "prompt_cache_miss_tokens": miss,
+        "prompt_cache_hit_ratio": round(hit / cache_total, 4) if cache_total else None,
+        "completion_tokens": completion,
+        "reasoning_tokens": reasoning,
+        "total_tokens": total,
+    }
+
+
+def _tool_calls(raw: dict[str, Any]) -> list[dict[str, Any]]:
+    choices = raw.get("choices") or []
+    if not choices:
+        return []
+    message = choices[0].get("message") or {}
+    calls = message.get("tool_calls") or []
+    return [call for call in calls if isinstance(call, dict)]
+
+
+def _large_file_block_summary(text: str) -> list[dict[str, Any]]:
+    summary: list[dict[str, Any]] = []
+    total_bytes = 0
+    for match in FILE_BLOCK_RE.finditer(text):
+        path = match.group(1).strip()
+        content = match.group(2)
+        size = len(content.encode("utf-8"))
+        total_bytes += size
+        if size > 12_000:
+            summary.append({"path": path, "bytes": size, "reason": "single_file_too_large"})
+    if total_bytes > 28_000:
+        summary.append({"path": "*", "bytes": total_bytes, "reason": "total_file_blocks_too_large"})
+    return summary[:8]
+
+
+def _file_block_summary(text: str) -> list[dict[str, Any]]:
+    return [
+        {"path": match.group(1).strip(), "bytes": len(match.group(2).encode("utf-8"))}
+        for match in FILE_BLOCK_RE.finditer(text)
+    ][:20]
+
+
+def _tool_arguments(value: Any) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    if not value:
+        return {}
+    try:
+        parsed = json.loads(str(value))
+    except json.JSONDecodeError:
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def _tool_json(data: dict[str, Any]) -> str:
+    return _limit_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2), MAX_TOOL_RESULT_CHARS, "本地工具结果")
+
+
+def _summarize_tool_args(args: dict[str, Any]) -> dict[str, Any]:
+    summarized: dict[str, Any] = {}
+    for key, value in args.items():
+        if key == "patch":
+            summarized[key] = f"{len(str(value))} chars"
+        else:
+            text = str(value)
+            summarized[key] = text if len(text) <= 300 else text[:300] + "...[已截断]"
+    return summarized
+
+
+def _safe_tool_result_for_event(content: str) -> dict[str, Any]:
+    try:
+        parsed = json.loads(content)
+    except json.JSONDecodeError:
+        return {"text": _limit_text(content, 6_000, "工具结果")}
+    if not isinstance(parsed, dict):
+        return {"text": _limit_text(content, 6_000, "工具结果")}
+    result = dict(parsed)
+    if "matches" in result and isinstance(result["matches"], list):
+        result["matches"] = result["matches"][:20]
+    if "files" in result and isinstance(result["files"], list):
+        result["files"] = result["files"][:80]
+    if "excerpt" in result and isinstance(result["excerpt"], dict):
+        excerpt = dict(result["excerpt"])
+        if "stdout" in excerpt:
+            excerpt["stdout"] = str(excerpt["stdout"])[-4_000:]
+        if "stderr" in excerpt:
+            excerpt["stderr"] = str(excerpt["stderr"])[-4_000:]
+        result["excerpt"] = excerpt
+    return result
+
+
+def _tool_project_tree(project_dir: Path, max_files: int) -> dict[str, Any]:
+    files: list[str] = []
+    truncated = False
+    for path in _iter_project_files(project_dir):
+        relative = path.relative_to(project_dir)
+        files.append(relative.as_posix())
+        if len(files) >= max_files:
+            truncated = True
+            break
+    return {"ok": True, "tool": "project_tree", "root": str(project_dir), "files": files, "truncated": truncated}
+
+
+def _tool_read_file(project_dir: Path, relative: Path, max_chars: int) -> dict[str, Any]:
+    path = project_dir / relative
+    if not path.exists() or not path.is_file():
+        return {"ok": False, "tool": "read_file", "path": relative.as_posix(), "error": "文件不存在"}
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    return {
+        "ok": True,
+        "tool": "read_file",
+        "path": relative.as_posix(),
+        "chars": len(text),
+        "truncated": len(text) > max_chars,
+        "content": text[:max_chars],
+    }
+
+
+def _tool_search_code(project_dir: Path, query: str, file_glob: str, max_matches: int) -> dict[str, Any]:
+    if not query.strip():
+        return {"ok": False, "tool": "search_code", "error": "query 不能为空"}
+    matches: list[dict[str, Any]] = []
+    for path in _iter_project_files(project_dir):
+        relative = path.relative_to(project_dir)
+        if file_glob and file_glob != "**/*" and not relative.match(file_glob):
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            if query.lower() in line.lower():
+                matches.append({"path": relative.as_posix(), "line": line_no, "text": line[:500]})
+                if len(matches) >= max_matches:
+                    return {"ok": True, "tool": "search_code", "query": query, "matches": matches, "truncated": True}
+    return {"ok": True, "tool": "search_code", "query": query, "matches": matches, "truncated": False}
+
+
+def _iter_project_files(project_dir: Path) -> list[Path]:
+    if not project_dir.exists():
+        return []
+    files: list[Path] = []
+    for root, dirnames, filenames in os.walk(project_dir):
+        dirnames[:] = [name for name in dirnames if name not in SKIP_TREE_DIRS]
+        root_path = Path(root)
+        for filename in sorted(filenames):
+            files.append(root_path / filename)
+    return files
+
+
+def _tool_search_docs(paths: tuple[Path, ...], query: str, limit: int) -> dict[str, Any]:
+    if not query.strip():
+        return {"ok": False, "tool": "search_docs", "error": "query 不能为空"}
+    tokens = [token.lower() for token in re.split(r"\s+", query.strip()) if token.strip()]
+    chunks: list[dict[str, Any]] = []
+    for path in paths:
+        if not path.exists() or not path.is_file():
+            continue
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+        for index, line in enumerate(lines):
+            lowered = line.lower()
+            if any(token in lowered for token in tokens):
+                start = max(0, index - 3)
+                end = min(len(lines), index + 4)
+                chunks.append(
+                    {
+                        "path": str(path),
+                        "line": index + 1,
+                        "text": "\n".join(lines[start:end])[:3000],
+                    }
+                )
+                if len(chunks) >= limit:
+                    return {"ok": True, "tool": "search_docs", "query": query, "chunks": chunks, "truncated": True}
+    return {"ok": True, "tool": "search_docs", "query": query, "chunks": chunks, "truncated": False}
+
+
+def _tool_apply_patch(project_dir: Path, patch_text: str) -> GenerationToolResult:
+    if not patch_text.strip():
+        return GenerationToolResult(_tool_json({"ok": False, "tool": "apply_patch", "error": "patch 不能为空"}), [], [])
+    changed_relatives = _patch_changed_paths(patch_text)
+    if not changed_relatives:
+        return GenerationToolResult(_tool_json({"ok": False, "tool": "apply_patch", "error": "未识别到 patch 修改路径"}), [], [])
+    before_sizes = {relative: _file_size(project_dir / relative) for relative in changed_relatives}
+    check = subprocess.run(
+        ["git", "apply", "--check", "--whitespace=nowarn"],
+        cwd=project_dir,
+        input=patch_text,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=30,
+    )
+    if check.returncode != 0:
+        return GenerationToolResult(
+            _tool_json(
+                {
+                    "ok": False,
+                    "tool": "apply_patch",
+                    "status": "check_failed",
+                    "returncode": check.returncode,
+                    "stdout": check.stdout[-4000:],
+                    "stderr": check.stderr[-4000:],
+                    "paths": [path.as_posix() for path in changed_relatives],
+                }
+            ),
+            [],
+            [],
+        )
+    applied = subprocess.run(
+        ["git", "apply", "--whitespace=nowarn"],
+        cwd=project_dir,
+        input=patch_text,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=30,
+    )
+    if applied.returncode != 0:
+        return GenerationToolResult(
+            _tool_json(
+                {
+                    "ok": False,
+                    "tool": "apply_patch",
+                    "status": "apply_failed",
+                    "returncode": applied.returncode,
+                    "stdout": applied.stdout[-4000:],
+                    "stderr": applied.stderr[-4000:],
+                    "paths": [path.as_posix() for path in changed_relatives],
+                }
+            ),
+            [],
+            [],
+        )
+    written = [project_dir / relative for relative in changed_relatives if (project_dir / relative).exists()]
+    records = [
+        {
+            "path": relative.as_posix(),
+            "mode": "patch_apply",
+            "old_bytes": before_sizes.get(relative, 0),
+            "new_bytes": _file_size(project_dir / relative),
+        }
+        for relative in changed_relatives
+    ]
+    return GenerationToolResult(
+        _tool_json(
+            {
+                "ok": True,
+                "tool": "apply_patch",
+                "status": "applied",
+                "paths": [path.as_posix() for path in changed_relatives],
+                "stdout": applied.stdout[-2000:],
+                "stderr": applied.stderr[-2000:],
+            }
+        ),
+        written,
+        records,
+    )
+
+
+def _patch_changed_paths(patch_text: str) -> list[Path]:
+    candidates: list[str] = []
+    for line in patch_text.splitlines():
+        if line.startswith("diff --git "):
+            parts = line.split()
+            if len(parts) >= 4:
+                candidates.extend([parts[2], parts[3]])
+        elif line.startswith(("--- ", "+++ ")):
+            value = line[4:].split("\t", 1)[0].strip()
+            candidates.append(value)
+    result: list[Path] = []
+    seen: set[str] = set()
+    for candidate in candidates:
+        if candidate == "/dev/null":
+            continue
+        if candidate.startswith(("a/", "b/")):
+            candidate = candidate[2:]
+        relative = _safe_project_relative_path(candidate, allow_vendor=False)
+        key = relative.as_posix()
+        if key not in seen:
+            seen.add(key)
+            result.append(relative)
+    return result
+
+
+def _safe_project_relative_path(value: str, *, allow_vendor: bool) -> Path:
+    relative = _safe_relative_path(value)
+    if relative.parts and relative.parts[0] in {".git", "build"}:
+        raise ValueError(f"禁止访问生成工程内部目录: {value}")
+    if not allow_vendor and relative.parts and relative.parts[0] == "ThirdParty":
+        raise ValueError(f"禁止修改或读取 ThirdParty 厂商 SDK 文件: {value}")
+    return relative
+
+
+def _file_size(path: Path) -> int:
+    try:
+        return path.stat().st_size if path.exists() else 0
+    except OSError:
+        return 0
+
+
+def _tool_report_excerpt(path: Path, limit: int = 6000) -> dict[str, str]:
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {"text": path.read_text(encoding="utf-8", errors="ignore")[-limit:]}
+    stdout = str(data.get("stdout") or "")
+    stderr = str(data.get("stderr") or "")
+    return {
+        "command": str(data.get("command") or ""),
+        "cwd": str(data.get("cwd") or ""),
+        "stdout": stdout[-limit:],
+        "stderr": stderr[-limit:],
+    }
 
 
 def generated_project_dir(work_dir: Path) -> Path:
     return work_dir / "stm32_project"
+
+
+def apply_project_template(config: ProjectConfig, project_dir: Path) -> list[Path]:
+    template_name = _template_name_for_config(config)
+    if not template_name:
+        return []
+    template_dir = TEMPLATE_ROOT / template_name
+    if not template_dir.exists():
+        return []
+    context = _template_context(config)
+    existing_marker = read_project_template_marker(project_dir)
+    allow_overwrite = not existing_marker or not existing_marker.get("model_modified")
+    written: list[Path] = []
+    for source in sorted(template_dir.rglob("*")):
+        if not source.is_file():
+            continue
+        relative = source.relative_to(template_dir)
+        target = project_dir / relative
+        text = source.read_text(encoding="utf-8")
+        rendered = _render_template_text(text, context)
+        if target.exists() and target.read_text(encoding="utf-8", errors="ignore") == rendered:
+            continue
+        if target.exists() and not allow_overwrite:
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(rendered, encoding="utf-8")
+        if target.suffix == ".sh":
+            target.chmod(target.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+        written.append(target)
+    marker = {
+        "source": "local_template",
+        "template": template_name,
+        "target_chip": config.target_chip,
+        "target_package": config.target_package,
+        "device_define": context["DEVICE_DEFINE"],
+        "flash_kb": int(context["FLASH_KB"]),
+        "ram_kb": int(context["RAM_KB"]),
+        "model_modified": bool(existing_marker.get("model_modified")) if existing_marker else False,
+    }
+    marker_path = project_dir / TEMPLATE_MARKER
+    marker_text = json.dumps(marker, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    if not marker_path.exists() or marker_path.read_text(encoding="utf-8", errors="ignore") != marker_text:
+        marker_path.write_text(marker_text, encoding="utf-8")
+        written.append(marker_path)
+    return written
+
+
+def project_template_name(config: ProjectConfig) -> str:
+    return _template_name_for_config(config)
+
+
+def read_project_template_marker(project_dir: Path) -> dict[str, Any]:
+    marker_path = project_dir / TEMPLATE_MARKER
+    if not marker_path.exists():
+        return {}
+    try:
+        return json.loads(marker_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+
+
+def is_template_only_project(project_dir: Path) -> bool:
+    marker = read_project_template_marker(project_dir)
+    return marker.get("source") == "local_template" and not marker.get("model_modified")
+
+
+def mark_project_template_modified(project_dir: Path, *, round_index: int, files: list[Path]) -> None:
+    marker = read_project_template_marker(project_dir)
+    if not marker:
+        return
+    marker["model_modified"] = True
+    marker["modified_round"] = round_index
+    marker["modified_files"] = [
+        str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+        for path in files[:80]
+    ]
+    marker_path = project_dir / TEMPLATE_MARKER
+    marker_path.write_text(json.dumps(marker, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _template_name_for_config(config: ProjectConfig) -> str:
+    if "st" not in config.target_vendor.lower():
+        return ""
+    family = _resolved_stm32_family(config)
+    if family == "F1":
+        return "f1_gcc_make"
+    return ""
+
+
+def _template_context(config: ProjectConfig) -> dict[str, str]:
+    resolved = _resolved_stm32_chip(config)
+    chip = resolved.get("chip")
+    family = resolved.get("family") or _resolved_stm32_family(config) or "F1"
+    device_define = str(resolved.get("define_symbol") or _fallback_stm32_define(config.target_chip, family))
+    family_token = f"STM32{family}xx"
+    flash_kb, ram_kb = _stm32_memory_sizes_kb(config.target_chip, family)
+    startup_src = _startup_source_for_template(config, str(resolved.get("startup_path") or ""), family_token)
+    flash_command = config.flash_recipe or 'echo "未配置烧录命令"'
+    verify_command = config.verify_recipe or "./scripts/smoke_verify.sh /dev/ttyUSB0 115200"
+    return {
+        "PROJECT_NAME": _make_identifier(config.project_name),
+        "TARGET_CHIP": config.target_chip,
+        "TARGET_PACKAGE": config.target_package,
+        "DEVICE_DEFINE": device_define,
+        "CMSIS_DEVICE_DIR": family_token,
+        "HAL_DRIVER_DIR": f"STM32{family}xx_HAL_Driver",
+        "SYSTEM_SOURCE": f"$(SDK_BASE)/Drivers/CMSIS/Device/ST/{family_token}/Source/Templates/system_stm32{family.lower()}xx.c",
+        "STARTUP_SOURCE": startup_src,
+        "LD_SCRIPT": "Linker/memory.ld",
+        "FLASH_KB": str(flash_kb),
+        "RAM_KB": str(ram_kb),
+        "FLASH_COMMAND": flash_command,
+        "VERIFY_COMMAND": verify_command,
+        "OPENOCD_TARGET": _openocd_target_for_family(family),
+        "TEMPLATE_NAME": _template_name_for_config(config),
+        "TEMPLATE_RULE": "本地模板基座已创建；模型只应增量修改项目特有文件。",
+    }
+
+
+def _render_template_text(text: str, context: dict[str, str]) -> str:
+    rendered = text
+    for key, value in context.items():
+        rendered = rendered.replace("{{" + key + "}}", value)
+    return rendered
+
+
+def _resolved_stm32_chip(config: ProjectConfig) -> dict[str, str]:
+    try:
+        from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
+
+        catalog = load_st_catalog(config.st_catalog_path) if config.st_catalog_path.exists() else build_st_catalog()
+        chip = resolve_st_chip(config.target_chip, catalog).chip
+        return {
+            "family": chip.family,
+            "define_symbol": chip.define_symbol,
+            "startup_path": chip.startup_path or "",
+            "linker_path": chip.linker_path or "",
+            "chip_id": chip.chip_id,
+        }
+    except Exception:
+        return {}
+
+
+def _resolved_stm32_family(config: ProjectConfig) -> str:
+    resolved = _resolved_stm32_chip(config)
+    if resolved.get("family"):
+        return str(resolved["family"])
+    match = re.match(r"^STM32([A-Z]+[0-9]?)", config.target_chip.upper())
+    return match.group(1) if match else ""
+
+
+def _startup_source_for_template(config: ProjectConfig, startup_path: str, family_token: str) -> str:
+    source = Path(startup_path) if startup_path else None
+    sdk_path = config.sdk_path.resolve()
+    if source and source.exists():
+        try:
+            return "$(SDK_BASE)/" + source.resolve().relative_to(sdk_path).as_posix()
+        except ValueError:
+            pass
+    chip_hint = re.sub(r"[^a-z0-9]", "", config.target_chip.lower())
+    chip_hint = re.sub(r"[a-z][0-9x]$", "", chip_hint)
+    return (
+        "$(firstword $(wildcard "
+        f"$(SDK_BASE)/Drivers/CMSIS/Device/ST/{family_token}/Source/Templates/gcc/startup_{chip_hint}*.s"
+        "))"
+    )
+
+
+def _fallback_stm32_define(target_chip: str, family: str) -> str:
+    normalized = re.sub(r"[^A-Za-z0-9]", "", target_chip).upper()
+    if family == "F1" and normalized.startswith("STM32F103"):
+        memory_code = _stm32_memory_code(normalized)
+        density = "B" if memory_code in {"8", "B"} else memory_code or "B"
+        return f"STM32F103x{density}"
+    return normalized
+
+
+def _stm32_memory_sizes_kb(target_chip: str, family: str) -> tuple[int, int]:
+    memory_code = _stm32_memory_code(target_chip)
+    flash_kb = STM32_FLASH_KB_BY_CODE.get(memory_code, 64)
+    if family == "F1":
+        ram_kb = STM32F1_RAM_KB_BY_FLASH_CODE.get(memory_code, 20)
+    else:
+        ram_kb = 20
+    return flash_kb, ram_kb
+
+
+def _stm32_memory_code(target_chip: str) -> str:
+    normalized = re.sub(r"[^A-Za-z0-9]", "", target_chip).upper()
+    if len(normalized) >= 2 and re.search(r"[A-Z][0-9X]$", normalized):
+        normalized = normalized[:-2]
+    return normalized[-1:] if normalized else ""
+
+
+def _make_identifier(value: str) -> str:
+    identifier = re.sub(r"[^A-Za-z0-9_]+", "_", value.strip())
+    identifier = identifier.strip("_")
+    return identifier or "stm32_app"
+
+
+def _openocd_target_for_family(family: str) -> str:
+    mapping = {
+        "F0": "stm32f0x",
+        "F1": "stm32f1x",
+        "F2": "stm32f2x",
+        "F3": "stm32f3x",
+        "F4": "stm32f4x",
+        "F7": "stm32f7x",
+        "G0": "stm32g0x",
+        "G4": "stm32g4x",
+        "H7": "stm32h7x",
+        "L0": "stm32l0",
+        "L1": "stm32l1",
+        "L4": "stm32l4x",
+        "L5": "stm32l5x",
+        "U5": "stm32u5x",
+        "WB": "stm32wbx",
+    }
+    return mapping.get(family.upper(), "stm32f1x")
 
 
 def materialize_stm32_sdk(config: ProjectConfig, project_dir: Path) -> list[Path]:
@@ -134,7 +1911,7 @@ def materialize_stm32_sdk(config: ProjectConfig, project_dir: Path) -> list[Path
         "sdk_source": str(sdk_path),
         "sdk_local_root": "ThirdParty/STM32Cube",
         "family": family_token,
-        "rule": "Vendor HAL/CMSIS files are copied from the local STM32Cube SDK. DeepSeek should generate only project-specific files.",
+        "rule": "厂商 HAL/CMSIS 文件来自本地 STM32Cube SDK。DeepSeek 只能生成项目特有文件，不应改写厂商 SDK 文件。",
     }
     manifest_path = project_dir / "SDK_COPY_MANIFEST.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -238,7 +2015,11 @@ def _within_path(path: Path, root: Path) -> bool:
         return False
 
 
-def parse_and_write_file_blocks(text: str, project_dir: Path) -> list[Path]:
+def parse_and_write_file_blocks(
+    text: str,
+    project_dir: Path,
+    on_write: Callable[[dict[str, Any]], None] | None = None,
+) -> list[Path]:
     written: list[Path] = []
     for match in FILE_BLOCK_RE.finditer(text):
         raw_path = match.group(1).strip()
@@ -247,10 +2028,312 @@ def parse_and_write_file_blocks(text: str, project_dir: Path) -> list[Path]:
         relative = _safe_relative_path(raw_path)
         content = match.group(2)
         target = project_dir / relative
+        existed = target.exists()
+        old_text = target.read_text(encoding="utf-8", errors="ignore") if existed else ""
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
         written.append(target)
+        if on_write:
+            on_write(
+                {
+                    "path": relative.as_posix(),
+                    "mode": "full_file_replace" if existed else "full_file_create",
+                    "old_bytes": len(old_text.encode("utf-8")),
+                    "new_bytes": len(content.encode("utf-8")),
+                }
+            )
     return written
+
+
+def _write_mode_counts(records: list[dict[str, Any]]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for record in records:
+        mode = str(record.get("mode") or "unknown")
+        counts[mode] = counts.get(mode, 0) + 1
+    return counts
+
+
+def _append_write_records(
+    work_dir: Path,
+    *,
+    round_index: int,
+    phase: str,
+    batch: str | None,
+    records: list[dict[str, Any]],
+) -> None:
+    if not records:
+        return
+    path = work_dir / "model_write_events.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "round": round_index,
+        "phase": phase,
+        "batch": batch,
+        "write_modes": _write_mode_counts(records),
+        "records": records,
+    }
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _append_module_debug_event(work_dir: Path, milestone: str | None, payload: dict[str, Any]) -> None:
+    if not milestone:
+        return
+    safe_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", milestone).strip("_") or "unknown"
+    path = work_dir / "module_debug" / safe_name / "events.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    event = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **payload}
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def _verify_module_milestone(
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    round_index: int,
+    batch: GenerationBatch,
+    batch_index: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> ModuleVerification:
+    post_written = postprocess_generated_project(project_dir)
+    if post_written and on_event:
+        on_event(
+            "module_postprocess_done",
+            {
+                "round": round_index,
+                "batch": batch.name,
+                "batch_index": batch_index,
+                "files": [
+                    str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                    for path in post_written[:80]
+                ],
+            },
+        )
+
+    build_report = run_make_target(
+        "module_build",
+        config.make_build,
+        project_dir,
+        work_dir / "module_debug" / batch.name / "build_report.json",
+    )
+    _emit_module_report_event(on_event, "module_build_done", round_index, batch, batch_index, build_report.path)
+    if build_report.status != "passed":
+        _write_module_verdict(work_dir, batch, "failed", {"failed_step": "build", "report": str(build_report.path)})
+        return ModuleVerification(False, "build", (build_report.path,))
+
+    quality_report = run_static_quality_gate(
+        project_dir,
+        work_dir / "module_debug" / batch.name / "static_quality_report.json",
+    )
+    if on_event:
+        on_event(
+            "static_quality_done",
+            {
+                "round": round_index,
+                "batch": batch.name,
+                "status": quality_report.status,
+                "findings": quality_report.findings,
+                "report": str(quality_report.path),
+                "excerpt": _tool_report_excerpt(quality_report.path),
+            },
+        )
+    if quality_report.status != "passed":
+        _write_module_verdict(work_dir, batch, "failed", {"failed_step": "static_quality", "report": str(quality_report.path)})
+        return ModuleVerification(False, "static_quality", (quality_report.path, build_report.path))
+
+    passed_reports: list[Path] = [build_report.path, quality_report.path]
+    if batch.requires_runtime_probe:
+        flash_report = run_make_target(
+            "module_flash",
+            config.make_flash,
+            project_dir,
+            work_dir / "module_debug" / batch.name / "flash_report.json",
+        )
+        passed_reports.append(flash_report.path)
+        _emit_module_report_event(on_event, "module_flash_done", round_index, batch, batch_index, flash_report.path)
+        if flash_report.status != "passed":
+            _write_module_verdict(work_dir, batch, "failed", {"failed_step": "flash", "report": str(flash_report.path)})
+            return ModuleVerification(False, "flash", (flash_report.path, quality_report.path, build_report.path))
+
+        serial_report = capture_serial_debug(
+            config.serial_debug,
+            project_dir,
+            work_dir / "module_debug" / batch.name / "serial_debug_report.json",
+        )
+        passed_reports.append(serial_report.path)
+        if on_event:
+            on_event(
+                "serial_debug_done",
+                {
+                    "round": round_index,
+                    "batch": batch.name,
+                    "status": serial_report.status,
+                    "port": serial_report.port,
+                    "bytes": serial_report.bytes_read,
+                    "report": str(serial_report.path),
+                    "excerpt": _tool_report_excerpt(serial_report.path),
+                },
+            )
+        log_gate = run_runtime_log_gate(
+            serial_report.path,
+            work_dir / "module_debug" / batch.name / "runtime_log_gate_report.json",
+            required_events=batch.required_logs or ("[BOOT]", "[INIT]"),
+        )
+        passed_reports.append(log_gate.path)
+        if on_event:
+            on_event(
+                "runtime_log_gate_done",
+                {
+                    "round": round_index,
+                    "batch": batch.name,
+                    "status": log_gate.status,
+                    "missing": list(log_gate.missing),
+                    "forbidden": list(log_gate.forbidden),
+                    "report": str(log_gate.path),
+                    "excerpt": _tool_report_excerpt(log_gate.path),
+                },
+            )
+        if log_gate.status != "passed":
+            _write_module_verdict(
+                work_dir,
+                batch,
+                "failed",
+                {
+                    "failed_step": "runtime_log_gate",
+                    "serial_report": str(serial_report.path),
+                    "report": str(log_gate.path),
+                    "missing": list(log_gate.missing),
+                    "forbidden": list(log_gate.forbidden),
+                },
+            )
+            return ModuleVerification(
+                False,
+                "runtime_log_gate",
+                (log_gate.path, serial_report.path, flash_report.path, quality_report.path, build_report.path),
+                {"missing": list(log_gate.missing), "forbidden": list(log_gate.forbidden)},
+            )
+
+    _write_module_verdict(work_dir, batch, "passed", {"required_logs": list(batch.required_logs)})
+    return ModuleVerification(True, reports=tuple(passed_reports))
+
+
+def _emit_module_report_event(
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+    event: str,
+    round_index: int,
+    batch: GenerationBatch,
+    batch_index: int,
+    report_path: Path,
+) -> None:
+    if not on_event:
+        return
+    data = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
+    on_event(
+        event,
+        {
+            "round": round_index,
+            "batch": batch.name,
+            "batch_index": batch_index,
+            "status": data.get("status"),
+            "report": str(report_path),
+            "excerpt": _tool_report_excerpt(report_path),
+        },
+    )
+
+
+def _write_module_verdict(work_dir: Path, batch: GenerationBatch, status: str, extra: dict[str, Any]) -> None:
+    path = work_dir / "module_debug" / batch.name / "verdict.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    verdict = {
+        "module": batch.name,
+        "title": batch.title,
+        "status": status,
+        "required_logs": list(batch.required_logs),
+        "requires_runtime_probe": batch.requires_runtime_probe,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        **extra,
+    }
+    path.write_text(json.dumps(verdict, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _write_module_repair_context(
+    work_dir: Path,
+    project_dir: Path,
+    batch: GenerationBatch,
+    round_index: int,
+    batch_index: int,
+    attempt: int,
+    verification: ModuleVerification,
+    response_text: str,
+) -> Path:
+    reports: list[dict[str, Any]] = []
+    for path in verification.reports:
+        if not path.exists():
+            continue
+        try:
+            reports.append(_compact_report_payload(json.loads(path.read_text(encoding="utf-8"))))
+        except json.JSONDecodeError:
+            reports.append({"path": str(path), "text": path.read_text(encoding="utf-8", errors="ignore")[-8000:]})
+    context = {
+        "module": batch.name,
+        "title": batch.title,
+        "round": round_index,
+        "batch_index": batch_index,
+        "attempt": attempt,
+        "status": "module_not_complete",
+        "failed_step": verification.failed_step,
+        "details": verification.details or {},
+        "target_files": list(batch.file_targets),
+        "required_logs": list(batch.required_logs),
+        "requires_runtime_probe": batch.requires_runtime_probe,
+        "reports": reports,
+        "previous_model_response_tail": response_text[-6000:],
+        "current_focus_snapshot": _module_focus_snapshot(project_dir, batch, 28_000),
+        "instruction": (
+            "当前模块还没有完成，不能输出“下一步建议”后结束。"
+            "必须继续读取相关文件并调用 apply_patch 补齐真实代码；"
+            "修复后调用 build_project，若本模块要求上板日志，还必须配合串口日志验收。"
+        ),
+    }
+    path = work_dir / "module_debug" / batch.name / f"repair_context_attempt_{attempt + 1}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(context, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return path
+
+
+def _compact_report_payload(report: dict[str, Any]) -> dict[str, Any]:
+    compact = dict(report)
+    for key in ("stdout", "stderr"):
+        if key in compact:
+            compact[key] = str(compact.get(key) or "")[-8000:]
+    if isinstance(compact.get("findings"), list):
+        compact["findings"] = compact["findings"][:30]
+    if isinstance(compact.get("reports"), list):
+        compact["reports"] = [_compact_report_payload(item) if isinstance(item, dict) else item for item in compact["reports"][:8]]
+    return compact
+
+
+def _module_focus_snapshot(project_dir: Path, batch: GenerationBatch, limit: int) -> str:
+    chunks: list[str] = []
+    remaining = limit
+    for target in batch.file_targets:
+        if remaining <= 0:
+            break
+        try:
+            relative = _safe_project_relative_path(target, allow_vendor=False)
+        except ValueError:
+            continue
+        path = project_dir / relative
+        if not path.exists() or not path.is_file():
+            chunks.append(f"\n--- {relative.as_posix()} ---\n<文件不存在>\n")
+            remaining -= len(chunks[-1])
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        chunk = f"\n--- {relative.as_posix()} ---\n{text[:max(0, remaining)]}\n"
+        chunks.append(chunk)
+        remaining -= len(chunk)
+    return _limit_text("".join(chunks).strip(), limit, "模块相关文件快照")
 
 
 def postprocess_generated_project(project_dir: Path) -> list[Path]:
@@ -263,6 +2346,349 @@ def postprocess_generated_project(project_dir: Path) -> list[Path]:
     return written
 
 
+def _deepseek_plan_payload(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+) -> dict[str, Any]:
+    user_content = f"""
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+硬件知识：
+{_read_limited(hardware_knowledge_path, 45_000)}
+
+引脚映射：
+{_read_limited(pin_map_path, 24_000)}
+
+SDK 清单：
+{_read_limited(sdk_manifest_path, 12_000)}
+
+相关 SDK API 子集：
+{_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
+
+项目需求和模块资料：
+{_module_docs_context(config.module_docs)}
+
+当前模板工程快照：
+{_project_snapshot(project_dir, 36_000)}
+
+{DEBUG_LOGGING_CONTRACT}
+
+请先输出一个简洁、可审查的中文工程生成计划，不要输出任何 file block，不要输出完整代码。
+计划必须包含：
+1. 要实现的功能拆分；
+2. 需要修改或新增的项目文件列表；
+3. 每个文件的职责；
+4. 硬件事实核对：芯片、关键引脚、外设、有效电平、串口/通信接口；
+5. 构建注意事项，例如 Makefile 是否需要加入新增 Src/*.c；
+6. 串口调试策略：如果硬件存在调试串口，说明使用哪个 USART、波特率和最小运行日志；
+7. 风险点和待确认点。
+
+后续系统会按文件批次让你逐步生成代码，因此本轮只做计划。
+要求：
+- 只输出最终计划，不展开推理过程。
+- 总长度控制在 80 行以内。
+- 如果资料不足，明确写“未知/待确认”，不要编造。
+""".strip()
+    return _deepseek_payload_from_user_content(
+        config,
+        user_content,
+        max_tokens=config.models.deepseek_max_tokens,
+        thinking_enabled=False,
+        system_suffix="本轮只产出短计划，禁止输出长篇推理。计划会在下一轮由 thinking 模式专门审查。",
+    )
+
+
+def _deepseek_plan_review_payload(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    plan_text: str,
+) -> dict[str, Any]:
+    user_content = f"""
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+待审查的工程生成计划：
+{_limit_text(plan_text, 12_000, "待审查计划")}
+
+硬件知识：
+{_read_limited(hardware_knowledge_path, 45_000)}
+
+引脚映射：
+{_read_limited(pin_map_path, 24_000)}
+
+SDK 清单：
+{_read_limited(sdk_manifest_path, 12_000)}
+
+相关 SDK API 子集：
+{_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
+
+项目需求和模块资料：
+{_module_docs_context(config.module_docs)}
+
+当前模板工程快照：
+{_project_snapshot(project_dir, 36_000)}
+
+{DEBUG_LOGGING_CONTRACT}
+
+请审查上面的计划是否可以作为后续分批代码生成契约。
+只输出中文审查结论，不输出代码，不输出 file block。
+必须包含：
+1. 结论：通过 / 需要修正；
+2. 硬件事实冲突或遗漏；
+3. 文件拆分和接口边界问题；
+4. 构建风险；
+5. 串口调试/运行验证风险；
+6. 给后续代码批次必须遵守的修正清单。
+
+要求：重点挑错，控制在 120 行以内。没有问题也要明确写“未发现阻塞问题”。
+""".strip()
+    return _deepseek_payload_from_user_content(
+        config,
+        user_content,
+        max_tokens=config.models.deepseek_max_tokens,
+        thinking_enabled=True,
+    )
+
+
+def _deepseek_batch_payload(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    plan_text: str,
+    batch: GenerationBatch,
+    batch_index: int,
+    batch_total: int,
+) -> dict[str, Any]:
+    targets = "\n".join(f"- {target}" for target in batch.file_targets)
+    shared_context = f"""
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+工程生成计划和审查结论：
+{_limit_text(plan_text, 24_000, "工程生成计划和审查结论")}
+
+硬件知识：
+{_read_limited(hardware_knowledge_path, 45_000)}
+
+引脚映射：
+{_read_limited(pin_map_path, 24_000)}
+
+相关 SDK API 子集：
+{_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
+
+项目需求和模块资料：
+{_module_docs_context(config.module_docs)}
+
+{DEBUG_LOGGING_CONTRACT}
+""".strip()
+    batch_task = f"""
+本轮是模块里程碑生成的第 {batch_index}/{batch_total} 个模块：{batch.title}
+本模块目标文件范围：
+{targets}
+
+本模块任务说明：
+{batch.instruction}
+
+本模块串口验收日志：
+{_milestone_log_contract(batch)}
+
+当前工程快照（只作初始参考；如需精确内容必须调用 read_file/search_code）：
+{_project_snapshot(project_dir, 24_000)}
+
+你可以调用本地工具：project_tree、read_file、search_code、search_docs、apply_patch、build_project、board_status、serial_capture。
+本轮请像人类工程师一样小步工作：
+1. 先用 project_tree/read_file/search_code 查看当前相关文件，不要声称“无法查看代码”；
+2. 只用 apply_patch 对本模块目标范围做小 patch，优先改少量行，不要整文件重写；
+3. 做完一个有意义的小改动后，必要时调用 build_project 查看编译结果；
+4. 如果本模块需要上板调试，必须让固件通过 debug 串口输出上面的验收日志；烧录运行后可调用 serial_capture 查看真实输出；
+5. 如果 build_project 或串口日志失败，根据错误继续小 patch 修复；
+6. 只有本模块真实代码已写完且本地验证通过后，才能用中文总结本模块完成情况。
+
+硬性要求：
+- 不要输出不属于本模块范围的无关文件。
+- 如果本模块不需要修改任何文件，可以只用中文简短说明。
+- 不要改写 ThirdParty/STM32Cube 下的厂商文件。
+- 只使用 pin_map 和项目需求中给出的引脚分配。
+- 必须遵守前文“串口调试代码契约”；如果硬件存在调试串口，相关批次必须生成可编译的调试日志代码或配置。
+- 默认不要在最终回答里输出完整文件；真正写文件必须优先调用 apply_patch 工具。
+- 只有新建很短的小文件且 patch 工具不适合时，才允许返回 fenced file block 作为兼容兜底。
+- 如果新增 Src/*.c，最后的构建批次必须确保 Makefile 把它编译进去。
+- 禁止用“未完成/下一步建议/需要后续会话继续”作为本模块结束；如果没有写完，必须继续调用工具小步修复。
+""".strip()
+    return _deepseek_payload_from_messages(
+        config,
+        [
+            {"role": "user", "content": shared_context},
+            {"role": "user", "content": batch_task},
+        ],
+        max_tokens=config.models.deepseek_max_tokens,
+    )
+
+
+def _deepseek_module_repair_payload(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_api_index_path: Path,
+    plan_text: str,
+    batch: GenerationBatch,
+    batch_index: int,
+    batch_total: int,
+    repair_context_path: Path | None,
+    previous_response: str,
+    attempt: int,
+    max_attempts: int,
+) -> dict[str, Any]:
+    targets = "\n".join(f"- {target}" for target in batch.file_targets)
+    repair_context = _read_limited(repair_context_path, 32_000) if repair_context_path else "{}"
+    user_content = f"""
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+当前处于模块里程碑修复：第 {batch_index}/{batch_total} 个模块《{batch.title}》，修复尝试 {attempt}/{max_attempts}。
+本模块还没有达到验收要求，不能进入后续模块，不能输出“后续再做”后结束。
+
+本模块目标文件范围：
+{targets}
+
+本模块任务说明：
+{batch.instruction}
+
+本模块串口验收日志：
+{_milestone_log_contract(batch)}
+
+失败上下文：
+{repair_context}
+
+上一轮模型输出尾部：
+{_limit_text(previous_response, 8000, "上一轮模型输出")}
+
+工程生成计划和审查结论：
+{_limit_text(plan_text, 16_000, "工程生成计划和审查结论")}
+
+硬件知识：
+{_read_limited(hardware_knowledge_path, 24_000)}
+
+引脚映射：
+{_read_limited(pin_map_path, 18_000)}
+
+相关 SDK API 子集：
+{_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
+
+当前模块相关文件快照：
+{_module_focus_snapshot(project_dir, batch, 28_000)}
+
+请继续像人类工程师一样修复当前模块：
+1. 先用 read_file/search_code 查看需要修改的现有代码；
+2. 调用 apply_patch 只改当前失败所需的最小代码；
+3. 调用 build_project 验证编译；
+4. 如果本模块要求上板串口日志，确保代码真实输出要求的日志，必要时调用 serial_capture 查看真实输出；
+5. 如果工具返回失败，继续分析并再次小 patch，直到本模块通过。
+
+硬性要求：
+- 只能修复当前模块，禁止转去写后续模块。
+- 禁止改写 ThirdParty/STM32Cube。
+- 禁止输出完整工程或不变完整文件。
+- 禁止留下 TODO、空函数、仅 (void)param 的伪实现。
+- 禁止把“apply_patch 工具限制/下轮继续/建议后续修改”当作完成；如果 patch 失败，就读文件后生成更小、更合法的 patch。
+- 最终回答只能在真实代码已写完并至少 build_project 通过后总结。
+""".strip()
+    return _deepseek_payload_from_messages(
+        config,
+        [{"role": "user", "content": user_content}],
+        max_tokens=config.models.deepseek_max_tokens,
+        thinking_enabled=True,
+        system_suffix="当前是模块阻塞修复轮。必须完成当前模块代码和验证，禁止用总结替代实现。",
+    )
+
+
+def _deepseek_payload_from_user_content(
+    config: ProjectConfig,
+    user_content: str,
+    max_tokens: int,
+    *,
+    thinking_enabled: bool = True,
+    system_suffix: str = "",
+) -> dict[str, Any]:
+    return _deepseek_payload_from_messages(
+        config,
+        [{"role": "user", "content": user_content}],
+        max_tokens=max_tokens,
+        thinking_enabled=thinking_enabled,
+        system_suffix=system_suffix,
+    )
+
+
+def _deepseek_payload_from_messages(
+    config: ProjectConfig,
+    messages: list[dict[str, str]],
+    max_tokens: int,
+    *,
+    thinking_enabled: bool = True,
+    system_suffix: str = "",
+) -> dict[str, Any]:
+    system_content = (
+        "你是嵌入式固件驱动工程师。默认使用中文思考和回答；"
+        "除代码、路径、宏名、寄存器名、JSON 字段名等技术标识符外，所有自然语言必须为中文。"
+        f"{CHINESE_VISIBLE_REASONING_RULE}"
+        "你正在基于本地 STM32 模板基座按模块里程碑生成工程。"
+        "每次只处理当前模块要求的少数文件，写完一个模块就编译并通过 debug 串口做最小调试，避免一次性输出整个工程。"
+        "你可以使用本地工具查看工程文件、搜索代码、检索资料、应用 patch、编译工程、读取串口日志。"
+        "必须优先使用 read_file/search_code 获取现有代码，再用 apply_patch 做最小改动；不要谎称无法查看代码。"
+        "必须使用已复制到本地的 STM32Cube HAL/CMSIS 文件，绝不要改写厂商 SDK 文件。"
+    )
+    if system_suffix:
+        system_content += system_suffix
+    return {
+        "model": config.models.deepseek_model,
+        "messages": [{"role": "system", "content": system_content}, *messages],
+        "thinking": {"type": "enabled" if thinking_enabled else "disabled"},
+        "reasoning_effort": config.models.reasoning_effort if thinking_enabled else None,
+        "max_tokens": max_tokens,
+        "stream": config.models.deepseek_stream,
+        "stream_options": {"include_usage": True} if config.models.deepseek_stream else None,
+    }
+
+
+def _plan_contract_text(plan_text: str, review_text: str) -> str:
+    return (
+        "【工程生成计划】\n"
+        f"{_limit_text(plan_text, 12_000, '工程生成计划')}\n\n"
+        "【计划审查结论】\n"
+        f"{_limit_text(review_text, 12_000, '计划审查结论')}"
+    )
+
+
+def _milestone_log_contract(batch: GenerationBatch) -> str:
+    if not batch.required_logs:
+        return "（本模块不要求新增上板串口验收日志，但不得破坏已有调试日志。）"
+    lines = [f"- 必须出现：{item}" for item in batch.required_logs]
+    lines.append("- 禁止出现：[ERROR]、timeout、FAIL，除非最终状态明确进入待修复。")
+    lines.append("- 日志必须来自真实模块执行路径，不能只打印假 PASS。")
+    return "\n".join(lines)
+
+
 def _deepseek_payload(
     config: ProjectConfig,
     project_dir: Path,
@@ -273,81 +2699,76 @@ def _deepseek_payload(
     repair_context_path: Path | None,
     round_index: int,
 ) -> dict[str, Any]:
-    mode_text = """
-Current phase:
-- Round 0: create a tiny, buildable STM32 HAL foundation first.
-- Bring up clock, GPIO, UART and board support in small steps.
-- Leave later application modules behind clear APIs if needed, but keep the first build simple and stable.
-""".strip()
     if repair_context_path:
-        mode_text = f"""
-Current phase:
-- Round {round_index}: edit the existing local STM32 project in place.
-- Read the current project snapshot and build report.
-- Return only complete files that must change.
-- Keep successful code, fix the exact compiler/linker errors, and avoid replacing the whole project.
+        return _deepseek_repair_payload(
+            config,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_api_index_path,
+            repair_context_path,
+            round_index,
+        )
 
-Current project snapshot:
+    mode_text = f"""
+当前阶段：
+- 第 0 轮：本地模板基座已经复制完成，它应当先保持可编译。
+- 不要从零重写 Makefile、启动文件、链接脚本、HAL 配置或厂商 SDK 文件。
+- 只在用户需求或 pin_map 明确需要时，增量修改 Inc/board_config.h、Src/driver_api.c/.h、Src/main.c 或新增项目特有模块。
+- 如果模板已经足够作为第一轮基础工程，可以不返回任何 file block，让系统直接构建模板。
+
+当前模板工程快照：
 {_project_snapshot(project_dir, 70_000)}
-
-Repair context:
-{_read_limited(repair_context_path, 30_000)}
 """.strip()
     user_content = f"""
-Project: {config.project_name}
-Target vendor: {config.target_vendor}
-Target chip: {config.target_chip}
-Target package: {config.target_package}
-Local project directory: {project_dir}
-Local STM32Cube copy: {project_dir / "ThirdParty" / "STM32Cube"}
+项目：{config.project_name}
+目标厂商：{config.target_vendor}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+本地 STM32Cube 副本：{project_dir / "ThirdParty" / "STM32Cube"}
 
-Hardware knowledge:
+硬件知识：
 {_read_limited(hardware_knowledge_path, 80_000)}
 
-Pin map:
+引脚映射：
 {_read_limited(pin_map_path, 30_000)}
 
-SDK manifest:
+SDK 清单：
 {_read_limited(sdk_manifest_path, 20_000)}
 
-Relevant SDK API subset:
-The SDK paths below are relative to ThirdParty/STM32Cube and describe how to include or compile copied local vendor files.
+相关 SDK API 子集：
+下面的 SDK 路径相对于 ThirdParty/STM32Cube，用于说明如何 include 或编译已复制的本地厂商文件。
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-Project requirements and module notes. Treat this as the primary product requirement:
+项目需求和模块资料。请把这部分视为最主要的产品需求：
 {_module_docs_context(config.module_docs)}
 
-Flash command expected inside Makefile target 'flash':
+Makefile 的 flash 目标中期望使用的烧录命令：
 {config.flash_recipe or "echo configure flash.command in project config"}
 
-Verify command expected inside Makefile target 'verify':
+Makefile 的 verify 目标中期望使用的验证命令：
 {config.verify_recipe or "echo configure verify.command in project config"}
+
+{DEBUG_LOGGING_CONTRACT}
 
 {mode_text}
 
-Output a standalone STM32 project for the project requirements above. Use file blocks only:
-```file: Makefile
-...
-```
-```file: Inc/stm32f1xx_hal_conf.h
-...
-```
-```file: Inc/driver_api.h
-...
-```
-```file: Src/driver_api.c
-...
-```
+请根据上述需求增量维护这个可独立构建的 STM32 工程。
+你可以调用本地工具查看工程文件、搜索代码、检索资料、应用 patch、编译工程、采集真实串口日志。
+默认必须先查看相关文件，再用 apply_patch 做最小改动；不要一次性输出完整工程。
 
-The Makefile must provide help, clean, build, flash, and verify targets.
-The build target must compile the generated project and finish with zero warnings.
-Use the copied local STM32Cube HAL/CMSIS files under ThirdParty/STM32Cube.
-Do not regenerate or rewrite ST vendor HAL/CMSIS files; generate only files that differ from the local SDK, such as Makefile, application code, board glue, and module drivers.
-Implement in small milestones: first a minimal buildable board foundation, then each requested module behind a clear C API.
-Write code comments in Chinese.
-Implement the requested application behavior first. Do not add unrelated EEPROM/SPI/LED blink smoke-test features unless the user requirement explicitly asks for them.
-Use only pin assignments from pin_map/project requirements. Do not substitute common STM32F103 board defaults.
-For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Makefile target-name conflicts such as using the same target name for the build command and build directory.
+Makefile 必须提供 help、clean、build、flash、verify 目标。
+build 目标必须能编译生成工程，并且最终达到 0 warning。
+必须使用 ThirdParty/STM32Cube 下已经复制好的本地 STM32Cube HAL/CMSIS 文件。
+不要重新生成或改写 ST 厂商 HAL/CMSIS 文件；不要为了风格原因重写模板基座；只修改确实需要变化的项目特有文件，例如应用代码、板级胶水代码和模块驱动。
+按小里程碑实现：先保证最小板级基础工程可编译，再把每个用户要求的模块放在清晰的 C API 后面。
+代码注释、驱动接口文档、README 和说明性文本都必须使用中文；代码标识符、路径、宏名、寄存器名等技术标识符保持原样。
+优先实现用户明确要求的应用行为。除非用户需求明确要求，否则不要添加无关的 EEPROM/SPI/LED 闪烁冒烟测试功能。
+只能使用 pin_map 和项目需求中给出的引脚分配，不要套用常见 STM32F103 开发板默认引脚。
+对于 STM32 HAL 工程，必须包含完整的 Inc/stm32f1xx_hal_conf.h，并避免 Makefile 目标名冲突，例如不要让构建命令目标和构建目录使用同一个目标名。
+默认使用中文思考和回答；除代码、路径、宏名、JSON 字段名等必要技术标识符外，所有自然语言必须为中文。
+{CHINESE_VISIBLE_REASONING_RULE}
 """.strip()
     return {
         "model": config.models.deepseek_model,
@@ -355,12 +2776,14 @@ For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Ma
             {
                 "role": "system",
                 "content": (
-                    "You are an embedded firmware driver engineer. Generate maintainable C/C++ driver code "
-                    "from schematic knowledge and SDK evidence. Prefer official HAL, LL, or SDK APIs. "
-                    "Use the copied local STM32Cube HAL/CMSIS files and never rewrite vendor SDK files. "
-                    "Generate only project-specific files that differ from the local SDK. "
-                    "You are maintaining a local STM32 project incrementally: inspect the provided current files "
-                    "and build errors, then return complete changed files in fenced file blocks only."
+                    "你是嵌入式固件驱动工程师。默认使用中文思考和回答；"
+                    "除代码、路径、宏名、寄存器名、JSON 字段名等技术标识符外，所有自然语言必须为中文。"
+                    f"{CHINESE_VISIBLE_REASONING_RULE}"
+                    "请根据原理图知识和 SDK 证据生成可维护的 C/C++ 驱动代码，优先使用官方 HAL、LL 或 SDK API。"
+                    "必须使用已复制到本地的 STM32Cube HAL/CMSIS 文件，绝不要改写厂商 SDK 文件。"
+                    "只修改与本地 SDK 和本地模板基座不同的项目特有文件。"
+                    "你正在增量维护一个本地 STM32 工程：检查当前文件和构建错误，"
+                    "优先通过本地工具读取文件并调用 apply_patch 做最小修改。"
                 ),
             },
             {"role": "user", "content": user_content},
@@ -373,21 +2796,133 @@ For STM32 HAL projects, include a complete Inc/stm32f1xx_hal_conf.h and avoid Ma
     }
 
 
+def _deepseek_repair_payload(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_api_index_path: Path,
+    repair_context_path: Path,
+    round_index: int,
+) -> dict[str, Any]:
+    user_content = f"""
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+当前阶段：
+- 第 {round_index} 轮：只做小范围编译/链接/串口运行修复。
+- 目标是修复修复上下文中的第一组阻塞问题，不是重新生成工程。
+- 不要重写无关文件，不要重新输出 README，不要重新输出已经可工作的模块。
+- 默认使用本地工具 read_file/search_code 查看相关代码，再用 apply_patch 修改最小必要行。
+- 不要输出完整文件；如果只需改 1 个函数、1 个 typedef 或 1 个变量名，就只提交对应小 patch。
+- 如果修复上下文包含 target=serial_debug 的串口捕获报告，请结合串口输出判断固件运行行为。
+- 串口调试能力是工程契约的一部分：不得删除 Debug_Log/Debug_Printf 或等价实现；缺失时只补齐相关文件。
+
+修复上下文：
+{_read_limited(repair_context_path, 24_000)}
+
+当前相关文件快照：
+{_repair_project_snapshot(project_dir, repair_context_path, 24_000)}
+
+硬件事实摘要：
+{_read_limited(hardware_knowledge_path, 24_000)}
+
+引脚映射摘要：
+{_read_limited(pin_map_path, 18_000)}
+
+相关 SDK API 子集：
+{_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
+
+{DEBUG_LOGGING_CONTRACT}
+
+请按下面方式工作：
+1. 如果当前快照不足，调用 read_file/search_code 查看相关文件；
+2. 调用 apply_patch 做最小修复；
+3. 调用 build_project 验证编译；如果是运行修复且已经烧录过，可调用 serial_capture 查看真实串口日志；
+4. 最终只用中文输出 3 行以内修复摘要和验证结果。
+
+硬性要求：
+- 只能修改和错误直接相关的项目特有文件；严禁改写 ThirdParty/STM32Cube。
+- 不要把前一轮工程重新生成一遍。
+- 不要输出不变的完整文件。
+- 不要为了清理风格重构代码。
+- build 必须达到 0 warning，因此可以顺手修复同一文件内的 warning，但不要扩大范围。
+- 默认使用中文说明；代码标识符、路径、宏名等技术标识符保持原样。
+{CHINESE_VISIBLE_REASONING_RULE}
+""".strip()
+    return {
+        "model": config.models.deepseek_model,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "你是嵌入式固件维护工程师，现在处于小范围修复模式。"
+                    "你的任务是根据编译/链接/串口报告精确修复现有代码。"
+                    "你可以使用本地工具读取代码、搜索代码、应用 patch、编译工程和采集串口日志。"
+                    "必须优先使用 apply_patch 做最小修改；严禁重新生成整个工程；严禁输出无关文件。"
+                    "默认使用中文思考和回答；技术标识符保持原样。"
+                    f"{CHINESE_VISIBLE_REASONING_RULE}"
+                ),
+            },
+            {"role": "user", "content": user_content},
+        ],
+        "thinking": {"type": "enabled"},
+        "reasoning_effort": config.models.reasoning_effort,
+        "max_tokens": config.models.deepseek_max_tokens,
+        "stream": config.models.deepseek_stream,
+        "stream_options": {"include_usage": True} if config.models.deepseek_stream else None,
+    }
+
+
+def _summarize_messages(messages: Any) -> list[dict[str, str]]:
+    result: list[dict[str, str]] = []
+    if not isinstance(messages, list):
+        return result
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        content = str(message.get("content", ""))
+        if len(content) > 5000:
+            content = content[:5000] + "\n...[窗口显示已截断，不代表实际请求体在这里截断]..."
+        result.append({"role": str(message.get("role", "")), "content": content})
+    return result
+
+
+def _summarize_tools(tools: Any) -> list[str]:
+    if not isinstance(tools, list):
+        return []
+    names: list[str] = []
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        function = tool.get("function") or {}
+        name = function.get("name")
+        if name:
+            names.append(str(name))
+    return names
+
+
 def _read_limited(path: Path, limit: int) -> str:
     text = path.read_text(encoding="utf-8", errors="ignore")
+    return _limit_text(text, limit, "内容")
+
+
+def _limit_text(text: str, limit: int, label: str) -> str:
     if len(text) <= limit:
         return text
-    return text[:limit] + "\n...[truncated]..."
+    return text[:limit] + f"\n...[{label}已截断]..."
 
 
 def _module_docs_context(paths: tuple[Path, ...]) -> str:
     if not paths:
-        return "(none)"
+        return "（无）"
     sections = []
     remaining = 60_000
     for path in paths:
         if remaining <= 0:
-            sections.append("...[module docs truncated]...")
+            sections.append("...[模块资料已截断]...")
             break
         text = _read_limited(path, min(20_000, remaining))
         remaining -= len(text)
@@ -397,17 +2932,13 @@ def _module_docs_context(paths: tuple[Path, ...]) -> str:
 
 def _project_snapshot(project_dir: Path, limit: int) -> str:
     if not project_dir.exists():
-        return "(empty project)"
+        return "（空工程）"
     allowed_names = {"Makefile"}
     allowed_suffixes = {".c", ".h", ".s", ".S", ".ld", ".mk", ".md", ".sh"}
     sections: list[str] = []
     remaining = limit
-    for path in sorted(project_dir.rglob("*")):
-        if not path.is_file():
-            continue
+    for path in _iter_project_files(project_dir):
         relative = path.relative_to(project_dir)
-        if relative.parts and relative.parts[0] in {".git", "build", "ThirdParty"}:
-            continue
         if path.name not in allowed_names and path.suffix not in allowed_suffixes:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
@@ -415,21 +2946,98 @@ def _project_snapshot(project_dir: Path, limit: int) -> str:
         footer = "\n```\n"
         budget = remaining - len(header) - len(footer)
         if budget <= 0:
-            sections.append("...[project snapshot truncated]...")
+            sections.append("...[工程快照已截断]...")
             break
         if len(text) > budget:
-            text = text[:budget] + "\n...[truncated]..."
+            text = text[:budget] + "\n...[内容已截断]..."
         sections.append(f"{header}{text}{footer}")
         remaining -= len(header) + len(text) + len(footer)
         if remaining <= 0:
-            sections.append("...[project snapshot truncated]...")
+            sections.append("...[工程快照已截断]...")
             break
-    return "\n".join(sections) if sections else "(empty project)"
+    return "\n".join(sections) if sections else "（空工程）"
+
+
+def _repair_project_snapshot(project_dir: Path, repair_context_path: Path, limit: int) -> str:
+    focus_paths = _repair_focus_paths(project_dir, repair_context_path)
+    if not focus_paths:
+        return _project_snapshot(project_dir, limit)
+    sections: list[str] = []
+    remaining = limit
+    for relative in focus_paths:
+        path = project_dir / relative
+        if not path.exists() or not path.is_file():
+            sections.append(f"\n```text\n# {relative} 不存在，可能需要新建\n```\n")
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        header = f"\n```file: {relative}\n"
+        footer = "\n```\n"
+        budget = remaining - len(header) - len(footer)
+        if budget <= 0:
+            sections.append("...[修复相关文件快照已截断]...")
+            break
+        if len(text) > budget:
+            text = text[:budget] + "\n...[内容已截断]..."
+        sections.append(f"{header}{text}{footer}")
+        remaining -= len(header) + len(text) + len(footer)
+    return "\n".join(sections) if sections else "（无相关文件）"
+
+
+def _repair_focus_paths(project_dir: Path, repair_context_path: Path) -> list[Path]:
+    report_text = _repair_report_text(repair_context_path)
+    candidates: set[str] = {"Makefile"}
+    for match in re.finditer(r"\b(?:Src|Inc|Linker|scripts)/[A-Za-z0-9_./+-]+\.(?:c|h|ld|s|S|sh)\b", report_text):
+        candidates.add(match.group(0).strip())
+    for match in re.finditer(r"\bbuild/(Src/[A-Za-z0-9_./+-]+)\.o\b", report_text):
+        candidates.add(match.group(1) + ".c")
+    if "没有规则可制作目标" in report_text or "No rule to make target" in report_text:
+        candidates.add("Makefile")
+
+    expanded: set[str] = set()
+    for item in candidates:
+        expanded.add(item)
+        path = Path(item)
+        if len(path.parts) == 2 and path.parts[0] == "Src" and path.suffix == ".c":
+            expanded.add(f"Inc/{path.stem}.h")
+        if len(path.parts) == 2 and path.parts[0] == "Inc" and path.suffix == ".h":
+            expanded.add(f"Src/{path.stem}.c")
+    for stable in ("Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c"):
+        if (project_dir / stable).exists():
+            expanded.add(stable)
+    ordered = []
+    for item in sorted(expanded, key=lambda value: (value != "Makefile", value)):
+        rel = Path(item)
+        if rel.is_absolute() or ".." in rel.parts:
+            continue
+        if rel.parts and rel.parts[0] in {"ThirdParty", "build", ".git"}:
+            continue
+        ordered.append(rel)
+    return ordered[:16]
+
+
+def _repair_report_text(repair_context_path: Path) -> str:
+    try:
+        payload = json.loads(repair_context_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return repair_context_path.read_text(encoding="utf-8", errors="ignore")
+    chunks: list[str] = []
+    for report in payload.get("reports", []):
+        if not isinstance(report, dict):
+            continue
+        for key in ("target", "command", "stdout", "stderr"):
+            value = report.get(key)
+            if value:
+                chunks.append(str(value))
+    return "\n".join(chunks)
 
 
 def _ensure_hal_conf(project_dir: Path) -> list[Path]:
     inc_dir = project_dir / "Inc"
-    source_paths = list(project_dir.rglob("*.c")) + list(project_dir.rglob("*.h")) + list(project_dir.rglob("Makefile"))
+    source_paths = [
+        path
+        for path in _iter_project_files(project_dir)
+        if path.suffix in {".c", ".h"} or path.name == "Makefile"
+    ]
     uses_stm32f1_hal = any("stm32f1xx_hal" in path.read_text(encoding="utf-8", errors="ignore") for path in source_paths)
     if not uses_stm32f1_hal:
         return []
@@ -480,6 +3088,11 @@ def _ensure_linker_script(project_dir: Path) -> list[Path]:
     if not makefile.exists():
         return []
     text = makefile.read_text(encoding="utf-8", errors="ignore")
+    configured = re.search(r"^LD_SCRIPT\s*=\s*(.+)$", text, flags=re.MULTILINE)
+    if configured:
+        configured_path = configured.group(1).strip()
+        if "$" not in configured_path and (project_dir / configured_path).exists():
+            return []
     linker_dir = project_dir / "Linker"
     copied_linker = _first_existing(linker_dir.glob("*FLASH.ld")) if linker_dir.exists() else None
     if copied_linker:
@@ -503,7 +3116,11 @@ def _ensure_linker_script(project_dir: Path) -> list[Path]:
 
 
 def _ensure_syscalls(project_dir: Path) -> list[Path]:
-    source_paths = list(project_dir.rglob("*.c")) + list(project_dir.rglob("Makefile"))
+    source_paths = [
+        path
+        for path in _iter_project_files(project_dir)
+        if path.suffix == ".c" or path.name == "Makefile"
+    ]
     text = "\n".join(path.read_text(encoding="utf-8", errors="ignore")[:8000] for path in source_paths)
     if "arm-none-eabi" not in text and "stm32f1xx_hal" not in text:
         return []
@@ -546,6 +3163,11 @@ def _patch_stm32f1_makefile_sources(project_dir: Path, text: str) -> str:
     if not uses_stm32f1:
         return text
     patched = text
+    project_sources = tuple(
+        sorted(path.relative_to(project_dir).as_posix() for path in (project_dir / "Src").glob("*.c"))
+    )
+    if project_sources:
+        patched = _append_make_variable_entries(patched, ("PROJECT_SRC", "SRC", "SRCS", "SOURCES", "C_SOURCES"), project_sources)
     if (project_dir / "Src" / "syscalls.c").exists():
         patched = _append_make_variable_entries(patched, ("PROJECT_SRC", "SRC", "SRCS", "SOURCES", "C_SOURCES"), ("Src/syscalls.c",))
     if "SDK_BASE" in patched and ("STM32CubeF1" in patched or "STM32F1xx_HAL_Driver" in patched):

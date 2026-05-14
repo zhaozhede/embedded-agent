@@ -1,16 +1,26 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from .config import ProjectConfig
+from .config import ModelConfig, ProjectConfig
+from .board_preflight import board_preflight_blocks_generation, run_board_preflight
 from .document_router import build_document_index, summarize_document_index
+from .generator import (
+    apply_project_template,
+    generated_project_dir,
+    materialize_stm32_sdk,
+    postprocess_generated_project,
+    project_template_name,
+)
 from .json_tools import dumps_pretty
 from .pipeline import run_pipeline
 from .project_chat import write_requirements_log
 from .project_workspace import (
     ProjectWorkspace,
+    delete_generated_project_outputs,
     list_project_files,
     read_metadata,
     refresh_project_context,
@@ -19,6 +29,7 @@ from .project_workspace import (
     write_project_config,
 )
 from .schematic import analyze_schematics
+from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
 
 
 def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
@@ -48,6 +59,7 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
         target_package=target_package,
         sdk_path=Path("."),
         output_dir=workspace.output_dir,
+        models=ModelConfig(kimi_thinking_enabled=False, kimi_max_completion_tokens=4096),
         st_catalog_path=catalog_path,
         auto_resolve_st_sdk=False,
         reuse_schematic_artifacts=False,
@@ -74,6 +86,9 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
 
 def generate_project(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
     refresh_project_context(workspace)
+    preflight = run_board_preflight(workspace, catalog_path)
+    if board_preflight_blocks_generation(preflight):
+        raise ValueError(f"开发板预检失败，已停止生成工程：{preflight.get('summary')}")
     write_requirements_log(workspace)
     if not vision_documents(workspace) and not _schematic_artifacts_exist(workspace):
         _write_text_only_artifacts(workspace)
@@ -86,6 +101,115 @@ def generate_project(workspace: ProjectWorkspace, catalog_path: Path) -> dict[st
         "config_path": str(config_path),
         "work_dir": str(result.work_dir),
         "generated_project_dir": str(result.generated_project_dir) if result.generated_project_dir else None,
+    }
+
+
+def generate_project_stream(
+    workspace: ProjectWorkspace,
+    catalog_path: Path,
+    on_event: Callable[[str, dict[str, Any]], None],
+) -> dict[str, Any]:
+    refresh_project_context(workspace)
+    preflight = run_board_preflight(workspace, catalog_path, on_event=on_event)
+    if board_preflight_blocks_generation(preflight):
+        on_event("preflight_blocked", {"summary": preflight.get("summary"), "blockers": preflight.get("blockers", [])})
+        raise ValueError(f"开发板预检失败，已停止生成工程：{preflight.get('summary')}")
+    write_requirements_log(workspace)
+    if not vision_documents(workspace) and not _schematic_artifacts_exist(workspace):
+        _write_text_only_artifacts(workspace)
+    config_path = write_project_config(workspace, catalog_path)
+    config = ProjectConfig.from_json(config_path)
+    on_event("generate_config", {"config_path": str(config_path)})
+    result = run_pipeline(config, on_event=on_event)
+    update_metadata(workspace, {"status": result.status, "generated_project_dir": str(result.generated_project_dir)})
+    payload = {
+        "status": result.status,
+        "config_path": str(config_path),
+        "work_dir": str(result.work_dir),
+        "generated_project_dir": str(result.generated_project_dir) if result.generated_project_dir else None,
+    }
+    on_event("generate_result", payload)
+    return payload
+
+
+def initialize_project_template(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
+    metadata = read_metadata(workspace)
+    target_chip = str(metadata.get("target_chip") or "").strip()
+    if not target_chip or target_chip.upper() == "UNKNOWN":
+        return {"status": "skipped", "reason": "未设置目标芯片"}
+    target_vendor = str(metadata.get("target_vendor") or "STMicroelectronics")
+    if "st" not in target_vendor.lower():
+        return {"status": "skipped", "reason": f"当前厂商暂不支持模板：{target_vendor}"}
+
+    catalog = load_st_catalog(catalog_path) if catalog_path.exists() else build_st_catalog()
+    if not catalog_path.exists():
+        catalog.write(catalog_path)
+    resolved = resolve_st_chip(target_chip, catalog)
+    sdk_path = resolved.chip.sdk_path
+    if not sdk_path:
+        update_metadata(workspace, {"template_status": "failed", "template_error": f"{target_chip} 没有关联到已下载 SDK"})
+        return {"status": "failed", "reason": f"{target_chip} 没有关联到已下载 SDK"}
+
+    config = ProjectConfig(
+        project_name=workspace.name,
+        schematic_files=(),
+        target_vendor=target_vendor,
+        target_chip=target_chip,
+        target_package=str(metadata.get("target_package") or "UNKNOWN"),
+        sdk_path=Path(sdk_path),
+        output_dir=workspace.output_dir,
+        st_catalog_path=catalog_path,
+        auto_resolve_st_sdk=False,
+        reuse_schematic_artifacts=True,
+        reuse_sdk_index=True,
+        reuse_generated_project=True,
+    )
+    template_name = project_template_name(config)
+    if not template_name:
+        update_metadata(workspace, {"template_status": "skipped", "template_error": "没有匹配的本地模板"})
+        return {"status": "skipped", "reason": "没有匹配的本地模板"}
+
+    project_dir = generated_project_dir(workspace.output_dir)
+    project_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    written.extend(apply_project_template(config, project_dir))
+    written.extend(materialize_stm32_sdk(config, project_dir))
+    written.extend(postprocess_generated_project(project_dir))
+    metadata = update_metadata(
+        workspace,
+        {
+            "generated_project_dir": str(project_dir),
+            "template_name": template_name,
+            "template_status": "ready",
+            "template_error": "",
+            "status": "template_initialized",
+        },
+    )
+    return {
+        "status": "ready",
+        "template": template_name,
+        "generated_project_dir": str(project_dir),
+        "files_written": [
+            str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+            for path in written[:120]
+        ],
+        "file_count": len(written),
+        "metadata": metadata,
+    }
+
+
+def reset_generated_project_to_template(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
+    cleared = delete_generated_project_outputs(workspace)
+    try:
+        template = initialize_project_template(workspace, catalog_path)
+    except Exception as exc:
+        update_metadata(workspace, {"template_status": "failed", "template_error": str(exc)})
+        template = {"status": "failed", "reason": str(exc)}
+    refresh_project_context(workspace)
+    return {
+        "status": "ready" if template.get("status") == "ready" else "template_not_ready",
+        "cleared": cleared,
+        "template": template,
     }
 
 
@@ -117,19 +241,19 @@ def _write_text_only_artifacts(workspace: ProjectWorkspace) -> dict[str, Path]:
     hardware_path.write_text(
         "\n".join(
             [
-                f"# Hardware Knowledge: {workspace.name}",
+                f"# 硬件知识：{workspace.name}",
                 "",
-                f"- Target vendor: {metadata.get('target_vendor') or 'STMicroelectronics'}",
-                f"- Target chip: {metadata.get('target_chip') or 'UNKNOWN'}",
-                f"- Target package: {metadata.get('target_package') or 'UNKNOWN'}",
+                f"- 目标厂商：{metadata.get('target_vendor') or 'STMicroelectronics'}",
+                f"- 目标芯片：{metadata.get('target_chip') or 'UNKNOWN'}",
+                f"- 目标封装：{metadata.get('target_package') or 'UNKNOWN'}",
                 "",
-                "## Document Routing",
+                "## 文档路由",
                 "",
                 "```json",
                 json.dumps(summarize_document_index(index), ensure_ascii=False, indent=2, sort_keys=True),
                 "```",
                 "",
-                "## Module Text Knowledge",
+                "## 模块文本知识",
                 "",
                 module_text[:120_000],
                 "",
@@ -148,7 +272,7 @@ def _write_text_only_artifacts(workspace: ProjectWorkspace) -> dict[str, Path]:
                 "pins": [],
                 "peripherals": [],
                 "modules": [],
-                "notes": ["text-only parse; no Kimi visual pages were routed"],
+                "notes": ["仅文本解析；没有路由到 Kimi 的视觉页"],
             }
         ),
         encoding="utf-8",
@@ -159,6 +283,67 @@ def _write_text_only_artifacts(workspace: ProjectWorkspace) -> dict[str, Path]:
         "pin_map_path": pin_map_path,
         "raw_pages_path": raw_pages_path,
     }
+
+
+def parse_project_documents_stream(
+    workspace: ProjectWorkspace,
+    catalog_path: Path,
+    on_event: Callable[[str, dict[str, Any]], None],
+) -> dict[str, Any]:
+    refresh_project_context(workspace)
+    docs = vision_documents(workspace)
+    if not docs:
+        artifacts = _write_text_only_artifacts(workspace)
+        update_metadata(workspace, {"status": "text_documents_parsed"})
+        refreshed_context = refresh_project_context(workspace)
+        result = {
+            "hardware_knowledge_path": str(artifacts["hardware_knowledge_path"]),
+            "pin_map_path": str(artifacts["pin_map_path"]),
+            "raw_pages_path": str(artifacts["raw_pages_path"]),
+            "inferred": {},
+            "routing": refreshed_context.get("document_index", {}),
+            "kimi_visual_pages": 0,
+        }
+        on_event("parse_done", result)
+        return result
+
+    metadata = read_metadata(workspace)
+    target_chip = metadata.get("target_chip") or "UNKNOWN"
+    target_package = metadata.get("target_package") or "UNKNOWN"
+    config = ProjectConfig(
+        project_name=workspace.name,
+        schematic_files=tuple(docs),
+        target_vendor=metadata.get("target_vendor") or "STMicroelectronics",
+        target_chip=target_chip,
+        target_package=target_package,
+        sdk_path=Path("."),
+        output_dir=workspace.output_dir,
+        models=ModelConfig(kimi_thinking_enabled=False, kimi_max_completion_tokens=4096),
+        st_catalog_path=catalog_path,
+        auto_resolve_st_sdk=False,
+        reuse_schematic_artifacts=False,
+        reuse_sdk_index=True,
+        reuse_generated_project=False,
+    )
+    on_event("parse_start", {"pages": len(docs), "chip": target_chip})
+    artifacts = analyze_schematics(config, workspace.output_dir, on_event=on_event)
+    raw_pages = json.loads(artifacts.raw_pages_path.read_text(encoding="utf-8"))
+    inferred = _infer_target(raw_pages)
+    if inferred:
+        update_metadata(workspace, {**inferred, "status": "documents_parsed"})
+    else:
+        update_metadata(workspace, {"status": "documents_parsed"})
+    refreshed_context = refresh_project_context(workspace)
+    result = {
+        "hardware_knowledge_path": str(artifacts.hardware_knowledge_path),
+        "pin_map_path": str(artifacts.pin_map_path),
+        "raw_pages_path": str(artifacts.raw_pages_path),
+        "inferred": inferred,
+        "routing": refreshed_context.get("document_index", {}),
+        "kimi_visual_pages": len(docs),
+    }
+    on_event("parse_done", result)
+    return result
 
 
 def _schematic_artifacts_exist(workspace: ProjectWorkspace) -> bool:

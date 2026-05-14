@@ -13,6 +13,15 @@ class CommandConfig:
 
 
 @dataclass(frozen=True)
+class SerialDebugConfig:
+    enabled: bool = True
+    port: str = "auto"
+    baud: int = 115200
+    capture_seconds: float = 5.0
+    max_bytes: int = 20000
+
+
+@dataclass(frozen=True)
 class ModelConfig:
     kimi_model: str = "kimi-k2.6"
     kimi_base_url: str = "https://api.moonshot.cn/v1"
@@ -47,9 +56,11 @@ class ProjectConfig:
     make_build: CommandConfig = field(default_factory=lambda: CommandConfig("make build"))
     make_flash: CommandConfig = field(default_factory=lambda: CommandConfig("make flash"))
     make_verify: CommandConfig = field(default_factory=lambda: CommandConfig("make verify"))
+    serial_debug: SerialDebugConfig = field(default_factory=SerialDebugConfig)
     models: ModelConfig = field(default_factory=ModelConfig)
     pdf_dpi: int = 220
     max_repair_rounds: int = 2
+    module_milestone_debug: bool = False
     sdk_max_files: int = 5000
     sdk_max_api_entries: int = 2500
     reuse_schematic_artifacts: bool = True
@@ -94,6 +105,7 @@ class ProjectConfig:
             make_build=_command_config(data.get("make_build", {"command": "make build"})),
             make_flash=_command_config(data.get("make_flash", {"command": "make flash"})),
             make_verify=_command_config(data.get("make_verify", {"command": "make verify"})),
+            serial_debug=_serial_debug_config(data.get("serial_debug", {})),
             models=ModelConfig(
                 kimi_model=models.get("kimi_model", "kimi-k2.6"),
                 kimi_base_url=models.get("kimi_base_url", "https://api.moonshot.cn/v1"),
@@ -112,6 +124,7 @@ class ProjectConfig:
             ),
             pdf_dpi=int(data.get("pdf_dpi", 220)),
             max_repair_rounds=int(data.get("max_repair_rounds", 2)),
+            module_milestone_debug=bool(data.get("module_milestone_debug", False)),
             sdk_max_files=int(data.get("sdk_max_files", 5000)),
             sdk_max_api_entries=int(data.get("sdk_max_api_entries", 2500)),
             reuse_schematic_artifacts=bool(data.get("reuse_schematic_artifacts", True)),
@@ -124,6 +137,16 @@ def _command_config(data: dict[str, Any]) -> CommandConfig:
     return CommandConfig(
         command=str(data["command"]),
         timeout_seconds=int(data.get("timeout_seconds", 300)),
+    )
+
+
+def _serial_debug_config(data: dict[str, Any]) -> SerialDebugConfig:
+    return SerialDebugConfig(
+        enabled=bool(data.get("enabled", True)),
+        port=str(data.get("port", "auto")),
+        baud=int(data.get("baud", 115200)),
+        capture_seconds=float(data.get("capture_seconds", 5.0)),
+        max_bytes=int(data.get("max_bytes", 20000)),
     )
 
 

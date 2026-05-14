@@ -27,6 +27,7 @@ help:
 	@echo "  make st-catalog 扫描已下载 ST 全系芯片 / Scan downloaded ST chip catalog"
 	@echo "  make resolve-chip CHIP=STM32F103C8T6  解析芯片到 SDK / Resolve chip to SDK"
 	@echo "  make web        启动本地可视化界面 / Start local visualization UI"
+	@echo "                  会自动释放同一仓库遗留的 Web 端口占用 / Auto-releases stale web server from this repo"
 	@echo "  make manual-install 安装手册解析器依赖 / Install manual parser dependencies"
 	@echo "  make manual-web 启动手册解析器独立界面 / Start standalone manual parser UI"
 	@echo "  make manual-test 运行手册解析器测试 / Run manual parser tests"

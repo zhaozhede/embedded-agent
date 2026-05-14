@@ -10,7 +10,7 @@ class DocumentRouterTest(unittest.TestCase):
 
     def test_short_schematic_like_pdf_routes_to_vision(self):
         text = "VCC GND VDD VSS SCL SDA MISO MOSI TX RX PA0 PA1 PA2 PA3 PA4 PA5"
-        self.assertEqual(_vision_reason("uploads/board.pdf", text, page_count=1, filename_hint=False), "short PDF with schematic-like nets")
+        self.assertEqual(_vision_reason("uploads/board.pdf", text, page_count=1, filename_hint=False), "短 PDF 且包含类似原理图的网络名")
 
 
 if __name__ == "__main__":

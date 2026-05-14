@@ -1,0 +1,19 @@
+#ifndef BOARD_CONFIG_H
+#define BOARD_CONFIG_H
+
+#include "stm32f1xx_hal.h"
+
+#define BOARD_TARGET_CHIP "{{TARGET_CHIP}}"
+#define BOARD_TARGET_PACKAGE "{{TARGET_PACKAGE}}"
+
+/* 默认模板不假设任何板载 LED 或调试串口；这些值由原理图解析后再增量开启。 */
+#define BOARD_HAS_STATUS_LED 0
+#define BOARD_STATUS_LED_GPIO_PORT GPIOC
+#define BOARD_STATUS_LED_PIN GPIO_PIN_13
+#define BOARD_STATUS_LED_ACTIVE_LOW 1
+
+#define BOARD_HAS_DEBUG_UART 0
+#define BOARD_DEBUG_UART_INSTANCE USART1
+#define BOARD_DEBUG_UART_BAUDRATE 115200U
+
+#endif

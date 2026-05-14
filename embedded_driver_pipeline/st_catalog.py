@@ -15,6 +15,11 @@ DEFAULT_ST_CHIP_DATA_ROOT = Path("sdks/stm32/chip_data/chip-data")
 
 CHIP_HEADER_RE = re.compile(r"^stm32[a-z0-9]+(?:x[a-z0-9]|xx|xxq|xg)?$", re.IGNORECASE)
 DEFINE_RE = re.compile(r"defined\s*\(\s*(STM32[A-Z0-9x]+)\s*\)")
+
+PART_NUMBER_LINE_RE = re.compile(
+    r"/\*\s*#define\s+(STM32\w+)\s*\*/\s*/\*!<\s*(.+?)\s*\*/",
+    re.IGNORECASE,
+)
 MEMORY_ALIASES = {
     "4": {"4"},
     "6": {"4", "6"},
@@ -52,6 +57,8 @@ class StChip:
     cmsis_device_path: str | None
     startup_path: str | None
     linker_path: str | None
+    part_numbers: tuple[str, ...] | None = None
+    orderable_part_numbers: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -123,7 +130,17 @@ def load_st_catalog(path: Path) -> StCatalog:
         key: StSdkFamily(**value)
         for key, value in data.get("families", {}).items()
     }
-    chips = [StChip(**value) for value in data.get("chips", [])]
+    chips = []
+    for value in data.get("chips", []):
+        normalized = {}
+        for key, item in value.items():
+            if key in {"part_numbers", "orderable_part_numbers"}:
+                normalized[key] = tuple(item) if item else None
+            else:
+                normalized[key] = item
+        if "orderable_part_numbers" not in normalized:
+            normalized["orderable_part_numbers"] = _expand_orderable_part_numbers(normalized.get("part_numbers") or ())
+        chips.append(StChip(**normalized))
     return StCatalog(
         generated_at=data.get("generated_at", ""),
         sdk_root=data.get("sdk_root", ""),
@@ -158,26 +175,37 @@ def resolve_st_chip(query: str, catalog: StCatalog) -> ResolvedStChip:
 
 def search_chips(catalog: StCatalog, query: str = "", family: str = "", limit: int = 200) -> list[StChip]:
     query_norm = _normalize_chip(query)
+    if query_norm and not query_norm.startswith("stm32"):
+        query_norm = "stm32" + query_norm
     family_norm = family.upper()
-    matches: list[StChip] = []
+    scored: list[tuple[int, StChip]] = []
     for chip in catalog.chips:
         if family_norm and chip.family != family_norm:
             continue
-        haystack = " ".join(
-            [
-                chip.chip_id,
-                chip.define_symbol,
-                chip.family,
-                chip.sdk_name or "",
-                chip.device_header_path,
-            ]
-        ).lower()
-        if query_norm and query_norm not in haystack.replace("_", "").replace("-", ""):
+        if not query_norm:
+            scored.append((0, chip))
             continue
-        matches.append(chip)
-        if len(matches) >= limit:
-            break
-    return matches
+        score, _reason = _score_chip(query_norm, chip.chip_id)
+        if score == 0 and chip.part_numbers:
+            for pn in chip.part_numbers:
+                if _normalize_chip(pn) == query_norm:
+                    score = 96
+                    break
+        if score == 0:
+            haystack = " ".join(
+                [chip.chip_id, chip.define_symbol, chip.family, chip.sdk_name or "", chip.device_header_path]
+            ).lower().replace("_", "").replace("-", "").replace("x", "")
+            if query_norm not in haystack:
+                if chip.part_numbers:
+                    haystack = " ".join(chip.part_numbers).lower().replace("_", "").replace("-", "")
+                    if query_norm in haystack:
+                        score = 50
+                if score == 0:
+                    continue
+            score = score or 30
+        scored.append((score, chip))
+    scored.sort(key=lambda item: -item[0])
+    return [chip for _score, chip in scored[:limit]]
 
 
 def _scan_sdk_families(sdk_root: Path) -> dict[str, StSdkFamily]:
@@ -226,6 +254,8 @@ def _chip_from_header(path: Path, families: dict[str, StSdkFamily]) -> StChip | 
     sdk_family = families.get(family)
     startup_path = _artifact_for_chip(chip_id, sdk_family.startup_files if sdk_family else {})
     linker_path = _artifact_for_chip(chip_id, sdk_family.linker_files if sdk_family else {})
+    part_numbers = _extract_part_numbers_for(chip_id, define_symbol, path)
+    orderable_part_numbers = _expand_orderable_part_numbers(part_numbers)
     return StChip(
         chip_id=chip_id,
         define_symbol=define_symbol,
@@ -237,6 +267,8 @@ def _chip_from_header(path: Path, families: dict[str, StSdkFamily]) -> StChip | 
         cmsis_device_path=sdk_family.cmsis_device_path if sdk_family else None,
         startup_path=startup_path,
         linker_path=linker_path,
+        part_numbers=part_numbers,
+        orderable_part_numbers=orderable_part_numbers,
     )
 
 
@@ -258,6 +290,73 @@ def _define_symbol(path: Path, chip_id: str) -> str:
             if symbol.lower() == chip_id:
                 return symbol
     return _fallback_define_symbol(chip_id)
+
+
+def _extract_part_numbers_for(chip_id: str, define_symbol: str, header_path: Path) -> tuple[str, ...]:
+    family = _family_from_chip_id(chip_id)
+    if not family:
+        return ()
+    aggregate = header_path.parent / f"stm32{family.lower()}xx.h"
+    if not aggregate.exists():
+        return ()
+    text = aggregate.read_text(encoding="utf-8", errors="ignore")
+    for match in PART_NUMBER_LINE_RE.finditer(text):
+        define = match.group(1)
+        parts_str = match.group(2)
+        if define.upper() != define_symbol.upper():
+            continue
+        parts = [p.strip() for p in parts_str.replace(" and ", ",").split(",") if p.strip()]
+        parts = [p for p in parts if re.match(r"^STM32\w{4,}$", p)]
+        return tuple(sorted(set(parts)))
+    return ()
+
+
+def _expand_orderable_part_numbers(part_numbers: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    orderable: set[str] = set()
+    for part in part_numbers:
+        normalized = re.sub(r"[^A-Za-z0-9]", "", str(part)).upper()
+        if not normalized.startswith("STM32"):
+            continue
+        if _looks_like_orderable_part(normalized):
+            orderable.add(normalized)
+            continue
+        for suffix in _default_order_suffixes(normalized):
+            orderable.add(normalized + suffix)
+    return tuple(sorted(orderable))
+
+
+def _looks_like_orderable_part(part: str) -> bool:
+    return bool(re.match(r"^STM32[A-Z][0-9A-Z]{3,}[A-Z][0-9A-Z][A-Z][0-9X]$", part))
+
+
+def _default_order_suffixes(part: str) -> tuple[str, ...]:
+    match = re.match(r"^STM32[A-Z][0-9A-Z]{3,}([A-Z])([0-9A-Z])$", part)
+    if not match:
+        return ()
+    pin_code = match.group(1)
+    package_codes = _default_package_codes(pin_code)
+    temperature_codes = ("6", "7")
+    return tuple(f"{package}{temperature}" for package in package_codes for temperature in temperature_codes)
+
+
+def _default_package_codes(pin_code: str) -> tuple[str, ...]:
+    # Conservative STM32 package candidates used to present concrete selectable part numbers.
+    # The CMSIS device headers only expose density buckets such as STM32F103xB, so the UI
+    # offers common order-code suffixes while still mapping back to the correct CMSIS bucket.
+    by_pin = {
+        "F": ("P",),
+        "G": ("U",),
+        "K": ("U", "T"),
+        "T": ("T",),
+        "C": ("T", "U"),
+        "R": ("T",),
+        "V": ("T",),
+        "Z": ("T",),
+        "I": ("B",),
+        "B": ("B",),
+        "N": ("B",),
+    }
+    return by_pin.get(pin_code.upper(), ("T",))
 
 
 def _fallback_define_symbol(chip_id: str) -> str:
@@ -342,7 +441,10 @@ def _target_memory_code(query: str, base: str) -> str:
 
 
 def _normalize_chip(value: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", value.lower())
+    """Normalize a chip query, stripping package/temp suffixes like T6, H7."""
+    v = re.sub(r"[^a-zA-Z0-9]", "", value).lower()
+    # Strip known STM32 ordering suffixes: <package><temp> e.g. T6, H7, Y6, etc.
+    return re.sub(r"[thuyvibnp][0-9x]$", "", v, flags=re.IGNORECASE)
 
 
 def _first(paths: Any) -> Path | None:

@@ -15,7 +15,7 @@ logger = get_logger("kimi_provider")
 
 VISION_PROMPT = """你是嵌入式技术文档图像解析器。
 
-请根据图片和上下文解析该图的技术含义。
+请根据图片和上下文解析该图的技术含义。默认使用中文分析和返回；除 JSON 字段名、协议名、寄存器名、信号名等技术标识符外，所有自然语言内容必须使用中文。
 
 要求：
 1. 只根据图片和上下文回答。
@@ -28,6 +28,7 @@ VISION_PROMPT = """你是嵌入式技术文档图像解析器。
 8. 如果是框图，必须识别模块、连接关系、数据流向。
 9. 如果是原理图，必须识别器件、网络名、引脚、供电、上拉下拉、连接关系。
 10. 输出必须是合法 JSON。
+11. semantic_description、uncertain_parts、raw_visible_text 等自然语言字段必须使用中文。
 
 输出 JSON 格式：
 {
@@ -122,7 +123,7 @@ class KimiProvider(VisionModelProvider):
                 json={
                     "model": self.model,
                     "messages": [
-                        {"role": "system", "content": "你是严谨的技术手册图像解析器，只输出合法 JSON。"},
+                        {"role": "system", "content": "你是严谨的技术手册图像解析器。默认使用中文分析和返回；除 JSON 字段名和必要技术标识符外，所有自然语言内容必须使用中文。只输出合法 JSON。"},
                         {"role": "user", "content": content},
                     ],
                     "thinking": {"type": "disabled"},

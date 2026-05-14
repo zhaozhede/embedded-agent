@@ -8,163 +8,414 @@
   </head>
   <body>
     <header class="topbar">
-      <div>
-        <h1>嵌入式驱动流水线</h1>
-        <p>ST 芯片目录、SDK 解析、生成工程、烧录验证</p>
+      <h1 class="logo">嵌入式驱动流水线</h1>
+      <div id="topbarHardwareStatus" class="topbar-hardware-status" title="页面可见时 1 秒刷新，后台 5 秒刷新">
+        <span id="topbarFlashStatus" class="hardware-pill status-unknown">烧录：检测中</span>
+        <span id="topbarSerialStatus" class="hardware-pill status-unknown">串口：检测中</span>
       </div>
-      <button id="refreshBtn" class="icon-button" title="刷新 / Refresh">↻</button>
+      <nav class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-page="home">首页</button>
+        <button class="nav-tab" data-page="workspace">项目工作区</button>
+        <button class="nav-tab" data-page="manual">手册解析</button>
+      </nav>
+      <div class="topbar-actions">
+        <button id="refreshBtn" class="icon-button" title="刷新">↻</button>
+        <button id="themeToggle" class="icon-button" title="切换深色/浅色模式" aria-label="切换深色/浅色模式">☀</button>
+      </div>
     </header>
 
     <main class="layout">
-      <section class="band overview">
-        <div class="metric">
-          <span class="label">芯片 / Chips</span>
-          <strong id="chipCount">-</strong>
-        </div>
-        <div class="metric">
-          <span class="label">家族 / Families</span>
-          <strong id="familyCount">-</strong>
-        </div>
-        <div class="metric">
-          <span class="label">状态 / Status</span>
-          <strong id="pipelineStatus">-</strong>
-        </div>
-        <div class="metric">
-          <span class="label">目标 / Target</span>
-          <strong id="targetChip">-</strong>
-        </div>
-      </section>
-
-      <section class="band panel">
-        <div class="section-head">
-          <h2>手册库</h2>
-          <button id="reloadManualsBtn">刷新手册 / Reload</button>
-        </div>
-        <div class="manual-tools">
-          <form id="manualUploadForm" class="upload-box">
-            <input id="manualFileInput" type="file" accept=".pdf" multiple />
-            <button type="submit">上传手册 / Upload manuals</button>
-          </form>
-          <div id="manualList" class="manual-list"></div>
-        </div>
-      </section>
-
-      <section class="split workspace">
-        <div class="panel">
-          <div class="section-head">
-            <h2>项目工作区</h2>
-            <button id="reloadProjectsBtn">刷新项目 / Reload</button>
+      <!-- ═══ 首页 ═══ -->
+      <section id="page-home" class="page active">
+        <div class="band overview">
+          <div class="metric">
+            <span class="label">芯片数量</span>
+            <strong id="chipCount">-</strong>
           </div>
-          <div class="project-tools">
-            <div class="inline-form">
-              <input id="projectNameInput" type="text" placeholder="project_name" />
-              <button id="createProjectBtn">新建 / Create</button>
-            </div>
-            <select id="projectSelect"></select>
-            <div class="metadata-grid">
-              <label>
-                <span>芯片 / Chip</span>
-                <input id="projectChipInput" type="text" placeholder="STM32F103C8T6" />
-              </label>
-              <label>
-                <span>封装 / Package</span>
-                <input id="projectPackageInput" type="text" placeholder="LQFP48" />
-              </label>
-              <button id="saveMetadataBtn">保存目标 / Save</button>
-            </div>
-            <form id="uploadForm" class="upload-box">
-              <input id="fileInput" type="file" multiple />
-              <button type="submit">上传原理图 / Upload schematics</button>
-            </form>
-            <div class="manual-select-box">
-              <div class="small-head">
-                <strong>项目引用手册 / Project manuals</strong>
-                <button id="saveProjectManualsBtn" type="button">保存选择 / Save</button>
+          <div class="metric">
+            <span class="label">家族数量</span>
+            <strong id="familyCount">-</strong>
+          </div>
+          <div class="metric">
+            <span class="label">流水线状态</span>
+            <strong id="pipelineStatus">-</strong>
+          </div>
+          <div class="metric">
+            <span class="label">目标芯片</span>
+            <strong id="targetChip">-</strong>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="panel">
+            <div class="section-head">
+              <h2>芯片目录</h2>
+              <div class="controls">
+                <input id="chipSearch" type="search" placeholder="搜索芯片，如 STM32F103C8T6" />
+                <select id="familySelect"></select>
               </div>
-              <div id="projectManualSelector" class="manual-selector"></div>
             </div>
-            <div class="action-row">
-              <button id="parseProjectBtn">Kimi 解析 / Parse</button>
-              <button id="generateProjectBtn">生成工程 / Generate</button>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>芯片</th>
+                    <th>宏定义</th>
+                    <th>家族</th>
+                    <th>SDK</th>
+                    <th>启动文件</th>
+                    <th>链接脚本</th>
+                  </tr>
+                </thead>
+                <tbody id="chipTable"></tbody>
+              </table>
             </div>
-            <div id="projectFiles" class="file-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="section-head"><h2>芯片解析</h2></div>
+            <div class="resolve-box">
+              <input id="resolveInput" type="text" value="STM32F103C8T6" />
+              <button id="resolveBtn">解析</button>
+            </div>
+            <pre id="resolveOutput"></pre>
           </div>
         </div>
 
-        <div class="panel chat-panel">
-          <div class="section-head">
-            <h2>需求对话</h2>
-            <span id="cacheStats" class="cache-stats">cache hit: -</span>
+        <div class="split">
+          <div class="panel">
+            <div class="section-head"><h2>流水线报告</h2></div>
+            <div id="reports" class="reports"></div>
           </div>
-          <div id="chatLog" class="chat-log"></div>
-          <div class="chat-compose">
-            <textarea id="chatInput" rows="4" placeholder="输入本项目需求"></textarea>
-            <button id="sendChatBtn">发送 / Send</button>
+          <div class="panel">
+            <div class="section-head"><h2>产物</h2></div>
+            <div class="artifact-list">
+              <button data-artifact="out/demo-stm32-driver/hardware_knowledge.md">hardware_knowledge.md</button>
+              <button data-artifact="out/demo-stm32-driver/pin_map.json">pin_map.json</button>
+              <button data-artifact="out/demo-stm32-driver/stm32_project/Makefile">Makefile</button>
+              <button data-artifact="out/demo-stm32-driver/stm32_project/Src/driver_api.c">driver_api.c</button>
+            </div>
+            <pre id="artifactViewer"></pre>
           </div>
-          <pre id="projectOutput"></pre>
         </div>
       </section>
 
-      <section class="split">
-        <div class="panel">
-          <div class="section-head">
-            <h2>芯片目录</h2>
-            <div class="controls">
-              <input id="chipSearch" type="search" placeholder="搜索芯片，例如 STM32F103C8T6" />
-              <select id="familySelect"></select>
-            </div>
+      <!-- ═══ 项目工作区 ═══ -->
+      <section id="page-workspace" class="page">
+
+        <!-- 项目未打开：欢迎页 -->
+        <div id="workspaceWelcome" class="workspace-welcome">
+          <div class="welcome-hero">
+            <h2>嵌入式驱动流水线</h2>
+            <p>打开已有项目或创建新项目开始</p>
+            <button id="welcomeNewProjectBtn">新建项目</button>
           </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>芯片</th>
-                  <th>宏定义</th>
-                  <th>家族</th>
-                  <th>SDK</th>
-                  <th>启动文件</th>
-                  <th>链接脚本</th>
-                </tr>
-              </thead>
-              <tbody id="chipTable"></tbody>
-            </table>
+          <div class="project-browser">
+            <div class="section-head">
+              <h2>已有项目</h2>
+              <button id="reloadProjectsBtn" class="text-btn">刷新</button>
+            </div>
+            <div id="projectList" class="project-card-list"></div>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="section-head">
-            <h2>芯片解析</h2>
+        <!-- 项目已打开：工作区 -->
+        <div id="workspaceOpen" class="workspace-open" style="display:none">
+          <div class="project-header">
+            <div class="project-header-left">
+              <span class="project-header-icon">📁</span>
+              <div class="project-header-title">
+                <strong id="projectHeaderName">-</strong>
+                <span id="projectHeaderChip" class="cache-stats"></span>
+              </div>
+              <div id="projectWorkStatus" class="project-work-status status-info">
+                <span id="projectWorkStatusText">当前状态：已打开</span>
+                <small id="projectWorkStatusDetail"></small>
+              </div>
+              <button id="projectWorkStatusHistoryBtn" type="button" class="text-btn status-history-btn">历史</button>
+            </div>
+            <div class="project-header-actions">
+              <button id="closeProjectBtn" class="text-btn">关闭项目</button>
+            </div>
           </div>
-          <div class="resolve-box">
-            <input id="resolveInput" type="text" value="STM32F103C8T6" />
-            <button id="resolveBtn">解析 / Resolve</button>
+          <div class="split workspace">
+            <div class="panel">
+              <div class="section-head"><h2>项目配置</h2></div>
+              <div class="project-tools">
+                <div class="metadata-grid">
+                  <label>
+                    <span>目标芯片</span>
+                    <input id="projectChipInput" type="text" placeholder="STM32F103C8T6" />
+                  </label>
+                  <label>
+                    <span>封装</span>
+                    <input id="projectPackageInput" type="text" placeholder="LQFP48" />
+                  </label>
+                  <button id="saveMetadataBtn">保存</button>
+                </div>
+                <form id="uploadForm" class="upload-box">
+                  <input id="fileInput" type="file" multiple />
+                  <button type="submit">上传原理图</button>
+                </form>
+                <div class="manual-select-box">
+                  <div class="small-head">
+                    <strong>项目引用手册</strong>
+                    <button id="saveProjectManualsBtn" type="button">保存选择</button>
+                  </div>
+                  <div id="projectManualSelector" class="manual-selector"></div>
+                </div>
+                <div class="action-row">
+                  <button id="openHardwarePrepBtn" type="button">硬件准备</button>
+                  <button id="openChatDialogBtn" type="button">需求对话</button>
+                  <button id="openGenerateConsoleBtn" type="button">工程生成</button>
+                </div>
+                <div id="projectFiles" class="file-list"></div>
+              </div>
+            </div>
           </div>
-          <pre id="resolveOutput"></pre>
+          <div class="panel project-output-panel">
+            <div class="section-head">
+              <h2>项目详情</h2>
+              <div class="segmented detail-mode-toggle" role="group" aria-label="项目详情视图">
+                <button id="projectDetailHumanBtn" type="button" data-detail-mode="human">摘要</button>
+                <button id="projectDetailJsonBtn" type="button" data-detail-mode="json">JSON</button>
+              </div>
+            </div>
+            <pre id="projectOutput"></pre>
+          </div>
         </div>
       </section>
 
-      <section class="split">
-        <div class="panel">
-          <div class="section-head">
-            <h2>流水线报告</h2>
+      <!-- ═══ 手册解析 ═══ -->
+      <section id="page-manual" class="page">
+        <div class="manual-page">
+          <div class="panel">
+            <div class="section-head">
+              <h2>上传手册</h2>
+              <button id="reloadManualsBtn" class="text-btn">刷新</button>
+            </div>
+            <div class="manual-tools">
+              <form id="manualUploadForm" class="upload-box">
+                <input id="manualFileInput" type="file" accept=".pdf" multiple />
+                <button type="submit">上传</button>
+              </form>
+            </div>
           </div>
-          <div id="reports" class="reports"></div>
-        </div>
 
-        <div class="panel">
-          <div class="section-head">
-            <h2>产物</h2>
+          <div class="panel">
+            <div class="section-head"><h2>手册列表</h2></div>
+            <div class="manual-tools">
+              <div id="manualList" class="manual-list"></div>
+            </div>
           </div>
-          <div class="artifact-list">
-            <button data-artifact="out/demo-stm32-driver/hardware_knowledge.md">hardware_knowledge.md</button>
-            <button data-artifact="out/demo-stm32-driver/pin_map.json">pin_map.json</button>
-            <button data-artifact="out/demo-stm32-driver/stm32_project/Makefile">generated Makefile</button>
-            <button data-artifact="out/demo-stm32-driver/stm32_project/Src/driver_api.c">driver_api.c</button>
-          </div>
-          <pre id="artifactViewer"></pre>
         </div>
       </section>
     </main>
+
+    <!-- 普通确认弹窗 -->
+    <div id="confirmDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box">
+        <p id="confirmMessage">确认删除？</p>
+        <div class="dialog-actions">
+          <button id="confirmCancel" class="text-btn">取消</button>
+          <button id="confirmOk" class="danger-btn">删除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 生成工程窗口 -->
+    <div id="generateConsoleDialog" class="dialog-overlay parse-console-overlay" hidden>
+      <div class="dialog-box parse-console-box">
+        <div class="parse-console-head">
+          <div>
+            <h2>生成工程窗口</h2>
+            <span id="generateConsoleStatus" class="cache-stats">idle</span>
+          </div>
+          <div class="parse-console-actions">
+            <button id="generateProjectBtn" type="button">生成工程</button>
+            <button id="rollbackGeneratedProjectBtn" type="button" class="text-btn danger-text">回退生成工程</button>
+            <button id="deleteGeneratedProjectBtn" type="button" class="text-btn danger-text">删除并恢复模板</button>
+            <button id="openGeneratePromptBtn" type="button" class="text-btn">必要提示</button>
+            <button id="clearGenerateConsoleBtn" type="button" class="text-btn">清空</button>
+            <button id="closeGenerateConsoleBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <div class="parse-console-grid">
+          <section>
+            <h3>终端输出</h3>
+            <pre id="generateConsoleTerminal"></pre>
+          </section>
+          <section>
+            <h3>Reasoning</h3>
+            <pre id="generateConsoleReasoning"></pre>
+          </section>
+          <section>
+            <h3>输出内容</h3>
+            <pre id="generateConsoleContent"></pre>
+          </section>
+          <section>
+            <h3>事件日志</h3>
+            <pre id="generateConsoleLog"></pre>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 需求对话窗口 -->
+    <div id="chatDialog" class="dialog-overlay parse-console-overlay chat-dialog-overlay" hidden>
+      <div class="dialog-box parse-console-box chat-dialog-box">
+        <div class="parse-console-head">
+          <div>
+            <h2>需求对话窗口</h2>
+            <span id="chatDialogStatus" class="cache-stats">ready</span>
+            <span id="cacheStats" class="cache-stats">cache: -</span>
+          </div>
+          <div class="parse-console-actions">
+            <button id="closeChatDialogBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <div id="chatDialogLog" class="chat-log chat-dialog-log"></div>
+        <div class="chat-compose chat-dialog-compose">
+          <textarea id="chatInput" rows="3" placeholder="描述你的嵌入式项目需求..."></textarea>
+          <button id="sendChatBtn">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kimi 解析窗口 -->
+    <div id="parseConsoleDialog" class="dialog-overlay parse-console-overlay" hidden>
+      <div class="dialog-box parse-console-box">
+        <div class="parse-console-head">
+          <div>
+            <h2>硬件准备窗口</h2>
+            <span id="parseConsoleStatus" class="cache-stats">idle</span>
+          </div>
+          <div class="parse-console-actions">
+            <button id="parseProjectBtn" type="button">Kimi 解析</button>
+            <button id="boardPreflightBtn" type="button">开发板预检</button>
+            <button id="hardwareStatusHistoryBtn" type="button" class="text-btn">状态历史</button>
+            <button id="openParsePromptBtn" type="button" class="text-btn">必要提示</button>
+            <button id="clearParseConsoleBtn" type="button" class="text-btn">清空</button>
+            <button id="closeParseConsoleBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <div class="parse-console-grid">
+          <section>
+            <h3>硬件状态</h3>
+            <pre id="parseConsoleHardwareStatus"></pre>
+          </section>
+          <section>
+            <h3>Reasoning</h3>
+            <pre id="parseConsoleReasoning"></pre>
+          </section>
+          <section>
+            <h3>输出内容</h3>
+            <pre id="parseConsoleContent"></pre>
+          </section>
+          <section>
+            <h3>事件日志</h3>
+            <pre id="parseConsoleLog"></pre>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- 必要提示弹窗 -->
+    <div id="promptViewerDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box prompt-viewer-box">
+        <div class="status-history-head">
+          <div>
+            <h2 id="promptViewerTitle">必要提示</h2>
+            <span class="cache-stats">显示本次模型请求和关键参数摘要</span>
+          </div>
+          <div class="dialog-actions">
+            <button id="closePromptViewerBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <pre id="promptViewerContent"></pre>
+      </div>
+    </div>
+
+    <!-- 新建项目弹窗 -->
+    <div id="newProjectDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box dialog-box-wide">
+        <h2>新建项目</h2>
+        <label>
+          <span>项目名称</span>
+          <input id="newProjectName" type="text" placeholder="例如：my_stm32_project" />
+        </label>
+        <div class="chip-picker">
+          <div class="chip-picker-header">
+            <span class="chip-picker-label">选择目标芯片</span>
+            <div class="chip-picker-controls">
+          <input id="newProjectChip" type="text" placeholder="搜索芯片，必须从下方选择" autocomplete="off" />
+              <select id="newProjectFamily"></select>
+            </div>
+          </div>
+          <div class="chip-picker-table-wrap">
+            <table class="chip-picker-table">
+              <thead>
+                <tr>
+                  <th>具体芯片</th>
+                  <th>封装</th>
+                  <th>SDK</th>
+                  <th>CMSIS 映射</th>
+                </tr>
+              </thead>
+              <tbody id="newProjectChipResults"></tbody>
+            </table>
+          </div>
+          <div id="newProjectChipSelected" class="chip-picker-selected"></div>
+        </div>
+        <div class="dialog-actions">
+          <button id="newProjectCancel" class="text-btn">取消</button>
+          <button id="newProjectCreate" disabled>创建</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 删除项目确认弹窗 (需输入 yes) -->
+    <div id="deleteProjectDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box">
+        <p id="deleteProjectMessage">确认删除项目？</p>
+        <p class="delete-project-hint">请输入 <strong>yes</strong> 确认删除，此操作不可撤销。</p>
+        <input id="deleteProjectInput" type="text" placeholder="输入 yes 确认" autocomplete="off" />
+        <div class="dialog-actions">
+          <button id="deleteProjectCancel" class="text-btn">取消</button>
+          <button id="deleteProjectOk" class="danger-btn" disabled>删除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 项目状态历史 -->
+    <div id="projectWorkStatusHistoryDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box status-history-box">
+        <div class="status-history-head">
+          <div>
+            <h2>状态历史</h2>
+            <span class="cache-stats">记录当前项目最近 120 条工作状态</span>
+          </div>
+          <div class="dialog-actions">
+            <button id="clearProjectWorkStatusHistoryBtn" type="button" class="text-btn">清空</button>
+            <button id="closeProjectWorkStatusHistoryBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <div id="projectWorkStatusHistoryList" class="status-history-list"></div>
+      </div>
+    </div>
+
+    <!-- 删除生成工程确认弹窗 (需输入 yes) -->
+    <div id="deleteGeneratedProjectDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box">
+        <p id="deleteGeneratedProjectMessage">确认删除生成工程内容？</p>
+        <p class="delete-project-hint">请输入 <strong>yes</strong> 确认删除。将保留原理图和 Kimi 已解析硬件信息。</p>
+        <input id="deleteGeneratedProjectInput" type="text" placeholder="输入 yes 确认" autocomplete="off" />
+        <div class="dialog-actions">
+          <button id="deleteGeneratedProjectCancel" class="text-btn">取消</button>
+          <button id="deleteGeneratedProjectOk" class="danger-btn" disabled>删除并恢复标准模板</button>
+        </div>
+      </div>
+    </div>
 
     <script src="/static/app.js"></script>
   </body>

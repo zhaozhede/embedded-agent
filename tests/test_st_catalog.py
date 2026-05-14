@@ -19,7 +19,14 @@ class StCatalogTest(unittest.TestCase):
             (cmsis / "Source" / "Templates" / "gcc" / "linker" / "STM32F103XB_FLASH.ld").write_text("", encoding="utf-8")
             chip_data.mkdir(parents=True)
             (chip_data / "stm32f103xb.h").write_text("", encoding="utf-8")
-            (chip_data / "stm32f1xx.h").write_text("#if defined(STM32F103xB)\n#endif\n", encoding="utf-8")
+            (chip_data / "stm32f1xx.h").write_text(
+                """
+#if defined(STM32F103xB)
+#endif
+/* #define STM32F103xB */ /*!< STM32F103C8 and STM32F103CB */
+""",
+                encoding="utf-8",
+            )
 
             catalog = build_st_catalog(root / "st_sdks", root / "chip-data")
             resolved = resolve_st_chip("STM32F103C8T6", catalog)
@@ -27,6 +34,7 @@ class StCatalogTest(unittest.TestCase):
             self.assertEqual(len(catalog.families), 1)
             self.assertEqual(resolved.chip.chip_id, "stm32f103xb")
             self.assertEqual(resolved.chip.define_symbol, "STM32F103xB")
+            self.assertIn("STM32F103C8T6", resolved.chip.orderable_part_numbers)
             self.assertTrue(resolved.chip.startup_path.endswith("startup_stm32f103xb.s"))
             self.assertTrue(resolved.chip.linker_path.endswith("STM32F103XB_FLASH.ld"))
 

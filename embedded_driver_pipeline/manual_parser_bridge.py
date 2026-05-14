@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import hashlib
+import html as _html
 import json
 import os
+import re
 import subprocess
 import sys
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -14,6 +19,21 @@ class ManualParseResult:
     output_dir: Path
     chunks: tuple[dict[str, Any], ...]
     summary: dict[str, Any]
+    html_path: str = ""
+
+
+def _pdf_page_count(pdf_path: Path) -> int:
+    try:
+        result = subprocess.run(
+            ["pdfinfo", str(pdf_path)],
+            capture_output=True, text=True, timeout=15,
+        )
+        for line in result.stdout.splitlines():
+            if line.lower().startswith("Pages:"):
+                return int(line.split(":")[1].strip())
+    except Exception:
+        pass
+    return 0
 
 
 def parse_manual_pdf_to_dir(
@@ -55,19 +75,70 @@ def parse_manual_pdf_to_dir(
     if not use_vision:
         command.append("--no-vision")
 
-    completed = subprocess.run(
-        command,
-        cwd=parser_root,
-        env=env,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        timeout=timeout_seconds,
+    total_pages = _pdf_page_count(pdf_path)
+    sha = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
+    doc_id = sha[:16]
+    log_dir = data_dir / doc_id / "logs"
+    progress_path = output_dir / ".parse_progress.json"
+
+    def _write_progress(parsed: int, status: str) -> None:
+        progress_path.write_text(json.dumps({
+            "total_pages": total_pages,
+            "parsed_pages": parsed,
+            "status": status,
+            "doc_id": doc_id,
+        }, ensure_ascii=False), encoding="utf-8")
+
+    _write_progress(0, "parsing")
+
+    stop_monitor = threading.Event()
+
+    def _monitor_log() -> None:
+        log_file = log_dir / "parse.log"
+        last_count = 0
+        while not stop_monitor.is_set():
+            try:
+                if log_file.exists():
+                    text = log_file.read_text(encoding="utf-8", errors="ignore")
+                    count = len(re.findall(r"Processing page \d+/\d+", text))
+                    if count > last_count:
+                        last_count = count
+                        _write_progress(count, "parsing")
+            except Exception:
+                pass
+            time.sleep(1.5)
+
+    monitor_thread = threading.Thread(target=_monitor_log, daemon=True)
+    monitor_thread.start()
+
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=parser_root,
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout_seconds,
+        )
+        if completed.returncode != 0:
+            _write_progress(0, "failed")
+            detail = completed.stderr.strip() or completed.stdout.strip()
+            raise RuntimeError(f"manual parser failed for {pdf_path.name}: {detail}")
+    finally:
+        stop_monitor.set()
+        monitor_thread.join(timeout=3)
+
+    result = read_manual_outputs(output_dir)
+    parsed_count = len(result.chunks)
+    _write_progress(total_pages or parsed_count, "done")
+    html_path = _generate_manual_html(output_dir, pdf_path.name, result)
+    return ManualParseResult(
+        output_dir=result.output_dir,
+        chunks=result.chunks,
+        summary=result.summary,
+        html_path=html_path,
     )
-    if completed.returncode != 0:
-        detail = completed.stderr.strip() or completed.stdout.strip()
-        raise RuntimeError(f"manual parser failed for {pdf_path.name}: {detail}")
-    return read_manual_outputs(output_dir)
 
 
 def read_manual_outputs(output_dir: Path) -> ManualParseResult:
@@ -110,3 +181,160 @@ def _title_from_text(text: str) -> str:
         if line:
             return line[:120]
     return ""
+
+
+def _generate_manual_html(output_dir: Path, filename: str, result: ManualParseResult) -> str:
+    md_path = output_dir / "document.md"
+    html_path = output_dir / "document.html"
+
+    if md_path.exists():
+        md_text = md_path.read_text(encoding="utf-8", errors="ignore")
+        body_html = _md_to_html(md_text)
+    else:
+        body_parts = []
+        for chunk in result.chunks:
+            title = chunk.get("title", "")
+            text = chunk.get("text", "")
+            page = chunk.get("page", "")
+            header = f"## {_html.escape(title)}" if title else ""
+            page_label = f'<em class="page-label">页 {page}</em>' if page else ""
+            body_parts.append(f'<section class="chunk">{page_label}{header}<pre>{_html.escape(text)}</pre></section>')
+        body_html = "\n".join(body_parts) if body_parts else "<p>(无内容)</p>"
+
+    stats = result.summary.get("result", {}) or result.summary
+    total = stats.get("total_pages", len(result.chunks))
+    figures = stats.get("figures", 0)
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_html.escape(filename)} - 解析手册</title>
+<style>
+  :root {{ color-scheme: light dark; }}
+  body {{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    max-width: 960px; margin: 0 auto; padding: 24px;
+    line-height: 1.7; color: #1d1d1f;
+  }}
+  @media (prefers-color-scheme: dark) {{
+    body {{ background: #0d0d0f; color: #f5f5f7; }}
+  }}
+  h1 {{ font-size: 1.4em; border-bottom: 2px solid #e5e5ea; padding-bottom: 8px; }}
+  h2 {{ font-size: 1.2em; margin-top: 28px; }}
+  h3 {{ font-size: 1.05em; margin-top: 20px; color: #6e6e73; }}
+  pre {{ background: #f5f5f7; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }}
+  @media (prefers-color-scheme: dark) {{ pre {{ background: #1c1c1e; }} }}
+  table {{ border-collapse: collapse; width: 100%; margin: 12px 0; }}
+  th, td {{ border: 1px solid #e5e5ea; padding: 8px 12px; text-align: left; font-size: 13px; }}
+  th {{ background: #f9fafb; font-weight: 600; }}
+  .chunk {{ margin-bottom: 24px; padding: 12px 16px; border-left: 3px solid #0071e3; background: #fafbfc; border-radius: 0 8px 8px 0; }}
+  .page-label {{ font-size: 12px; color: #86868b; display: block; margin-bottom: 4px; }}
+  .stats {{ font-size: 13px; color: #86868b; margin-bottom: 20px; }}
+</style>
+</head>
+<body>
+<h1>{_html.escape(filename)}</h1>
+<p class="stats">总页数: {total} &middot; 图表: {figures} &middot; 文本块: {len(result.chunks)}</p>
+{body_html}
+</body>
+</html>"""
+
+    html_path.write_text(page_html, encoding="utf-8")
+    return str(html_path)
+
+
+def _md_to_html(md: str) -> str:
+    lines = md.splitlines()
+    out: list[str] = []
+    i = 0
+    in_code = False
+    in_table = False
+    table_rows: list[str] = []
+
+    def flush_table() -> None:
+        nonlocal table_rows, in_table
+        if not table_rows:
+            return
+        out.append("<table>")
+        for ri, row in enumerate(table_rows):
+            tag = "th" if ri == 0 else "td"
+            cells = "".join(f"<{tag}>{_html.escape(c.strip())}</{tag}>" for c in row.split("|"))
+            out.append(f"<tr>{cells}</tr>")
+        out.append("</table>")
+        table_rows.clear()
+        in_table = False
+
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            if in_code:
+                out.append("")
+            elif in_table:
+                flush_table()
+            i += 1
+            continue
+
+        if stripped.startswith("```"):
+            if in_code:
+                out.append("</code></pre>")
+                in_code = False
+            else:
+                flush_table()
+                lang = stripped[3:].strip()
+                out.append(f'<pre><code class="language-{_html.escape(lang)}">')
+                in_code = True
+            i += 1
+            continue
+
+        if in_code:
+            out.append(_html.escape(line))
+            i += 1
+            continue
+
+        if stripped.startswith("#"):
+            flush_table()
+            level = len(stripped) - len(stripped.lstrip("#"))
+            text = stripped[level:].strip()
+            out.append(f"<h{level}>{_html.escape(text)}</h{level}>")
+            i += 1
+            continue
+
+        if re.match(r"^\|.+\|$", stripped):
+            if re.match(r"^\|[\s\-:]+\|$", stripped):
+                i += 1
+                continue
+            if not in_table:
+                flush_table()
+                in_table = True
+            table_rows.append(stripped)
+            i += 1
+            continue
+
+        if stripped.startswith("- ") or stripped.startswith("* "):
+            flush_table()
+            text = stripped[2:].strip()
+            out.append(f"<ul><li>{_html.escape(text)}</li></ul>")
+            i += 1
+            continue
+
+        if re.match(r"^\d+\.\s", stripped):
+            flush_table()
+            text = re.sub(r"^\d+\.\s", "", stripped)
+            out.append(f"<ol><li>{_html.escape(text)}</li></ol>")
+            i += 1
+            continue
+
+        flush_table()
+        out.append(f"<p>{_html.escape(stripped)}</p>")
+        i += 1
+
+    if in_code:
+        out.append("</code></pre>")
+    if in_table:
+        flush_table()
+
+    return "\n".join(out)

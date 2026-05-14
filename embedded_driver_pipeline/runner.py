@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import shlex
 import subprocess
 import time
 from dataclasses import dataclass
+import glob
 from pathlib import Path
 
-from .config import CommandConfig
+from .config import CommandConfig, SerialDebugConfig
 from .json_tools import dumps_pretty
+from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 
 
 WARNING_RE = re.compile(r"(^|[\s:/\\])warning[:\s]", re.IGNORECASE)
@@ -22,6 +26,40 @@ class CommandReport:
     returncode: int
     warnings: int
     errors: int
+
+
+@dataclass(frozen=True)
+class SerialDebugReport:
+    path: Path
+    status: str
+    port: str
+    bytes_read: int
+
+
+@dataclass(frozen=True)
+class QualityGateReport:
+    path: Path
+    status: str
+    findings: int
+
+
+@dataclass(frozen=True)
+class RuntimeLogGateReport:
+    path: Path
+    status: str
+    missing: tuple[str, ...]
+    forbidden: tuple[str, ...]
+
+
+FORBIDDEN_PLACEHOLDER_RE = re.compile(r"\b(TODO|FIXME|stub|STUB|placeholder)\b|未实现|占位|糊弄", re.IGNORECASE)
+VOID_ONLY_FUNCTION_RE = re.compile(
+    r"\b(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\([^;{}]*\)\s*\{(?P<body>[^{}]*)\}",
+    re.DOTALL,
+)
+C_CONTROL_KEYWORDS = {"if", "for", "while", "switch"}
+ALLOWED_EMPTY_RUNTIME_STUBS = {
+    "Src/syscalls.c": {"_close", "_lseek", "_read"},
+}
 
 
 def run_make_target(name: str, command: CommandConfig, cwd: Path, report_path: Path) -> CommandReport:
@@ -76,12 +114,260 @@ def make_repair_context(project_dir: Path, reports: list[Path], output_path: Pat
         "project_dir": str(project_dir),
         "reports": [json.loads(path.read_text(encoding="utf-8")) for path in reports if path.exists()],
         "instruction": (
-            "Edit the existing local STM32 project incrementally. Return only complete files that must change "
-            "in fenced file blocks. Keep already working files unless the report proves they are involved."
+            "请在现有本地 STM32 工程中增量修改。修复轮严禁返回完整 file block，必须先读取相关文件，"
+            "再通过 apply_patch 本地工具提交最小 diff。"
+            "除非报告证明相关文件参与了错误，否则保留已经工作的文件。"
+            "如果 reports 中包含 target=serial_debug 的串口捕获报告，必须结合串口输出判断固件运行行为。"
+            "默认使用中文说明；代码、路径、宏名等技术标识符保持原样。"
+            f"{CHINESE_VISIBLE_REASONING_RULE}"
         ),
     }
     output_path.write_text(dumps_pretty(payload), encoding="utf-8")
     return output_path
+
+
+def run_static_quality_gate(project_dir: Path, report_path: Path) -> QualityGateReport:
+    findings: list[dict[str, object]] = []
+    for path in _iter_quality_files(project_dir):
+        relative = path.relative_to(project_dir)
+        if path.suffix.lower() not in {".c", ".h", ".cpp", ".hpp", ".md"} and path.name not in {"Makefile"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            if FORBIDDEN_PLACEHOLDER_RE.search(line):
+                findings.append(
+                    {
+                        "kind": "placeholder_text",
+                        "path": relative.as_posix(),
+                        "line": line_no,
+                        "text": line.strip()[:240],
+                    }
+                )
+        if path.suffix.lower() in {".c", ".cpp"}:
+            findings.extend(_empty_or_void_only_functions(relative, text))
+    status = "passed" if not findings else "failed"
+    report = {
+        "target": "static_quality",
+        "cwd": str(project_dir),
+        "status": status,
+        "findings": findings,
+        "finding_count": len(findings),
+        "instruction": "禁止 TODO/占位/空函数/仅 (void)param 的伪实现进入 passed。",
+    }
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(dumps_pretty(report), encoding="utf-8")
+    return QualityGateReport(path=report_path, status=status, findings=len(findings))
+
+
+def _iter_quality_files(project_dir: Path) -> list[Path]:
+    files: list[Path] = []
+    if not project_dir.exists():
+        return files
+    for root, dirnames, filenames in os.walk(project_dir):
+        dirnames[:] = [name for name in dirnames if name not in {".git", "build", "ThirdParty", "__pycache__"}]
+        root_path = Path(root)
+        for filename in sorted(filenames):
+            files.append(root_path / filename)
+    return files
+
+
+def run_runtime_log_gate(
+    serial_report_path: Path,
+    report_path: Path,
+    *,
+    required_events: tuple[str, ...],
+    forbidden_events: tuple[str, ...] = ("[ERROR]", "timeout", "FAIL"),
+) -> RuntimeLogGateReport:
+    serial = json.loads(serial_report_path.read_text(encoding="utf-8")) if serial_report_path.exists() else {}
+    stdout = str(serial.get("stdout") or "")
+    status = str(serial.get("status") or "missing")
+    missing = [event for event in required_events if event and event not in stdout]
+    forbidden = [event for event in forbidden_events if event and event.lower() in stdout.lower()]
+    passed = status == "captured" and not missing and not forbidden
+    report = {
+        "target": "runtime_log_gate",
+        "status": "passed" if passed else "failed",
+        "serial_status": status,
+        "serial_report": str(serial_report_path),
+        "required_events": list(required_events),
+        "missing_events": missing,
+        "forbidden_events": forbidden,
+        "stdout_excerpt": stdout[-8000:],
+        "instruction": "串口必须有实际日志，且日志事件必须和当前模块/业务逻辑对得上。",
+    }
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(dumps_pretty(report), encoding="utf-8")
+    return RuntimeLogGateReport(
+        path=report_path,
+        status=str(report["status"]),
+        missing=tuple(missing),
+        forbidden=tuple(forbidden),
+    )
+
+
+def _empty_or_void_only_functions(relative: Path, text: str) -> list[dict[str, object]]:
+    findings: list[dict[str, object]] = []
+    for match in VOID_ONLY_FUNCTION_RE.finditer(text):
+        name = match.group("name")
+        if name in C_CONTROL_KEYWORDS:
+            continue
+        if name in ALLOWED_EMPTY_RUNTIME_STUBS.get(relative.as_posix(), set()):
+            continue
+        body = match.group("body")
+        meaningful = _strip_c_comments(body)
+        meaningful = re.sub(r"\(void\)\s*[A-Za-z_][A-Za-z0-9_]*\s*;", "", meaningful)
+        meaningful = re.sub(r"\s+", "", meaningful)
+        if meaningful in {"", "return;", "return0;", "returnfalse;", "returnNULL;"}:
+            line_no = text.count("\n", 0, match.start()) + 1
+            findings.append(
+                {
+                    "kind": "empty_or_void_only_function",
+                    "path": relative.as_posix(),
+                    "line": line_no,
+                    "function": name,
+                }
+            )
+    return findings
+
+
+def _strip_c_comments(text: str) -> str:
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    text = re.sub(r"//.*", "", text)
+    return text
+
+
+def capture_serial_debug(config: SerialDebugConfig, cwd: Path, report_path: Path) -> SerialDebugReport:
+    started = time.time()
+    port = config.port if config.port and config.port != "auto" else _auto_serial_port()
+    report: dict[str, object] = {
+        "target": "serial_debug",
+        "cwd": str(cwd),
+        "status": "skipped",
+        "port": port or "",
+        "baud": config.baud,
+        "capture_seconds": config.capture_seconds,
+        "max_bytes": config.max_bytes,
+        "elapsed_seconds": 0,
+        "stdout": "",
+        "stderr": "",
+    }
+    if not config.enabled:
+        report["stderr"] = "serial debug disabled"
+        return _write_serial_report(report_path, report, started)
+    if not port:
+        report["status"] = "missing"
+        report["stderr"] = "no usable serial port detected"
+        return _write_serial_report(report_path, report, started)
+    try:
+        import serial  # type: ignore
+    except Exception as exc:
+        return _capture_serial_with_shell(config, cwd, report_path, report, started, f"pyserial unavailable: {exc}")
+
+    chunks: list[bytes] = []
+    stderr = ""
+    status = "no_data"
+    try:
+        with serial.Serial(port, baudrate=config.baud, timeout=0.2) as handle:  # type: ignore[attr-defined]
+            try:
+                handle.reset_input_buffer()
+            except Exception:
+                pass
+            deadline = time.time() + max(0.1, config.capture_seconds)
+            remaining = max(1, config.max_bytes)
+            while time.time() < deadline and remaining > 0:
+                waiting = int(getattr(handle, "in_waiting", 0) or 0)
+                size = max(1, min(remaining, waiting or 256))
+                data = handle.read(size)
+                if data:
+                    chunks.append(data)
+                    remaining -= len(data)
+                else:
+                    time.sleep(0.05)
+        status = "captured" if chunks else "no_data"
+    except Exception as exc:
+        status = "failed"
+        stderr = str(exc)
+    raw = b"".join(chunks)
+    report["status"] = status
+    report["stdout"] = raw.decode("utf-8", errors="replace")
+    report["stderr"] = stderr
+    report["bytes_read"] = len(raw)
+    return _write_serial_report(report_path, report, started)
+
+
+def _capture_serial_with_shell(
+    config: SerialDebugConfig,
+    cwd: Path,
+    report_path: Path,
+    report: dict[str, object],
+    started: float,
+    reason: str,
+) -> SerialDebugReport:
+    port = str(report.get("port") or "")
+    timeout = max(1, int(config.capture_seconds))
+    command = (
+        f"stty -F {shlex.quote(port)} {int(config.baud)} cs8 -cstopb -parenb -ixon -ixoff -echo "
+        f"&& timeout {timeout}s cat {shlex.quote(port)}"
+    )
+    report["command"] = command
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=cwd,
+            shell=True,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout + 2,
+        )
+        stdout = completed.stdout[-config.max_bytes :]
+        stderr = completed.stderr
+        report["stdout"] = stdout
+        report["stderr"] = stderr if stderr else reason
+        report["status"] = "captured" if stdout else "no_data" if completed.returncode in {0, 124} else "failed"
+        report["returncode"] = completed.returncode
+        report["bytes_read"] = len(stdout.encode("utf-8", errors="replace"))
+    except Exception as exc:
+        report["status"] = "unavailable"
+        report["stderr"] = f"{reason}; shell fallback failed: {exc}"
+    return _write_serial_report(report_path, report, started)
+
+
+def _write_serial_report(report_path: Path, report: dict[str, object], started: float) -> SerialDebugReport:
+    report["elapsed_seconds"] = round(time.time() - started, 3)
+    report.setdefault("bytes_read", len(str(report.get("stdout") or "").encode("utf-8")))
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(dumps_pretty(report), encoding="utf-8")
+    return SerialDebugReport(
+        path=report_path,
+        status=str(report.get("status") or "skipped"),
+        port=str(report.get("port") or ""),
+        bytes_read=int(report.get("bytes_read") or 0),
+    )
+
+
+def _auto_serial_port() -> str:
+    candidates: dict[str, str] = {}
+    for pattern in ("/dev/serial/by-id/*", "/dev/ttyACM*", "/dev/ttyUSB*", "/dev/cu.usb*", "/dev/tty.usb*"):
+        for path in sorted(glob.glob(pattern)):
+            if not _looks_like_external_serial(path):
+                continue
+            identity = _serial_identity(path)
+            existing = candidates.get(identity)
+            if not existing or (path.startswith("/dev/serial/by-id/") and not existing.startswith("/dev/serial/by-id/")):
+                candidates[identity] = path
+    return next(iter(candidates.values()), "")
+
+
+def _serial_identity(path: str) -> str:
+    try:
+        return str(Path(path).resolve())
+    except OSError:
+        return path
+
+
+def _looks_like_external_serial(path: str) -> bool:
+    return path.startswith(("/dev/serial/by-id/", "/dev/ttyACM", "/dev/ttyUSB", "/dev/cu.usb", "/dev/tty.usb"))
 
 
 def _as_text(value: str | bytes | None) -> str:

@@ -15,6 +15,14 @@ class JsonToolsTest(unittest.TestCase):
         text = 'prefix {"a": {"b": 2}} suffix'
         self.assertEqual(extract_json_object(text)["a"]["b"], 2)
 
+    def test_repair_truncated_json(self):
+        text = '{"pins": [{"pin": "PA9", "signal": "USART1_TX"}'
+        self.assertEqual(extract_json_object(text)["pins"][0]["signal"], "USART1_TX")
+
+    def test_repair_embedded_truncated_json(self):
+        text = 'analysis text\n{"chip": "STM32F103C8T6", "pins": [{"pin": "PA1"}'
+        self.assertEqual(extract_json_object(text)["pins"][0]["pin"], "PA1")
+
 
 if __name__ == "__main__":
     unittest.main()

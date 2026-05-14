@@ -6,6 +6,8 @@ from typing import Any, Callable
 from .config import ModelConfig
 from .document_router import select_relevant_chunks
 from .llm import OpenAICompatibleClient
+from .manual_library import search_project_manuals, selected_manual_catalog_for_project
+from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 from .project_workspace import (
     ProjectWorkspace,
     append_chat,
@@ -15,18 +17,27 @@ from .project_workspace import (
     refresh_project_context,
 )
 
+MAX_MANUAL_TOOL_ROUNDS = 6
+
 
 def chat_with_project(
     workspace: ProjectWorkspace,
     user_message: str,
     models: ModelConfig | None = None,
     on_stream_delta: Callable[[dict[str, Any]], None] | None = None,
+    manual_root: Path | None = None,
 ) -> dict[str, Any]:
     models = models or ModelConfig()
     context = refresh_project_context(workspace)
-    retrieved_chunks = select_relevant_chunks(workspace.root, user_message)
     parsed_hardware = parsed_artifact_context(workspace)
     facts = hardware_facts(workspace)
+    retrieved_chunks = select_relevant_chunks(workspace.root, _retrieval_query(user_message, facts))
+    manual_catalog = selected_manual_catalog_for_project(workspace, manual_root) if manual_root else []
+    retrieved_manual_chunks = (
+        search_project_manuals(workspace, manual_root, _retrieval_query(user_message, facts), limit=4, max_chars=10_000)
+        if manual_root
+        else []
+    )
     history = read_chat(workspace, limit=20)
     client = OpenAICompatibleClient(
         base_url=models.deepseek_base_url,
@@ -36,21 +47,92 @@ def chat_with_project(
         timeout_seconds=models.deepseek_timeout_seconds,
     )
 
-    messages = _messages(workspace.name, context, retrieved_chunks, parsed_hardware, facts, history, user_message)
-    append_chat(workspace, "user", user_message)
-    response = client.chat_completions(
-        {
-            "model": models.deepseek_model,
-            "messages": messages,
-            "thinking": {"type": "enabled"},
-            "reasoning_effort": models.reasoning_effort,
-            "max_tokens": min(models.deepseek_max_tokens, 12000),
-            "stream": models.deepseek_stream,
-            "stream_options": {"include_usage": True} if models.deepseek_stream else None,
-        },
-        input_files=[workspace.context_path],
-        on_stream_delta=on_stream_delta,
+    messages = _messages(
+        workspace.name,
+        context,
+        retrieved_chunks,
+        retrieved_manual_chunks,
+        manual_catalog,
+        parsed_hardware,
+        facts,
+        history,
+        user_message,
     )
+    append_chat(workspace, "user", user_message)
+    payload = {
+        "model": models.deepseek_model,
+        "messages": messages,
+        "thinking": {"type": "enabled"},
+        "reasoning_effort": models.reasoning_effort,
+        "max_tokens": models.deepseek_max_tokens,
+        "stream": models.deepseek_stream,
+        "stream_options": {"include_usage": True} if models.deepseek_stream else None,
+    }
+    if manual_root and manual_catalog:
+        payload["tools"] = _manual_search_tools()
+        payload["tool_choice"] = "auto"
+    response = client.chat_completions(payload, input_files=[workspace.context_path], on_stream_delta=on_stream_delta)
+    tool_results: list[dict[str, Any]] = []
+    if manual_root and manual_catalog:
+        tool_rounds = 0
+        while _tool_calls(response.raw) and tool_rounds < MAX_MANUAL_TOOL_ROUNDS:
+            tool_rounds += 1
+            messages = _messages_with_tool_results(
+                messages,
+                response.raw,
+                workspace,
+                manual_root,
+                _tool_calls(response.raw),
+                tool_results,
+                on_stream_delta,
+            )
+            followup_payload = dict(payload)
+            followup_payload["messages"] = messages
+            response = client.chat_completions(
+                followup_payload,
+                input_files=[workspace.context_path],
+                on_stream_delta=on_stream_delta,
+            )
+        if _tool_calls(response.raw):
+            messages = _messages_with_tool_results(
+                messages,
+                response.raw,
+                workspace,
+                manual_root,
+                _tool_calls(response.raw),
+                tool_results,
+                on_stream_delta,
+            )
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        "manual_search 本地工具调用轮数已达系统上限。"
+                        "请基于已返回的手册片段给出当前可确认结论；"
+                        "如果仍缺少依据，请明确列出缺少哪条手册证据，不要继续调用工具。"
+                    ),
+                }
+            )
+            followup_payload = {
+                key: value
+                for key, value in payload.items()
+                if key not in {"tools", "tool_choice"}
+            }
+            followup_payload["messages"] = messages
+            if on_stream_delta:
+                on_stream_delta(
+                    {
+                        "content": (
+                            f"\n\n> [本地工具 manual_search] 已达到 {MAX_MANUAL_TOOL_ROUNDS} 轮调用上限，"
+                            "停止继续检索并要求模型基于已有片段总结。\n\n"
+                        )
+                    }
+                )
+            response = client.chat_completions(
+                followup_payload,
+                input_files=[workspace.context_path],
+                on_stream_delta=on_stream_delta,
+            )
     usage = response.raw.get("usage") or {}
     reasoning_content = _reasoning_content(response.raw)
     append_chat(workspace, "assistant", response.content, usage=usage, reasoning_content=reasoning_content)
@@ -67,6 +149,11 @@ def chat_with_project(
             {key: value for key, value in chunk.items() if key != "text"}
             for chunk in retrieved_chunks
         ],
+        "retrieved_manual_chunks": [
+            {key: value for key, value in chunk.items() if key != "text"}
+            for chunk in retrieved_manual_chunks
+        ],
+        "manual_tool_results": tool_results,
         "parsed_artifacts": [
             {key: value for key, value in item.items() if key != "text"}
             for item in parsed_hardware
@@ -88,6 +175,8 @@ def _messages(
     project_name: str,
     context: dict[str, Any],
     retrieved_chunks: list[dict[str, Any]],
+    retrieved_manual_chunks: list[dict[str, Any]],
+    manual_catalog: list[dict[str, Any]],
     parsed_hardware: list[dict[str, Any]],
     facts: dict[str, Any],
     history: list[dict[str, Any]],
@@ -98,6 +187,11 @@ def _messages(
         "context_digest": context.get("digest"),
         "files": context.get("files", []),
         "document_index": context.get("document_index", {}),
+        "selected_manuals_available": any(
+            item.get("path") == "derived/selected_manuals.md"
+            for item in context.get("files", [])
+        ),
+        "selected_manual_catalog": manual_catalog,
         "parsed_artifacts": [
             {key: value for key, value in item.items() if key != "text_excerpt"}
             for item in context.get("parsed_artifacts", [])
@@ -112,21 +206,39 @@ def _messages(
                 "你必须优先依据项目目录中的原理图、手册、BOM、已解析硬件证据和用户消息。"
                 "如果历史 assistant 回复、常见开发板默认值、或你的先验知识与 pin_map/hardware_facts 冲突，必须以 pin_map/hardware_facts 为准。"
                 "不要把通用 STM32F103/BluePill 默认引脚当成本项目事实。"
+                "如果回答涉及已选模块手册里的默认值、AT 命令、波特率、电源/复位/引脚约束，必须优先依据已检索手册片段；"
+                "如果片段不足且 manual_search 工具可用，先调用 manual_search 检索手册正文，不要用常见值猜测。"
+                "没有手册证据时明确说明未在已选手册中定位到依据。"
                 "最终 STM32 工程必须直接复制并使用本地 STM32Cube HAL/CMSIS 文件，"
                 "DeepSeek 只负责生成与本地 SDK 有差异的项目文件、板级代码、应用代码和模块驱动。"
+                "当前对话阶段只做需求澄清、硬件事实解释、风险提醒和生成计划。"
+                "不要在需求对话里输出完整源码、完整 Makefile 或大量 file block；真正的代码生成必须等用户点击“生成工程”。"
+                "如果用户要求写代码，请先把它整理成明确需求和接口约束，并提示：确认无误后请点击页面操作区的“生成工程”按钮。"
+                "不要告诉用户在聊天框输入“生成工程”；聊天输入只用于继续澄清需求，不能触发本地工程生成。"
                 "先澄清目标芯片、开发板功能、外设、验证方式；再形成可执行的驱动生成需求。"
                 "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
+                "默认使用中文思考和回答；除代码、路径、芯片型号、引脚名、宏名等技术标识符外，所有自然语言必须为中文。"
+                f"{CHINESE_VISIBLE_REASONING_RULE}"
             ),
         },
         {
             "role": "user",
-            "content": "稳定项目上下文 / Stable project context:\n" + _stable_json(stable_context),
+            "content": "稳定项目上下文：\n" + _stable_json(stable_context),
         },
         {
             "role": "assistant",
             "content": "已读取稳定项目上下文。请继续提供或确认本轮需求。",
         },
     ]
+    if manual_catalog:
+        messages.append(
+            {
+                "role": "user",
+                "content": "项目已选手册清单和目录索引。这里只是索引，不是正文；需要具体依据时请使用 manual_search 工具检索:\n"
+                + _stable_json({"manuals": manual_catalog}),
+            }
+        )
+        messages.append({"role": "assistant", "content": "已读取项目已选手册索引。"})
     if parsed_hardware:
         messages.append(
             {
@@ -144,6 +256,15 @@ def _messages(
             }
         )
         messages.append({"role": "assistant", "content": "已读取本轮相关文本资料。"})
+    if retrieved_manual_chunks:
+        messages.append(
+            {
+                "role": "user",
+                "content": "系统按本轮问题预检索到的少量手册正文片段；如果仍不足，请继续调用 manual_search:\n"
+                + _stable_json({"manual_chunks": retrieved_manual_chunks}),
+            }
+        )
+        messages.append({"role": "assistant", "content": "已读取本轮预检索手册片段。"})
     for record in history[-12:]:
         role = record.get("role")
         content = record.get("content")
@@ -164,6 +285,118 @@ def _messages(
     return messages
 
 
+def _retrieval_query(user_message: str, facts: dict[str, Any]) -> str:
+    query = user_message
+    evidence = f"{user_message}\n{_stable_json(facts) if facts else ''}".lower()
+    if "esp8266" in evidence or "wifi" in evidence:
+        query += (
+            "\nESP8266 WiFi UART USART 串口 波特率 baud 默认 9600 115200 "
+            "AT+CIOBAUD AT+UART AT 指令 AT 命令 透传"
+        )
+    return query
+
+
+def _manual_search_tools() -> list[dict[str, Any]]:
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": "manual_search",
+                "description": "在当前项目已选手册中检索正文片段。适用于查询模块默认值、AT 命令、寄存器、引脚、电源、时序、波特率等需要手册依据的问题。",
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "中文或英文检索词，包含器件名、命令名、参数名、接口名等关键词。",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": "返回片段数量，通常 3-8。",
+                            "minimum": 1,
+                            "maximum": 8,
+                        },
+                    },
+                    "required": ["query", "limit"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+    ]
+
+
+def _tool_calls(raw: dict[str, Any]) -> list[dict[str, Any]]:
+    choices = raw.get("choices") or []
+    if not choices:
+        return []
+    message = choices[0].get("message") or {}
+    calls = message.get("tool_calls") or []
+    return [call for call in calls if isinstance(call, dict)]
+
+
+def _messages_with_tool_results(
+    messages: list[dict[str, Any]],
+    raw: dict[str, Any],
+    workspace: ProjectWorkspace,
+    manual_root: Path,
+    tool_calls: list[dict[str, Any]],
+    tool_results: list[dict[str, Any]],
+    on_stream_delta: Callable[[dict[str, Any]], None] | None,
+) -> list[dict[str, Any]]:
+    choices = raw.get("choices") or []
+    assistant_message = dict((choices[0].get("message") or {}) if choices else {})
+    assistant_message.setdefault("role", "assistant")
+    assistant_message.setdefault("content", "")
+    if assistant_message.get("reasoning_content") is None:
+        assistant_message.pop("reasoning_content", None)
+    elif not isinstance(assistant_message.get("reasoning_content"), str):
+        assistant_message["reasoning_content"] = str(assistant_message["reasoning_content"])
+    next_messages: list[dict[str, Any]] = list(messages)
+    next_messages.append(assistant_message)
+
+    for call in tool_calls[:4]:
+        function = call.get("function") or {}
+        name = str(function.get("name") or "")
+        tool_call_id = str(call.get("id") or f"manual-search-{len(tool_results)}")
+        if name != "manual_search":
+            content = _stable_json({"error": f"未知工具: {name}"})
+            next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": content})
+            continue
+        args = _tool_arguments(function.get("arguments"))
+        query = str(args.get("query") or "").strip()
+        limit = int(args.get("limit") or 5)
+        limit = max(1, min(limit, 8))
+        chunks = search_project_manuals(workspace, manual_root, query, limit=limit, max_chars=18_000)
+        result = {"tool": "manual_search", "query": query, "limit": limit, "chunks": chunks}
+        tool_results.append({key: value for key, value in result.items() if key != "chunks"} | {"chunk_count": len(chunks)})
+        if on_stream_delta:
+            on_stream_delta(
+                {
+                    "content": (
+                        f"\n\n> [本地工具 manual_search] 在本机已选手册库中检索：{query or '-'}；"
+                        f"返回 {len(chunks)} 条手册片段。\n\n"
+                    )
+                }
+            )
+        next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": _stable_json(result)})
+    return next_messages
+
+
+def _tool_arguments(value: Any) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    if not value:
+        return {}
+    import json
+
+    try:
+        parsed = json.loads(str(value))
+    except json.JSONDecodeError:
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
 def _stable_json(data: dict[str, Any]) -> str:
     import json
 
@@ -174,15 +407,15 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
     history = read_chat(workspace, limit=200)
     facts = hardware_facts(workspace)
     lines = [
-        f"# Project Requirements: {workspace.name}",
+        f"# 项目需求：{workspace.name}",
         "",
-        "This file is generated from user requirements and authoritative parsed hardware facts.",
+        "本文件由用户需求和权威硬件解析事实生成。模型默认使用中文回答；代码、路径、宏名等技术标识符保持原样。",
         "",
     ]
     if facts:
         lines.extend(
             [
-                "## Authoritative Hardware Facts",
+                "## 权威硬件事实",
                 "",
                 "```json",
                 _stable_json(facts),
@@ -190,7 +423,7 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
                 "",
             ]
         )
-    lines.extend(["## User Requirements", ""])
+    lines.extend(["## 用户需求", ""])
     for record in history:
         role = record.get("role", "unknown")
         if role != "user":
@@ -198,5 +431,5 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
         content = str(record.get("content", "")).strip()
         if not content:
             continue
-        lines.extend(["### user", "", content, ""])
+        lines.extend(["### 用户", "", content, ""])
     (workspace.root / "requirements.md").write_text("\n".join(lines), encoding="utf-8")

@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -5,11 +6,14 @@ import unittest
 from embedded_driver_pipeline.project_workspace import (
     append_chat,
     create_project,
+    delete_generated_project_outputs,
     list_project_files,
     module_documents,
     hardware_facts,
     parsed_artifact_context,
+    read_metadata,
     refresh_project_context,
+    rollback_generated_stm32_project,
     save_upload,
     vision_documents,
     write_project_config,
@@ -44,17 +48,28 @@ class ProjectWorkspaceTest(unittest.TestCase):
             save_upload(workspace, "schematic.png", b"not a real png")
             save_upload(workspace, "module.md", b"# EEPROM\nI2C")
             (workspace.root / "requirements.md").write_text("Generate I2C driver", encoding="utf-8")
+            (workspace.root / "derived").mkdir(exist_ok=True)
+            (workspace.root / "derived" / "selected_manuals.md").write_text("## 已选手册\n默认波特率是9600", encoding="utf-8")
 
             config_path = write_project_config(workspace, Path(tmp) / "stm32_catalog.json")
             text = config_path.read_text(encoding="utf-8")
+            config = json.loads(text)
 
             self.assertEqual([path.name for path in vision_documents(workspace)], ["schematic.png"])
             self.assertIn("schematic.png", text)
             self.assertIn("requirements.md", text)
+            self.assertIn("selected_manuals.md", text)
             self.assertIn("module_knowledge.md", text)
+            self.assertTrue(any(path.name == "selected_manuals.md" for path in module_documents(workspace)))
             self.assertTrue(any(path.name == "module_knowledge.md" for path in module_documents(workspace)))
             self.assertIn(str(workspace.output_dir), text)
             self.assertIn('"kimi_image_input_mode": "base64"', text)
+            self.assertFalse(config["models"]["kimi_thinking_enabled"])
+            self.assertEqual(config["models"]["kimi_max_completion_tokens"], 4096)
+            self.assertEqual(config["models"]["deepseek_max_tokens"], 32000)
+            self.assertEqual(config["serial_debug"]["port"], "auto")
+            self.assertEqual(config["serial_debug"]["baud"], 115200)
+            self.assertTrue(config["module_milestone_debug"])
 
     def test_context_includes_kimi_parsed_artifacts(self):
         with TemporaryDirectory() as tmp:
@@ -73,6 +88,80 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual([item["path"] for item in after["parsed_artifacts"]], ["output/hardware_knowledge.md", "output/pin_map.json"])
             parsed_text = "\n".join(item["text"] for item in parsed_artifact_context(workspace))
             self.assertIn("USART3_TX", parsed_text)
+
+    def test_delete_generated_outputs_keeps_uploads_and_kimi_artifacts(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "generated")
+            save_upload(workspace, "schematic.png", b"png")
+            append_chat(workspace, "user", "blink led")
+            (workspace.root / "requirements.md").write_text("blink led", encoding="utf-8")
+            (workspace.root / "project_config.json").write_text("{}", encoding="utf-8")
+            (workspace.root / "logs").mkdir()
+            (workspace.root / "logs" / "model_calls.jsonl").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "hardware_knowledge.md").write_text("hardware", encoding="utf-8")
+            (workspace.output_dir / "pin_map.json").write_text('{"pins":[]}', encoding="utf-8")
+            (workspace.output_dir / "raw_schematic_pages.json").write_text("[]", encoding="utf-8")
+            (workspace.output_dir / "schematic_pages").mkdir()
+            (workspace.output_dir / "schematic_pages" / "p1.png").write_bytes(b"png")
+            (workspace.output_dir / "stm32_project").mkdir()
+            (workspace.output_dir / "stm32_project" / "Makefile").write_text("all:", encoding="utf-8")
+            (workspace.output_dir / "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
+            (workspace.output_dir / "repair_context_round_0.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "reports").mkdir()
+            (workspace.output_dir / "reports" / "build_report_round_0.json").write_text("{}", encoding="utf-8")
+
+            result = delete_generated_project_outputs(workspace)
+
+            self.assertIn("output/stm32_project/", result["removed"])
+            self.assertFalse(workspace.chat_path.exists())
+            self.assertFalse((workspace.root / "requirements.md").exists())
+            self.assertFalse((workspace.output_dir / "deepseek_response_round_0.md").exists())
+            self.assertTrue((workspace.root / "uploads" / "schematic.png").exists())
+            self.assertTrue((workspace.output_dir / "hardware_knowledge.md").exists())
+            self.assertTrue((workspace.output_dir / "pin_map.json").exists())
+            self.assertTrue((workspace.output_dir / "raw_schematic_pages.json").exists())
+            self.assertTrue((workspace.output_dir / "schematic_pages" / "p1.png").exists())
+
+    def test_rollback_generated_stm32_project_keeps_requirements_and_chat(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "rollback")
+            append_chat(workspace, "user", "blink led")
+            (workspace.root / "requirements.md").write_text("blink led", encoding="utf-8")
+            (workspace.root / "project_config.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "hardware_knowledge.md").write_text("hardware", encoding="utf-8")
+            (workspace.output_dir / "pin_map.json").write_text('{"pins":[]}', encoding="utf-8")
+            (workspace.output_dir / "board_preflight_report.json").write_text("{}", encoding="utf-8")
+            project_dir = workspace.output_dir / "stm32_project"
+            project_dir.mkdir()
+            (project_dir / "Makefile").write_text("all:", encoding="utf-8")
+            (workspace.output_dir / "deepseek_plan_round_0.md").write_text("plan", encoding="utf-8")
+            (workspace.output_dir / "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
+            (workspace.output_dir / "repair_context_round_0.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "pipeline_summary.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "build_report.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "reports").mkdir()
+            (workspace.output_dir / "reports" / "build_report_round_0.json").write_text("{}", encoding="utf-8")
+            metadata = read_metadata(workspace)
+            metadata["generated_project_dir"] = str(project_dir)
+            metadata["template_status"] = "ready"
+            workspace.metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+
+            result = rollback_generated_stm32_project(workspace)
+
+            self.assertIn("output/stm32_project/", result["removed"])
+            self.assertIn("output/deepseek_response_round_0.md", result["removed"])
+            self.assertFalse(project_dir.exists())
+            self.assertFalse((workspace.output_dir / "pipeline_summary.json").exists())
+            self.assertTrue(workspace.chat_path.exists())
+            self.assertTrue((workspace.root / "requirements.md").exists())
+            self.assertTrue((workspace.root / "project_config.json").exists())
+            self.assertTrue((workspace.output_dir / "hardware_knowledge.md").exists())
+            self.assertTrue((workspace.output_dir / "pin_map.json").exists())
+            self.assertTrue((workspace.output_dir / "board_preflight_report.json").exists())
+            self.assertNotIn("generated_project_dir", read_metadata(workspace))
+            self.assertEqual(read_metadata(workspace)["status"], "stm32_project_removed")
 
     def test_hardware_facts_extract_relevant_pin_roles(self):
         with TemporaryDirectory() as tmp:

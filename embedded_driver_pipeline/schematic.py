@@ -5,6 +5,7 @@ import json
 import mimetypes
 import shutil
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,11 @@ class SchematicArtifacts:
     raw_pages_path: Path
 
 
-def analyze_schematics(config: ProjectConfig, work_dir: Path) -> SchematicArtifacts:
+def analyze_schematics(
+    config: ProjectConfig,
+    work_dir: Path,
+    on_event: Callable[[str, dict[str, Any]], None] | None = None,
+) -> SchematicArtifacts:
     page_dir = work_dir / "schematic_pages"
     page_dir.mkdir(parents=True, exist_ok=True)
     pages = render_schematic_pages(config.schematic_files, page_dir, config.pdf_dpi)
@@ -39,32 +44,112 @@ def analyze_schematics(config: ProjectConfig, work_dir: Path) -> SchematicArtifa
 
     raw_pages: list[dict[str, Any]] = []
     for index, page in enumerate(pages, start=1):
+        if on_event:
+            on_event("page_start", {"page": index, "total": len(pages), "file": str(page.name)})
         print(f"[schematic] analyzing page {index}/{len(pages)} with {config.models.kimi_model}: {page}", flush=True)
-        image_ref = None
-        if config.models.kimi_image_input_mode in {"file", "auto"}:
-            print(f"[schematic] uploading page {index}/{len(pages)} to Kimi file API", flush=True)
-            try:
-                upload = client.upload_file(page, purpose="image")
-                file_id = upload.get("id")
-                if not file_id:
-                    raise RuntimeError(f"Kimi file upload did not return id: {upload}")
-                image_ref = f"ms://{file_id}"
-            except RuntimeError as exc:
-                print(
-                    f"[schematic] Kimi file upload failed, falling back to base64 image input: {exc}",
-                    flush=True,
+
+        try:
+            image_ref = None
+            if config.models.kimi_image_input_mode in {"file", "auto"}:
+                print(f"[schematic] uploading page {index}/{len(pages)} to Kimi file API", flush=True)
+                try:
+                    upload = client.upload_file(page, purpose="image")
+                    file_id = upload.get("id")
+                    if not file_id:
+                        raise RuntimeError(f"Kimi file upload did not return id: {upload}")
+                    image_ref = f"ms://{file_id}"
+                except RuntimeError as exc:
+                    print(
+                        f"[schematic] Kimi file upload failed, falling back to base64 image input: {exc}",
+                        flush=True,
+                    )
+                    image_ref = None
+            elif config.models.kimi_image_input_mode != "base64":
+                raise ValueError(f"unsupported kimi_image_input_mode: {config.models.kimi_image_input_mode}")
+
+            payload = _kimi_payload(config, page, index, image_ref=image_ref)
+            payload["stream"] = bool(on_event)
+            if on_event:
+                on_event(
+                    "request",
+                    {
+                        "page": index,
+                        "total": len(pages),
+                        "command": f"POST {config.models.kimi_base_url.rstrip('/')}/chat/completions",
+                        "model": config.models.kimi_model,
+                        "thinking": payload.get("thinking"),
+                        "stream": payload.get("stream", False),
+                        "max_completion_tokens": payload.get("max_completion_tokens"),
+                        "response_format": payload.get("response_format"),
+                        "image_input_mode": config.models.kimi_image_input_mode,
+                        "image_ref": _summarize_image_ref(image_ref),
+                        "messages": _summarize_messages(payload.get("messages", [])),
+                    },
                 )
-                image_ref = None
-        elif config.models.kimi_image_input_mode != "base64":
-            raise ValueError(f"unsupported kimi_image_input_mode: {config.models.kimi_image_input_mode}")
-        response = client.chat_completions(
-            _kimi_payload(config, page, index, image_ref=image_ref),
-            input_files=[page],
-        )
-        parsed = extract_json_object(response.content)
-        parsed.setdefault("page_index", index)
-        parsed.setdefault("source_image", str(page))
-        raw_pages.append(parsed)
+
+            def _delta_callback(delta: dict[str, Any]) -> None:
+                if on_event:
+                    if delta.get("stream_event"):
+                        on_event("stream_retry", {
+                            "page": index,
+                            "attempt": delta.get("attempt"),
+                            "max_attempts": delta.get("max_attempts"),
+                            "reason": delta.get("reason", ""),
+                            "prefix_content_chars": delta.get("prefix_content_chars", 0),
+                            "prefix_reasoning_chars": delta.get("prefix_reasoning_chars", 0),
+                        })
+                        return
+                    on_event("reasoning", {
+                        "page": index,
+                        "content_delta": delta.get("content", ""),
+                        "reasoning_delta": delta.get("reasoning_content", ""),
+                    })
+
+            response = client.chat_completions(
+                payload,
+                input_files=[page],
+                on_stream_delta=_delta_callback if on_event else None,
+            )
+            try:
+                parsed = extract_json_object(response.content)
+            except ValueError as exc:
+                print(f"[schematic] page {index} JSON parse failed, saving raw response: {exc}", flush=True)
+                parsed = {
+                    "page_index": index,
+                    "source_image": str(page),
+                    "_parse_error": str(exc),
+                    "_raw_response": response.content[:5000],
+                }
+            parsed.setdefault("page_index", index)
+            parsed.setdefault("source_image", str(page))
+            raw_pages.append(parsed)
+            if on_event:
+                on_event("page_done", {
+                    "page": index,
+                    "total": len(pages),
+                    "chip": parsed.get("chip", ""),
+                    "pins": len(parsed.get("pins") or []),
+                    "peripherals": len(parsed.get("peripherals") or []),
+                    "status": "parse_failed" if parsed.get("_parse_error") else "ok",
+                    "parse_error": parsed.get("_parse_error", ""),
+                })
+        except Exception as exc:
+            print(f"[schematic] page {index} failed: {exc}", flush=True)
+            error_page = {
+                "page_index": index,
+                "source_image": str(page),
+                "_error": str(exc),
+            }
+            raw_pages.append(error_page)
+            if on_event:
+                on_event("page_done", {
+                    "page": index,
+                    "total": len(pages),
+                    "chip": "",
+                    "pins": 0,
+                    "peripherals": 0,
+                    "error": str(exc),
+                })
 
     hardware = build_hardware_knowledge(config, raw_pages)
     pin_map = build_pin_map(config, raw_pages)
@@ -106,19 +191,19 @@ def render_schematic_pages(files: tuple[Path, ...], page_dir: Path, dpi: int) ->
 
 def build_hardware_knowledge(config: ProjectConfig, pages: list[dict[str, Any]]) -> str:
     lines = [
-        f"# Hardware Knowledge: {config.project_name}",
+        f"# 硬件知识：{config.project_name}",
         "",
-        f"- Target vendor: {config.target_vendor}",
-        f"- Target chip: {config.target_chip}",
-        f"- Target package: {config.target_package}",
+        f"- 目标厂商：{config.target_vendor}",
+        f"- 目标芯片：{config.target_chip}",
+        f"- 目标封装：{config.target_package}",
         "",
-        "## Extracted Pages",
+        "## 已解析页面",
     ]
     for page in pages:
         lines.extend(
             [
                 "",
-                f"### Page {page.get('page_index')}",
+                f"### 第 {page.get('page_index')} 页",
                 "",
                 "```json",
                 json.dumps(page, ensure_ascii=False, indent=2, sort_keys=True),
@@ -225,13 +310,20 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
             {
                 "role": "system",
                 "content": (
-                    "You are an embedded hardware schematic analysis expert. "
-                    "Extract chip, package, pins, peripherals, modules, interfaces, circuits, and evidence. "
-                    "For every LED connected to an MCU GPIO, explicitly report led_circuits with GPIO pin, "
-                    "LED reference designator, resistor, anode/cathode nets, drive polarity, and on_level. "
-                    "Infer active_high when GPIO drives LED/resistor toward GND, and active_low when GPIO sinks current from VCC. "
-                    "If polarity is unclear, set unknown and explain the missing evidence in open_questions. "
-                    "Return strict JSON only."
+                    "你是嵌入式硬件原理图解析专家。默认使用中文分析和返回；"
+                    "除 JSON 字段名、芯片型号、引脚名、网络名、外设名等技术标识符外，所有自然语言内容必须使用中文。"
+                    "不要输出推理过程，不要展开思维链；只在内部快速判断，最终输出紧凑 JSON。"
+                    "请从原理图中提取芯片、封装、引脚、外设、外接模块、接口、电路和证据。"
+                    "只提取与 MCU 引脚、外设接口、用户可控制电路或项目生成代码相关的内容；"
+                    "不要枚举普通去耦电容、无 GPIO 关系的阻容细节或重复电源网络。"
+                    "对于每一个连接到 MCU GPIO 的 LED，必须在 led_circuits 中明确给出 GPIO 引脚、"
+                    "LED 位号、串联电阻、阳极/阴极网络、驱动极性 drive_polarity 和点亮电平 on_level。"
+                    "当 GPIO 通过 LED/电阻向 GND 供电时推断为 active_high；"
+                    "当 GPIO 从 VCC 侧灌电流时推断为 active_low。"
+                    "如果极性不清楚，设置为 unknown，并在 open_questions 中用中文说明缺失的证据。"
+                    "每个 evidence 控制在一句话内，open_questions 最多 5 条。"
+                    "只返回严格 JSON，不要使用 markdown 代码块、解释性段落或额外文本。"
+                    "最终答案第一个字符必须是 {，最后一个字符必须是 }。"
                 ),
             },
             {
@@ -244,10 +336,12 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
                     {
                         "type": "text",
                         "text": (
-                            f"Analyze schematic page {page_index}. "
-                            f"Target vendor: {config.target_vendor}; chip: {config.target_chip}; "
-                            f"package: {config.target_package}. "
-                            "Pay special attention to user LEDs such as PA1/D2/LED nets and describe exactly how the LED circuit is connected. "
+                            f"请解析第 {page_index} 页原理图。"
+                            f"目标厂商: {config.target_vendor}; 目标芯片: {config.target_chip}; "
+                            f"目标封装: {config.target_package}。"
+                            "请特别关注用户 LED，例如 PA1、D2、LED 网络等，并准确描述 LED 电路的连接方式。"
+                            "输出要短而完整，避免长篇分析。"
+                            "只返回一个 JSON 对象，JSON 字段名保持 schema 中的英文标识符，字段值中的说明、证据和疑问默认用中文。"
                             f"JSON schema: {json.dumps(schema, ensure_ascii=False)}"
                         ),
                     },
@@ -258,6 +352,43 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
         "max_completion_tokens": config.models.kimi_max_completion_tokens,
         "response_format": {"type": "json_object"},
     }
+
+
+def _summarize_image_ref(image_ref: str | None) -> dict[str, Any]:
+    if not image_ref:
+        return {"kind": "base64_data_url"}
+    if image_ref.startswith("data:"):
+        media_type = image_ref.split(";", 1)[0].removeprefix("data:")
+        return {"kind": "base64_data_url", "media_type": media_type, "chars": len(image_ref)}
+    if image_ref.startswith("ms://"):
+        return {"kind": "kimi_file_ref", "ref": image_ref}
+    return {"kind": "url_or_ref", "ref": image_ref[:200]}
+
+
+def _summarize_messages(messages: Any) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    if not isinstance(messages, list):
+        return result
+    for message in messages:
+        if not isinstance(message, dict):
+            continue
+        content = message.get("content")
+        if isinstance(content, list):
+            parts = []
+            for item in content:
+                if not isinstance(item, dict):
+                    continue
+                if item.get("type") == "image_url":
+                    url = str((item.get("image_url") or {}).get("url", ""))
+                    parts.append({"type": "image_url", "image_url": _summarize_image_ref(url)})
+                elif item.get("type") == "text":
+                    parts.append({"type": "text", "text": str(item.get("text", ""))})
+                else:
+                    parts.append({"type": str(item.get("type", "unknown"))})
+            result.append({"role": message.get("role", ""), "content": parts})
+        else:
+            result.append({"role": message.get("role", ""), "content": str(content or "")})
+    return result
 
 
 def _list_field(page: dict[str, Any], key: str) -> list[dict[str, Any]]:
