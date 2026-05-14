@@ -261,6 +261,9 @@ class MarkdownWriter:
             return ""
         if self._looks_like_code_block(raw_lines):
             return "\n".join(raw_lines)
+        toc = self._format_toc_lines(raw_lines)
+        if toc:
+            return toc
 
         output: list[str] = []
         paragraph = ""
@@ -290,6 +293,64 @@ class MarkdownWriter:
 
         flush_paragraph()
         return "\n".join(output)
+
+    def _format_toc_lines(self, raw_lines: list[str]) -> str:
+        normalized_lines = [self._normalize_inline_ws(line) for line in raw_lines if self._normalize_inline_ws(line)]
+        if not normalized_lines:
+            return ""
+
+        toc_like_count = sum(1 for line in normalized_lines if self._toc_dot_line(line))
+        has_toc_title = normalized_lines[0] in {"目录", "目 录", "contents", "table of contents"}
+        if toc_like_count < 2 and not (has_toc_title and toc_like_count >= 1):
+            return ""
+
+        output: list[str] = []
+        pending_title = ""
+        for line in normalized_lines:
+            toc_line = self._toc_dot_line(line)
+            if toc_line:
+                title, page = toc_line
+                if title:
+                    if pending_title:
+                        output.append(pending_title)
+                        pending_title = ""
+                    output.append(self._format_toc_entry(title, page))
+                elif pending_title:
+                    output.append(self._format_toc_entry(pending_title, page))
+                    pending_title = ""
+                continue
+
+            if has_toc_title and not output and line == normalized_lines[0]:
+                output.append(line)
+                continue
+
+            if pending_title:
+                output.append(pending_title)
+            pending_title = line
+
+        if pending_title:
+            output.append(pending_title)
+
+        return "\n".join(output)
+
+    def _toc_dot_line(self, line: str) -> tuple[str, str] | None:
+        dot_run = r"[.\u2024\u2025\u2026\u22ef\u00b7\u30fb\u3002\uff0e]{3,}"
+        page = r"([0-9]+|[ivxlcdmIVXLCDM]+)"
+        match = re.match(rf"^(?P<title>.*?)\s*{dot_run}\s*(?P<page>{page})\s*$", line)
+        if not match:
+            return None
+        title = self._normalize_inline_ws(match.group("title"))
+        page_text = self._normalize_inline_ws(match.group("page"))
+        return title, page_text
+
+    def _format_toc_entry(self, title: str, page: str) -> str:
+        title = self._normalize_inline_ws(title)
+        page = self._normalize_inline_ws(page)
+        if not title:
+            return ""
+        if page.isdigit():
+            return f"{title}（第 {page} 页）"
+        return f"{title}（页码 {page}）"
 
     def _normalize_table_rows(self, rows: List[List[str]]) -> List[List[str]]:
         cleaned = [
