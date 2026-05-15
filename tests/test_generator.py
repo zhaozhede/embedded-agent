@@ -19,6 +19,7 @@ from embedded_driver_pipeline.generator import (
     read_project_template_marker,
 )
 from embedded_driver_pipeline.llm import ChatResponse
+from embedded_driver_pipeline.output_layout import model_output_path, model_write_events_path
 from embedded_driver_pipeline.st_catalog import build_st_catalog
 
 
@@ -369,8 +370,8 @@ int main(void) { return 0; }
             self.assertIn("Debug_Log/Debug_Printf", payloads[2]["messages"][1]["content"])
             self.assertIn("写完一个模块就编译并通过 debug 串口做最小调试", payloads[2]["messages"][0]["content"])
             self.assertTrue((result.project_dir / "Inc" / "board_config.h").exists())
-            self.assertTrue((root / "out" / "deepseek_plan_round_0.md").exists())
-            self.assertTrue((root / "out" / "deepseek_plan_review_round_0.md").exists())
+            self.assertTrue(model_output_path(root / "out", "deepseek_plan_round_0.md").exists())
+            self.assertTrue(model_output_path(root / "out", "deepseek_plan_review_round_0.md").exists())
             self.assertIn("DeepSeek 模块里程碑生成记录", result.response_path.read_text(encoding="utf-8"))
             self.assertTrue((root / "out" / "module_debug" / "debug_uart" / "events.jsonl").exists())
 
@@ -553,7 +554,7 @@ int main(void) { return 0; }
 
             self.assertIn("#define BOARD_HAS_STATUS_LED 1", (result.project_dir / "Inc" / "board_config.h").read_text(encoding="utf-8"))
             self.assertTrue(any(event == "local_tool_done" and payload.get("tool") == "apply_patch" for event, payload in events))
-            write_events = (root / "out" / "model_write_events.jsonl").read_text(encoding="utf-8")
+            write_events = model_write_events_path(root / "out").read_text(encoding="utf-8")
             self.assertIn("patch_apply", write_events)
 
     def test_opencode_backend_uses_stable_prompt_and_context_files(self):
@@ -609,7 +610,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             )
             self.assertTrue((result.project_dir / "AGENTS.md").exists())
             self.assertTrue((result.project_dir / "opencode.json").exists())
-            self.assertTrue((root / "out" / "opencode_response_round_0.md").exists())
+            self.assertTrue(model_output_path(root / "out", "opencode_response_round_0.md").exists())
             self.assertIn("OpenCode 完整工程生成记录", result.response_path.read_text(encoding="utf-8"))
 
     def test_module_milestone_repairs_same_module_before_continuing(self):
@@ -689,7 +690,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             self.assertIn("当前处于模块里程碑修复", payloads[3]["messages"][1]["content"])
             self.assertIn("不能进入后续模块", payloads[3]["messages"][1]["content"])
             self.assertTrue((root / "out" / "module_debug" / "debug_uart" / "repair_context_attempt_1.json").exists())
-            self.assertTrue((root / "out" / "deepseek_response_round_0_batch_01_debug_uart_repair_01.md").exists())
+            self.assertTrue(model_output_path(root / "out", "deepseek_response_round_0_batch_01_debug_uart_repair_01.md").exists())
             self.assertTrue((root / "out" / "experience" / "experience_log.jsonl").exists())
             self.assertTrue(any(event == "module_milestone_repair_needed" for event, _payload in events))
             self.assertTrue(any(event == "experience_recorded" for event, _payload in events))

@@ -12,6 +12,17 @@ from typing import Any
 
 from .document_router import build_document_index, summarize_document_index
 from .json_tools import dumps_pretty
+from .output_layout import (
+    ANALYSIS_DIR,
+    LOGS_DIR,
+    MODEL_OUTPUTS_DIR,
+    REPAIR_DIR,
+    REPORTS_DIR,
+    existing_schematic_artifact_paths,
+    first_existing_path,
+    organize_output_tree,
+    pin_map_path,
+)
 from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 
 
@@ -20,14 +31,12 @@ TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".
 VISUAL_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
 CONTROL_FILES = {"project.json", "chat_history.jsonl", "project_context.json", "project_config.json", "requirements.md"}
 PROJECT_DERIVED_INPUTS = {"derived/selected_manuals.md"}
-PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
+PARSED_ARTIFACTS = ("output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json")
+LEGACY_PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
 GENERATED_OUTPUT_KEEP = {
-    "hardware_knowledge.md",
-    "pin_map.json",
-    "raw_schematic_pages.json",
-    "schematic_pages",
+    ANALYSIS_DIR,
 }
-GENERATED_STM32_ROLLBACK_DIRS = ("stm32_project", "reports")
+GENERATED_STM32_ROLLBACK_DIRS = ("stm32_project", MODEL_OUTPUTS_DIR, REPAIR_DIR)
 GENERATED_STM32_ROLLBACK_FILES = (
     "pipeline_summary.json",
     "build_report.json",
@@ -92,6 +101,7 @@ def delete_generated_project_outputs(workspace: ProjectWorkspace) -> dict[str, A
     if not workspace.root.exists():
         raise FileNotFoundError(f"project not found: {workspace.name}")
     removed: list[str] = []
+    organize_output_tree(workspace.output_dir)
 
     for path in (workspace.chat_path, workspace.root / "requirements.md", workspace.root / "project_config.json"):
         if path.exists():
@@ -129,10 +139,10 @@ def delete_generated_project_outputs(workspace: ProjectWorkspace) -> dict[str, A
         "removed": removed,
         "kept": [
             "uploads/",
-            "output/hardware_knowledge.md",
-            "output/pin_map.json",
-            "output/raw_schematic_pages.json",
-            "output/schematic_pages/",
+            "output/analysis/hardware_knowledge.md",
+            "output/analysis/pin_map.json",
+            "output/analysis/raw_schematic_pages.json",
+            "output/analysis/schematic_pages/",
         ],
     }
 
@@ -141,6 +151,7 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
     if not workspace.root.exists():
         raise FileNotFoundError(f"project not found: {workspace.name}")
     removed: list[str] = []
+    organize_output_tree(workspace.output_dir)
 
     if workspace.output_dir.exists():
         for name in GENERATED_STM32_ROLLBACK_DIRS:
@@ -150,6 +161,8 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
         for pattern in GENERATED_STM32_ROLLBACK_PATTERNS:
             for path in sorted(workspace.output_dir.glob(pattern)):
                 _remove_project_output_path(workspace, path, removed)
+        _remove_stm32_report_outputs(workspace, removed)
+        _remove_stm32_log_outputs(workspace, removed)
 
     metadata = read_metadata(workspace)
     for key in ("generated_project_dir", "template_name", "template_status", "template_error"):
@@ -165,11 +178,11 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
             "requirements.md",
             "project_config.json",
             "uploads/",
-            "output/hardware_knowledge.md",
-            "output/pin_map.json",
-            "output/raw_schematic_pages.json",
-            "output/schematic_pages/",
-            "output/board_preflight_report.json",
+            "output/analysis/hardware_knowledge.md",
+            "output/analysis/pin_map.json",
+            "output/analysis/raw_schematic_pages.json",
+            "output/analysis/schematic_pages/",
+            "output/reports/board_preflight_report.json",
         ],
     }
 
@@ -184,6 +197,32 @@ def _remove_project_output_path(workspace: ProjectWorkspace, path: Path, removed
     else:
         path.unlink()
         removed.append(rel)
+
+
+def _remove_stm32_report_outputs(workspace: ProjectWorkspace, removed: list[str]) -> None:
+    reports_dir = workspace.output_dir / REPORTS_DIR
+    if not reports_dir.exists():
+        return
+    for child in sorted(reports_dir.iterdir()):
+        if child.name == "board_preflight_report.json":
+            continue
+        _remove_project_output_path(workspace, child, removed)
+    try:
+        reports_dir.rmdir()
+    except OSError:
+        return
+    removed.append((reports_dir.relative_to(workspace.root).as_posix()) + "/")
+
+
+def _remove_stm32_log_outputs(workspace: ProjectWorkspace, removed: list[str]) -> None:
+    logs_dir = workspace.output_dir / LOGS_DIR
+    for name in ("git_events.jsonl", "model_write_events.jsonl", "opencode_events"):
+        _remove_project_output_path(workspace, logs_dir / name, removed)
+    try:
+        logs_dir.rmdir()
+    except OSError:
+        return
+    removed.append((logs_dir.relative_to(workspace.root).as_posix()) + "/")
 
 
 def workspace_for(root: Path, project_name: str) -> ProjectWorkspace:
@@ -290,6 +329,7 @@ def _iter_workspace_input_files(root: Path) -> list[Path]:
 
 
 def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
+    organize_output_tree(workspace.output_dir)
     files = list_project_files(workspace)
     document_index = build_document_index(workspace.root, files)
     parsed = parsed_artifacts(workspace, include_text=False)
@@ -397,10 +437,7 @@ def module_documents(workspace: ProjectWorkspace) -> list[Path]:
 
 def parsed_artifacts(workspace: ProjectWorkspace, include_text: bool = False, text_limit: int = 8000) -> list[dict[str, Any]]:
     artifacts: list[dict[str, Any]] = []
-    for rel in PARSED_ARTIFACTS:
-        path = workspace.root / rel
-        if not path.exists() or not path.is_file():
-            continue
+    for rel, path in _parsed_artifact_paths(workspace):
         stat = path.stat()
         item: dict[str, Any] = {
             "path": rel,
@@ -418,12 +455,9 @@ def parsed_artifacts(workspace: ProjectWorkspace, include_text: bool = False, te
 def parsed_artifact_context(workspace: ProjectWorkspace, total_limit: int = 60_000) -> list[dict[str, Any]]:
     artifacts: list[dict[str, Any]] = []
     remaining = total_limit
-    for rel in PARSED_ARTIFACTS:
+    for rel, path in _parsed_artifact_paths(workspace):
         if remaining <= 0:
             break
-        path = workspace.root / rel
-        if not path.exists() or not path.is_file():
-            continue
         text = extract_text_excerpt(path, limit=remaining)
         remaining -= len(text)
         artifacts.append(
@@ -436,12 +470,25 @@ def parsed_artifact_context(workspace: ProjectWorkspace, total_limit: int = 60_0
     return artifacts
 
 
+def _parsed_artifact_paths(workspace: ProjectWorkspace) -> list[tuple[str, Path]]:
+    result: list[tuple[str, Path]] = []
+    for preferred_rel, legacy_rel in zip(PARSED_ARTIFACTS, LEGACY_PARSED_ARTIFACTS, strict=True):
+        preferred = workspace.root / preferred_rel
+        legacy = workspace.root / legacy_rel
+        path = first_existing_path(preferred, legacy)
+        if not path or not path.is_file():
+            continue
+        rel = preferred_rel if path == preferred else legacy_rel
+        result.append((rel, path))
+    return result
+
+
 def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
-    pin_map_path = workspace.output_dir / "pin_map.json"
-    if not pin_map_path.exists():
+    path = first_existing_path(pin_map_path(workspace.output_dir), workspace.output_dir / "pin_map.json")
+    if not path:
         return {}
     try:
-        pin_map = json.loads(pin_map_path.read_text(encoding="utf-8"))
+        pin_map = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError:
         return {}
 
@@ -492,7 +539,7 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
     pin_roles = _pin_roles(relevant_pins)
 
     return {
-        "source": "output/pin_map.json",
+        "source": path.relative_to(workspace.root).as_posix(),
         "target": pin_map.get("target", {}),
         "authoritative": True,
         "rule": (
@@ -513,10 +560,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
     metadata = read_metadata(workspace)
     schematic_files = [str(path) for path in vision_documents(workspace)]
     module_docs = [str(path) for path in module_documents(workspace)]
-    artifacts_exist = all(
-        (workspace.output_dir / name).exists()
-        for name in ("hardware_knowledge.md", "pin_map.json", "raw_schematic_pages.json")
-    )
+    artifacts_exist = existing_schematic_artifact_paths(workspace.output_dir) is not None
     if not schematic_files and not artifacts_exist:
         raise ValueError("项目没有可供 Kimi 解析的视觉页，也没有已解析的文本产物")
     target_chip = metadata.get("target_chip") or "UNKNOWN"

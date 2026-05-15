@@ -18,6 +18,20 @@ from .generator import (
     materialize_stm32_sdk,
     postprocess_generated_project,
 )
+from .output_layout import (
+    ensure_output_layout,
+    existing_schematic_artifact_paths,
+    existing_sdk_artifact_paths,
+    git_events_path,
+    latest_report_path,
+    model_output_path,
+    pipeline_summary_path,
+    repair_context_round_path,
+    repair_context_runtime_path,
+    round_report_path,
+    runtime_round_report_path,
+    validation_report_path,
+)
 from .project_git import GitEvent, checkout_project_branch, commit_project_milestone, ensure_project_repo
 from .runner import capture_serial_debug, make_repair_context, run_make_target, run_runtime_log_gate, run_static_quality_gate
 from .schematic import analyze_schematics
@@ -40,8 +54,7 @@ def run_pipeline(
 ) -> PipelineResult:
     work_dir = config.output_dir
     work_dir.mkdir(parents=True, exist_ok=True)
-    (work_dir / "logs").mkdir(exist_ok=True)
-    (work_dir / "reports").mkdir(exist_ok=True)
+    ensure_output_layout(work_dir)
 
     _emit(on_event, "generate_start", {"project": config.project_name, "chip": config.target_chip})
     print("[pipeline] stage 1/5: schematic analysis", flush=True)
@@ -57,9 +70,9 @@ def run_pipeline(
         schematic.pin_map_path,
         sdk.manifest_path,
         sdk.api_index_path,
-        work_dir / "validation_report.json",
+        validation_report_path(work_dir),
     )
-    _emit(on_event, "validation_done", {"report": str(work_dir / "validation_report.json")})
+    _emit(on_event, "validation_done", {"report": str(validation_report_path(work_dir))})
 
     repair_context: Path | None = None
     generated: GeneratedProject | None = None
@@ -103,9 +116,9 @@ def run_pipeline(
             "build",
             config.make_build,
             generated.project_dir,
-            work_dir / "reports" / f"build_report_round_{round_index}.json",
+            round_report_path(work_dir, "build", round_index),
         )
-        _copy_latest_report(build_report.path, work_dir / "build_report.json")
+        _copy_latest_report(build_report.path, latest_report_path(work_dir, "build"))
         print(f"[pipeline] build round {round_index}: {build_report.status}", flush=True)
         _emit(
             on_event,
@@ -123,9 +136,9 @@ def run_pipeline(
         if build_report.status == "passed":
             quality_report = run_static_quality_gate(
                 generated.project_dir,
-                work_dir / "reports" / f"static_quality_report_round_{round_index}.json",
+                round_report_path(work_dir, "static_quality", round_index),
             )
-            _copy_latest_report(quality_report.path, work_dir / "static_quality_report.json")
+            _copy_latest_report(quality_report.path, latest_report_path(work_dir, "static_quality"))
             _emit(
                 on_event,
                 "static_quality_done",
@@ -141,7 +154,7 @@ def run_pipeline(
                 repair_context = make_repair_context(
                     generated.project_dir,
                     [quality_report.path, build_report.path],
-                    work_dir / f"repair_context_round_{round_index}.json",
+                    repair_context_round_path(work_dir, round_index),
                 )
                 _record_experience(
                     work_dir,
@@ -165,7 +178,7 @@ def run_pipeline(
         repair_context = make_repair_context(
             generated.project_dir,
             [build_report.path],
-            work_dir / f"repair_context_round_{round_index}.json",
+            repair_context_round_path(work_dir, round_index),
         )
         _record_experience(
             work_dir,
@@ -186,7 +199,7 @@ def run_pipeline(
     _record_git_event(work_dir, checkout_project_branch(generated.project_dir, "feature/flash-verify"))
     print("[pipeline] stage 5/5: flash", flush=True)
     _emit(on_event, "stage", {"index": 5, "total": 5, "name": "烧录"})
-    flash_report = run_make_target("flash", config.make_flash, generated.project_dir, work_dir / "flash_report.json")
+    flash_report = run_make_target("flash", config.make_flash, generated.project_dir, latest_report_path(work_dir, "flash"))
     if flash_report.status != "passed":
         _emit(on_event, "flash_done", {"status": flash_report.status, "report": str(flash_report.path), "excerpt": _report_excerpt(flash_report.path)})
         _record_experience(
@@ -206,12 +219,12 @@ def run_pipeline(
         config,
         work_dir,
         generated.project_dir,
-        work_dir / "serial_debug_report.json",
+        latest_report_path(work_dir, "serial_debug"),
         on_event,
     )
     log_gate = run_runtime_log_gate(
         serial_report.path,
-        work_dir / "runtime_log_gate_report.json",
+        latest_report_path(work_dir, "runtime_log_gate"),
         required_events=_runtime_required_events(config, schematic),
     )
     _emit(
@@ -229,7 +242,7 @@ def run_pipeline(
     _record_git_event(work_dir, checkout_project_branch(generated.project_dir, "feature/runtime-verify"))
     print("[pipeline] stage 5/5: verify", flush=True)
     _emit(on_event, "stage", {"index": 5, "total": 5, "name": "运行验证"})
-    verify_report = run_make_target("verify", config.make_verify, generated.project_dir, work_dir / "verify_report.json")
+    verify_report = run_make_target("verify", config.make_verify, generated.project_dir, latest_report_path(work_dir, "verify"))
     if verify_report.status != "passed" or log_gate.status != "passed":
         _emit(on_event, "verify_done", {"status": verify_report.status, "report": str(verify_report.path), "excerpt": _report_excerpt(verify_report.path)})
         _record_experience(
@@ -289,6 +302,7 @@ def _skip_runtime_auto_repair(config: ProjectConfig) -> bool:
 
 
 def _copy_latest_report(source: Path, target: Path) -> None:
+    target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, target)
 
 
@@ -338,7 +352,7 @@ def _repair_runtime_failures(
         repair_context = make_repair_context(
             generated.project_dir,
             current_reports,
-            work_dir / f"repair_context_runtime_{runtime_round}.json",
+            repair_context_runtime_path(work_dir, runtime_round),
         )
         _emit(on_event, "repair_context", {"round": round_index, "path": str(repair_context), "kind": "runtime"})
         _record_experience(
@@ -384,9 +398,9 @@ def _repair_runtime_failures(
             "build",
             config.make_build,
             generated.project_dir,
-            work_dir / "reports" / f"runtime_build_report_round_{runtime_round}.json",
+            round_report_path(work_dir, "runtime_build", runtime_round),
         )
-        _copy_latest_report(build_report.path, work_dir / "build_report.json")
+        _copy_latest_report(build_report.path, latest_report_path(work_dir, "build"))
         _emit(
             on_event,
             "build_done",
@@ -415,9 +429,9 @@ def _repair_runtime_failures(
             continue
         quality_report = run_static_quality_gate(
             generated.project_dir,
-            work_dir / "reports" / f"runtime_static_quality_report_round_{runtime_round}.json",
+            round_report_path(work_dir, "runtime_static_quality", runtime_round),
         )
-        _copy_latest_report(quality_report.path, work_dir / "static_quality_report.json")
+        _copy_latest_report(quality_report.path, latest_report_path(work_dir, "static_quality"))
         _emit(
             on_event,
             "static_quality_done",
@@ -447,9 +461,9 @@ def _repair_runtime_failures(
             "flash",
             config.make_flash,
             generated.project_dir,
-            work_dir / f"flash_report_runtime_{runtime_round}.json",
+            runtime_round_report_path(work_dir, "flash", runtime_round),
         )
-        _copy_latest_report(flash_report.path, work_dir / "flash_report.json")
+        _copy_latest_report(flash_report.path, latest_report_path(work_dir, "flash"))
         _emit(on_event, "flash_done", {"status": flash_report.status, "report": str(flash_report.path), "excerpt": _report_excerpt(flash_report.path)})
         if flash_report.status != "passed":
             _record_experience(
@@ -469,12 +483,12 @@ def _repair_runtime_failures(
             config,
             work_dir,
             generated.project_dir,
-            work_dir / f"serial_debug_report_runtime_{runtime_round}.json",
+            runtime_round_report_path(work_dir, "serial_debug", runtime_round),
             on_event,
         )
         log_gate = run_runtime_log_gate(
             serial_report.path,
-            work_dir / f"runtime_log_gate_report_runtime_{runtime_round}.json",
+            runtime_round_report_path(work_dir, "runtime_log_gate", runtime_round),
             required_events=_runtime_required_events(config, schematic),
         )
         _emit(
@@ -493,9 +507,9 @@ def _repair_runtime_failures(
             "verify",
             config.make_verify,
             generated.project_dir,
-            work_dir / f"verify_report_runtime_{runtime_round}.json",
+            runtime_round_report_path(work_dir, "verify", runtime_round),
         )
-        _copy_latest_report(verify_report.path, work_dir / "verify_report.json")
+        _copy_latest_report(verify_report.path, latest_report_path(work_dir, "verify"))
         _emit(on_event, "verify_done", {"status": verify_report.status, "report": str(verify_report.path), "excerpt": _report_excerpt(verify_report.path)})
         if verify_report.status == "passed" and log_gate.status == "passed":
             _record_git_event(work_dir, commit_project_milestone(generated.project_dir, "串口调试后验证通过"))
@@ -529,15 +543,14 @@ def _schematic_artifacts(
     work_dir: Path,
     on_event: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> SchematicArtifacts:
-    hardware_path = work_dir / "hardware_knowledge.md"
-    pin_map_path = work_dir / "pin_map.json"
-    raw_pages_path = work_dir / "raw_schematic_pages.json"
-    if config.reuse_schematic_artifacts and hardware_path.exists() and pin_map_path.exists() and raw_pages_path.exists():
+    existing = existing_schematic_artifact_paths(work_dir)
+    if config.reuse_schematic_artifacts and existing:
         print("[pipeline] reusing existing schematic artifacts", flush=True)
         _emit(on_event, "reuse", {"kind": "schematic", "message": "复用已有原理图解析产物"})
+        hardware_path, pin_map_file, raw_pages_path = existing
         return SchematicArtifacts(
             hardware_knowledge_path=hardware_path,
-            pin_map_path=pin_map_path,
+            pin_map_path=pin_map_file,
             raw_pages_path=raw_pages_path,
         )
     return analyze_schematics(config, work_dir, on_event=on_event)
@@ -548,11 +561,11 @@ def _sdk_artifacts(
     work_dir: Path,
     on_event: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> SdkArtifacts:
-    manifest_path = work_dir / "sdk_manifest.json"
-    api_index_path = work_dir / "sdk_api_index.json"
-    if config.reuse_sdk_index and manifest_path.exists() and api_index_path.exists():
+    existing = existing_sdk_artifact_paths(work_dir)
+    if config.reuse_sdk_index and existing:
         print("[pipeline] reusing existing SDK index", flush=True)
         _emit(on_event, "reuse", {"kind": "sdk", "message": "复用已有 SDK 索引"})
+        manifest_path, api_index_path = existing
         return SdkArtifacts(manifest_path=manifest_path, api_index_path=api_index_path)
     _emit(on_event, "sdk_index_start", {"sdk_path": str(config.sdk_path)})
     return index_sdk(
@@ -581,7 +594,7 @@ def _generated_project(
         files = tuple(_iter_generated_project_files(project_dir))
         return GeneratedProject(
             project_dir=project_dir,
-            response_path=work_dir / "deepseek_response_existing.md",
+            response_path=model_output_path(work_dir, "deepseek_response_existing.md"),
             files_written=files,
         )
     return None
@@ -608,7 +621,7 @@ def _finalize(
         "work_dir": str(work_dir),
         "generated_project_dir": str(generated.project_dir) if generated else None,
     }
-    (work_dir / "pipeline_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pipeline_summary_path(work_dir).write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     _emit(on_event, "generate_done", summary)
     return PipelineResult(
         work_dir=work_dir,
@@ -688,7 +701,8 @@ def _runtime_required_events(config: ProjectConfig, schematic: SchematicArtifact
 
 
 def _record_git_event(work_dir: Path, event: GitEvent) -> None:
-    path = work_dir / "git_events.jsonl"
+    path = git_events_path(work_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "action": event.action,
         "message": event.message,

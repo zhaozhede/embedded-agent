@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .json_tools import dumps_pretty
+from .output_layout import sdk_api_index_path, sdk_manifest_path
 
 
 SOURCE_EXTENSIONS = {".h", ".hpp", ".c", ".cpp", ".s", ".S"}
@@ -42,8 +43,9 @@ def index_sdk(sdk_path: Path, output_dir: Path, max_files: int, max_api_entries:
     manifest = _build_manifest(sdk_path, files)
     api_index = _build_api_index(sdk_path, files, max_api_entries)
 
-    manifest_path = output_dir / "sdk_manifest.json"
-    api_index_path = output_dir / "sdk_api_index.json"
+    manifest_path = sdk_manifest_path(output_dir)
+    api_index_path = sdk_api_index_path(output_dir)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(dumps_pretty(manifest), encoding="utf-8")
     api_index_path.write_text(dumps_pretty(api_index), encoding="utf-8")
     return SdkArtifacts(manifest_path=manifest_path, api_index_path=api_index_path)

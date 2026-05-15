@@ -42,6 +42,7 @@ from .project_workspace import (
     update_metadata,
     workspace_for,
 )
+from .output_layout import first_existing_path, latest_report_path
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, search_chips
 
 
@@ -586,8 +587,8 @@ def _read_report(output_dir: Path, name: str) -> dict[str, object] | None:
     allowed = {"build": "build_report.json", "flash": "flash_report.json", "verify": "verify_report.json"}
     if name not in allowed:
         return None
-    path = output_dir / allowed[name]
-    return _read_json(path) if path.exists() else None
+    path = first_existing_path(latest_report_path(output_dir, name), output_dir / allowed[name])
+    return _read_json(path) if path else None
 
 
 def _read_json(path: Path) -> dict[str, object]:

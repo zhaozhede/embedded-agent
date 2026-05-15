@@ -4,6 +4,7 @@ import unittest
 
 from embedded_driver_pipeline.project_flow import initialize_project_template, parse_project_documents, reset_generated_project_to_template
 from embedded_driver_pipeline.project_workspace import create_project, read_metadata, save_upload, update_metadata
+from embedded_driver_pipeline.output_layout import hardware_knowledge_path, pin_map_path
 from tests.test_generator import _fake_f103_sdk_and_catalog
 
 
@@ -64,8 +65,9 @@ class ProjectFlowTest(unittest.TestCase):
             (project_dir / "Src").mkdir()
             (project_dir / "Src" / "old_model_file.c").write_text("old\n", encoding="utf-8")
             (workspace.root / "chat_history.jsonl").write_text("old chat\n", encoding="utf-8")
-            (workspace.output_dir / "hardware_knowledge.md").write_text("hardware", encoding="utf-8")
-            (workspace.output_dir / "pin_map.json").write_text("{}", encoding="utf-8")
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("hardware", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text("{}", encoding="utf-8")
 
             result = reset_generated_project_to_template(workspace, catalog_path)
 
@@ -77,8 +79,8 @@ class ProjectFlowTest(unittest.TestCase):
             self.assertTrue((project_dir / ".embedded_template.json").exists())
             self.assertFalse((project_dir / "Src" / "old_model_file.c").exists())
             self.assertFalse(workspace.chat_path.exists())
-            self.assertTrue((workspace.output_dir / "hardware_knowledge.md").exists())
-            self.assertTrue((workspace.output_dir / "pin_map.json").exists())
+            self.assertTrue(hardware_knowledge_path(workspace.output_dir).exists())
+            self.assertTrue(pin_map_path(workspace.output_dir).exists())
             self.assertEqual(read_metadata(workspace)["template_status"], "ready")
             self.assertEqual(read_metadata(workspace)["generated_project_dir"], str(project_dir))
 

@@ -16,6 +16,12 @@ from .generator import (
     project_template_name,
 )
 from .json_tools import dumps_pretty
+from .output_layout import (
+    existing_schematic_artifact_paths,
+    hardware_knowledge_path,
+    pin_map_path,
+    raw_schematic_pages_path,
+)
 from .pipeline import run_pipeline
 from .project_chat import write_requirements_log
 from .project_workspace import (
@@ -247,9 +253,10 @@ def _write_text_only_artifacts(workspace: ProjectWorkspace) -> dict[str, Path]:
     module_text = module_knowledge_path.read_text(encoding="utf-8", errors="ignore") if module_knowledge_path.exists() else ""
     workspace.output_dir.mkdir(parents=True, exist_ok=True)
 
-    hardware_path = workspace.output_dir / "hardware_knowledge.md"
-    pin_map_path = workspace.output_dir / "pin_map.json"
-    raw_pages_path = workspace.output_dir / "raw_schematic_pages.json"
+    hardware_path = hardware_knowledge_path(workspace.output_dir)
+    pin_map_file = pin_map_path(workspace.output_dir)
+    raw_pages_path = raw_schematic_pages_path(workspace.output_dir)
+    hardware_path.parent.mkdir(parents=True, exist_ok=True)
     hardware_path.write_text(
         "\n".join(
             [
@@ -273,7 +280,7 @@ def _write_text_only_artifacts(workspace: ProjectWorkspace) -> dict[str, Path]:
         ),
         encoding="utf-8",
     )
-    pin_map_path.write_text(
+    pin_map_file.write_text(
         dumps_pretty(
             {
                 "target": {
@@ -292,7 +299,7 @@ def _write_text_only_artifacts(workspace: ProjectWorkspace) -> dict[str, Path]:
     raw_pages_path.write_text("[]\n", encoding="utf-8")
     return {
         "hardware_knowledge_path": hardware_path,
-        "pin_map_path": pin_map_path,
+        "pin_map_path": pin_map_file,
         "raw_pages_path": raw_pages_path,
     }
 
@@ -359,7 +366,4 @@ def parse_project_documents_stream(
 
 
 def _schematic_artifacts_exist(workspace: ProjectWorkspace) -> bool:
-    return all(
-        (workspace.output_dir / name).exists()
-        for name in ("hardware_knowledge.md", "pin_map.json", "raw_schematic_pages.json")
-    )
+    return existing_schematic_artifact_paths(workspace.output_dir) is not None

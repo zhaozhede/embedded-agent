@@ -276,7 +276,7 @@ def _messages(
         messages.append(
             {
                 "role": "user",
-                "content": "当前权威硬件事实，来自 output/pin_map.json。回答当前问题和生成需求时必须以此为准:\n"
+                "content": "当前权威硬件事实，来自 output/analysis/pin_map.json。回答当前问题和生成需求时必须以此为准:\n"
                 + _stable_json(facts),
             }
         )

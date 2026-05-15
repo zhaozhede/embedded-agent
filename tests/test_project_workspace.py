@@ -20,6 +20,14 @@ from embedded_driver_pipeline.project_workspace import (
     vision_documents,
     write_project_config,
 )
+from embedded_driver_pipeline.output_layout import (
+    board_preflight_report_path,
+    hardware_knowledge_path,
+    model_output_path,
+    pin_map_path,
+    raw_schematic_pages_path,
+    schematic_pages_dir,
+)
 
 
 class ProjectWorkspaceTest(unittest.TestCase):
@@ -88,12 +96,13 @@ class ProjectWorkspaceTest(unittest.TestCase):
             before = refresh_project_context(workspace)
             self.assertEqual(before["parsed_artifacts"], [])
 
-            (workspace.output_dir / "hardware_knowledge.md").write_text("USART3_TX is PB10\nLED is PB5", encoding="utf-8")
-            (workspace.output_dir / "pin_map.json").write_text('{"pins":[{"pin":"PB10","signal":"USART3_TX"}]}', encoding="utf-8")
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("USART3_TX is PB10\nLED is PB5", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text('{"pins":[{"pin":"PB10","signal":"USART3_TX"}]}', encoding="utf-8")
             after = refresh_project_context(workspace)
 
             self.assertNotEqual(before["digest"], after["digest"])
-            self.assertEqual([item["path"] for item in after["parsed_artifacts"]], ["output/hardware_knowledge.md", "output/pin_map.json"])
+            self.assertEqual([item["path"] for item in after["parsed_artifacts"]], ["output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json"])
             parsed_text = "\n".join(item["text"] for item in parsed_artifact_context(workspace))
             self.assertIn("USART3_TX", parsed_text)
 
@@ -107,16 +116,18 @@ class ProjectWorkspaceTest(unittest.TestCase):
             (workspace.root / "project_config.json").write_text("{}", encoding="utf-8")
             (workspace.root / "logs").mkdir()
             (workspace.root / "logs" / "model_calls.jsonl").write_text("{}", encoding="utf-8")
-            (workspace.output_dir / "hardware_knowledge.md").write_text("hardware", encoding="utf-8")
-            (workspace.output_dir / "pin_map.json").write_text('{"pins":[]}', encoding="utf-8")
-            (workspace.output_dir / "raw_schematic_pages.json").write_text("[]", encoding="utf-8")
-            (workspace.output_dir / "schematic_pages").mkdir()
-            (workspace.output_dir / "schematic_pages" / "p1.png").write_bytes(b"png")
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("hardware", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text('{"pins":[]}', encoding="utf-8")
+            raw_schematic_pages_path(workspace.output_dir).write_text("[]", encoding="utf-8")
+            schematic_pages_dir(workspace.output_dir).mkdir(parents=True)
+            (schematic_pages_dir(workspace.output_dir) / "p1.png").write_bytes(b"png")
             (workspace.output_dir / "stm32_project").mkdir()
             (workspace.output_dir / "stm32_project" / "Makefile").write_text("all:", encoding="utf-8")
-            (workspace.output_dir / "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
+            model_output_path(workspace.output_dir, "deepseek_response_round_0.md").parent.mkdir(parents=True, exist_ok=True)
+            model_output_path(workspace.output_dir, "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
             (workspace.output_dir / "repair_context_round_0.json").write_text("{}", encoding="utf-8")
-            (workspace.output_dir / "reports").mkdir()
+            (workspace.output_dir / "reports").mkdir(exist_ok=True)
             (workspace.output_dir / "reports" / "build_report_round_0.json").write_text("{}", encoding="utf-8")
 
             result = delete_generated_project_outputs(workspace)
@@ -124,12 +135,12 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertIn("output/stm32_project/", result["removed"])
             self.assertFalse(workspace.chat_path.exists())
             self.assertFalse((workspace.root / "requirements.md").exists())
-            self.assertFalse((workspace.output_dir / "deepseek_response_round_0.md").exists())
+            self.assertFalse(model_output_path(workspace.output_dir, "deepseek_response_round_0.md").exists())
             self.assertTrue((workspace.root / "uploads" / "schematic.png").exists())
-            self.assertTrue((workspace.output_dir / "hardware_knowledge.md").exists())
-            self.assertTrue((workspace.output_dir / "pin_map.json").exists())
-            self.assertTrue((workspace.output_dir / "raw_schematic_pages.json").exists())
-            self.assertTrue((workspace.output_dir / "schematic_pages" / "p1.png").exists())
+            self.assertTrue(hardware_knowledge_path(workspace.output_dir).exists())
+            self.assertTrue(pin_map_path(workspace.output_dir).exists())
+            self.assertTrue(raw_schematic_pages_path(workspace.output_dir).exists())
+            self.assertTrue((schematic_pages_dir(workspace.output_dir) / "p1.png").exists())
 
     def test_rollback_generated_stm32_project_keeps_requirements_and_chat(self):
         with TemporaryDirectory() as tmp:
@@ -138,18 +149,21 @@ class ProjectWorkspaceTest(unittest.TestCase):
             append_chat(workspace, "user", "blink led")
             (workspace.root / "requirements.md").write_text("blink led", encoding="utf-8")
             (workspace.root / "project_config.json").write_text("{}", encoding="utf-8")
-            (workspace.output_dir / "hardware_knowledge.md").write_text("hardware", encoding="utf-8")
-            (workspace.output_dir / "pin_map.json").write_text('{"pins":[]}', encoding="utf-8")
-            (workspace.output_dir / "board_preflight_report.json").write_text("{}", encoding="utf-8")
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("hardware", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text('{"pins":[]}', encoding="utf-8")
+            board_preflight_report_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            board_preflight_report_path(workspace.output_dir).write_text("{}", encoding="utf-8")
             project_dir = workspace.output_dir / "stm32_project"
             project_dir.mkdir()
             (project_dir / "Makefile").write_text("all:", encoding="utf-8")
-            (workspace.output_dir / "deepseek_plan_round_0.md").write_text("plan", encoding="utf-8")
-            (workspace.output_dir / "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
+            model_output_path(workspace.output_dir, "deepseek_plan_round_0.md").parent.mkdir(parents=True, exist_ok=True)
+            model_output_path(workspace.output_dir, "deepseek_plan_round_0.md").write_text("plan", encoding="utf-8")
+            model_output_path(workspace.output_dir, "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
             (workspace.output_dir / "repair_context_round_0.json").write_text("{}", encoding="utf-8")
             (workspace.output_dir / "pipeline_summary.json").write_text("{}", encoding="utf-8")
             (workspace.output_dir / "build_report.json").write_text("{}", encoding="utf-8")
-            (workspace.output_dir / "reports").mkdir()
+            (workspace.output_dir / "reports").mkdir(exist_ok=True)
             (workspace.output_dir / "reports" / "build_report_round_0.json").write_text("{}", encoding="utf-8")
             metadata = read_metadata(workspace)
             metadata["generated_project_dir"] = str(project_dir)
@@ -159,15 +173,15 @@ class ProjectWorkspaceTest(unittest.TestCase):
             result = rollback_generated_stm32_project(workspace)
 
             self.assertIn("output/stm32_project/", result["removed"])
-            self.assertIn("output/deepseek_response_round_0.md", result["removed"])
+            self.assertIn("output/model_outputs/", result["removed"])
             self.assertFalse(project_dir.exists())
             self.assertFalse((workspace.output_dir / "pipeline_summary.json").exists())
             self.assertTrue(workspace.chat_path.exists())
             self.assertTrue((workspace.root / "requirements.md").exists())
             self.assertTrue((workspace.root / "project_config.json").exists())
-            self.assertTrue((workspace.output_dir / "hardware_knowledge.md").exists())
-            self.assertTrue((workspace.output_dir / "pin_map.json").exists())
-            self.assertTrue((workspace.output_dir / "board_preflight_report.json").exists())
+            self.assertTrue(hardware_knowledge_path(workspace.output_dir).exists())
+            self.assertTrue(pin_map_path(workspace.output_dir).exists())
+            self.assertTrue(board_preflight_report_path(workspace.output_dir).exists())
             self.assertNotIn("generated_project_dir", read_metadata(workspace))
             self.assertEqual(read_metadata(workspace)["status"], "stm32_project_removed")
 
@@ -176,7 +190,8 @@ class ProjectWorkspaceTest(unittest.TestCase):
             root = Path(tmp) / "user_file"
             workspace = create_project(root, "facts")
             workspace.output_dir.mkdir(exist_ok=True)
-            (workspace.output_dir / "pin_map.json").write_text(
+            pin_map_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            pin_map_path(workspace.output_dir).write_text(
                 """
 {
   "modules": [

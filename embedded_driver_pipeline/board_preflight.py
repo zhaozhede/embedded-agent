@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .json_tools import dumps_pretty
+from .output_layout import board_preflight_report_path, first_existing_path
 from .project_workspace import ProjectWorkspace, read_metadata, update_metadata
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
 
@@ -117,7 +118,8 @@ def run_board_preflight(
     status = "failed" if blockers else "warning" if warnings else "passed"
     report["status"] = status
     report["summary"] = _summary_text(status, blockers, warnings, report)
-    report_path = workspace.output_dir / BOARD_PREFLIGHT_REPORT
+    report_path = board_preflight_report_path(workspace.output_dir)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(dumps_pretty(report), encoding="utf-8")
 
     update_metadata(
@@ -143,8 +145,11 @@ def run_board_preflight(
 
 
 def read_board_preflight_report(workspace: ProjectWorkspace) -> dict[str, Any] | None:
-    path = workspace.output_dir / BOARD_PREFLIGHT_REPORT
-    if not path.exists():
+    path = first_existing_path(
+        board_preflight_report_path(workspace.output_dir),
+        workspace.output_dir / BOARD_PREFLIGHT_REPORT,
+    )
+    if not path:
         return None
     return json.loads(path.read_text(encoding="utf-8"))
 

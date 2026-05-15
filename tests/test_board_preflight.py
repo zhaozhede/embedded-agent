@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import unittest
 
-from embedded_driver_pipeline.board_preflight import BOARD_PREFLIGHT_REPORT, read_board_live_status, run_board_preflight
+from embedded_driver_pipeline.board_preflight import read_board_live_status, run_board_preflight
+from embedded_driver_pipeline.output_layout import board_preflight_report_path
 from embedded_driver_pipeline.project_workspace import create_project, read_metadata, update_metadata
 from embedded_driver_pipeline.st_catalog import build_st_catalog
 
@@ -34,7 +35,7 @@ class BoardPreflightTest(unittest.TestCase):
             self.assertEqual(report["target"]["resolved_chip_id"], "stm32f103xb")
             self.assertTrue(report["target"]["known_orderable_part"])
             self.assertIn("未检测到烧录/调试工具", " ".join(report["warnings"]))
-            self.assertTrue((workspace.output_dir / BOARD_PREFLIGHT_REPORT).exists())
+            self.assertTrue(board_preflight_report_path(workspace.output_dir).exists())
             self.assertEqual(read_metadata(workspace)["board_preflight_status"], "warning")
 
     def test_non_orderable_chip_blocks_generation(self):

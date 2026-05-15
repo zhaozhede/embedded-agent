@@ -18,6 +18,7 @@ from .experience import record_experience
 from .json_tools import dumps_pretty
 from .llm import OpenAICompatibleClient
 from .opencode_backend import OPENCODE_CONTEXT_DIR, OpenCodeBackend, OpenCodeRunResult
+from .output_layout import model_calls_path, model_output_path, model_write_events_path
 from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 from .runner import capture_serial_debug, run_make_target, run_runtime_log_gate, run_static_quality_gate
 
@@ -258,7 +259,8 @@ def generate_driver_project(
         input_files.append(repair_context_path)
 
     response_prefix = "opencode" if _use_opencode_backend(config) else "deepseek"
-    response_path = work_dir / f"{response_prefix}_response_round_{round_index}.md"
+    response_path = model_output_path(work_dir, f"{response_prefix}_response_round_{round_index}.md")
+    response_path.parent.mkdir(parents=True, exist_ok=True)
     files_written = list(template_written)
     write_records: list[dict[str, Any]] = []
 
@@ -282,7 +284,7 @@ def generate_driver_project(
             base_url=config.models.deepseek_base_url,
             api_key_env=config.models.deepseek_api_key_env,
             model=config.models.deepseek_model,
-            call_log=work_dir / "logs" / "model_calls.jsonl",
+            call_log=model_calls_path(work_dir),
             timeout_seconds=config.models.deepseek_timeout_seconds,
         )
         if round_index == 0 and repair_context_path is None:
@@ -575,7 +577,8 @@ def _run_opencode_milestone_until_verified(
         )
         last_response = result.content
         suffix = "" if attempt == 0 else f"_repair_{attempt:02d}"
-        batch_path = work_dir / f"opencode_response_round_{round_index}_batch_{batch_index:02d}_{batch.name}{suffix}.md"
+        batch_path = model_output_path(work_dir, f"opencode_response_round_{round_index}_batch_{batch_index:02d}_{batch.name}{suffix}.md")
+        batch_path.parent.mkdir(parents=True, exist_ok=True)
         batch_path.write_text(result.content, encoding="utf-8")
         _append_write_records(work_dir, round_index=round_index, phase=phase, batch=batch.name, records=result.write_records)
         written.extend(result.written)
@@ -960,7 +963,8 @@ def _generate_initial_project_in_batches(
         phase="plan",
         title="工程生成计划",
     )
-    plan_path = work_dir / f"deepseek_plan_round_{round_index}.md"
+    plan_path = model_output_path(work_dir, f"deepseek_plan_round_{round_index}.md")
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
     plan_path.write_text(plan_response.content, encoding="utf-8")
     review_payload = _deepseek_plan_review_payload(
         config,
@@ -981,7 +985,8 @@ def _generate_initial_project_in_batches(
         phase="plan_review",
         title="工程生成计划审查",
     )
-    review_path = work_dir / f"deepseek_plan_review_round_{round_index}.md"
+    review_path = model_output_path(work_dir, f"deepseek_plan_review_round_{round_index}.md")
+    review_path.parent.mkdir(parents=True, exist_ok=True)
     review_path.write_text(review_response.content, encoding="utf-8")
     plan_contract = _plan_contract_text(plan_response.content, review_response.content)
 
@@ -1131,7 +1136,8 @@ def _run_module_milestone_until_verified(
         )
         last_response = response.content
         suffix = "" if attempt == 0 else f"_repair_{attempt:02d}"
-        batch_path = work_dir / f"deepseek_response_round_{round_index}_batch_{batch_index:02d}_{batch.name}{suffix}.md"
+        batch_path = model_output_path(work_dir, f"deepseek_response_round_{round_index}_batch_{batch_index:02d}_{batch.name}{suffix}.md")
+        batch_path.parent.mkdir(parents=True, exist_ok=True)
         batch_path.write_text(response.content, encoding="utf-8")
 
         batch_write_records: list[dict[str, Any]] = []
@@ -2679,7 +2685,7 @@ def _append_write_records(
 ) -> None:
     if not records:
         return
-    path = work_dir / "model_write_events.jsonl"
+    path = model_write_events_path(work_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "round": round_index,

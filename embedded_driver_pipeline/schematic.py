@@ -13,6 +13,7 @@ from typing import Any
 from .config import ProjectConfig
 from .json_tools import dumps_pretty, extract_json_object
 from .llm import OpenAICompatibleClient
+from .output_layout import hardware_knowledge_path, model_calls_path, pin_map_path, raw_schematic_pages_path, schematic_pages_dir
 
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
@@ -30,7 +31,7 @@ def analyze_schematics(
     work_dir: Path,
     on_event: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> SchematicArtifacts:
-    page_dir = work_dir / "schematic_pages"
+    page_dir = schematic_pages_dir(work_dir)
     page_dir.mkdir(parents=True, exist_ok=True)
     pages = render_schematic_pages(config.schematic_files, page_dir, config.pdf_dpi)
 
@@ -38,7 +39,7 @@ def analyze_schematics(
         base_url=config.models.kimi_base_url,
         api_key_env=config.models.kimi_api_key_env,
         model=config.models.kimi_model,
-        call_log=work_dir / "logs" / "model_calls.jsonl",
+        call_log=model_calls_path(work_dir),
         timeout_seconds=config.models.kimi_timeout_seconds,
     )
 
@@ -154,16 +155,17 @@ def analyze_schematics(
     hardware = build_hardware_knowledge(config, raw_pages)
     pin_map = build_pin_map(config, raw_pages)
 
-    hardware_path = work_dir / "hardware_knowledge.md"
-    pin_map_path = work_dir / "pin_map.json"
-    raw_pages_path = work_dir / "raw_schematic_pages.json"
+    hardware_path = hardware_knowledge_path(work_dir)
+    pin_map_file = pin_map_path(work_dir)
+    raw_pages_path = raw_schematic_pages_path(work_dir)
+    hardware_path.parent.mkdir(parents=True, exist_ok=True)
     hardware_path.write_text(hardware, encoding="utf-8")
-    pin_map_path.write_text(dumps_pretty(pin_map), encoding="utf-8")
+    pin_map_file.write_text(dumps_pretty(pin_map), encoding="utf-8")
     raw_pages_path.write_text(dumps_pretty(raw_pages), encoding="utf-8")
 
     return SchematicArtifacts(
         hardware_knowledge_path=hardware_path,
-        pin_map_path=pin_map_path,
+        pin_map_path=pin_map_file,
         raw_pages_path=raw_pages_path,
     )
 
