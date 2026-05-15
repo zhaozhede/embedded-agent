@@ -5,6 +5,15 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE_DIR="${OPENCODE_SOURCE_DIR:-$ROOT_DIR/tools/opencode}"
 LOCAL_OPENCODE="$ROOT_DIR/.tools/bin/opencode"
 OFFICIAL_OPENCODE="$HOME/.opencode/bin/opencode"
+SOURCE_BRIDGE="$ROOT_DIR/scripts/run_opencode_source_bridge.sh"
+
+source_bridge_requested() {
+  [[ "${OPENCODE_SOURCE_BRIDGE:-1}" != "0" && "${1:-}" == "run" && -d "$SOURCE_DIR" && -x "$SOURCE_BRIDGE" ]]
+}
+
+if source_bridge_requested "${1:-}"; then
+  exec "$SOURCE_BRIDGE" "$@"
+fi
 
 if [[ -x "$LOCAL_OPENCODE" ]]; then
   exec "$LOCAL_OPENCODE" "$@"

@@ -74,7 +74,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual(config["serial_debug"]["baud"], 115200)
             self.assertFalse(config["module_milestone_debug"])
             self.assertEqual(config["code_agent"]["backend"], "opencode")
-            self.assertIn("run_opencode.sh", config["code_agent"]["command"])
+            self.assertIn("run_opencode_source_bridge.sh", config["code_agent"]["command"])
             self.assertEqual(config["code_agent"]["model"], "deepseek/deepseek-v4-pro")
             self.assertEqual(config["code_agent"]["agent"], "embedded-stm32")
             self.assertEqual(config["code_agent"]["idle_timeout_seconds"], 180)

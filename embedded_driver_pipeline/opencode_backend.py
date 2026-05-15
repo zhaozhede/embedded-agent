@@ -713,6 +713,20 @@ def _emit_opencode_event(
                 "detail": _limit(error_text, 8000),
             },
         )
+    elif event_type == "bridge":
+        text = str(part.get("text") or "OpenCode 源码 bridge 事件")
+        on_event(
+            "opencode_event",
+            {
+                **base,
+                "kind": "process",
+                "raw_type": event_type,
+                "timestamp": timestamp,
+                "label": "OpenCode 源码 bridge",
+                "summary": _first_line(text, "bridge event"),
+                "detail": _limit(text, 8000),
+            },
+        )
     else:
         on_event(
             "opencode_event",

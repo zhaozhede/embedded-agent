@@ -566,7 +566,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             "backend": os.environ.get("EMBEDDED_CODE_AGENT_BACKEND", "opencode"),
             "command": os.environ.get(
                 "OPENCODE_COMMAND",
-                str((Path(__file__).resolve().parent.parent / "scripts" / "run_opencode.sh").resolve()),
+                str((Path(__file__).resolve().parent.parent / "scripts" / "run_opencode_source_bridge.sh").resolve()),
             ),
             "model": os.environ.get("OPENCODE_MODEL", "deepseek/deepseek-v4-pro"),
             "agent": os.environ.get("OPENCODE_AGENT", "embedded-stm32"),
