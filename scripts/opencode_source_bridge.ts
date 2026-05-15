@@ -78,13 +78,20 @@ async function main() {
     // subscribe to an event stream that never receives the prompt's parts.
     const events = await client.event.subscribe()
     const consumeTask = consumeEvents(client, events, sessionID, args, emitted)
+    emit("bridge", {
+      part: {
+        type: "bridge",
+        text: "OpenCode prompt 已提交，等待事件流。",
+      },
+    })
+    const heartbeat = startProgressHeartbeat()
     const result = await client.session.prompt({
       sessionID,
       agent: args.agent,
       model: promptModel(args.model),
       variant: args.variant || undefined,
       parts: [{ type: "text", text: prompt }],
-    })
+    }).finally(() => clearInterval(heartbeat))
     if (result.error) {
       emit("error", { error: result.error })
       throw new Error(formatError(result.error))
@@ -238,10 +245,12 @@ async function waitForServerUrl(proc: ChildProcessWithoutNullStreams) {
         done(() => resolve(match[1]!))
         return
       }
+      if (isBenignServerWarning(line)) return
       process.stderr.write(`[opencode-source] ${line}\n`)
     })
 
     readline.createInterface({ input: proc.stderr }).on("line", (line) => {
+      if (isBenignServerWarning(line)) return
       process.stderr.write(`[opencode-source] ${line}\n`)
     })
 
@@ -250,6 +259,21 @@ async function waitForServerUrl(proc: ChildProcessWithoutNullStreams) {
       if (!resolved) done(() => reject(new Error(`OpenCode 源码 server 已退出：code=${code} signal=${signal}`)))
     })
   })
+}
+
+function isBenignServerWarning(line: string) {
+  return line.includes("OPENCODE_SERVER_PASSWORD is not set")
+}
+
+function startProgressHeartbeat() {
+  return setInterval(() => {
+    emit("bridge", {
+      part: {
+        type: "bridge",
+        text: "OpenCode 正在生成，等待模型或工具事件返回。",
+      },
+    })
+  }, Number(process.env.OPENCODE_SOURCE_PROGRESS_INTERVAL_MS || 30000))
 }
 
 async function consumeEvents(

@@ -27,6 +27,7 @@ usage() {
 
 环境变量：
   OPENCODE_SOURCE_DIR   OpenCode 源码目录，默认 tools/opencode
+  OPENCODE_SOURCE_SDK_BRIDGE=1  使用本项目的 SDK bridge；默认直接运行 OpenCode 源码 CLI
 
 要求：
   - 已安装 bun，推荐放在项目本地 .tools/bun/bin/bun
@@ -59,9 +60,26 @@ if [[ ! -d "$SOURCE_DIR/node_modules" ]]; then
   exit 1
 fi
 
-if [[ "${1:-}" == "run" ]]; then
+if [[ "${1:-}" == "run" && "${OPENCODE_SOURCE_SDK_BRIDGE:-0}" == "1" ]]; then
   exec "$BUN_BIN" "$ROOT_DIR/scripts/opencode_source_bridge.ts" "$@"
 fi
 
+ARGS=("$@")
+for ((i = 0; i < ${#ARGS[@]}; i++)); do
+  case "${ARGS[$i]}" in
+    --dir)
+      if [[ $((i + 1)) -lt ${#ARGS[@]} && "${ARGS[$((i + 1))]}" != /* ]]; then
+        ARGS[$((i + 1))]="$ROOT_DIR/${ARGS[$((i + 1))]}"
+      fi
+      ;;
+    --dir=*)
+      value="${ARGS[$i]#--dir=}"
+      if [[ "$value" != /* ]]; then
+        ARGS[$i]="--dir=$ROOT_DIR/$value"
+      fi
+      ;;
+  esac
+done
+
 cd "$SOURCE_DIR"
-exec "$BUN_BIN" run --conditions=browser packages/opencode/src/index.ts "$@"
+exec "$BUN_BIN" run --conditions=browser packages/opencode/src/index.ts "${ARGS[@]}"
