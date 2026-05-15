@@ -7,6 +7,7 @@ from unittest.mock import patch
 from embedded_driver_pipeline.config import CodeAgentConfig, ProjectConfig
 from embedded_driver_pipeline.generator import (
     _deepseek_payload,
+    _opencode_use_module_milestones,
     _tool_apply_patch,
     apply_project_template,
     generate_driver_project,
@@ -592,6 +593,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
                 code_agent=CodeAgentConfig(
                     backend="opencode",
                     command=str(fake),
+                    variant="single",
                     timeout_seconds=5,
                     dangerously_skip_permissions=False,
                 ),
@@ -612,6 +614,34 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             self.assertTrue((result.project_dir / "opencode.json").exists())
             self.assertTrue(model_output_path(root / "out", "opencode_response_round_0.md").exists())
             self.assertIn("OpenCode 完整工程生成记录", result.response_path.read_text(encoding="utf-8"))
+
+    def test_opencode_uses_module_milestones_by_default(self):
+        config = ProjectConfig(
+            project_name="demo",
+            schematic_files=(),
+            target_vendor="STMicroelectronics",
+            target_chip="STM32F103C8T6",
+            target_package="LQFP48",
+            sdk_path=Path("/tmp/sdk"),
+            output_dir=Path("/tmp/out"),
+            code_agent=CodeAgentConfig(backend="opencode"),
+        )
+
+        self.assertTrue(_opencode_use_module_milestones(config))
+        self.assertFalse(
+            _opencode_use_module_milestones(
+                ProjectConfig(
+                    project_name="demo",
+                    schematic_files=(),
+                    target_vendor="STMicroelectronics",
+                    target_chip="STM32F103C8T6",
+                    target_package="LQFP48",
+                    sdk_path=Path("/tmp/sdk"),
+                    output_dir=Path("/tmp/out"),
+                    code_agent=CodeAgentConfig(backend="opencode", variant="single"),
+                )
+            )
+        )
 
     def test_module_milestone_repairs_same_module_before_continuing(self):
         with tempfile.TemporaryDirectory() as temp:

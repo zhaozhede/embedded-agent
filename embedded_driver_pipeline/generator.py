@@ -445,7 +445,10 @@ def _generate_project_with_opencode(
 
 def _opencode_use_module_milestones(config: ProjectConfig) -> bool:
     variant = str(config.code_agent.variant or "").strip().lower()
-    return variant in {"milestone", "milestones", "module", "module_milestone", "module-milestone"}
+    single_variants = {"single", "full", "full_project", "full-project", "monolithic", "none", "off", "disabled"}
+    if variant in single_variants:
+        return False
+    return variant in {"", "milestone", "milestones", "module", "module_milestone", "module-milestone"}
 
 
 def _generate_initial_project_with_opencode(
