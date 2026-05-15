@@ -3591,7 +3591,7 @@ async function generateProject() {
             `[opencode_${data.kind || "event"}] ${data.raw_type || ""} · ${data.summary || data.label || ""}\n`
           );
           appendGenerateOpenCodeEvent(data);
-          if (data.kind === "tool") {
+          if (data.kind === "tool" && data.status !== "cancelled") {
             setProjectWorkStatus(`调用工具: ${data.tool || "-"}`, data.summary || data.status || "", "running");
           } else if (data.kind === "assistant") {
             setProjectWorkStatus("正在输出结果", data.summary || "", "running");

@@ -767,7 +767,7 @@ def _emit_opencode_event(
                 "kind": "error",
                 "raw_type": event_type,
                 "timestamp": timestamp,
-                "label": "错误",
+                "label": _error_label(error_text),
                 "summary": _first_line(error_text, "error"),
                 "detail": _limit(error_text, 8000),
             },
@@ -826,14 +826,20 @@ def _emit_tool_event(
     tool = str(part.get("tool") or "opencode_tool")
     state = part.get("state") if isinstance(part.get("state"), dict) else {}
     status = str(state.get("status") or "unknown")
+    metadata = state.get("metadata") if isinstance(state.get("metadata"), dict) else {}
+    interrupted = bool(metadata.get("interrupted"))
+    if interrupted and status.lower() in {"error", "failed"}:
+        status = "cancelled"
     title = str(state.get("title") or part.get("callID") or tool)
     input_value = state.get("input")
     output = str(state.get("output") or state.get("error") or "")
     elapsed = _elapsed_seconds(state.get("time"))
     action, target = _tool_action_target(tool, input_value, title, output)
     status_label = _status_label(status)
-    label = f"{action}: {target}" if target else action
+    label = "工具调用已取消" if interrupted else f"{action}: {target}" if target else action
     summary_bits = [status_label]
+    if interrupted:
+        summary_bits.append("OpenCode 中断了重复或过期的工具调用")
     if target:
         summary_bits.append(target)
     preview = _tool_output_preview(tool, output)
@@ -846,8 +852,12 @@ def _emit_tool_event(
         f"目标: {target or '-'}",
         f"标题: {title}",
     ]
+    if interrupted:
+        detail_parts.append("说明: OpenCode 标记 metadata.interrupted=true，通常表示并行/过期工具调用被主动取消，不是本项目工具层执行失败。")
     if input_value not in (None, {}, []):
         detail_parts.extend(["", "input:", _limit(json.dumps(input_value, ensure_ascii=False, indent=2), 4000)])
+    if metadata:
+        detail_parts.extend(["", "metadata:", _limit(json.dumps(metadata, ensure_ascii=False, indent=2), 2000)])
     if output:
         detail_parts.extend(["", "output:", _limit(output, 8000)])
     on_event(
@@ -867,24 +877,6 @@ def _emit_tool_event(
             "input": input_value,
             "output": _limit(output, 8000),
             "elapsed_seconds": elapsed,
-        },
-    )
-    on_event(
-        "local_tool_done",
-        {
-            **base,
-            "tool": tool,
-            "elapsed_seconds": elapsed,
-            "written": [],
-            "write_modes": {},
-            "result": {
-                "status": status,
-                "action": action,
-                "target": target,
-                "title": title,
-                "input": input_value,
-                "output": _limit(output, 6000),
-            },
         },
     )
 
@@ -1137,10 +1129,27 @@ def _first_line(value: str, fallback: str) -> str:
 def _format_error(value: Any) -> str:
     if isinstance(value, str):
         return value
+    if isinstance(value, dict):
+        name = str(value.get("name") or "").strip()
+        data = value.get("data") if isinstance(value.get("data"), dict) else {}
+        message = str(data.get("message") or value.get("message") or "").strip()
+        if name and message:
+            return f"{name}: {message}"
+        if message:
+            return message
+        if name:
+            return name
     try:
         return json.dumps(value, ensure_ascii=False, indent=2)
     except TypeError:
         return str(value)
+
+
+def _error_label(error_text: str) -> str:
+    lower = error_text.lower()
+    if "certificate" in lower or "tls" in lower or "ssl" in lower:
+        return "模型网络/证书错误"
+    return "错误"
 
 
 def _session_label(session_id: str, is_subagent: bool, subagent: dict[str, Any] | None) -> str:

@@ -49,7 +49,6 @@ echo '{"type":"text","part":{"text":"已修改 main.c"}}'
             self.assertTrue((project / "AGENTS.md").exists())
             self.assertTrue((project / "opencode.json").exists())
             self.assertTrue(result.event_log_path.exists())
-            self.assertTrue(any(event == "local_tool_done" for event, _payload in events))
             self.assertTrue(any(event == "opencode_event" for event, _payload in events))
             self.assertTrue(any(event == "opencode_files_changed" for event, _payload in events))
             self.assertLess(
@@ -174,6 +173,46 @@ echo '{"type":"text","part":{"text":"完成"}}'
             self.assertTrue(
                 all(payload.get("raw_type") != "idle_timeout" for payload in opencode_payloads)
             )
+
+    def test_opencode_backend_marks_interrupted_tools_cancelled(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project = root / "project"
+            work = root / "out"
+            project.mkdir()
+            fake = root / "fake_opencode.sh"
+            fake.write_text(
+                """#!/usr/bin/env bash
+set -euo pipefail
+cat >/dev/null
+echo '{"type":"tool_use","part":{"tool":"read","callID":"call_cancelled","state":{"status":"error","input":{},"metadata":{"interrupted":true}}}}'
+echo '{"type":"text","part":{"text":"继续执行"}}'
+""",
+                encoding="utf-8",
+            )
+            fake.chmod(fake.stat().st_mode | 0o111)
+            events = []
+
+            OpenCodeBackend(CodeAgentConfig(command=str(fake), timeout_seconds=5)).run_task(
+                project_dir=project,
+                work_dir=work,
+                round_index=0,
+                phase="opencode_test",
+                title="测试",
+                prompt="读取 task.md",
+                batch=None,
+                on_event=lambda event, payload: events.append((event, payload)),
+            )
+
+            tool_payload = next(
+                payload
+                for event, payload in events
+                if event == "opencode_event" and payload.get("kind") == "tool"
+            )
+            self.assertEqual(tool_payload["status"], "cancelled")
+            self.assertEqual(tool_payload["label"], "工具调用已取消")
+            self.assertIn("不是本项目工具层执行失败", tool_payload["detail"])
+            self.assertFalse(any(event == "local_tool_done" for event, _payload in events))
 
 
 if __name__ == "__main__":
