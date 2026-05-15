@@ -1,0 +1,15 @@
+{
+  "files.watcherExclude": {
+    "**/.tools/**": true,
+    "**/tools/opencode/node_modules/**": true,
+    "**/tools/opencode/.git/**": true,
+    "**/tools/opencode/packages/**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/.tools/**": true,
+    "**/tools/opencode/node_modules/**": true,
+    "**/tools/opencode/.git/**": true,
+    "**/tools/opencode/packages/**/node_modules/**": true
+  },
+  "typescript.tsserver.maxTsServerMemory": 2048
+}
