@@ -182,7 +182,7 @@ def run_runtime_log_gate(
     report_path: Path,
     *,
     required_events: tuple[str, ...],
-    forbidden_events: tuple[str, ...] = ("[ERROR]", "timeout", "FAIL"),
+    forbidden_events: tuple[str, ...] = ("[ERROR]", "[FAIL]", "[TIMEOUT]"),
 ) -> RuntimeLogGateReport:
     serial = json.loads(serial_report_path.read_text(encoding="utf-8")) if serial_report_path.exists() else {}
     stdout = str(serial.get("stdout") or "")

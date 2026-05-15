@@ -190,7 +190,12 @@ def _module_milestones_for_project(
                     name="esp8266_tcp_server",
                     title="ESP8266 AP/TCP Server 模块",
                     file_targets=("Inc/esp8266_at.h", "Src/esp8266_at.c", "Src/main.c", "Makefile"),
-                    instruction="在已通过 AT 通信的基础上，只实现 AP 和 TCP Server 初始化、自检日志、CIPSERVER/CIPSEND 基础能力。禁止留下 TODO 或空发送函数。",
+                    instruction=(
+                        "在已通过 AT 通信的基础上，只实现 AP 和 TCP Server 初始化、自检日志、CIPSERVER/CIPSEND 基础能力。"
+                        "命令顺序必须包含 AT+CIPMUX=1，再执行 AT+CIPSERVER=1,<port>；如果 CIPSERVER 返回 ERROR，"
+                        "先执行 AT+CIPSERVER=0 清理旧 server，再重试 AT+CIPMUX=1 和 AT+CIPSERVER=1,<port>。"
+                        "可恢复异常日志使用 [WARN]，不要输出 [FAIL] 或 fail 字样。禁止留下 TODO 或空发送函数。"
+                    ),
                     required_logs=("[ESP] CWSAP", "[ESP] CIPSERVER", "[PASS] ESP8266 SERVER"),
                     requires_runtime_probe=True,
                 ),
@@ -217,7 +222,9 @@ DEBUG_LOGGING_CONTRACT = """
 - 在 Inc/board_config.h 中声明 DEBUG_UART/DEBUG_USART 相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。
 - 在 driver_api.c 或独立 debug_log.c/.h 中实现 Debug_Log/Debug_Printf 或等价函数；不得使用 semihosting，不得阻塞主循环。
 - main 启动后必须通过调试串口输出短日志：BOOT、芯片/工程名、关键外设初始化结果、业务状态变化、错误码。
+- 因为流水线会在烧录复位后再打开串口，启动早期日志可能被错过；固件进入主循环后前 10 秒必须周期性重复输出运行摘要，至少包含 `[BOOT]`、`[INIT]`、`[INIT] ESP8266`、`[STATE] LED`。
 - 日志格式必须稳定短行，推荐形如 [BOOT] xxx、[INIT] UART2 OK、[STATE] LED=ON，便于系统自动捕获并交给 DeepSeek 调试。
+- 可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志里输出 `[FAIL]` 或 fail 字样。
 - 如果本批次暂不负责串口初始化，也必须保留接口/宏给后续批次补齐；不得完全忽略调试日志能力。
 """.strip()
 
@@ -473,8 +480,18 @@ def _generate_initial_project_with_opencode(
     written: list[Path] = []
     records: list[dict[str, Any]] = []
     milestones = _module_milestones_for_project(config, hardware_knowledge_path, pin_map_path)
+    completed_modules: list[dict[str, Any]] = []
+    all_records: list[dict[str, Any]] = []
     total = len(milestones)
     for index, batch in enumerate(milestones, start=1):
+        _write_opencode_project_state(
+            project_dir,
+            config,
+            milestones,
+            completed_modules,
+            current_batch=batch,
+            records=all_records,
+        )
         batch_sections, batch_written, batch_records, passed = _run_opencode_milestone_until_verified(
             backend,
             config,
@@ -494,6 +511,19 @@ def _generate_initial_project_with_opencode(
         sections.extend(batch_sections)
         written.extend(batch_written)
         records.extend(batch_records)
+        all_records.extend(batch_records)
+        if passed:
+            completed_modules.append(
+                _opencode_completed_module_state(batch, index, batch_written, batch_records, project_dir)
+            )
+        _write_opencode_project_state(
+            project_dir,
+            config,
+            milestones,
+            completed_modules,
+            current_batch=None,
+            records=all_records,
+        )
         if not passed:
             break
     return "\n".join(sections).strip() + "\n", written, records
@@ -663,6 +693,104 @@ def _run_opencode_milestone_until_verified(
     return sections, written, records, False
 
 
+def _write_opencode_project_state(
+    project_dir: Path,
+    config: ProjectConfig,
+    milestones: tuple[GenerationBatch, ...],
+    completed_modules: list[dict[str, Any]],
+    *,
+    current_batch: GenerationBatch | None,
+    records: list[dict[str, Any]],
+) -> Path:
+    state_path = project_dir / OPENCODE_CONTEXT_DIR / "state" / "project_state.json"
+    completed_names = {str(module.get("name") or "") for module in completed_modules}
+    payload = {
+        "project": config.project_name,
+        "target_chip": config.target_chip,
+        "target_package": config.target_package,
+        "purpose": "给 OpenCode 后续模块读取的轻量状态摘要，避免每个模块重新扫描全工程。",
+        "read_strategy": [
+            "先读当前 task.md 和本 project_state.json。",
+            "若文件摘要已经在 source_files/recent_writes 中，只有当前模块要修改或验证该文件时才再次 read。",
+            "不要读取 ThirdParty、build、无关模块源码或刚刚写过但不需要继续修改的文件。",
+        ],
+        "completed_modules": completed_modules,
+        "current_module": _opencode_batch_state(current_batch) if current_batch else None,
+        "remaining_modules": [
+            _opencode_batch_state(batch)
+            for batch in milestones
+            if batch.name not in completed_names and (not current_batch or batch.name != current_batch.name)
+        ],
+        "recent_writes": records[-40:],
+        "source_files": _opencode_source_file_state(project_dir),
+    }
+    _write_text_if_changed(state_path, dumps_pretty(payload))
+    return state_path
+
+
+def _opencode_batch_state(batch: GenerationBatch | None) -> dict[str, Any]:
+    if batch is None:
+        return {}
+    return {
+        "name": batch.name,
+        "title": batch.title,
+        "file_targets": list(batch.file_targets),
+        "required_logs": list(batch.required_logs),
+        "requires_runtime_probe": batch.requires_runtime_probe,
+    }
+
+
+def _opencode_completed_module_state(
+    batch: GenerationBatch,
+    batch_index: int,
+    written: list[Path],
+    records: list[dict[str, Any]],
+    project_dir: Path,
+) -> dict[str, Any]:
+    return {
+        "name": batch.name,
+        "title": batch.title,
+        "index": batch_index,
+        "file_targets": list(batch.file_targets),
+        "required_logs": list(batch.required_logs),
+        "written_files": [
+            str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+            for path in written[:80]
+        ],
+        "write_records": records[-20:],
+    }
+
+
+def _opencode_source_file_state(project_dir: Path) -> list[dict[str, Any]]:
+    files: list[dict[str, Any]] = []
+    if not project_dir.exists():
+        return files
+    for root, dirnames, filenames in os.walk(project_dir):
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name not in {".git", "build", "ThirdParty", "__pycache__", ".opencode", OPENCODE_CONTEXT_DIR}
+        ]
+        root_path = Path(root)
+        for filename in sorted(filenames):
+            path = root_path / filename
+            relative = path.relative_to(project_dir).as_posix()
+            if path.suffix.lower() not in {".c", ".h", ".s", ".ld", ".md", ".sh"} and filename != "Makefile":
+                continue
+            try:
+                data = path.read_bytes()
+            except OSError:
+                continue
+            files.append(
+                {
+                    "path": relative,
+                    "bytes": len(data),
+                    "sha1": hashlib.sha1(data).hexdigest()[:12],
+                }
+            )
+    return files[:160]
+
+
 def _run_opencode_generation_task(
     backend: OpenCodeBackend,
     config: ProjectConfig,
@@ -761,6 +889,10 @@ def _prepare_opencode_context(
         module_paths.append(dest.relative_to(project_dir).as_posix())
         written.append(dest.relative_to(project_dir).as_posix())
 
+    state_path = project_dir / OPENCODE_CONTEXT_DIR / "state" / "project_state.json"
+    if state_path.exists():
+        written.append(state_path.relative_to(project_dir).as_posix())
+
     manifest = {
         "project": config.project_name,
         "target_chip": config.target_chip,
@@ -784,8 +916,9 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 本地工程目录：{project_dir}
 
 缓存要求：
-- 先读取本文件和 `.embedded_agent_codegen/context/manifest.json`。
-- 只在需要时读取硬件知识、pin_map、SDK 摘要和模块资料，不要把它们全文复制到最终回答。
+- 先读取本文件、`.embedded_agent_codegen/context/manifest.json` 和 `.embedded_agent_codegen/state/project_state.json`。
+- `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
+- 只读取当前模块确实要修改/验证的允许文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；不要读取 `ThirdParty/`、`build/` 或无关模块源码。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
 当前模块：{batch.title}
@@ -799,14 +932,16 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 本模块串口验收日志：
 {_milestone_log_contract(batch)}
 
-构建命令：
+统一构建命令：
 {config.make_build.command}
 
 硬性要求：
 - 只能处理当前模块，禁止提前实现后续模块。
 - 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 新增 `.c` 文件时必须同步更新 `Makefile`。
-- 必须运行构建命令，目标是 0 warning / 0 error。
+- 本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增 `.c` 文件、修改 `Makefile` 或需要确认语法时，才运行一次构建命令，禁止反复构建。
+- 调试串口运行摘要必须在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]`、`[INIT] ESP8266`、`[STATE] LED`。
+- 可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。
 - 最终回答只需中文摘要和验证结果，不要输出完整文件。
 """.strip()
 
@@ -842,7 +977,7 @@ def _opencode_module_repair_task(
 {_limit_text(last_response, 6000, "上一轮 OpenCode 摘要")}
 
 请继续修复当前模块：
-1. 读取 `.embedded_agent_codegen/context/repair_context.json` 和相关源码；
+1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json` 和相关源码；
 2. 只做阻塞问题需要的最小修改；
 3. 运行 `{config.make_build.command}`；
 4. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；

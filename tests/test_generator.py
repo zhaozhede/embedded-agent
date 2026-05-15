@@ -6,7 +6,10 @@ from unittest.mock import patch
 
 from embedded_driver_pipeline.config import CodeAgentConfig, ProjectConfig
 from embedded_driver_pipeline.generator import (
+    GenerationBatch,
     _deepseek_payload,
+    _module_milestones_for_project,
+    _opencode_module_task,
     _opencode_use_module_milestones,
     _tool_apply_patch,
     apply_project_template,
@@ -642,6 +645,56 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
                 )
             )
         )
+
+    def test_opencode_module_task_uses_state_and_defers_build(self):
+        config = ProjectConfig(
+            project_name="demo",
+            schematic_files=(),
+            target_vendor="STMicroelectronics",
+            target_chip="STM32F103C8T6",
+            target_package="LQFP48",
+            sdk_path=Path("/tmp/sdk"),
+            output_dir=Path("/tmp/out"),
+            code_agent=CodeAgentConfig(backend="opencode"),
+        )
+        batch = GenerationBatch(
+            name="led_gpio",
+            title="LED GPIO 模块",
+            file_targets=("Inc/board_config.h", "Src/main.c"),
+            instruction="只实现 LED GPIO。",
+        )
+
+        task = _opencode_module_task(config, Path("/tmp/project"), batch, 2, 4)
+
+        self.assertIn(".embedded_agent_codegen/state/project_state.json", task)
+        self.assertIn("流水线会在所有模块结束后统一运行构建命令", task)
+        self.assertIn("[STATE] LED", task)
+        self.assertNotIn("必须运行构建命令", task)
+
+    def test_esp8266_server_milestone_requires_cipmux_before_cipserver(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            hardware.write_text("ESP8266 连接 USART2。", encoding="utf-8")
+            pin_map.write_text("{}", encoding="utf-8")
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=Path("/tmp/sdk"),
+                output_dir=Path("/tmp/out"),
+                code_agent=CodeAgentConfig(backend="opencode"),
+            )
+
+            milestones = _module_milestones_for_project(config, hardware, pin_map)
+
+        server = next(batch for batch in milestones if batch.name == "esp8266_tcp_server")
+        self.assertIn("AT+CIPMUX=1", server.instruction)
+        self.assertIn("AT+CIPSERVER=1,<port>", server.instruction)
+        self.assertIn("[WARN]", server.instruction)
 
     def test_module_milestone_repairs_same_module_before_continuing(self):
         with tempfile.TemporaryDirectory() as temp:

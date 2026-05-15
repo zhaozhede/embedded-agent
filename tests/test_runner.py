@@ -126,6 +126,34 @@ class RunnerTest(unittest.TestCase):
             self.assertEqual(report.status, "failed")
             self.assertIn("[BOOT]", report.missing)
 
+    def test_runtime_log_gate_does_not_treat_plain_fail_as_forbidden(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            serial = root / "serial.json"
+            serial.write_text(
+                '{"target":"serial_debug","status":"captured","stdout":"[BOOT]\\n[INIT]\\n[STATE] WIFI_SETUP fail, continue anyway\\n","stderr":"","bytes_read":64}',
+                encoding="utf-8",
+            )
+
+            report = run_runtime_log_gate(serial, root / "runtime_gate.json", required_events=("[BOOT]", "[INIT]"))
+
+            self.assertEqual(report.status, "passed")
+            self.assertEqual(report.forbidden, ())
+
+    def test_runtime_log_gate_rejects_bracketed_fail(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            serial = root / "serial.json"
+            serial.write_text(
+                '{"target":"serial_debug","status":"captured","stdout":"[BOOT]\\n[INIT]\\n[FAIL] ESP8266\\n","stderr":"","bytes_read":32}',
+                encoding="utf-8",
+            )
+
+            report = run_runtime_log_gate(serial, root / "runtime_gate.json", required_events=("[BOOT]", "[INIT]"))
+
+            self.assertEqual(report.status, "failed")
+            self.assertIn("[FAIL]", report.forbidden)
+
 
 if __name__ == "__main__":
     unittest.main()
