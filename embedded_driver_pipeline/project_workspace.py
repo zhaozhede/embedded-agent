@@ -37,6 +37,7 @@ GENERATED_STM32_ROLLBACK_FILES = (
 GENERATED_STM32_ROLLBACK_PATTERNS = (
     "deepseek_plan*.md",
     "deepseek_response*.md",
+    "opencode_response*.md",
     "repair_context_round_*.json",
 )
 
@@ -561,9 +562,22 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             "deepseek_max_tokens": 32000,
             "deepseek_stream": True,
         },
+        "code_agent": {
+            "backend": os.environ.get("EMBEDDED_CODE_AGENT_BACKEND", "opencode"),
+            "command": os.environ.get(
+                "OPENCODE_COMMAND",
+                str((Path(__file__).resolve().parent.parent / "scripts" / "run_opencode.sh").resolve()),
+            ),
+            "model": os.environ.get("OPENCODE_MODEL", "deepseek/deepseek-v4-pro"),
+            "agent": os.environ.get("OPENCODE_AGENT", "embedded-stm32"),
+            "variant": os.environ.get("OPENCODE_VARIANT", ""),
+            "timeout_seconds": int(os.environ.get("OPENCODE_TIMEOUT_SECONDS", "900")),
+            "idle_timeout_seconds": int(os.environ.get("OPENCODE_IDLE_TIMEOUT_SECONDS", "180")),
+            "dangerously_skip_permissions": os.environ.get("OPENCODE_SKIP_PERMISSIONS", "1") not in {"0", "false", "False"},
+        },
         "pdf_dpi": 150,
         "max_repair_rounds": 2,
-        "module_milestone_debug": True,
+        "module_milestone_debug": os.environ.get("EMBEDDED_MODULE_MILESTONE_DEBUG", "0") in {"1", "true", "True"},
         "sdk_max_files": 5000,
         "sdk_max_api_entries": 2500,
         "reuse_schematic_artifacts": True,

@@ -7,3 +7,5 @@ out/
 sdks/
 user_file/
 manual_library/
+tools/opencode/
+.tools/

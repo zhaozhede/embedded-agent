@@ -164,9 +164,15 @@ def _iter_quality_files(project_dir: Path) -> list[Path]:
     if not project_dir.exists():
         return files
     for root, dirnames, filenames in os.walk(project_dir):
-        dirnames[:] = [name for name in dirnames if name not in {".git", "build", "ThirdParty", "__pycache__"}]
+        dirnames[:] = [
+            name
+            for name in dirnames
+            if name not in {".git", "build", "ThirdParty", "__pycache__", ".opencode", ".embedded_agent_codegen"}
+        ]
         root_path = Path(root)
         for filename in sorted(filenames):
+            if filename == "AGENTS.md":
+                continue
             files.append(root_path / filename)
     return files
 

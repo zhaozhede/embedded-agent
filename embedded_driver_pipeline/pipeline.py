@@ -241,6 +241,18 @@ def run_pipeline(
             reports=[verify_report.path, serial_report.path, log_gate.path],
             on_event=on_event,
         )
+        if _skip_runtime_auto_repair(config):
+            _emit(
+                on_event,
+                "runtime_repair_skipped",
+                {
+                    "reason": "OpenCode 默认生成流程只做一次运行验收；串口/硬件问题先展示报告，不再自动进入长时间模型修复。",
+                    "verify_status": verify_report.status,
+                    "log_gate_status": log_gate.status,
+                    "reports": [str(verify_report.path), str(serial_report.path), str(log_gate.path)],
+                },
+            )
+            return _finalize(work_dir, generated, "verify_failed", on_event=on_event)
         repaired = _repair_runtime_failures(
             config,
             work_dir,
@@ -266,6 +278,14 @@ def run_pipeline(
     )
 
     return _finalize(work_dir, generated, "passed", on_event=on_event)
+
+
+def _skip_runtime_auto_repair(config: ProjectConfig) -> bool:
+    backend = str(config.code_agent.backend or "").lower()
+    variant = str(config.code_agent.variant or "").lower()
+    if backend not in {"opencode", "open_code"}:
+        return False
+    return "runtime-repair" not in variant and "runtime_repair" not in variant
 
 
 def _copy_latest_report(source: Path, target: Path) -> None:

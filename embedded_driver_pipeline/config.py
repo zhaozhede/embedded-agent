@@ -40,6 +40,18 @@ class ModelConfig:
 
 
 @dataclass(frozen=True)
+class CodeAgentConfig:
+    backend: str = "deepseek"
+    command: str = "opencode"
+    model: str = "deepseek/deepseek-v4-pro"
+    agent: str = "embedded-stm32"
+    variant: str = ""
+    timeout_seconds: int = 1200
+    idle_timeout_seconds: int = 180
+    dangerously_skip_permissions: bool = True
+
+
+@dataclass(frozen=True)
 class ProjectConfig:
     project_name: str
     schematic_files: tuple[Path, ...]
@@ -58,6 +70,7 @@ class ProjectConfig:
     make_verify: CommandConfig = field(default_factory=lambda: CommandConfig("make verify"))
     serial_debug: SerialDebugConfig = field(default_factory=SerialDebugConfig)
     models: ModelConfig = field(default_factory=ModelConfig)
+    code_agent: CodeAgentConfig = field(default_factory=CodeAgentConfig)
     pdf_dpi: int = 220
     max_repair_rounds: int = 2
     module_milestone_debug: bool = False
@@ -78,6 +91,7 @@ class ProjectConfig:
             return candidate if candidate.is_absolute() else (base / candidate).resolve()
 
         models = data.get("models", {})
+        code_agent = data.get("code_agent", {})
         st_catalog_path = rel(data.get("st_catalog_path", "../out/stm32_catalog.json"))
         sdk_raw = str(data.get("sdk_path", "auto"))
         auto_resolve_st_sdk = bool(data.get("auto_resolve_st_sdk", True))
@@ -121,6 +135,16 @@ class ProjectConfig:
                 kimi_image_input_mode=str(models.get("kimi_image_input_mode", "base64")),
                 deepseek_max_tokens=int(models.get("deepseek_max_tokens", 32000)),
                 deepseek_stream=bool(models.get("deepseek_stream", True)),
+            ),
+            code_agent=CodeAgentConfig(
+                backend=str(code_agent.get("backend", "deepseek")),
+                command=str(code_agent.get("command", "opencode")),
+                model=str(code_agent.get("model", "deepseek/deepseek-v4-pro")),
+                agent=str(code_agent.get("agent", "embedded-stm32")),
+                variant=str(code_agent.get("variant", "")),
+                timeout_seconds=int(code_agent.get("timeout_seconds", 1200)),
+                idle_timeout_seconds=int(code_agent.get("idle_timeout_seconds", 180)),
+                dangerously_skip_permissions=bool(code_agent.get("dangerously_skip_permissions", True)),
             ),
             pdf_dpi=int(data.get("pdf_dpi", 220)),
             max_repair_rounds=int(data.get("max_repair_rounds", 2)),

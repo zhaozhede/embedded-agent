@@ -20,6 +20,12 @@ const parseConsoleState = {
   reasoning: "",
   content: "",
   log: "",
+  timeline: [],
+  timelineActive: {},
+  selectedTimelineIndex: -1,
+  selectedTimelineId: "",
+  nextTimelineId: 1,
+  detailPinned: false,
 };
 
 const generateConsoleState = {
@@ -31,14 +37,15 @@ const generateConsoleState = {
   log: "",
   timeline: [],
   timelineActive: {},
+  selectedTimelineIndex: -1,
+  selectedTimelineId: "",
+  nextTimelineId: 1,
+  detailPinned: false,
 };
 
 const PARSE_CONSOLE_AUTO_RESUME_MS = 10000;
 const PARSE_CONSOLE_PANE_IDS = [
-  "parseConsoleHardwareStatus",
-  "parseConsoleReasoning",
-  "parseConsoleContent",
-  "parseConsoleLog",
+  "parseConsoleTimeline",
 ];
 const parseConsoleScrollState = Object.fromEntries(
   PARSE_CONSOLE_PANE_IDS.map((id) => [id, {
@@ -77,12 +84,17 @@ const chatScrollStates = Object.fromEntries(
 const BOARD_LIVE_STATUS_VISIBLE_INTERVAL_MS = 1000;
 const BOARD_LIVE_STATUS_HIDDEN_INTERVAL_MS = 5000;
 const CHAT_STREAM_RENDER_DELAY_MS = 120;
+const CONSOLE_STORAGE_VERSION = 2;
+const CONSOLE_TEXT_STORAGE_LIMIT = 700000;
+const CONSOLE_TIMELINE_STORAGE_LIMIT = 260;
+const CONSOLE_TIMELINE_ITEM_TEXT_LIMIT = 70000;
 let boardLiveStatusTimer = null;
 let boardLiveStatusSignature = "";
 let boardLiveStatusRequestId = 0;
 let boardLiveStatusPollingStarted = false;
 let boardLiveStatusInFlight = false;
 let boardLiveStatusRefreshQueued = false;
+let generateStreamActive = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -367,6 +379,14 @@ function formatWriteModes(modes = {}) {
   return parts.length ? parts.join(" / ") : "-";
 }
 
+function codeAgentLabel(backend) {
+  const value = String(backend || "").toLowerCase();
+  if (value === "opencode" || value === "open_code") return "OpenCode";
+  if (value === "deepseek") return "DeepSeek";
+  if (value === "kimi") return "Kimi";
+  return backend || "代码生成智能体";
+}
+
 function flashMethodStatusLabel(status, method = "", compact = false) {
   if (method === "UART Bootloader" && status === "possible") {
     return compact ? "需BOOT0" : "串口可见，需 BOOT0";
@@ -534,6 +554,158 @@ function activeProjectName() {
   return state.activeProject || "";
 }
 
+function consoleStorageKey(kind, projectName = activeProjectName()) {
+  return projectName ? `embeddedConsole:${kind}:${projectName}:v${CONSOLE_STORAGE_VERSION}` : "";
+}
+
+function trimStoredText(value, limit = CONSOLE_TEXT_STORAGE_LIMIT) {
+  const text = String(value || "");
+  return text.length > limit ? text.slice(-limit) : text;
+}
+
+function serializeTimeline(timeline, itemLimit = CONSOLE_TIMELINE_STORAGE_LIMIT, textLimit = CONSOLE_TIMELINE_ITEM_TEXT_LIMIT) {
+  return (timeline || []).slice(-itemLimit).map((item) => ({
+    id: item.id || "",
+    type: item.type || "status",
+    title: item.title || "",
+    text: trimStoredText(item.text || "", textLimit),
+    preview: trimStoredText(item.preview || "", 2000),
+    meta: slimTimelineMeta(item.meta || {}),
+    time: item.time || "",
+    activeKey: item.activeKey || "",
+  }));
+}
+
+function slimTimelineMeta(meta) {
+  const kept = {};
+  const keys = [
+    "kind", "raw_type", "phase", "batch", "tool", "target", "status", "action",
+    "summary", "label", "elapsed_seconds", "round", "title", "backend", "count",
+  ];
+  for (const key of keys) {
+    if (meta[key] !== undefined && meta[key] !== null) kept[key] = meta[key];
+  }
+  if (meta.detail) kept.detail = trimStoredText(meta.detail, 12000);
+  if (Array.isArray(meta.files)) kept.files = meta.files.slice(0, 120);
+  if (Array.isArray(meta.records)) kept.records = meta.records.slice(0, 120);
+  return kept;
+}
+
+function safeWriteLocalStorage(key, value) {
+  if (!key) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    try {
+      const slim = {
+        ...value,
+        prompt: trimStoredText(value.prompt || "", 120000),
+        terminal: trimStoredText(value.terminal || "", 120000),
+        reasoning: trimStoredText(value.reasoning || "", 120000),
+        content: trimStoredText(value.content || "", 120000),
+        log: trimStoredText(value.log || "", 120000),
+        timeline: serializeTimeline(value.timeline || [], 120, 24000),
+      };
+      localStorage.setItem(key, JSON.stringify(slim));
+    } catch {
+      // Browser storage is best-effort; source logs are still written under the project output directory.
+    }
+  }
+}
+
+function saveParseConsoleState(projectName = activeProjectName()) {
+  const key = consoleStorageKey("parse", projectName);
+  if (!key) return;
+  safeWriteLocalStorage(key, {
+    status: parseConsoleState.status || "idle",
+    prompt: trimStoredText(parseConsoleState.prompt),
+    reasoning: trimStoredText(parseConsoleState.reasoning),
+    content: trimStoredText(parseConsoleState.content),
+    log: trimStoredText(parseConsoleState.log),
+    timeline: serializeTimeline(parseConsoleState.timeline),
+    nextTimelineId: parseConsoleState.nextTimelineId || 1,
+  });
+}
+
+function saveGenerateConsoleState(projectName = activeProjectName()) {
+  const key = consoleStorageKey("generate", projectName);
+  if (!key) return;
+  safeWriteLocalStorage(key, {
+    status: generateConsoleState.status || "idle",
+    prompt: trimStoredText(generateConsoleState.prompt),
+    terminal: trimStoredText(generateConsoleState.terminal),
+    reasoning: trimStoredText(generateConsoleState.reasoning),
+    content: trimStoredText(generateConsoleState.content),
+    log: trimStoredText(generateConsoleState.log),
+    timeline: serializeTimeline(generateConsoleState.timeline),
+    nextTimelineId: generateConsoleState.nextTimelineId || 1,
+  });
+}
+
+function restoreConsoleStates(projectName = activeProjectName()) {
+  restoreParseConsoleState(projectName);
+  restoreGenerateConsoleState(projectName);
+}
+
+function restoreParseConsoleState(projectName = activeProjectName()) {
+  const raw = localStorage.getItem(consoleStorageKey("parse", projectName));
+  if (!raw) {
+    resetParseConsole({ persist: false });
+    return;
+  }
+  try {
+    const data = JSON.parse(raw);
+    parseConsoleState.status = data.status || "idle";
+    parseConsoleState.prompt = data.prompt || "";
+    parseConsoleState.hardware = "";
+    parseConsoleState.reasoning = data.reasoning || "";
+    parseConsoleState.content = data.content || "";
+    parseConsoleState.log = data.log || "";
+    parseConsoleState.timeline = Array.isArray(data.timeline) ? data.timeline : [];
+    parseConsoleState.timelineActive = {};
+    parseConsoleState.selectedTimelineIndex = -1;
+    parseConsoleState.selectedTimelineId = "";
+    parseConsoleState.nextTimelineId = Math.max(Number(data.nextTimelineId || 1), parseConsoleState.timeline.length + 1);
+    parseConsoleState.detailPinned = false;
+    resetParseConsoleScrollState();
+  } catch {
+    resetParseConsole({ persist: false });
+  }
+}
+
+function restoreGenerateConsoleState(projectName = activeProjectName()) {
+  const raw = localStorage.getItem(consoleStorageKey("generate", projectName));
+  if (!raw) {
+    resetGenerateConsole({ persist: false });
+    return;
+  }
+  try {
+    const data = JSON.parse(raw);
+    generateConsoleState.status = data.status || "idle";
+    generateConsoleState.prompt = data.prompt || "";
+    generateConsoleState.terminal = data.terminal || "";
+    generateConsoleState.reasoning = data.reasoning || "";
+    generateConsoleState.content = data.content || "";
+    generateConsoleState.log = data.log || "";
+    generateConsoleState.timeline = Array.isArray(data.timeline) ? data.timeline : [];
+    generateConsoleState.timelineActive = {};
+    generateConsoleState.selectedTimelineIndex = -1;
+    generateConsoleState.selectedTimelineId = "";
+    generateConsoleState.nextTimelineId = Math.max(Number(data.nextTimelineId || 1), generateConsoleState.timeline.length + 1);
+    generateConsoleState.detailPinned = false;
+    resetGenerateConsoleScrollState();
+  } catch {
+    resetGenerateConsole({ persist: false });
+  }
+}
+
+function clearProjectConsoleStorage(projectName = activeProjectName(), kinds = ["generate"]) {
+  for (const kind of kinds) {
+    const key = consoleStorageKey(kind, projectName);
+    if (key) localStorage.removeItem(key);
+  }
+}
+
 function projectWorkStatusHistoryKey(projectName = activeProjectName()) {
   return projectName ? `projectWorkStatusHistory:${projectName}` : "projectWorkStatusHistory";
 }
@@ -620,15 +792,32 @@ function idleProjectWorkStatus(projectState = state.projectState) {
   setProjectWorkStatus(`当前状态：${summaryStatus}`, chip, "info", { record: false });
 }
 
-function resetParseConsole() {
+function resetParseConsole(options = {}) {
   parseConsoleState.status = "ready";
   parseConsoleState.prompt = "";
   parseConsoleState.hardware = "";
   parseConsoleState.reasoning = "";
   parseConsoleState.content = "";
   parseConsoleState.log = "";
+  parseConsoleState.timeline = [];
+  parseConsoleState.timelineActive = {};
+  parseConsoleState.selectedTimelineIndex = -1;
+  parseConsoleState.selectedTimelineId = "";
+  parseConsoleState.nextTimelineId = 1;
+  parseConsoleState.detailPinned = false;
   resetParseConsoleScrollState();
+  if (options.persist !== false) saveParseConsoleState();
   renderParseConsole();
+}
+
+function prepareParseConsoleForRun(title, detail = "") {
+  parseConsoleState.timelineActive = {};
+  parseConsoleState.selectedTimelineId = "";
+  parseConsoleState.selectedTimelineIndex = -1;
+  parseConsoleState.detailPinned = false;
+  resetParseConsoleScrollState();
+  appendParseTimeline("status", title, detail, { preview: detail });
+  saveParseConsoleState();
 }
 
 function openParseConsole() {
@@ -641,8 +830,9 @@ function closeParseConsole() {
 }
 
 function clearParseConsole() {
-  resetParseConsole();
+  resetParseConsole({ persist: false });
   parseConsoleState.status = "idle";
+  clearProjectConsoleStorage(activeProjectName(), ["parse"]);
   renderParseConsole();
 }
 
@@ -654,41 +844,215 @@ function setParseConsoleStatus(status) {
   } else if (status !== "running") {
     clearParseConsoleResumeTimers();
   }
+  saveParseConsoleState();
   renderParseConsole();
 }
 
 function appendParsePrompt(value) {
   parseConsoleState.prompt += value;
+  saveParseConsoleState();
   renderPromptViewerIfOpen("硬件准备必要提示", parseConsoleState.prompt);
 }
 
 function appendParseReasoning(value) {
   parseConsoleState.reasoning += value;
+  appendParseTimeline("reasoning", "Kimi 思考", value, { merge: true, activeKey: "reasoning" });
+  saveParseConsoleState();
   renderParseConsole();
 }
 
 function appendParseContent(value) {
   parseConsoleState.content += value;
+  appendParseTimeline("answer", "Kimi 输出", value, { merge: true, activeKey: "content" });
+  saveParseConsoleState();
   renderParseConsole();
 }
 
 function appendParseLog(value) {
   parseConsoleState.log += value;
+  appendParseTimeline("status", parseLogTitle(value), value, { preview: parseLogPreview(value) });
+  saveParseConsoleState();
   renderParseConsole();
 }
 
 function renderParseConsole() {
   props("parseConsoleStatus", "textContent", parseConsoleState.status || "idle");
-  props("parseConsoleHardwareStatus", "textContent", parseConsoleState.hardware || hardwareConsoleSummary());
-  props(
-    "parseConsoleReasoning",
-    "textContent",
-    parseConsoleState.reasoning ||
-      "当前原理图解析默认关闭 Kimi 长思考，避免 reasoning 过长影响 JSON 输出；如果模型仍返回 reasoning，会显示在这里。"
-  );
-  props("parseConsoleContent", "textContent", parseConsoleState.content || "等待模型输出...");
-  props("parseConsoleLog", "textContent", parseConsoleState.log || "暂无事件。");
+  renderParseTimeline();
+  renderParseDetail();
   PARSE_CONSOLE_PANE_IDS.forEach(maybeAutoScrollParseConsolePane);
+}
+
+function appendParseTimeline(type, title, value, options = {}) {
+  const text = String(value || "");
+  if (!text.trim()) return;
+  const timeline = parseConsoleState.timeline;
+  const activeKey = options.activeKey ? `${type}:${title}:${options.activeKey}` : "";
+  if (options.merge && activeKey) {
+    const activeId = parseConsoleState.timelineActive[activeKey];
+    const active = activeId ? timeline.find((item) => item.id === activeId) : null;
+    if (active && active.type === type && active.title === title) {
+      active.text += text;
+      if (options.preview) active.preview = String(options.preview);
+      maybeFollowParseTimeline(active.id);
+      saveParseConsoleState();
+      return;
+    }
+  }
+  const last = timeline[timeline.length - 1];
+  if (options.merge && last && last.type === type && last.title === title) {
+    last.text += text;
+    if (options.preview) last.preview = String(options.preview);
+    if (activeKey) parseConsoleState.timelineActive[activeKey] = last.id;
+    maybeFollowParseTimeline(last.id);
+    saveParseConsoleState();
+    return;
+  }
+  const item = {
+    id: options.id || `parse-timeline-${parseConsoleState.nextTimelineId++}`,
+    type,
+    title,
+    text,
+    preview: options.preview ? String(options.preview) : "",
+    meta: options.meta || {},
+    time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+    activeKey,
+  };
+  timeline.push(item);
+  if (activeKey) parseConsoleState.timelineActive[activeKey] = item.id;
+  maybeFollowParseTimeline(item.id);
+  compactParseTimeline();
+  saveParseConsoleState();
+}
+
+function maybeFollowParseTimeline(id) {
+  if (!parseConsoleState.detailPinned) {
+    parseConsoleState.selectedTimelineId = "";
+    parseConsoleState.selectedTimelineIndex = parseConsoleState.timeline.findIndex((item) => item.id === id);
+    syncParseTimelineSelection();
+  }
+}
+
+function compactParseTimeline() {
+  const maxItems = 260;
+  const timeline = parseConsoleState.timeline;
+  if (timeline.length <= maxItems) return;
+  parseConsoleState.timeline = timeline.slice(-maxItems);
+  const remainingIds = new Set(parseConsoleState.timeline.map((item) => item.id));
+  for (const [key, id] of Object.entries(parseConsoleState.timelineActive)) {
+    if (!remainingIds.has(id)) delete parseConsoleState.timelineActive[key];
+  }
+  syncParseTimelineSelection();
+}
+
+function syncParseTimelineSelection() {
+  const timeline = parseConsoleState.timeline;
+  if (!timeline.length) {
+    parseConsoleState.selectedTimelineId = "";
+    parseConsoleState.selectedTimelineIndex = -1;
+    return null;
+  }
+  let index = timeline.findIndex((item) => item.id === parseConsoleState.selectedTimelineId);
+  if (index < 0) {
+    index = timeline.length - 1;
+    if (!parseConsoleState.detailPinned) {
+      parseConsoleState.selectedTimelineId = "";
+    } else {
+      parseConsoleState.selectedTimelineId = timeline[index].id;
+    }
+    if (parseConsoleState.detailPinned) parseConsoleState.detailPinned = false;
+  }
+  parseConsoleState.selectedTimelineIndex = index;
+  return timeline[index];
+}
+
+function selectParseTimelineItem(id) {
+  if (!parseConsoleState.timeline.some((item) => item.id === id)) return;
+  if (parseConsoleState.detailPinned && parseConsoleState.selectedTimelineId === id) {
+    parseConsoleState.selectedTimelineId = "";
+    parseConsoleState.detailPinned = false;
+    renderParseConsole();
+    return;
+  }
+  parseConsoleState.selectedTimelineId = id;
+  parseConsoleState.detailPinned = true;
+  syncParseTimelineSelection();
+  renderParseConsole();
+}
+
+function closeParseTimelineGroup(activeKey) {
+  for (const key of Object.keys(parseConsoleState.timelineActive)) {
+    if (key.endsWith(`:${activeKey}`)) delete parseConsoleState.timelineActive[key];
+  }
+}
+
+function renderParseTimeline() {
+  const root = $("parseConsoleTimeline");
+  if (!root) return;
+  if (!parseConsoleState.timeline.length) {
+    root.innerHTML = `<div class="generate-stream-empty">等待硬件准备输出...</div>`;
+    return;
+  }
+  syncParseTimelineSelection();
+  const activeIds = new Set(Object.values(parseConsoleState.timelineActive));
+  root.innerHTML = parseConsoleState.timeline
+    .map((item) => renderTimelineItem(item, {
+      active: activeIds.has(item.id),
+      selected: parseConsoleState.detailPinned && item.id === parseConsoleState.selectedTimelineId,
+      idAttribute: "data-parse-timeline-id",
+    }))
+    .join("");
+  root.querySelectorAll("[data-parse-timeline-id]").forEach((button) => {
+    button.addEventListener("click", () => selectParseTimelineItem(button.dataset.parseTimelineId || ""));
+  });
+}
+
+function renderParseDetail() {
+  const root = $("parseConsoleDetail");
+  if (!root) return;
+  const logLines = parseConsoleState.log.split("\n").filter(Boolean).length;
+  root.innerHTML = `
+    <div class="generate-files-head">
+      <span>硬件状态</span>
+      <button type="button" class="generate-files-filter">实时</button>
+    </div>
+    <div class="parse-side-content">
+      <pre>${escapeHtml(parseConsoleState.hardware || hardwareConsoleSummary())}</pre>
+      <div class="parse-side-metrics">
+        <div><strong>${escapeHtml(parseConsoleState.status || "idle")}</strong><span>状态</span></div>
+        <div><strong>${logLines}</strong><span>事件</span></div>
+        <div><strong>${formatTokenCount(parseConsoleState.content.length)}</strong><span>输出字符</span></div>
+        <div><strong>${formatTokenCount(parseConsoleState.reasoning.length)}</strong><span>思考字符</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function parseLogTitle(value) {
+  const text = String(value || "").trim();
+  const match = text.match(/^\[([^\]]+)]\s*(.*)$/);
+  const key = match ? match[1] : "";
+  const labels = {
+    start: "硬件准备开始",
+    parse_start: "Kimi 解析开始",
+    page_start: "读取原理图页面",
+    stream_retry: "流式响应重试",
+    page_done: "页面解析完成",
+    done: "解析完成",
+    error: "解析失败",
+    heartbeat: "心跳",
+    preflight_start: "开发板预检开始",
+    preflight_done: "开发板预检完成",
+    preflight_blockers: "预检阻止项",
+    preflight_warnings: "预检警告",
+    preflight_flash_methods: "烧录工具检查",
+    preflight_error: "开发板预检失败",
+  };
+  return labels[key] || "硬件准备事件";
+}
+
+function parseLogPreview(value) {
+  const text = String(value || "").trim();
+  return text.replace(/^\[[^\]]+]\s*/, "");
 }
 
 function resetParseConsoleScrollState() {
@@ -769,7 +1133,7 @@ function bindParseConsoleScrollEvents() {
   }
 }
 
-function resetGenerateConsole() {
+function resetGenerateConsole(options = {}) {
   generateConsoleState.status = "ready";
   generateConsoleState.prompt = "";
   generateConsoleState.terminal = "";
@@ -778,11 +1142,27 @@ function resetGenerateConsole() {
   generateConsoleState.log = "";
   generateConsoleState.timeline = [];
   generateConsoleState.timelineActive = {};
+  generateConsoleState.selectedTimelineIndex = -1;
+  generateConsoleState.selectedTimelineId = "";
+  generateConsoleState.nextTimelineId = 1;
+  generateConsoleState.detailPinned = false;
   resetGenerateConsoleScrollState();
+  if (options.persist !== false) saveGenerateConsoleState();
   renderGenerateConsole();
 }
 
+function prepareGenerateConsoleForRun(title, detail = "") {
+  generateConsoleState.timelineActive = {};
+  generateConsoleState.selectedTimelineId = "";
+  generateConsoleState.selectedTimelineIndex = -1;
+  generateConsoleState.detailPinned = false;
+  resetGenerateConsoleScrollState();
+  appendGenerateStatus(title, detail);
+  saveGenerateConsoleState();
+}
+
 function openGenerateConsole() {
+  markGenerateConsoleDisconnectedIfNeeded();
   renderGenerateConsole();
   $("generateConsoleDialog")?.removeAttribute("hidden");
 }
@@ -792,9 +1172,21 @@ function closeGenerateConsole() {
 }
 
 function clearGenerateConsole() {
-  resetGenerateConsole();
+  resetGenerateConsole({ persist: false });
   generateConsoleState.status = "idle";
+  clearProjectConsoleStorage(activeProjectName(), ["generate"]);
   renderGenerateConsole();
+}
+
+function markGenerateConsoleDisconnectedIfNeeded() {
+  if (generateConsoleState.status !== "running" || generateStreamActive) return;
+  generateConsoleState.status = "interrupted";
+  const last = generateConsoleState.timeline[generateConsoleState.timeline.length - 1];
+  if (last?.title !== "生成连接已断开") {
+    appendGenerateStatus("生成连接已断开", "页面当前没有连接到后端事件流。请查看事件日志或重新生成。");
+  } else {
+    saveGenerateConsoleState();
+  }
 }
 
 function setGenerateConsoleStatus(status) {
@@ -805,11 +1197,13 @@ function setGenerateConsoleStatus(status) {
   } else if (status !== "running") {
     clearGenerateConsoleResumeTimers();
   }
+  saveGenerateConsoleState();
   renderGenerateConsole();
 }
 
 function appendGeneratePrompt(value) {
   generateConsoleState.prompt += value;
+  saveGenerateConsoleState();
   renderPromptViewerIfOpen("工程生成必要提示", generateConsoleState.prompt);
 }
 
@@ -833,8 +1227,54 @@ function appendGenerateContent(value) {
 
 function appendGenerateLog(value) {
   generateConsoleState.log += value;
+  saveGenerateConsoleState();
   renderPromptViewerIfOpen("工程生成事件日志", generateConsoleState.log);
   renderGenerateConsole();
+}
+
+function appendGenerateStatus(title, value, options = {}) {
+  appendGenerateTimeline("status", title, value, options);
+  renderGenerateConsole();
+}
+
+function appendGenerateOpenCodeEvent(data) {
+  const kind = data.kind || "event";
+  if (kind === "step" && data.raw_type === "step_start") {
+    return;
+  }
+  const title = data.label || `${data.raw_type || "事件"}`;
+  const chunks = [];
+  if (data.summary) chunks.push(`**${data.summary}**`);
+  const meta = [
+    data.raw_type ? `事件: ${data.raw_type}` : "",
+    data.phase ? `阶段: ${data.phase}` : "",
+    data.batch ? `模块: ${data.batch}` : "",
+    data.tool ? `工具: ${data.tool}` : "",
+    data.target ? `目标: ${data.target}` : "",
+    data.status ? `状态: ${data.status}` : "",
+    data.elapsed_seconds !== null && data.elapsed_seconds !== undefined ? `耗时: ${data.elapsed_seconds}s` : "",
+  ].filter(Boolean);
+  if (meta.length) chunks.push(meta.join(" · "));
+  if (data.detail) chunks.push(`\`\`\`text\n${safeCodeFence(data.detail)}\n\`\`\``);
+  appendGenerateTimeline(`opencode-${kind}`, title, chunks.join("\n\n"), {
+    merge: kind === "assistant" || kind === "reasoning",
+    activeKey: kind === "assistant" || kind === "reasoning" ? `opencode-${kind}` : "",
+    preview: data.summary || data.detail || "",
+    meta: data,
+  });
+  renderGenerateConsole();
+}
+
+function summarizeFileChange(files, fallback) {
+  const list = Array.isArray(files) ? files.filter(Boolean) : [];
+  if (!list.length) return fallback;
+  const visible = list.slice(0, 3).join(", ");
+  const extra = list.length > 3 ? ` 等 ${list.length} 个文件` : "";
+  return `${visible}${extra}`;
+}
+
+function safeCodeFence(value) {
+  return String(value || "").replace(/```/g, "`\u200b``");
 }
 
 function appendGenerateTimeline(type, title, value, options = {}) {
@@ -843,28 +1283,48 @@ function appendGenerateTimeline(type, title, value, options = {}) {
   const timeline = generateConsoleState.timeline;
   const activeKey = options.activeKey ? `${type}:${title}:${options.activeKey}` : "";
   if (options.merge && activeKey) {
-    const activeIndex = generateConsoleState.timelineActive[activeKey];
-    const active = Number.isInteger(activeIndex) ? timeline[activeIndex] : null;
+    const activeId = generateConsoleState.timelineActive[activeKey];
+    const active = activeId ? timeline.find((item) => item.id === activeId) : null;
     if (active && active.type === type && active.title === title) {
       active.text += text;
+      if (options.preview) active.preview = String(options.preview);
+      maybeFollowGenerateTimeline(active.id);
+      saveGenerateConsoleState();
       return;
     }
   }
   const last = timeline[timeline.length - 1];
   if (options.merge && last && last.type === type && last.title === title) {
     last.text += text;
-    if (activeKey) generateConsoleState.timelineActive[activeKey] = timeline.length - 1;
+    if (options.preview) last.preview = String(options.preview);
+    if (activeKey) generateConsoleState.timelineActive[activeKey] = last.id;
+    maybeFollowGenerateTimeline(last.id);
+    saveGenerateConsoleState();
     return;
   }
-  timeline.push({
+  const item = {
+    id: options.id || `generate-timeline-${generateConsoleState.nextTimelineId++}`,
     type,
     title,
     text,
+    preview: options.preview ? String(options.preview) : "",
+    meta: options.meta || {},
     time: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
     activeKey,
-  });
-  if (activeKey) generateConsoleState.timelineActive[activeKey] = timeline.length - 1;
+  };
+  timeline.push(item);
+  if (activeKey) generateConsoleState.timelineActive[activeKey] = item.id;
+  maybeFollowGenerateTimeline(item.id);
   compactGenerateTimeline();
+  saveGenerateConsoleState();
+}
+
+function maybeFollowGenerateTimeline(id) {
+  if (!generateConsoleState.detailPinned) {
+    generateConsoleState.selectedTimelineId = "";
+    generateConsoleState.selectedTimelineIndex = generateConsoleState.timeline.findIndex((item) => item.id === id);
+    syncGenerateTimelineSelection();
+  }
 }
 
 function compactGenerateTimeline() {
@@ -873,14 +1333,54 @@ function compactGenerateTimeline() {
   if (timeline.length <= maxItems) return;
   const removed = timeline.length - maxItems;
   generateConsoleState.timeline = timeline.slice(-maxItems);
-  for (const [key, index] of Object.entries(generateConsoleState.timelineActive)) {
-    const nextIndex = index - removed;
-    if (nextIndex < 0) {
-      delete generateConsoleState.timelineActive[key];
-    } else {
-      generateConsoleState.timelineActive[key] = nextIndex;
-    }
+  const remainingIds = new Set(generateConsoleState.timeline.map((item) => item.id));
+  for (const [key, id] of Object.entries(generateConsoleState.timelineActive)) {
+    if (!remainingIds.has(id)) delete generateConsoleState.timelineActive[key];
   }
+  syncGenerateTimelineSelection();
+}
+
+function syncGenerateTimelineSelection() {
+  const timeline = generateConsoleState.timeline;
+  if (!timeline.length) {
+    generateConsoleState.selectedTimelineId = "";
+    generateConsoleState.selectedTimelineIndex = -1;
+    return null;
+  }
+  let index = timeline.findIndex((item) => item.id === generateConsoleState.selectedTimelineId);
+  if (index < 0) {
+    index = timeline.length - 1;
+    if (!generateConsoleState.detailPinned) {
+      generateConsoleState.selectedTimelineId = "";
+    } else {
+      generateConsoleState.selectedTimelineId = timeline[index].id;
+    }
+    if (generateConsoleState.detailPinned) generateConsoleState.detailPinned = false;
+  }
+  generateConsoleState.selectedTimelineIndex = index;
+  return timeline[index];
+}
+
+function selectGenerateTimelineItem(id) {
+  if (!generateConsoleState.timeline.some((item) => item.id === id)) return;
+  if (generateConsoleState.detailPinned && generateConsoleState.selectedTimelineId === id) {
+    generateConsoleState.selectedTimelineId = "";
+    generateConsoleState.detailPinned = false;
+    renderGenerateConsole();
+    return;
+  }
+  generateConsoleState.selectedTimelineId = id;
+  generateConsoleState.detailPinned = true;
+  syncGenerateTimelineSelection();
+  renderGenerateConsole();
+}
+
+function followGenerateTimelineLatest() {
+  generateConsoleState.detailPinned = false;
+  const last = generateConsoleState.timeline[generateConsoleState.timeline.length - 1];
+  generateConsoleState.selectedTimelineId = last?.id || "";
+  syncGenerateTimelineSelection();
+  renderGenerateConsole();
 }
 
 function closeGenerateTimelineGroup(activeKey = "llm") {
@@ -892,6 +1392,7 @@ function closeGenerateTimelineGroup(activeKey = "llm") {
 function renderGenerateConsole() {
   props("generateConsoleStatus", "textContent", generateConsoleState.status || "idle");
   renderGenerateTimeline();
+  renderGenerateDetail();
   GENERATE_CONSOLE_PANE_IDS.forEach(scheduleGenerateConsoleAutoScroll);
 }
 
@@ -899,42 +1400,97 @@ function renderGenerateTimeline() {
   const root = $("generateConsoleTimeline");
   if (!root) return;
   if (!generateConsoleState.timeline.length) {
-    root.innerHTML = `<div class="timeline-empty">等待工程生成输出...</div>`;
+    root.innerHTML = `<div class="generate-stream-empty">等待工程生成输出...</div>`;
+    renderGenerateDetail();
     return;
   }
-  const running = generateConsoleState.status === "running";
-  const activeIndexes = new Set(Object.values(generateConsoleState.timelineActive));
+  syncGenerateTimelineSelection();
+  const activeIds = new Set(Object.values(generateConsoleState.timelineActive));
   root.innerHTML = generateConsoleState.timeline
-    .map((item, index) => renderTimelineItem(item, { running, active: activeIndexes.has(index) }))
+    .map((item) => renderTimelineItem(item, {
+      active: activeIds.has(item.id),
+      selected: generateConsoleState.detailPinned && item.id === generateConsoleState.selectedTimelineId,
+    }))
     .join("");
+  root.querySelectorAll("[data-generate-timeline-id]").forEach((button) => {
+    button.addEventListener("click", () => selectGenerateTimelineItem(button.dataset.generateTimelineId || ""));
+  });
 }
 
-function renderTimelineItem(item, { running = false, active = false } = {}) {
+function renderTimelineItem(item, { active = false, selected = false, idAttribute = "data-generate-timeline-id" } = {}) {
   const type = item.type || "answer";
   const title = item.title || timelineTitle(type);
-  const time = item.time ? `<span>${escapeHtml(item.time)}</span>` : "";
-  const body = type === "terminal"
-    ? `<pre>${escapeHtml(item.text || "")}</pre>`
-    : `<div class="timeline-markdown markdown-body">${renderMarkdown(item.text || "")}</div>`;
-  if (type === "reasoning") {
-    return `
-      <details class="timeline-item timeline-${escapeHtml(type)}" ${running && active ? "open" : ""}>
-        <summary><strong>${escapeHtml(title)}</strong>${time}</summary>
-        <div class="timeline-body">${body}</div>
-      </details>
-    `;
-  }
+  const time = item.time ? `<span class="stream-item-time">${escapeHtml(item.time)}</span>` : "";
+  const preview = timelinePreview(item);
+  const flags = [
+    selected ? "selected" : "",
+    active ? "active" : "",
+  ].filter(Boolean).join(" ");
+  const kind = timelineKindLabel(type);
+  const isText = type === "answer" || type === "reasoning" || type === "opencode-assistant" || type === "opencode-reasoning";
+  const body = isText
+    ? `<div class="stream-text markdown-body">${renderMarkdown(item.text || "")}</div>`
+    : "";
+  const detail = selected && !isText
+    ? `<div class="stream-detail timeline-${escapeHtml(type)}">${renderMarkdown(item.text || "")}</div>`
+    : "";
   return `
-    <article class="timeline-item timeline-${escapeHtml(type)}">
-      <div class="timeline-title"><strong>${escapeHtml(title)}</strong>${time}</div>
-      <div class="timeline-body">${body}</div>
+    <article class="generate-stream-item stream-${escapeHtml(type)} ${flags}">
+      <button type="button" class="stream-item-head" ${idAttribute}="${escapeHtml(item.id || "")}">
+        <span class="stream-kind">${escapeHtml(kind)}</span>
+        <span class="stream-title">${escapeHtml(title)}</span>
+        ${preview && !isText ? `<span class="stream-preview">${escapeHtml(preview)}</span>` : ""}
+        ${time}
+      </button>
+      ${body}
+      ${detail}
     </article>
   `;
+}
+
+function renderGenerateDetail() {
+  const root = $("generateConsoleDetail");
+  if (!root) return;
+  const lines = generateConsoleState.log.split("\n").filter(Boolean);
+  const status = generateConsoleState.status || "idle";
+  root.innerHTML = `
+    <div class="generate-files-head">
+      <span>工程生成事件日志</span>
+      <span class="generate-log-count">${escapeHtml(status)} · ${lines.length} 行</span>
+    </div>
+    <pre class="generate-event-log">${escapeHtml(generateConsoleState.log || "暂无事件日志。")}</pre>
+  `;
+}
+
+function timelinePreview(item) {
+  const value = String(item.preview || item.text || "");
+  const plain = value
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[#*_`>-]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(" ");
+  return plain ? (plain.length > 96 ? `${plain.slice(0, 96)}...` : plain) : "查看详情";
+}
+
+function timelineKindLabel(type) {
+  if (type === "reasoning" || type === "opencode-reasoning") return "思考";
+  if (type === "terminal") return "终端";
+  if (type === "status") return "状态";
+  if (type === "answer" || type === "opencode-assistant") return "输出";
+  if (type === "opencode-tool") return "工具";
+  if (type === "opencode-file") return "文件";
+  if (type === "opencode-step") return "步骤";
+  if (type === "opencode-process") return "进程";
+  if (type === "opencode-error" || type === "opencode-stderr") return "错误";
+  if (type.startsWith("opencode-")) return "事件";
+  return "事件";
 }
 
 function timelineTitle(type) {
   if (type === "reasoning") return "思考";
   if (type === "terminal") return "工具 / 终端";
+  if (type === "status") return "状态";
   return "输出";
 }
 
@@ -1076,6 +1632,43 @@ function bindGenerateConsoleScrollEvents() {
     el.addEventListener("mousedown", () => markGenerateConsoleUserScroll(id));
     el.addEventListener("keydown", () => markGenerateConsoleUserScroll(id));
   }
+}
+
+function initGenerateConsoleSplitter() {
+  const splitter = $("generateConsoleSplitter");
+  const workbench = $("generateConsoleWorkbench");
+  if (!splitter || !workbench) return;
+  const saved = Number(localStorage.getItem("generateFilePaneWidth") || 0);
+  if (saved > 0) {
+    workbench.style.setProperty("--generate-file-pane-width", `${Math.max(220, Math.min(saved, 720))}px`);
+  }
+  let dragging = false;
+  const resize = (clientX) => {
+    const rect = workbench.getBoundingClientRect();
+    if (!rect.width) return;
+    const max = Math.max(220, rect.width - 420);
+    const width = Math.max(220, Math.min(max, rect.right - clientX));
+    workbench.style.setProperty("--generate-file-pane-width", `${Math.round(width)}px`);
+    localStorage.setItem("generateFilePaneWidth", String(Math.round(width)));
+  };
+  splitter.addEventListener("pointerdown", (event) => {
+    dragging = true;
+    splitter.classList.add("dragging");
+    splitter.setPointerCapture?.(event.pointerId);
+    resize(event.clientX);
+  });
+  splitter.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    resize(event.clientX);
+  });
+  const stop = (event) => {
+    if (!dragging) return;
+    dragging = false;
+    splitter.classList.remove("dragging");
+    splitter.releasePointerCapture?.(event.pointerId);
+  };
+  splitter.addEventListener("pointerup", stop);
+  splitter.addEventListener("pointercancel", stop);
 }
 
 function startChatAutoScroll() {
@@ -1505,6 +2098,7 @@ async function openProject(name) {
   state.activeProject = name;
   loadProjectWorkStatusHistory(name);
   state.projectState = await getJson(`/api/projects/${encodeURIComponent(name)}/state`);
+  restoreConsoleStates(name);
   renderProjectState(state.projectState);
   $("workspaceWelcome").style.display = "none";
   $("workspaceOpen").style.display = "";
@@ -2165,30 +2759,120 @@ async function deleteProject() {
   await loadProjects();
 }
 
+function renderDeleteImpactList(rootId, items, kind) {
+  const root = $(rootId);
+  if (!root) return;
+  root.innerHTML = "";
+  const mark = kind === "delete" ? "删除" : "保留";
+  for (const item of items) {
+    const value = typeof item === "string" ? { path: item } : item;
+    const li = document.createElement("li");
+    const markNode = document.createElement("span");
+    markNode.className = "impact-mark";
+    markNode.textContent = mark;
+    const body = document.createElement("span");
+    const code = document.createElement("code");
+    code.textContent = value.path || "-";
+    body.appendChild(code);
+    if (value.note) {
+      const note = document.createElement("small");
+      note.textContent = value.note;
+      body.appendChild(note);
+    }
+    li.appendChild(markNode);
+    li.appendChild(body);
+    root.appendChild(li);
+  }
+}
+
+function configureGeneratedProjectDeleteDialog(options) {
+  $("deleteGeneratedProjectTitle").textContent = options.title;
+  $("deleteGeneratedProjectMessage").textContent = options.message;
+  $("deleteGeneratedProjectAlert").textContent = options.alert;
+  renderDeleteImpactList("deleteGeneratedProjectDeleteList", options.deleteItems || [], "delete");
+  renderDeleteImpactList("deleteGeneratedProjectKeepList", options.keepItems || [], "keep");
+  $("deleteGeneratedProjectInput").value = "";
+  $("deleteGeneratedProjectOk").disabled = true;
+  $("deleteGeneratedProjectOk").textContent = options.confirmText;
+  $("deleteGeneratedProjectDialog")._mode = options.mode;
+  $("deleteGeneratedProjectDialog").removeAttribute("hidden");
+  $("deleteGeneratedProjectInput").focus();
+}
+
 function showDeleteGeneratedProjectDialog() {
   const name = activeProjectName();
   if (!name) return;
-  $("deleteGeneratedProjectMessage").textContent =
-    `确定要删除项目「${name}」的生成工程内容吗？将删除需求对话、requirements、project_config、旧 stm32_project、DeepSeek 响应、修复上下文、构建/烧录/验证报告和日志，然后恢复一份标准 STM32 模板基座。`;
-  $("deleteGeneratedProjectInput").value = "";
-  $("deleteGeneratedProjectOk").disabled = true;
-  $("deleteGeneratedProjectOk").textContent = "删除并恢复标准模板";
-  $("deleteGeneratedProjectDialog")._mode = "reset-template";
-  $("deleteGeneratedProjectDialog").removeAttribute("hidden");
-  $("deleteGeneratedProjectInput").focus();
+  configureGeneratedProjectDeleteDialog({
+    mode: "reset-template",
+    title: `删除并恢复模板：${name}`,
+    message: `这会清空项目「${name}」的生成侧产物，然后重新恢复一份标准 STM32 模板基座。`,
+    alert: "输入 yes 后会立即删除红色清单中的内容，并尝试恢复标准模板。此操作不可撤销。",
+    confirmText: "删除并恢复标准模板",
+    deleteItems: [
+      { path: "chat_history.jsonl", note: "需求对话记录" },
+      { path: "requirements.md", note: "从对话整理出的需求文档" },
+      { path: "project_config.json", note: "本次工程生成配置" },
+      { path: "project_context.json", note: "项目上下文缓存" },
+      { path: "logs/", note: "生成、构建、烧录、验证日志" },
+      { path: "output/stm32_project/", note: "当前 STM32 工程" },
+      { path: "output/reports/", note: "工程生成报告目录" },
+      { path: "output/deepseek_plan*.md", note: "DeepSeek 生成计划" },
+      { path: "output/deepseek_response*.md", note: "DeepSeek 生成响应" },
+      { path: "output/opencode_response*.md", note: "OpenCode 生成响应" },
+      { path: "output/repair_context_round_*.json", note: "自动修复上下文" },
+      { path: "output/build_report.json", note: "构建报告" },
+      { path: "output/flash_report.json", note: "烧录报告" },
+      { path: "output/verify_report.json", note: "验证报告" },
+      { path: "output/board_preflight_report.json", note: "开发板预检记录" },
+      { path: "output/pipeline_summary.json", note: "流水线摘要" },
+      { path: "output/其他非硬件解析产物", note: "除绿色清单外的 output 生成内容" },
+    ],
+    keepItems: [
+      { path: "project.json", note: "项目基础信息" },
+      { path: "uploads/", note: "上传的原理图/资料" },
+      { path: "output/hardware_knowledge.md", note: "Kimi 已解析硬件信息" },
+      { path: "output/pin_map.json", note: "Kimi 已解析引脚映射" },
+      { path: "output/raw_schematic_pages.json", note: "原理图解析原始结果" },
+      { path: "output/schematic_pages/", note: "原理图页面图像" },
+      { path: "derived/selected_manuals.md", note: "项目引用手册摘要" },
+    ],
+  });
 }
 
 function showRollbackGeneratedProjectDialog() {
   const name = activeProjectName();
   if (!name) return;
-  $("deleteGeneratedProjectMessage").textContent =
-    `确定要回退项目「${name}」的本次生成工程吗？只会删除 output/stm32_project、DeepSeek 生成响应、修复上下文和构建/烧录/验证报告；不会删除需求对话、requirements、project_config、上传文件、Kimi 解析结果或开发板预检记录。`;
-  $("deleteGeneratedProjectInput").value = "";
-  $("deleteGeneratedProjectOk").disabled = true;
-  $("deleteGeneratedProjectOk").textContent = "回退生成工程";
-  $("deleteGeneratedProjectDialog")._mode = "rollback-stm32";
-  $("deleteGeneratedProjectDialog").removeAttribute("hidden");
-  $("deleteGeneratedProjectInput").focus();
+  configureGeneratedProjectDeleteDialog({
+    mode: "rollback-stm32",
+    title: `回退生成工程：${name}`,
+    message: `这只会删除项目「${name}」本次生成出来的 STM32 工程和生成报告，不会删除需求、上传文件或 Kimi 解析结果。`,
+    alert: "输入 yes 后只删除红色清单中的生成产物；绿色清单会完整保留。",
+    confirmText: "回退生成工程",
+    deleteItems: [
+      { path: "output/stm32_project/", note: "本次生成的 STM32 工程目录" },
+      { path: "output/reports/", note: "工程生成报告目录" },
+      { path: "output/pipeline_summary.json", note: "流水线摘要" },
+      { path: "output/build_report.json", note: "构建报告" },
+      { path: "output/flash_report.json", note: "烧录报告" },
+      { path: "output/verify_report.json", note: "验证报告" },
+      { path: "output/deepseek_plan*.md", note: "DeepSeek 生成计划" },
+      { path: "output/deepseek_response*.md", note: "DeepSeek 生成响应" },
+      { path: "output/opencode_response*.md", note: "OpenCode 生成响应" },
+      { path: "output/repair_context_round_*.json", note: "自动修复上下文" },
+    ],
+    keepItems: [
+      { path: "chat_history.jsonl", note: "需求对话" },
+      { path: "requirements.md", note: "需求文档" },
+      { path: "project_config.json", note: "工程生成配置" },
+      { path: "project.json", note: "项目基础信息" },
+      { path: "uploads/", note: "上传的原理图/资料" },
+      { path: "output/hardware_knowledge.md", note: "Kimi 已解析硬件信息" },
+      { path: "output/pin_map.json", note: "Kimi 已解析引脚映射" },
+      { path: "output/raw_schematic_pages.json", note: "原理图解析原始结果" },
+      { path: "output/schematic_pages/", note: "原理图页面图像" },
+      { path: "output/board_preflight_report.json", note: "开发板预检记录" },
+    ],
+  });
 }
 
 async function confirmGeneratedProjectDeletion() {
@@ -2208,6 +2892,8 @@ async function deleteGeneratedProject() {
   const data = await postJson(`/api/projects/${encodeURIComponent(name)}/generated-project`, { confirm: "yes" });
   state.projectState = data.state;
   renderProjectState(data.state);
+  clearProjectConsoleStorage(name, ["generate"]);
+  clearGenerateConsole();
   const cleared = data.result?.cleared || {};
   const template = data.result?.template || {};
   if (template.status === "ready") {
@@ -2233,6 +2919,8 @@ async function rollbackGeneratedProject() {
   const data = await postJson(`/api/projects/${encodeURIComponent(name)}/generated-stm32-project`, { confirm: "yes" });
   state.projectState = data.state;
   renderProjectState(data.state);
+  clearProjectConsoleStorage(name, ["generate"]);
+  clearGenerateConsole();
   const removed = data.result?.removed || [];
   setProjectWorkStatus("已回退生成工程", `删除 ${removed.length} 项，需求对话和解析结果已保留`, "done");
 }
@@ -2242,6 +2930,8 @@ async function boardPreflight() {
   if (!name) return;
   $("boardPreflightBtn").disabled = true;
   openParseConsole();
+  prepareParseConsoleForRun("新一轮开发板预检", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
+  setParseConsoleStatus("running");
   appendParseLog(`[preflight_start] 项目: ${name}\n`);
   setProjectWorkStatus("开发板预检中...", "只读检查芯片库、烧录工具、调试器和串口", "running");
   try {
@@ -2264,8 +2954,10 @@ async function boardPreflight() {
   } catch (error) {
     const msg = error?.message || String(error);
     appendParseLog(`[preflight_error] ${msg}\n`);
+    setParseConsoleStatus("failed");
     setProjectWorkStatus("开发板预检失败", msg, "failed");
   } finally {
+    if (parseConsoleState.status === "running") setParseConsoleStatus("done");
     $("boardPreflightBtn").disabled = false;
   }
 }
@@ -2510,8 +3202,8 @@ async function parseProject() {
   if (!name) return;
   $("parseProjectBtn").disabled = true;
   setProjectWorkStatus("Kimi 解析已启动", "详情见硬件准备窗口", "running");
-  resetParseConsole();
   openParseConsole();
+  prepareParseConsoleForRun("新一轮硬件准备", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
   setParseConsoleStatus("running");
   appendParseLog(`[start] 项目: ${name}\n`);
 
@@ -2522,6 +3214,8 @@ async function parseProject() {
       (event) => {
         const data = event.data;
         if (event.type === "parse_start") {
+          closeParseTimelineGroup("reasoning");
+          closeParseTimelineGroup("content");
           const pages = data.pages || 1;
           const chip = data.chip || "";
           setProjectWorkStatus("Kimi 正在解析原理图", `${chip || "-"} · ${pages} 页`, "running");
@@ -2531,6 +3225,12 @@ async function parseProject() {
           setProjectWorkStatus("Kimi 正在解析原理图", `第 ${data.page}/${data.total} 页`, "running");
           appendParseLog(`[page_start] 第 ${data.page}/${data.total} 页: ${data.file || ""}\n`);
         } else if (event.type === "request") {
+          appendParseTimeline(
+            "status",
+            "Kimi 请求",
+            `第 ${data.page}/${data.total} 页 · 模型：${data.model || "-"} · stream=${Boolean(data.stream)}`,
+            { preview: data.command || data.model || "" }
+          );
           appendParsePrompt(
             `--- 第 ${data.page}/${data.total} 页请求 ---\n` +
             `命令: ${data.command}\n` +
@@ -2556,6 +3256,8 @@ async function parseProject() {
             "\n"
           );
         } else if (event.type === "page_done") {
+          closeParseTimelineGroup("reasoning");
+          closeParseTimelineGroup("content");
           const status = data.status || (data.error ? "failed" : "ok");
           appendParseLog(
             `[page_done] 第 ${data.page} 页 · ${status} · 芯片: ${data.chip || "?"} · ` +
@@ -2565,6 +3267,8 @@ async function parseProject() {
             "\n"
           );
         } else if (event.type === "parse_done" || event.type === "done") {
+          closeParseTimelineGroup("reasoning");
+          closeParseTimelineGroup("content");
           state.projectState = data.state || data.result?.state;
           if (state.projectState) renderProjectState(state.projectState);
           appendParseLog("[done] 解析完成\n");
@@ -2593,19 +3297,30 @@ async function generateProject() {
   $("generateProjectBtn").disabled = true;
   $("boardPreflightBtn").disabled = true;
   setProjectWorkStatus("生成 STM32 工程中...", "详情见工程生成窗口", "running");
-  resetGenerateConsole();
   openGenerateConsole();
+  prepareGenerateConsoleForRun("新一轮工程生成", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
   setGenerateConsoleStatus("running");
   appendGenerateLog(`[start] 项目: ${name}\n`);
+  appendGenerateStatus("启动", `已发送工程生成请求：${name}\n正在建立事件流...`);
+  generateStreamActive = true;
   try {
     await postEventStream(
       `/api/projects/${encodeURIComponent(name)}/generate-stream`,
       {},
       (event) => {
         const data = event.data;
-        if (event.type === "preflight_start") {
+        if (event.type === "generate_stream_start") {
+          setProjectWorkStatus("工程生成事件流已连接", data.project || name, "running");
+          appendGenerateLog(`[generate_stream_start] 项目: ${data.project || name}\n`);
+          appendGenerateStatus("事件流已连接", `后端已收到生成请求：${data.project || name}\n等待生成流程输出...`);
+        } else if (event.type === "generate_prepare") {
+          setProjectWorkStatus("准备工程生成上下文", data.step || "", "running");
+          appendGenerateLog(`[generate_prepare] ${data.step || ""}\n`);
+          appendGenerateStatus("准备上下文", `项目：${data.project || name}\n步骤：${data.step || "-"}`);
+        } else if (event.type === "preflight_start") {
           setProjectWorkStatus("生成前开发板预检中...", `${data.chip || "-"} · 只读检查`, "running");
           appendGenerateLog(`[preflight_start] 项目: ${data.project || name} · 芯片: ${data.chip || "-"}\n`);
+          appendGenerateStatus("开发板预检开始", `目标芯片：${data.chip || "-"}\n正在检查烧录工具、调试器和串口状态。`);
           appendGeneratePrompt(
             `--- 生成前开发板预检 ---\n` +
             `目的: 确认具体芯片、烧录工具、调试器连接和调试串口状态；不擦写、不烧录。\n` +
@@ -2613,12 +3328,21 @@ async function generateProject() {
           );
         } else if (event.type === "preflight_tools") {
           appendGenerateLog(`[preflight_tools] 可用工具: ${(data.available || []).join(", ") || "-"}\n`);
+          appendGenerateStatus("预检工具", `可用工具：${(data.available || []).join("，") || "未检测到"}`);
         } else if (event.type === "preflight_done") {
           refreshBoardLiveStatus();
           const status = data.status || "unknown";
           const kind = status === "passed" ? "done" : status === "failed" ? "failed" : "warning";
           setProjectWorkStatus(`开发板预检${boardPreflightStatusLabel(status)}`, data.summary || "", kind);
           appendGenerateLog(`[preflight_done] ${status} · ${data.summary || ""}\n`);
+          appendGenerateStatus(
+            `开发板预检${boardPreflightStatusLabel(status)}`,
+            [
+              data.summary || "",
+              data.blockers?.length ? `阻止项：${data.blockers.join("；")}` : "",
+              data.warnings?.length ? `警告：${data.warnings.join("；")}` : "",
+            ].filter(Boolean).join("\n")
+          );
           if (data.blockers?.length) appendGenerateLog(`[preflight_blockers] ${data.blockers.join("；")}\n`);
           if (data.warnings?.length) appendGenerateLog(`[preflight_warnings] ${data.warnings.join("；")}\n`);
           if (data.flash_methods?.length) {
@@ -2628,17 +3352,37 @@ async function generateProject() {
           }
         } else if (event.type === "preflight_blocked") {
           appendGenerateLog(`[preflight_blocked] ${data.summary || ""}\n`);
+          appendGenerateStatus("预检阻止生成", `${data.summary || ""}\n${(data.blockers || []).join("\n")}`);
         } else if (event.type === "template_applied") {
           appendGenerateLog(`[template_applied] ${data.template || ""} · ${data.count || 0} 个文件\n`);
+          appendGenerateStatus("模板已应用", `模板：${data.template || "-"}\n文件数：${data.count || 0}`);
           if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
         } else if (event.type === "generate_start") {
           setProjectWorkStatus("生成 STM32 工程中...", `${data.chip || "-"} · 准备流水线`, "running");
           appendGenerateLog(`[generate_start] 项目: ${data.project || name} · 芯片: ${data.chip || "-"}\n`);
+          appendGenerateStatus("生成流水线开始", `项目：${data.project || name}\n目标芯片：${data.chip || "-"}`);
         } else if (event.type === "generate_config") {
           appendGeneratePrompt(`项目配置: ${data.config_path || "-"}\n\n`);
+          appendGenerateStatus("项目配置已写入", data.config_path || "-");
+        } else if (event.type === "generate_backend") {
+          const backend = codeAgentLabel(data.backend);
+          setProjectWorkStatus(`使用 ${backend} 生成代码`, data.model || data.agent || "", "running");
+          appendGenerateLog(`[generate_backend] ${data.backend || "-"} · ${data.model || "-"} · ${data.command || "-"}\n`);
+          appendGenerateStatus(
+            "代码生成后端",
+            [
+              `后端：${backend}`,
+              `模型：${data.model || "-"}`,
+              `Agent：${data.agent || "-"}`,
+              `命令：${data.command || "-"}`,
+              `超时：${data.timeout_seconds || "-"}s`,
+              `无输出停止：${data.idle_timeout_seconds || "-"}s`,
+            ].join("\n")
+          );
         } else if (event.type === "stage") {
           setProjectWorkStatus(`生成阶段 ${data.index}/${data.total}: ${data.name}`, "", "running");
           appendGenerateLog(`[stage] ${data.index}/${data.total} ${data.name}\n`);
+          appendGenerateStatus("生成阶段", `${data.index}/${data.total} · ${data.name || "-"}`);
         } else if (event.type === "reuse") {
           appendGenerateLog(`[reuse] ${data.message || data.kind || ""}\n`);
         } else if (event.type === "sdk_index_start") {
@@ -2673,19 +3417,48 @@ async function generateProject() {
           setProjectWorkStatus(`${data.stage || "工程生成"} round ${data.round}`, `最多修复 ${data.max_round} 轮`, "running");
           appendGenerateLog(`[edit_round_start] round ${data.round}/${data.max_round} · ${data.stage || ""}\n`);
         } else if (event.type === "llm_batch_start") {
-          setProjectWorkStatus("DeepSeek 按模块里程碑生成工程", `${data.batch_index}/${data.batch_total} · ${data.batch_title || data.batch || ""}`, "running");
+          const backend = codeAgentLabel(data.backend || "deepseek");
+          setProjectWorkStatus(`${backend} 按模块里程碑生成工程`, `${data.batch_index}/${data.batch_total} · ${data.batch_title || data.batch || ""}`, "running");
           appendGenerateLog(
             `[module_start] round ${data.round} · ${data.batch_index}/${data.batch_total} · ${data.batch_title || data.batch || ""}\n`
           );
+          appendGenerateStatus(
+            "模块生成开始",
+            `后端：${backend}\nround ${data.round || "-"} · ${data.batch_index || "-"}/${data.batch_total || "-"}\n模块：${data.batch_title || data.batch || "-"}`
+          );
           if (data.file_targets?.length) appendGenerateLog(`目标文件:\n${data.file_targets.join("\n")}\n`);
           if (data.required_logs?.length) appendGenerateLog(`串口验收日志:\n${data.required_logs.join("\n")}\n`);
+        } else if (event.type === "opencode_context_ready") {
+          setProjectWorkStatus("OpenCode 上下文已准备", `${data.phase || ""}${data.batch ? ` · ${data.batch}` : ""}`, "running");
+          appendGenerateLog(
+            `[opencode_context_ready] round ${data.round} · ${data.phase || ""} · ${data.batch || ""} · ${data.task || ""}\n`
+          );
+          appendGenerateStatus(
+            "OpenCode 上下文已准备",
+            [
+              `任务文件：${data.task || "-"}`,
+              `缓存策略：${data.cache_strategy || "-"}`,
+              data.context_files?.length ? `上下文文件：\n${data.context_files.join("\n")}` : "",
+            ].filter(Boolean).join("\n")
+          );
         } else if (event.type === "llm_request") {
           closeGenerateTimelineGroup("llm");
+          const backend = codeAgentLabel(data.backend || "deepseek");
           const phase = data.phase ? ` · ${data.phase}` : "";
           const batch = data.batch_index ? ` · batch ${data.batch_index}/${data.batch_total} ${data.title || data.batch || ""}` : "";
-          setProjectWorkStatus("DeepSeek 正在生成工程文件", `round ${data.round}${phase}${batch}`, "running");
+          setProjectWorkStatus(`${backend} 正在生成工程文件`, `round ${data.round}${phase}${batch}`, "running");
+          appendGenerateStatus(
+            `${backend} 已启动`,
+            [
+              `round ${data.round || "-"}${phase}${batch}`,
+              `模型：${data.model || "-"}`,
+              data.agent ? `Agent：${data.agent}` : "",
+              data.cache_strategy ? `缓存策略：${data.cache_strategy}` : "",
+              `命令：${data.command || "-"}`,
+            ].filter(Boolean).join("\n")
+          );
           appendGeneratePrompt(
-            `--- round ${data.round}${phase}${batch} DeepSeek 请求 ---\n` +
+            `--- round ${data.round}${phase}${batch} ${backend} 请求 ---\n` +
             `命令: ${data.command}\n` +
             `模型: ${data.model}\n` +
             `thinking: ${JSON.stringify(data.thinking || {})}\n` +
@@ -2699,8 +3472,44 @@ async function generateProject() {
         } else if (event.type === "llm_delta") {
           if (data.reasoning_delta) appendGenerateReasoning(data.reasoning_delta);
           if (data.content_delta) appendGenerateContent(data.content_delta);
+        } else if (event.type === "opencode_event") {
+          appendGenerateLog(
+            `[opencode_${data.kind || "event"}] ${data.raw_type || ""} · ${data.summary || data.label || ""}\n`
+          );
+          appendGenerateOpenCodeEvent(data);
+          if (data.kind === "tool") {
+            setProjectWorkStatus(`调用工具: ${data.tool || "-"}`, data.summary || data.status || "", "running");
+          } else if (data.kind === "assistant") {
+            setProjectWorkStatus("正在输出结果", data.summary || "", "running");
+          } else if (data.kind === "reasoning") {
+            setProjectWorkStatus("正在分析", data.summary || "", "running");
+          }
+        } else if (event.type === "opencode_file_touched") {
+          appendGenerateLog(`[opencode_file_touched] ${data.count || 0} 个文件\n`);
+          if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
+          setProjectWorkStatus("已写入文件", `${data.count || 0} 个文件`, "running");
+          appendGenerateOpenCodeEvent({
+            ...data,
+            kind: "file",
+            raw_type: "file_touched",
+            label: "文件写入",
+            summary: summarizeFileChange(data.files, `${data.count || 0} 个文件刚刚发生变化`),
+            detail: (data.files || []).join("\n"),
+          });
+        } else if (event.type === "opencode_files_changed") {
+          appendGenerateLog(`[opencode_files_changed] ${data.count || 0} 个文件\n`);
+          if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
+          appendGenerateOpenCodeEvent({
+            ...data,
+            kind: "file",
+            raw_type: "files_changed",
+            label: "文件变更",
+            summary: summarizeFileChange(data.files, `${data.count || 0} 个文件被修改`),
+            detail: (data.files || []).join("\n") || "本轮没有检测到项目文件变更",
+          });
         } else if (event.type === "llm_done") {
           closeGenerateTimelineGroup("llm");
+          const backend = codeAgentLabel(data.backend || "deepseek");
           const usage = data.usage || {};
           const usageLine = Object.keys(usage).length
             ? ` · tokens prompt=${formatTokenCount(usage.prompt_tokens)} hit=${formatTokenCount(usage.prompt_cache_hit_tokens)} miss=${formatTokenCount(usage.prompt_cache_miss_tokens)} hit_ratio=${formatCacheRatio(usage.prompt_cache_hit_ratio)} completion=${formatTokenCount(usage.completion_tokens)} reasoning=${formatTokenCount(usage.reasoning_tokens)}`
@@ -2712,10 +3521,21 @@ async function generateProject() {
             ` · content ${data.content_chars || 0} chars · ` +
             `reasoning ${data.reasoning_chars || 0} chars · finish_reason=${data.finish_reason || "-"}${usageLine}\n`
           );
+          appendGenerateStatus(
+            `${backend} 本轮完成`,
+            `round ${data.round || "-"}${data.phase ? ` · ${data.phase}` : ""}` +
+            `${data.batch_index ? ` · ${data.batch_index}/${data.batch_total} ${data.title || data.batch || ""}` : ""}\n` +
+            `输出：${data.content_chars || 0} chars · 思考：${data.reasoning_chars || 0} chars${usageLine}`
+          );
           if (usageLine) appendGenerateTerminal(`[LLM] round ${data.round}${data.phase ? ` ${data.phase}` : ""}${usageLine}\n`);
         } else if (event.type === "llm_batch_done") {
           appendGenerateLog(
             `[module_done] round ${data.round} · ${data.batch_index}/${data.batch_total} · ${data.batch_title || data.batch || ""} · 写入方式: ${formatWriteModes(data.write_modes)}\n`
+          );
+          appendGenerateStatus(
+            "模块生成完成",
+            `round ${data.round || "-"} · ${data.batch_index || "-"}/${data.batch_total || "-"}\n` +
+            `模块：${data.batch_title || data.batch || "-"}\n写入方式：${formatWriteModes(data.write_modes)}`
           );
           if (data.files_written?.length) appendGenerateLog(`${data.files_written.join("\n")}\n`);
         } else if (event.type === "llm_batch_repair_start") {
@@ -2723,6 +3543,11 @@ async function generateProject() {
           appendGenerateLog(
             `[module_repair_start] round ${data.round} · ${data.batch_index}/${data.batch_total} · ` +
             `${data.batch_title || data.batch || ""} · attempt ${data.attempt}/${data.max_attempts} · ${data.repair_context || ""}\n`
+          );
+          appendGenerateStatus(
+            "模块修复开始",
+            `模块：${data.batch_title || data.batch || "-"}\n` +
+            `尝试：${data.attempt || "-"}/${data.max_attempts || "-"}\n${data.repair_context || ""}`
           );
         } else if (event.type === "module_milestone_repair_needed") {
           setProjectWorkStatus("模块验收失败，准备继续修复", `${data.batch_title || data.batch || ""} · ${data.failed_step || ""}`, "warning");
@@ -2782,6 +3607,15 @@ async function generateProject() {
         } else if (event.type === "files_written") {
           appendGenerateLog(`[files_written] round ${data.round} · ${data.count || 0} 个文件 · 写入方式: ${formatWriteModes(data.write_modes)}\n`);
           if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
+          appendGenerateOpenCodeEvent({
+            ...data,
+            kind: "file",
+            raw_type: "files_written",
+            label: "文件写入汇总",
+            summary: summarizeFileChange(data.files, `${data.count || 0} 个文件写入或更新`),
+            detail: (data.files || []).join("\n"),
+            records: data.model_writes || [],
+          });
         } else if (event.type === "module_postprocess_done") {
           appendGenerateLog(`[module_postprocess_done] ${data.batch || ""} · ${(data.files || []).length} 个文件\n`);
         } else if (event.type === "module_build_done" || event.type === "module_flash_done") {
@@ -2827,6 +3661,19 @@ async function generateProject() {
           const ok = data.status === "passed";
           setProjectWorkStatus(ok ? "串口日志验收通过" : "串口日志验收失败", (data.missing || []).join(" / ") || data.status || "", ok ? "done" : "warning");
           appendGenerateLog(`[runtime_log_gate_done] ${data.status || ""} · missing ${(data.missing || []).join(", ") || "-"} · forbidden ${(data.forbidden || []).join(", ") || "-"} · ${data.report || ""}\n`);
+        } else if (event.type === "runtime_repair_skipped") {
+          setProjectWorkStatus("运行验收未通过，已停止自动修复", data.reason || "", "warning");
+          appendGenerateLog(`[runtime_repair_skipped] ${data.reason || ""}\n`);
+          if (data.reports?.length) appendGenerateLog(`${data.reports.join("\n")}\n`);
+          appendGenerateStatus(
+            "运行修复已跳过",
+            [
+              data.reason || "",
+              `verify：${data.verify_status || "-"}`,
+              `log_gate：${data.log_gate_status || "-"}`,
+              data.reports?.length ? `报告：\n${data.reports.join("\n")}` : "",
+            ].filter(Boolean).join("\n")
+          );
         } else if (event.type === "flash_done" || event.type === "verify_done") {
           appendGenerateLog(`[${event.type}] ${data.status || ""} · ${data.report || ""}\n`);
           const stdout = data.excerpt?.stdout || "";
@@ -2837,8 +3684,10 @@ async function generateProject() {
           }
         } else if (event.type === "generate_done") {
           appendGenerateLog(`[generate_done] ${data.status || ""} · ${data.generated_project_dir || ""}\n`);
+          appendGenerateStatus("流水线完成", `状态：${data.status || "-"}\n工程目录：${data.generated_project_dir || "-"}`);
         } else if (event.type === "generate_result") {
           appendGenerateLog(`[generate_result] ${data.status || ""}\n`);
+          appendGenerateStatus("生成结果", `状态：${data.status || "-"}\n工程目录：${data.generated_project_dir || "-"}`);
         } else if (event.type === "done") {
           state.projectState = data.state;
           renderProjectState(data.state);
@@ -2846,6 +3695,7 @@ async function generateProject() {
           const ok = status === "passed" || status === "build_passed";
           setGenerateConsoleStatus(ok ? "done" : "failed");
           setProjectWorkStatus(ok ? "生成工程完成" : "生成工程未完成", status, ok ? "done" : "failed");
+          appendGenerateStatus(ok ? "工程生成完成" : "工程生成未完成", `状态：${status}\n工程目录：${data.result?.generated_project_dir || "-"}`);
         } else if (event.type === "error") {
           if (data.state) {
             state.projectState = data.state;
@@ -2860,9 +3710,11 @@ async function generateProject() {
   } catch (error) {
     const msg = error?.message || String(error);
     appendGenerateLog(`[error] ${msg}\n`);
+    appendGenerateStatus("生成失败", msg);
     setGenerateConsoleStatus("failed");
     setProjectWorkStatus("生成工程失败", msg, "failed");
   } finally {
+    generateStreamActive = false;
     $("generateProjectBtn").disabled = false;
     $("boardPreflightBtn").disabled = false;
   }
@@ -2886,6 +3738,7 @@ function bindEvents() {
   bindParseConsoleScrollEvents();
   bindGenerateConsoleScrollEvents();
   bindChatScrollEvents();
+  initGenerateConsoleSplitter();
   bind($("refreshBtn"), "click", refresh);
   bind($("themeToggle"), "click", toggleTheme);
   bind($("reloadProjectsBtn"), "click", () => loadProjects(state.activeProject));
@@ -2900,13 +3753,11 @@ function bindEvents() {
   bind($("parseProjectBtn"), "click", parseProject);
   bind($("openHardwarePrepBtn"), "click", openParseConsole);
   bind($("closeParseConsoleBtn"), "click", closeParseConsole);
-  bind($("clearParseConsoleBtn"), "click", clearParseConsole);
   bind($("openParsePromptBtn"), "click", () => openPromptViewer("硬件准备必要提示", parseConsoleState.prompt));
   bind($("boardPreflightBtn"), "click", boardPreflight);
   bind($("hardwareStatusHistoryBtn"), "click", openProjectWorkStatusHistory);
   bind($("openGenerateConsoleBtn"), "click", openGenerateConsole);
   bind($("closeGenerateConsoleBtn"), "click", closeGenerateConsole);
-  bind($("clearGenerateConsoleBtn"), "click", clearGenerateConsole);
   bind($("openGeneratePromptBtn"), "click", () => openPromptViewer("工程生成必要提示", generateConsoleState.prompt));
   bind($("openGenerateLogBtn"), "click", () => openPromptViewer("工程生成事件日志", generateConsoleState.log));
   bind($("generateProjectBtn"), "click", generateProject);

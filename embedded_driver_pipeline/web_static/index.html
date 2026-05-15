@@ -225,7 +225,7 @@
 
     <!-- 生成工程窗口 -->
     <div id="generateConsoleDialog" class="dialog-overlay parse-console-overlay" hidden>
-      <div class="dialog-box parse-console-box">
+      <div class="dialog-box parse-console-box generate-console-box">
         <div class="parse-console-head">
           <div>
             <h2>生成工程窗口</h2>
@@ -237,11 +237,14 @@
             <button id="deleteGeneratedProjectBtn" type="button" class="text-btn danger-text">删除并恢复模板</button>
             <button id="openGeneratePromptBtn" type="button" class="text-btn">必要提示</button>
             <button id="openGenerateLogBtn" type="button" class="text-btn">事件日志</button>
-            <button id="clearGenerateConsoleBtn" type="button" class="text-btn">清空</button>
             <button id="closeGenerateConsoleBtn" type="button" class="text-btn">关闭</button>
           </div>
         </div>
-        <div id="generateConsoleTimeline" class="generate-console-timeline"></div>
+        <div id="generateConsoleWorkbench" class="generate-console-workbench">
+          <div id="generateConsoleTimeline" class="generate-console-stream"></div>
+          <div id="generateConsoleSplitter" class="console-splitter" role="separator" aria-label="调整工程生成窗口左右宽度" aria-orientation="vertical"></div>
+          <section id="generateConsoleDetail" class="generate-files-panel"></section>
+        </div>
       </div>
     </div>
 
@@ -279,27 +282,12 @@
             <button id="boardPreflightBtn" type="button">开发板预检</button>
             <button id="hardwareStatusHistoryBtn" type="button" class="text-btn">状态历史</button>
             <button id="openParsePromptBtn" type="button" class="text-btn">必要提示</button>
-            <button id="clearParseConsoleBtn" type="button" class="text-btn">清空</button>
             <button id="closeParseConsoleBtn" type="button" class="text-btn">关闭</button>
           </div>
         </div>
-        <div class="parse-console-grid">
-          <section>
-            <h3>硬件状态</h3>
-            <pre id="parseConsoleHardwareStatus"></pre>
-          </section>
-          <section>
-            <h3>Reasoning</h3>
-            <pre id="parseConsoleReasoning"></pre>
-          </section>
-          <section>
-            <h3>输出内容</h3>
-            <pre id="parseConsoleContent"></pre>
-          </section>
-          <section>
-            <h3>事件日志</h3>
-            <pre id="parseConsoleLog"></pre>
-          </section>
+        <div class="generate-console-workbench parse-console-workbench">
+          <div id="parseConsoleTimeline" class="generate-console-stream parse-console-stream"></div>
+          <section id="parseConsoleDetail" class="generate-files-panel parse-console-side"></section>
         </div>
       </div>
     </div>
@@ -390,9 +378,26 @@
 
     <!-- 删除生成工程确认弹窗 (需输入 yes) -->
     <div id="deleteGeneratedProjectDialog" class="dialog-overlay" hidden>
-      <div class="dialog-box">
-        <p id="deleteGeneratedProjectMessage">确认删除生成工程内容？</p>
-        <p class="delete-project-hint">请输入 <strong>yes</strong> 确认删除。将保留原理图和 Kimi 已解析硬件信息。</p>
+      <div class="dialog-box generated-delete-dialog">
+        <div class="delete-confirm-head">
+          <span class="delete-confirm-badge">危险操作</span>
+          <h2 id="deleteGeneratedProjectTitle">确认删除生成工程内容</h2>
+        </div>
+        <p id="deleteGeneratedProjectMessage" class="delete-project-message">确认删除生成工程内容？</p>
+        <div id="deleteGeneratedProjectAlert" class="delete-confirm-alert">
+          输入 yes 后将删除红色清单中的内容，此操作不可撤销。
+        </div>
+        <div class="delete-impact-grid">
+          <section class="delete-impact-panel delete-impact-danger">
+            <h3>将删除</h3>
+            <ul id="deleteGeneratedProjectDeleteList" class="delete-impact-list"></ul>
+          </section>
+          <section class="delete-impact-panel delete-impact-safe">
+            <h3>将保留</h3>
+            <ul id="deleteGeneratedProjectKeepList" class="delete-impact-list"></ul>
+          </section>
+        </div>
+        <p class="delete-project-hint">请输入 <strong>yes</strong> 确认执行。绿色清单中的内容不会被删除。</p>
         <input id="deleteGeneratedProjectInput" type="text" placeholder="输入 yes 确认" autocomplete="off" />
         <div class="dialog-actions">
           <button id="deleteGeneratedProjectCancel" class="text-btn">取消</button>

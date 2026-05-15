@@ -468,6 +468,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         heartbeat_thread.start()
 
         try:
+            send_event("generate_stream_start", {"project": workspace.name, "ts": time.time()})
             result = generate_project_stream(
                 workspace,
                 self.catalog_path,

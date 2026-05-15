@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from embedded_driver_pipeline.config import ProjectConfig
+from embedded_driver_pipeline.config import CodeAgentConfig, ProjectConfig
 from embedded_driver_pipeline.generator import (
     _deepseek_payload,
     _tool_apply_patch,
@@ -555,6 +555,62 @@ int main(void) { return 0; }
             self.assertTrue(any(event == "local_tool_done" and payload.get("tool") == "apply_patch" for event, payload in events))
             write_events = (root / "out" / "model_write_events.jsonl").read_text(encoding="utf-8")
             self.assertIn("patch_apply", write_events)
+
+    def test_opencode_backend_uses_stable_prompt_and_context_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            sdk, catalog_path = _fake_f103_sdk_and_catalog(root)
+            hardware = root / "hardware.md"
+            pin_map = root / "pin_map.json"
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_api_index = root / "sdk_api_index.json"
+            hardware.write_text("CH340 调试串口连接 USART1 PA9 PA10。", encoding="utf-8")
+            pin_map.write_text('{"pin_roles":{"PA9":[{"signal":"USART1_TX"}]}}', encoding="utf-8")
+            sdk_manifest.write_text("{}", encoding="utf-8")
+            sdk_api_index.write_text("{}", encoding="utf-8")
+            fake = root / "fake_opencode.sh"
+            fake.write_text(
+                """#!/usr/bin/env bash
+set -euo pipefail
+cat > .prompt_seen
+printf 'int main(void){return 0;}\\n' > Src/main.c
+echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
+""",
+                encoding="utf-8",
+            )
+            fake.chmod(fake.stat().st_mode | 0o111)
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=sdk,
+                output_dir=root / "out",
+                st_catalog_path=catalog_path,
+                code_agent=CodeAgentConfig(
+                    backend="opencode",
+                    command=str(fake),
+                    timeout_seconds=5,
+                    dangerously_skip_permissions=False,
+                ),
+            )
+
+            result = generate_driver_project(config, root / "out", hardware, pin_map, sdk_manifest, sdk_api_index)
+
+            prompt = (result.project_dir / ".prompt_seen").read_text(encoding="utf-8")
+            self.assertIn(".embedded_agent_codegen/context/task.md", prompt)
+            self.assertNotIn("CH340", prompt)
+            self.assertIn(
+                "CH340",
+                (result.project_dir / ".embedded_agent_codegen" / "context" / "hardware_knowledge.md").read_text(
+                    encoding="utf-8"
+                ),
+            )
+            self.assertTrue((result.project_dir / "AGENTS.md").exists())
+            self.assertTrue((result.project_dir / "opencode.json").exists())
+            self.assertTrue((root / "out" / "opencode_response_round_0.md").exists())
+            self.assertIn("OpenCode 完整工程生成记录", result.response_path.read_text(encoding="utf-8"))
 
     def test_module_milestone_repairs_same_module_before_continuing(self):
         with tempfile.TemporaryDirectory() as temp:

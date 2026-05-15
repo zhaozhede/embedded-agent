@@ -15,7 +15,9 @@ from typing import Any, Callable
 from .board_preflight import read_board_live_status
 from .config import ProjectConfig
 from .experience import record_experience
+from .json_tools import dumps_pretty
 from .llm import OpenAICompatibleClient
+from .opencode_backend import OPENCODE_CONTEXT_DIR, OpenCodeBackend, OpenCodeRunResult
 from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 from .runner import capture_serial_debug, run_make_target, run_runtime_log_gate, run_static_quality_gate
 
@@ -230,15 +232,9 @@ def generate_driver_project(
     round_index: int = 0,
     on_event: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> GeneratedProject:
-    client = OpenAICompatibleClient(
-        base_url=config.models.deepseek_base_url,
-        api_key_env=config.models.deepseek_api_key_env,
-        model=config.models.deepseek_model,
-        call_log=work_dir / "logs" / "model_calls.jsonl",
-        timeout_seconds=config.models.deepseek_timeout_seconds,
-    )
-
-    print(f"[generator] editing STM32 project round {round_index} with {config.models.deepseek_model}", flush=True)
+    backend_name = str(config.code_agent.backend or "deepseek").lower()
+    model_name = config.code_agent.model if backend_name == "opencode" else config.models.deepseek_model
+    print(f"[generator] editing STM32 project round {round_index} with {backend_name}:{model_name}", flush=True)
     project_dir = generated_project_dir(work_dir)
     if round_index == 0 and project_dir.exists() and not config.reuse_generated_project:
         shutil.rmtree(project_dir)
@@ -261,12 +257,13 @@ def generate_driver_project(
     if repair_context_path:
         input_files.append(repair_context_path)
 
-    response_path = work_dir / f"deepseek_response_round_{round_index}.md"
+    response_prefix = "opencode" if _use_opencode_backend(config) else "deepseek"
+    response_path = work_dir / f"{response_prefix}_response_round_{round_index}.md"
     files_written = list(template_written)
     write_records: list[dict[str, Any]] = []
-    if round_index == 0 and repair_context_path is None:
-        response_text, model_written = _generate_initial_project_in_batches(
-            client,
+
+    if _use_opencode_backend(config):
+        response_text, model_written, write_records = _generate_project_with_opencode(
             config,
             work_dir,
             project_dir,
@@ -275,58 +272,82 @@ def generate_driver_project(
             sdk_manifest_path,
             sdk_api_index_path,
             input_files,
+            repair_context_path,
             round_index,
             on_event,
         )
         response_path.write_text(response_text, encoding="utf-8")
     else:
-        payload = _deepseek_payload(
-            config,
-            project_dir,
-            hardware_knowledge_path,
-            pin_map_path,
-            sdk_manifest_path,
-            sdk_api_index_path,
-            repair_context_path,
-            round_index,
+        client = OpenAICompatibleClient(
+            base_url=config.models.deepseek_base_url,
+            api_key_env=config.models.deepseek_api_key_env,
+            model=config.models.deepseek_model,
+            call_log=work_dir / "logs" / "model_calls.jsonl",
+            timeout_seconds=config.models.deepseek_timeout_seconds,
         )
-        response = _chat_with_generation_tools(
-            client,
-            payload,
-            input_files,
-            config,
-            work_dir,
-            project_dir,
-            round_index,
-            on_event,
-            phase="repair" if repair_context_path else "single",
-            title="编译修复" if repair_context_path else "单次生成",
-        )
-        response_text = response.content
-        response_path.write_text(response_text, encoding="utf-8")
-        if repair_context_path:
-            model_written = []
-            rejected_blocks = _file_block_summary(response_text)
-            if rejected_blocks and on_event:
-                on_event(
-                    "repair_file_block_rejected",
-                    {
-                        "round": round_index,
-                        "reason": "修复轮只允许 apply_patch 工具小改，完整 file block 已拒绝写入。",
-                        "files": rejected_blocks,
-                    },
-                )
+        if round_index == 0 and repair_context_path is None:
+            response_text, model_written = _generate_initial_project_in_batches(
+                client,
+                config,
+                work_dir,
+                project_dir,
+                hardware_knowledge_path,
+                pin_map_path,
+                sdk_manifest_path,
+                sdk_api_index_path,
+                input_files,
+                round_index,
+                on_event,
+            )
+            response_path.write_text(response_text, encoding="utf-8")
         else:
-            model_written = parse_and_write_file_blocks(response_text, project_dir, on_write=write_records.append)
-        model_written.extend(response.written)
-        write_records.extend(response.write_records)
-        _append_write_records(
-            work_dir,
-            round_index=round_index,
-            phase="repair" if repair_context_path else "single",
-            batch=None,
-            records=write_records,
-        )
+            payload = _deepseek_payload(
+                config,
+                project_dir,
+                hardware_knowledge_path,
+                pin_map_path,
+                sdk_manifest_path,
+                sdk_api_index_path,
+                repair_context_path,
+                round_index,
+            )
+            response = _chat_with_generation_tools(
+                client,
+                payload,
+                input_files,
+                config,
+                work_dir,
+                project_dir,
+                round_index,
+                on_event,
+                phase="repair" if repair_context_path else "single",
+                title="编译修复" if repair_context_path else "单次生成",
+            )
+            response_text = response.content
+            response_path.write_text(response_text, encoding="utf-8")
+            if repair_context_path:
+                model_written = []
+                rejected_blocks = _file_block_summary(response_text)
+                if rejected_blocks and on_event:
+                    on_event(
+                        "repair_file_block_rejected",
+                        {
+                            "round": round_index,
+                            "reason": "修复轮只允许 apply_patch 工具小改，完整 file block 已拒绝写入。",
+                            "files": rejected_blocks,
+                        },
+                    )
+            else:
+                model_written = parse_and_write_file_blocks(response_text, project_dir, on_write=write_records.append)
+            model_written.extend(response.written)
+            write_records.extend(response.write_records)
+            _append_write_records(
+                work_dir,
+                round_index=round_index,
+                phase="repair" if repair_context_path else "single",
+                batch=None,
+                records=write_records,
+            )
     files_written.extend(model_written)
     if model_written:
         mark_project_template_modified(project_dir, round_index=round_index, files=model_written)
@@ -346,6 +367,566 @@ def generate_driver_project(
             },
         )
     return GeneratedProject(project_dir=project_dir, response_path=response_path, files_written=tuple(files_written))
+
+
+def _use_opencode_backend(config: ProjectConfig) -> bool:
+    return str(config.code_agent.backend or "").lower() in {"opencode", "open_code"}
+
+
+def _generate_project_with_opencode(
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    input_files: list[Path],
+    repair_context_path: Path | None,
+    round_index: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> tuple[str, list[Path], list[dict[str, Any]]]:
+    backend = OpenCodeBackend(config.code_agent)
+    if round_index == 0 and repair_context_path is None and _opencode_use_module_milestones(config):
+        return _generate_initial_project_with_opencode(
+            backend,
+            config,
+            work_dir,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_manifest_path,
+            sdk_api_index_path,
+            input_files,
+            round_index,
+            on_event,
+        )
+
+    title = "OpenCode 编译修复" if repair_context_path else "OpenCode 完整工程生成"
+    phase = "opencode_repair" if repair_context_path else "opencode_single"
+    task = _opencode_repair_or_single_task(
+        config,
+        project_dir,
+        hardware_knowledge_path,
+        pin_map_path,
+        sdk_manifest_path,
+        sdk_api_index_path,
+        repair_context_path,
+        round_index,
+    )
+    result = _run_opencode_generation_task(
+        backend,
+        config,
+        work_dir,
+        project_dir,
+        hardware_knowledge_path,
+        pin_map_path,
+        sdk_manifest_path,
+        sdk_api_index_path,
+        input_files,
+        repair_context_path,
+        task,
+        round_index,
+        phase,
+        title,
+        None,
+        None,
+        None,
+        on_event,
+    )
+    _append_write_records(work_dir, round_index=round_index, phase=phase, batch=None, records=result.write_records)
+    content = result.content
+    if round_index == 0 and repair_context_path is None:
+        content = "# OpenCode 完整工程生成记录\n\n" + (content or "OpenCode 未输出文本摘要；请查看事件日志。")
+    return content, result.written, result.write_records
+
+
+def _opencode_use_module_milestones(config: ProjectConfig) -> bool:
+    variant = str(config.code_agent.variant or "").strip().lower()
+    return variant in {"milestone", "milestones", "module", "module_milestone", "module-milestone"}
+
+
+def _generate_initial_project_with_opencode(
+    backend: OpenCodeBackend,
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    input_files: list[Path],
+    round_index: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> tuple[str, list[Path], list[dict[str, Any]]]:
+    sections = [
+        "# OpenCode 模块里程碑生成记录",
+        "",
+        "本轮使用 OpenCode 作为开源代码生成智能体后端。",
+        "缓存策略：AGENTS.md/opencode.json 保持稳定；硬件资料、SDK 摘要和任务说明写入固定路径，由 OpenCode 通过读文件工具按需读取。",
+    ]
+    written: list[Path] = []
+    records: list[dict[str, Any]] = []
+    milestones = _module_milestones_for_project(config, hardware_knowledge_path, pin_map_path)
+    total = len(milestones)
+    for index, batch in enumerate(milestones, start=1):
+        batch_sections, batch_written, batch_records, passed = _run_opencode_milestone_until_verified(
+            backend,
+            config,
+            work_dir,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_manifest_path,
+            sdk_api_index_path,
+            input_files,
+            round_index,
+            batch,
+            index,
+            total,
+            on_event,
+        )
+        sections.extend(batch_sections)
+        written.extend(batch_written)
+        records.extend(batch_records)
+        if not passed:
+            break
+    return "\n".join(sections).strip() + "\n", written, records
+
+
+def _run_opencode_milestone_until_verified(
+    backend: OpenCodeBackend,
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    input_files: list[Path],
+    round_index: int,
+    batch: GenerationBatch,
+    batch_index: int,
+    batch_total: int,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> tuple[list[str], list[Path], list[dict[str, Any]], bool]:
+    sections: list[str] = []
+    written: list[Path] = []
+    records: list[dict[str, Any]] = []
+    repair_context_path: Path | None = None
+    last_response = ""
+    max_attempts = 1
+    if config.module_milestone_debug:
+        max_attempts += max(1, min(MAX_MODULE_MILESTONE_REPAIR_ROUNDS, config.max_repair_rounds or 1))
+
+    for attempt in range(max_attempts):
+        phase = "opencode_module_milestone" if attempt == 0 else "opencode_module_milestone_repair"
+        title = batch.title if attempt == 0 else f"{batch.title} 修复 {attempt}/{max_attempts - 1}"
+        if on_event:
+            on_event(
+                "llm_batch_start" if attempt == 0 else "llm_batch_repair_start",
+                {
+                    "round": round_index,
+                    "phase": phase,
+                    "batch": batch.name,
+                    "batch_title": batch.title,
+                    "batch_index": batch_index,
+                    "batch_total": batch_total,
+                    "attempt": attempt,
+                    "file_targets": list(batch.file_targets),
+                    "required_logs": list(batch.required_logs),
+                    "requires_runtime_probe": batch.requires_runtime_probe,
+                    "backend": "opencode",
+                },
+            )
+        if attempt == 0:
+            task = _opencode_module_task(config, project_dir, batch, batch_index, batch_total)
+        else:
+            task = _opencode_module_repair_task(
+                config,
+                project_dir,
+                batch,
+                batch_index,
+                batch_total,
+                repair_context_path,
+                last_response,
+                attempt,
+                max_attempts - 1,
+            )
+        result = _run_opencode_generation_task(
+            backend,
+            config,
+            work_dir,
+            project_dir,
+            hardware_knowledge_path,
+            pin_map_path,
+            sdk_manifest_path,
+            sdk_api_index_path,
+            input_files,
+            repair_context_path,
+            task,
+            round_index,
+            phase,
+            title,
+            batch.name,
+            batch_index,
+            batch_total,
+            on_event,
+        )
+        last_response = result.content
+        suffix = "" if attempt == 0 else f"_repair_{attempt:02d}"
+        batch_path = work_dir / f"opencode_response_round_{round_index}_batch_{batch_index:02d}_{batch.name}{suffix}.md"
+        batch_path.write_text(result.content, encoding="utf-8")
+        _append_write_records(work_dir, round_index=round_index, phase=phase, batch=batch.name, records=result.write_records)
+        written.extend(result.written)
+        records.extend(result.write_records)
+        _emit_module_batch_done(on_event, round_index, phase, batch, batch_index, batch_total, project_dir, result.written, result.write_records)
+        _append_module_debug_event(
+            work_dir,
+            batch.name,
+            {
+                "kind": "opencode_model_done" if attempt == 0 else "opencode_repair_model_done",
+                "round": round_index,
+                "milestone": batch.name,
+                "title": batch.title,
+                "index": batch_index,
+                "total": batch_total,
+                "attempt": attempt,
+                "response_path": str(batch_path),
+                "event_log": str(result.event_log_path),
+                "files_written": [
+                    str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                    for path in result.written[:80]
+                ],
+                "write_modes": _write_mode_counts(result.write_records),
+            },
+        )
+        sections.extend(
+            [
+                "",
+                f"## OpenCode 模块里程碑 {batch_index}/{batch_total}: {batch.title}" + ("" if attempt == 0 else f" 修复 {attempt}"),
+                "",
+                result.content or "OpenCode 未输出文本摘要；请查看事件日志。",
+            ]
+        )
+        if not config.module_milestone_debug:
+            return sections, written, records, True
+
+        verification = _verify_module_milestone(config, work_dir, project_dir, round_index, batch, batch_index, on_event)
+        if verification.passed:
+            return sections, written, records, True
+
+        repair_context_path = _write_module_repair_context(
+            work_dir,
+            project_dir,
+            batch,
+            round_index,
+            batch_index,
+            attempt,
+            verification,
+            result.content,
+        )
+        _record_module_experience(work_dir, config, batch, verification, repair_context_path, on_event)
+        if on_event:
+            on_event(
+                "module_milestone_repair_needed",
+                {
+                    "round": round_index,
+                    "batch": batch.name,
+                    "batch_title": batch.title,
+                    "batch_index": batch_index,
+                    "failed_step": verification.failed_step,
+                    "reports": [str(path) for path in verification.reports],
+                    "repair_context": str(repair_context_path),
+                    "attempt": attempt,
+                    "max_attempts": max_attempts - 1,
+                    "backend": "opencode",
+                },
+            )
+        if attempt + 1 >= max_attempts:
+            sections.extend(
+                [
+                    "",
+                    f"## OpenCode 模块里程碑 {batch_index}/{batch_total}: {batch.title} 未完成",
+                    "",
+                    "本模块没有达到编译/静态检查/串口日志验收要求，系统已停止后续模块生成。",
+                ]
+            )
+            return sections, written, records, False
+
+    return sections, written, records, False
+
+
+def _run_opencode_generation_task(
+    backend: OpenCodeBackend,
+    config: ProjectConfig,
+    work_dir: Path,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    input_files: list[Path],
+    repair_context_path: Path | None,
+    task_text: str,
+    round_index: int,
+    phase: str,
+    title: str,
+    batch: str | None,
+    batch_index: int | None,
+    batch_total: int | None,
+    on_event: Callable[[str, dict[str, Any]], None] | None,
+) -> OpenCodeRunResult:
+    context_files = _prepare_opencode_context(
+        config,
+        project_dir,
+        hardware_knowledge_path,
+        pin_map_path,
+        sdk_manifest_path,
+        sdk_api_index_path,
+        repair_context_path,
+    )
+    task_path = project_dir / OPENCODE_CONTEXT_DIR / "context" / "task.md"
+    _write_text_if_changed(task_path, task_text)
+    if on_event:
+        on_event(
+            "opencode_context_ready",
+            {
+                "round": round_index,
+                "phase": phase,
+                "batch": batch,
+                "batch_index": batch_index,
+                "batch_total": batch_total,
+                "task": str(task_path.relative_to(project_dir)),
+                "context_files": context_files,
+                "cache_strategy": "固定提示词 + 固定上下文路径；大文件由 OpenCode read/grep/list 工具按需读取",
+            },
+        )
+    prompt = (
+        "请读取 `.embedded_agent_codegen/context/task.md`，"
+        "再按 `AGENTS.md` 的 STM32 工程约束完成当前任务。"
+        "不要在最终回答中粘贴完整文件；完成后用中文简要说明修改和验证结果。"
+    )
+    return backend.run_task(
+        project_dir=project_dir,
+        work_dir=work_dir,
+        round_index=round_index,
+        phase=phase,
+        title=title,
+        prompt=prompt,
+        batch=batch,
+        on_event=on_event,
+    )
+
+
+def _prepare_opencode_context(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    repair_context_path: Path | None,
+) -> list[str]:
+    context_dir = project_dir / OPENCODE_CONTEXT_DIR / "context"
+    module_dir = context_dir / "module_docs"
+    module_dir.mkdir(parents=True, exist_ok=True)
+    written: list[str] = []
+
+    def write(name: str, text: str) -> None:
+        path = context_dir / name
+        _write_text_if_changed(path, text)
+        written.append(path.relative_to(project_dir).as_posix())
+
+    write("hardware_knowledge.md", _read_limited(hardware_knowledge_path, 180_000))
+    write("pin_map.json", _read_limited(pin_map_path, 80_000))
+    write("sdk_manifest.json", _read_limited(sdk_manifest_path, 80_000))
+    write("sdk_relevant_api.md", _build_relevant_sdk_context(pin_map_path, sdk_api_index_path))
+    if repair_context_path:
+        write("repair_context.json", _read_limited(repair_context_path, 80_000))
+
+    module_paths: list[str] = []
+    for index, path in enumerate(config.module_docs, start=1):
+        if not path.exists() or not path.is_file():
+            continue
+        name = f"{index:02d}_{_safe_context_filename(path.name)}"
+        dest = module_dir / name
+        _write_text_if_changed(dest, _read_limited(path, 180_000))
+        module_paths.append(dest.relative_to(project_dir).as_posix())
+        written.append(dest.relative_to(project_dir).as_posix())
+
+    manifest = {
+        "project": config.project_name,
+        "target_chip": config.target_chip,
+        "target_package": config.target_package,
+        "context_files": written,
+        "module_docs": module_paths,
+        "cache_note": "提示词只引用固定 task.md；大上下文文件保持固定路径，由 OpenCode 工具按需读取，以提高缓存命中率。",
+    }
+    write("manifest.json", dumps_pretty(manifest))
+    return written
+
+
+def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: GenerationBatch, batch_index: int, batch_total: int) -> str:
+    return f"""
+# OpenCode STM32 模块任务
+
+阶段：初始工程生成，第 {batch_index}/{batch_total} 个模块
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+缓存要求：
+- 先读取本文件和 `.embedded_agent_codegen/context/manifest.json`。
+- 只在需要时读取硬件知识、pin_map、SDK 摘要和模块资料，不要把它们全文复制到最终回答。
+- 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
+
+当前模块：{batch.title}
+模块标识：{batch.name}
+允许/预期修改文件：
+{_bullet_lines(batch.file_targets)}
+
+模块要求：
+{batch.instruction}
+
+本模块串口验收日志：
+{_milestone_log_contract(batch)}
+
+构建命令：
+{config.make_build.command}
+
+硬性要求：
+- 只能处理当前模块，禁止提前实现后续模块。
+- 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+- 新增 `.c` 文件时必须同步更新 `Makefile`。
+- 必须运行构建命令，目标是 0 warning / 0 error。
+- 最终回答只需中文摘要和验证结果，不要输出完整文件。
+""".strip()
+
+
+def _opencode_module_repair_task(
+    config: ProjectConfig,
+    project_dir: Path,
+    batch: GenerationBatch,
+    batch_index: int,
+    batch_total: int,
+    repair_context_path: Path | None,
+    last_response: str,
+    attempt: int,
+    max_attempts: int,
+) -> str:
+    return f"""
+# OpenCode STM32 模块修复任务
+
+阶段：模块里程碑修复，第 {batch_index}/{batch_total} 个模块，修复 {attempt}/{max_attempts}
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+本地工程目录：{project_dir}
+
+当前模块：{batch.title}
+模块标识：{batch.name}
+允许/预期修改文件：
+{_bullet_lines(batch.file_targets)}
+
+修复上下文文件：
+- `.embedded_agent_codegen/context/repair_context.json`
+
+上一轮 OpenCode 摘要：
+{_limit_text(last_response, 6000, "上一轮 OpenCode 摘要")}
+
+请继续修复当前模块：
+1. 读取 `.embedded_agent_codegen/context/repair_context.json` 和相关源码；
+2. 只做阻塞问题需要的最小修改；
+3. 运行 `{config.make_build.command}`；
+4. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
+5. 不能进入后续模块，不能用总结代替代码修改。
+
+严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+""".strip()
+
+
+def _opencode_repair_or_single_task(
+    config: ProjectConfig,
+    project_dir: Path,
+    hardware_knowledge_path: Path,
+    pin_map_path: Path,
+    sdk_manifest_path: Path,
+    sdk_api_index_path: Path,
+    repair_context_path: Path | None,
+    round_index: int,
+) -> str:
+    phase = f"第 {round_index} 轮小范围修复" if repair_context_path else "单次工程生成"
+    repair_line = "- `.embedded_agent_codegen/context/repair_context.json`" if repair_context_path else "（无）"
+    module_plan = "" if repair_context_path else _opencode_full_project_module_plan(config, hardware_knowledge_path, pin_map_path)
+    work_scope = (
+        "修复轮只解决 repair context 中的阻塞问题，不要重写整个工程。"
+        if repair_context_path
+        else "本轮要一次性完成完整 STM32 工程代码；不要只给计划，也不要把功能留到后续模块。"
+    )
+    return f"""
+# OpenCode STM32 {phase}
+
+项目：{config.project_name}
+目标芯片：{config.target_chip}
+目标封装：{config.target_package}
+本地工程目录：{project_dir}
+
+请先读取：
+- `.embedded_agent_codegen/context/manifest.json`
+- `.embedded_agent_codegen/context/hardware_knowledge.md`
+- `.embedded_agent_codegen/context/pin_map.json`
+- `.embedded_agent_codegen/context/sdk_relevant_api.md`
+- 模块资料目录：`.embedded_agent_codegen/context/module_docs/`
+{repair_line}
+
+完整工程目标：
+{module_plan}
+
+工作要求：
+- 使用 OpenCode 工具读取当前工程，按任务自主规划并完成必要文件修改。
+- 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+- 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
+- {work_scope}
+- 如果真实串口/烧录环境暂时没有输出，不要无限等待；优先保证工程可编译并在代码中保留清晰调试日志。
+- 最终回答只用中文摘要和验证结果。
+
+缓存要求：
+- 大上下文都在固定文件路径中，按需读取即可。
+- 不要把大段上下文复制进最终回答。
+""".strip()
+
+
+def _opencode_full_project_module_plan(config: ProjectConfig, hardware_knowledge_path: Path, pin_map_path: Path) -> str:
+    milestones = _module_milestones_for_project(config, hardware_knowledge_path, pin_map_path)
+    lines = [
+        f"- 项目：{config.project_name} / {config.target_chip} / {config.target_package}",
+        "- 基于现有模板增量修改，优先完成用户需求中的真实业务功能。",
+        "- Makefile 保留 help、clean、build、flash、verify 目标。",
+        "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误。",
+        "- 建议按下面模块在一次会话内完成：",
+    ]
+    for index, batch in enumerate(milestones, start=1):
+        logs = f"；日志：{', '.join(batch.required_logs)}" if batch.required_logs else ""
+        lines.append(f"  {index}. {batch.title}：{batch.instruction}{logs}")
+    return "\n".join(lines)
+
+
+def _bullet_lines(values: tuple[str, ...]) -> str:
+    return "\n".join(f"- `{value}`" for value in values) if values else "- （未限定）"
+
+
+def _safe_context_filename(value: str) -> str:
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", value).strip("._")
+    return safe or "document.md"
+
+
+def _write_text_if_changed(path: Path, text: str) -> bool:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.read_text(encoding="utf-8", errors="ignore") == text:
+        return False
+    path.write_text(text, encoding="utf-8")
+    return True
 
 
 def _generate_initial_project_in_batches(
@@ -3253,8 +3834,15 @@ def _ensure_project_git_files(project_dir: Path) -> list[Path]:
     written: list[Path] = []
     gitignore = project_dir / ".gitignore"
     if not gitignore.exists():
-        gitignore.write_text("build/\n*.elf\n*.bin\n*.hex\n*.map\n*.lst\n*.o\n", encoding="utf-8")
+        gitignore.write_text("build/\n*.elf\n*.bin\n*.hex\n*.map\n*.lst\n*.o\n.opencode/\n.embedded_agent_codegen/\n", encoding="utf-8")
         written.append(gitignore)
+    else:
+        text = gitignore.read_text(encoding="utf-8", errors="ignore")
+        additions = [item for item in (".opencode/", ".embedded_agent_codegen/") if item not in text]
+        if additions:
+            suffix = "" if text.endswith("\n") or not text else "\n"
+            gitignore.write_text(text + suffix + "\n".join(additions) + "\n", encoding="utf-8")
+            written.append(gitignore)
 
     script = project_dir / "scripts" / "project_git.sh"
     script.parent.mkdir(parents=True, exist_ok=True)

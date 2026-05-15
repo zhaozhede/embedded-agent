@@ -1,7 +1,9 @@
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from embedded_driver_pipeline.project_workspace import (
     append_chat,
@@ -51,7 +53,8 @@ class ProjectWorkspaceTest(unittest.TestCase):
             (workspace.root / "derived").mkdir(exist_ok=True)
             (workspace.root / "derived" / "selected_manuals.md").write_text("## 已选手册\n默认波特率是9600", encoding="utf-8")
 
-            config_path = write_project_config(workspace, Path(tmp) / "stm32_catalog.json")
+            with patch.dict(os.environ, {}, clear=True):
+                config_path = write_project_config(workspace, Path(tmp) / "stm32_catalog.json")
             text = config_path.read_text(encoding="utf-8")
             config = json.loads(text)
 
@@ -69,7 +72,12 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual(config["models"]["deepseek_max_tokens"], 32000)
             self.assertEqual(config["serial_debug"]["port"], "auto")
             self.assertEqual(config["serial_debug"]["baud"], 115200)
-            self.assertTrue(config["module_milestone_debug"])
+            self.assertFalse(config["module_milestone_debug"])
+            self.assertEqual(config["code_agent"]["backend"], "opencode")
+            self.assertIn("run_opencode.sh", config["code_agent"]["command"])
+            self.assertEqual(config["code_agent"]["model"], "deepseek/deepseek-v4-pro")
+            self.assertEqual(config["code_agent"]["agent"], "embedded-stm32")
+            self.assertEqual(config["code_agent"]["idle_timeout_seconds"], 180)
 
     def test_context_includes_kimi_parsed_artifacts(self):
         with TemporaryDirectory() as tmp:

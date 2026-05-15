@@ -109,6 +109,7 @@ def generate_project_stream(
     catalog_path: Path,
     on_event: Callable[[str, dict[str, Any]], None],
 ) -> dict[str, Any]:
+    on_event("generate_prepare", {"project": workspace.name, "step": "refresh_project_context"})
     refresh_project_context(workspace)
     preflight = run_board_preflight(workspace, catalog_path, on_event=on_event)
     if board_preflight_blocks_generation(preflight):
@@ -120,6 +121,17 @@ def generate_project_stream(
     config_path = write_project_config(workspace, catalog_path)
     config = ProjectConfig.from_json(config_path)
     on_event("generate_config", {"config_path": str(config_path)})
+    on_event(
+        "generate_backend",
+        {
+            "backend": config.code_agent.backend,
+            "command": config.code_agent.command,
+            "model": config.code_agent.model,
+            "agent": config.code_agent.agent,
+            "timeout_seconds": config.code_agent.timeout_seconds,
+            "idle_timeout_seconds": config.code_agent.idle_timeout_seconds,
+        },
+    )
     result = run_pipeline(config, on_event=on_event)
     update_metadata(workspace, {"status": result.status, "generated_project_dir": str(result.generated_project_dir)})
     payload = {

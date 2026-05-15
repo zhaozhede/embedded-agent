@@ -108,6 +108,7 @@ make manual-test
 
 - Kimi K2.6：`https://api.moonshot.cn/v1/chat/completions`，模型 `kimi-k2.6`，API Key 为 `MOONSHOT_API_KEY`；
 - DeepSeek V4 Pro：`https://api.deepseek.com/chat/completions`，模型 `deepseek-v4-pro`，API Key 为 `DEEPSEEK_API_KEY`。
+- OpenCode 工程生成后端默认使用 direct DeepSeek provider：`deepseek/deepseek-v4-pro`，同样读取 `DEEPSEEK_API_KEY`。可用 `OPENCODE_MODEL` 覆盖。
 
 默认所有提示词和可见输出使用中文。DeepSeek 工具调用会明确说明调用的是本地工具，例如 `manual_search`。
 
