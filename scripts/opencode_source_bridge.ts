@@ -72,8 +72,12 @@ async function main() {
     if (!sessionID) throw new Error("OpenCode session 创建失败：响应中没有 session id。")
     activeSessionID = sessionID
 
-    const events = await client.event.subscribe({ directory: args.dir })
-    const consumeTask = consumeEvents(client, events, sessionID, args)
+    const emitted = new Set<string>()
+    // Match OpenCode's own headless CLI: the client already carries the
+    // directory/workspace context, and adding another directory query here can
+    // subscribe to an event stream that never receives the prompt's parts.
+    const events = await client.event.subscribe()
+    const consumeTask = consumeEvents(client, events, sessionID, args, emitted)
     const result = await client.session.prompt({
       sessionID,
       agent: args.agent,
@@ -85,7 +89,8 @@ async function main() {
       emit("error", { error: result.error })
       throw new Error(formatError(result.error))
     }
-    const errorText = await consumeTask
+    emitPromptResult(result.data, sessionID, args, emitted)
+    const errorText = await Promise.race([consumeTask, delay(750).then(() => "")])
     if (errorText) throw new Error(errorText)
   } finally {
     activeSessionID = ""
@@ -252,8 +257,8 @@ async function consumeEvents(
   events: Awaited<ReturnType<ReturnType<typeof createOpencodeClient>["event"]["subscribe"]>>,
   sessionID: string,
   args: RunArgs,
+  emitted: Set<string>,
 ) {
-  const emitted = new Set<string>()
   let errorText = ""
 
   for await (const event of events.stream) {
@@ -262,7 +267,7 @@ async function consumeEvents(
     if (type === "message.part.updated") {
       const part = properties.part
       if (!part || part.sessionID !== sessionID) continue
-      const key = `${part.type}:${part.id}:${part.state?.status || part.time?.end || ""}`
+      const key = partEmitKey(part)
       if (part.type === "tool") {
         if (part.state?.status === "running") {
           if (emitted.has(key)) continue
@@ -328,6 +333,54 @@ async function consumeEvents(
   }
 
   return errorText
+}
+
+function emitPromptResult(
+  data: unknown,
+  sessionID: string,
+  args: RunArgs,
+  emitted: Set<string>,
+) {
+  if (!data || typeof data !== "object") return
+  const parts = (data as any).parts
+  if (!Array.isArray(parts)) return
+  for (const part of parts) {
+    if (!part || part.sessionID !== sessionID) continue
+    const key = partEmitKey(part)
+    if (emitted.has(key)) continue
+    if (part.type === "tool") {
+      emitted.add(key)
+      emit("tool_use", { part })
+      continue
+    }
+    if (part.type === "step-start") {
+      emitted.add(key)
+      emit("step_start", { part })
+      continue
+    }
+    if (part.type === "step-finish") {
+      emitted.add(key)
+      emit("step_finish", { part })
+      continue
+    }
+    if (part.type === "text" && part.time?.end) {
+      emitted.add(key)
+      emit("text", { part })
+      continue
+    }
+    if (part.type === "reasoning" && part.time?.end && args.thinking) {
+      emitted.add(key)
+      emit("reasoning", { part })
+    }
+  }
+}
+
+function partEmitKey(part: any) {
+  return `${part.type}:${part.id}:${part.state?.status || part.time?.end || ""}`
+}
+
+function delay(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms))
 }
 
 function emit(type: string, data: Record<string, unknown>) {
