@@ -268,7 +268,9 @@ class OpenCodeBackend:
                 pass
 
         started = time.time()
+        last_output_at = started
         last_meaningful_output_at = started
+        effective_idle_timeout_seconds = max(self.config.idle_timeout_seconds * 4, 600)
         open_streams = {"stdout", "stderr"}
         emitted_file_changes: set[str] = set()
         last_file_poll = 0.0
@@ -309,13 +311,13 @@ class OpenCodeBackend:
                             },
                         )
                     raise RuntimeError(f"OpenCode 生成超时：{self.config.timeout_seconds}s，事件日志：{event_log_path}")
-                if self.config.idle_timeout_seconds > 0 and now - last_meaningful_output_at > self.config.idle_timeout_seconds:
+                if self.config.idle_timeout_seconds > 0 and now - last_output_at > self.config.idle_timeout_seconds:
                     _stop_process(process, threads)
                     timeout_payload = {
                         "status": "idle_timeout",
                         "command": args,
                         "idle_timeout_seconds": self.config.idle_timeout_seconds,
-                        "note": "step_start、step_finish 和单纯 reasoning 不计入有效进展。",
+                        "note": "OpenCode stdout/stderr 完全静默超过限制时间。",
                         "stderr_tail": "\n".join(stderr_lines[-160:])[-12000:],
                         "non_json_lines": non_json_lines[-80:],
                     }
@@ -327,13 +329,45 @@ class OpenCodeBackend:
                                 **base,
                                 "kind": "error",
                                 "raw_type": "idle_timeout",
-                                "label": "长时间无有效输出",
-                                "summary": f"{self.config.idle_timeout_seconds}s 内没有收到 OpenCode 工具调用、可见输出或 stderr，已停止本次调用。",
+                                "label": "OpenCode 长时间静默",
+                                "summary": f"{self.config.idle_timeout_seconds}s 内没有收到 OpenCode stdout/stderr，已停止本次调用。",
                                 "detail": f"事件日志：{event_log_path}",
                             },
                         )
                     raise RuntimeError(
-                        f"OpenCode 长时间无有效输出，已停止：{self.config.idle_timeout_seconds}s，事件日志：{event_log_path}"
+                        f"OpenCode 长时间静默，已停止：{self.config.idle_timeout_seconds}s，事件日志：{event_log_path}"
+                    )
+                if (
+                    self.config.idle_timeout_seconds > 0
+                    and now - last_meaningful_output_at > effective_idle_timeout_seconds
+                ):
+                    _stop_process(process, threads)
+                    timeout_payload = {
+                        "status": "effective_idle_timeout",
+                        "command": args,
+                        "idle_timeout_seconds": self.config.idle_timeout_seconds,
+                        "effective_idle_timeout_seconds": effective_idle_timeout_seconds,
+                        "note": "持续收到 step/reasoning 心跳，但长时间没有工具调用、可见输出或 stderr 等有效进展。",
+                        "stderr_tail": "\n".join(stderr_lines[-160:])[-12000:],
+                        "non_json_lines": non_json_lines[-80:],
+                    }
+                    event_log_path.with_suffix(".effective_idle_timeout.json").write_text(
+                        dumps_pretty(timeout_payload), encoding="utf-8"
+                    )
+                    if on_event:
+                        on_event(
+                            "opencode_event",
+                            {
+                                **base,
+                                "kind": "error",
+                                "raw_type": "effective_idle_timeout",
+                                "label": "OpenCode 长时间无有效进展",
+                                "summary": f"{effective_idle_timeout_seconds}s 内没有收到 OpenCode 工具调用、可见输出或 stderr，已停止本次调用。",
+                                "detail": f"事件日志：{event_log_path}",
+                            },
+                        )
+                    raise RuntimeError(
+                        f"OpenCode 长时间无有效进展，已停止：{effective_idle_timeout_seconds}s，事件日志：{event_log_path}"
                     )
 
                 try:
@@ -348,6 +382,8 @@ class OpenCodeBackend:
                     continue
 
                 if stream_name == "stdout":
+                    if line.strip():
+                        last_output_at = time.time()
                     if _opencode_line_is_meaningful(line):
                         last_meaningful_output_at = time.time()
                     _handle_opencode_stdout_line(
@@ -368,6 +404,7 @@ class OpenCodeBackend:
                         continue
                     if _is_noisy_opencode_stderr(clean):
                         continue
+                    last_output_at = time.time()
                     last_meaningful_output_at = time.time()
                     stderr_lines.append(clean)
                     if on_event:

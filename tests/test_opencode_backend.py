@@ -133,7 +133,7 @@ echo '{"type":"text","part":{"text":"改了 vendor"}}'
                     on_event=None,
                 )
 
-    def test_opencode_backend_idle_timeout_ignores_reasoning_only_output(self):
+    def test_opencode_backend_reasoning_keeps_silent_idle_timeout_alive(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             project = root / "project"
@@ -148,30 +148,31 @@ for i in 1 2 3 4 5; do
   echo '{"type":"reasoning","part":{"text":"still thinking"}}'
   sleep 0.35
 done
-sleep 5
+echo '{"type":"text","part":{"text":"完成"}}'
 """,
                 encoding="utf-8",
             )
             fake.chmod(fake.stat().st_mode | 0o111)
             events = []
 
-            with self.assertRaisesRegex(RuntimeError, "长时间无有效输出"):
-                OpenCodeBackend(
-                    CodeAgentConfig(command=str(fake), timeout_seconds=5, idle_timeout_seconds=1)
-                ).run_task(
-                    project_dir=project,
-                    work_dir=work,
-                    round_index=0,
-                    phase="opencode_test",
-                    title="测试",
-                    prompt="读取 task.md",
-                    batch=None,
-                    on_event=lambda event, payload: events.append((event, payload)),
-                )
+            result = OpenCodeBackend(
+                CodeAgentConfig(command=str(fake), timeout_seconds=5, idle_timeout_seconds=1)
+            ).run_task(
+                project_dir=project,
+                work_dir=work,
+                round_index=0,
+                phase="opencode_test",
+                title="测试",
+                prompt="读取 task.md",
+                batch=None,
+                on_event=lambda event, payload: events.append((event, payload)),
+            )
 
             opencode_payloads = [payload for event, payload in events if event == "opencode_event"]
+            self.assertEqual(result.content, "完成")
+            self.assertTrue(any(payload.get("kind") == "reasoning" for payload in opencode_payloads))
             self.assertTrue(
-                any(payload.get("raw_type") == "idle_timeout" for payload in opencode_payloads)
+                all(payload.get("raw_type") != "idle_timeout" for payload in opencode_payloads)
             )
 
 

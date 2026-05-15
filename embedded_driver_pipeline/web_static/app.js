@@ -68,6 +68,14 @@ const generateConsoleScrollState = Object.fromEntries(
     resumeTimer: null,
   }])
 );
+const generateEventLogScrollState = {
+  programmatic: false,
+  userLocked: false,
+  lastUserScrollAt: 0,
+  lastManualInputAt: 0,
+  resumeTimer: null,
+  scrollToken: 0,
+};
 
 const CHAT_AUTO_RESUME_MS = 10000;
 const CHAT_LOG_IDS = ["chatDialogLog"];
@@ -1453,6 +1461,9 @@ function renderTimelineItem(item, { active = false, selected = false, idAttribut
 function renderGenerateDetail() {
   const root = $("generateConsoleDetail");
   if (!root) return;
+  const previousLog = $("generateEventLogContent");
+  const previousScrollTop = previousLog ? previousLog.scrollTop : 0;
+  const preserveUserScroll = generateEventLogScrollState.userLocked;
   const lines = generateConsoleState.log.split("\n").filter(Boolean);
   const status = generateConsoleState.status || "idle";
   root.innerHTML = `
@@ -1460,8 +1471,108 @@ function renderGenerateDetail() {
       <span>工程生成事件日志</span>
       <span class="generate-log-count">${escapeHtml(status)} · ${lines.length} 行</span>
     </div>
-    <pre class="generate-event-log">${escapeHtml(generateConsoleState.log || "暂无事件日志。")}</pre>
+    <pre id="generateEventLogContent" class="generate-event-log" tabindex="0" aria-label="工程生成事件日志">${escapeHtml(generateConsoleState.log || "暂无事件日志。")}</pre>
   `;
+  bindGenerateEventLogScrollEvents();
+  if (preserveUserScroll) {
+    const currentLog = $("generateEventLogContent");
+    if (currentLog) currentLog.scrollTop = previousScrollTop;
+  }
+  scheduleGenerateEventLogAutoScroll();
+}
+
+function resetGenerateEventLogScrollState() {
+  clearGenerateEventLogResumeTimer();
+  generateEventLogScrollState.programmatic = false;
+  generateEventLogScrollState.userLocked = false;
+  generateEventLogScrollState.lastUserScrollAt = 0;
+  generateEventLogScrollState.lastManualInputAt = 0;
+  generateEventLogScrollState.scrollToken = 0;
+}
+
+function clearGenerateEventLogResumeTimer() {
+  if (!generateEventLogScrollState.resumeTimer) return;
+  clearTimeout(generateEventLogScrollState.resumeTimer);
+  generateEventLogScrollState.resumeTimer = null;
+}
+
+function generateEventLogElement() {
+  return $("generateEventLogContent");
+}
+
+function markGenerateEventLogUserScroll() {
+  const log = generateEventLogElement();
+  if (!log || generateEventLogScrollState.programmatic) return;
+  generateEventLogScrollState.lastManualInputAt = Date.now();
+  requestAnimationFrame(() => updateGenerateEventLogUserScrollLock(true));
+}
+
+function syncGenerateEventLogScrollPosition() {
+  updateGenerateEventLogUserScrollLock(false);
+}
+
+function updateGenerateEventLogUserScrollLock(fromManualInput = false) {
+  const log = generateEventLogElement();
+  if (!log || generateEventLogScrollState.programmatic) return;
+  if (isScrolledToBottom(log)) {
+    generateEventLogScrollState.userLocked = false;
+    generateEventLogScrollState.lastUserScrollAt = 0;
+    clearGenerateEventLogResumeTimer();
+    return;
+  }
+  const manualRecently = Date.now() - (generateEventLogScrollState.lastManualInputAt || 0) < 1000;
+  if (!fromManualInput && !manualRecently) return;
+  generateEventLogScrollState.userLocked = true;
+  generateEventLogScrollState.lastUserScrollAt = Date.now();
+  clearGenerateEventLogResumeTimer();
+  generateEventLogScrollState.resumeTimer = setTimeout(() => {
+    generateEventLogScrollState.resumeTimer = null;
+    if (Date.now() - generateEventLogScrollState.lastUserScrollAt >= GENERATE_CONSOLE_AUTO_RESUME_MS) {
+      generateEventLogScrollState.userLocked = false;
+      scrollGenerateEventLogToBottom();
+    }
+  }, GENERATE_CONSOLE_AUTO_RESUME_MS);
+}
+
+function maybeAutoScrollGenerateEventLog() {
+  const log = generateEventLogElement();
+  if (!log) return;
+  if (generateEventLogScrollState.userLocked) {
+    if (Date.now() - generateEventLogScrollState.lastUserScrollAt < GENERATE_CONSOLE_AUTO_RESUME_MS) return;
+    generateEventLogScrollState.userLocked = false;
+  }
+  scrollGenerateEventLogToBottom();
+}
+
+function scheduleGenerateEventLogAutoScroll() {
+  requestAnimationFrame(() => {
+    maybeAutoScrollGenerateEventLog();
+    setTimeout(maybeAutoScrollGenerateEventLog, 80);
+  });
+}
+
+function scrollGenerateEventLogToBottom() {
+  const log = generateEventLogElement();
+  if (!log) return;
+  generateEventLogScrollState.programmatic = true;
+  const token = (generateEventLogScrollState.scrollToken || 0) + 1;
+  generateEventLogScrollState.scrollToken = token;
+  log.scrollTop = log.scrollHeight;
+  setTimeout(() => {
+    if (generateEventLogScrollState.scrollToken !== token) return;
+    generateEventLogScrollState.programmatic = false;
+  }, 120);
+}
+
+function bindGenerateEventLogScrollEvents() {
+  const log = generateEventLogElement();
+  if (!log || log.dataset.scrollBound === "1") return;
+  log.dataset.scrollBound = "1";
+  log.addEventListener("scroll", syncGenerateEventLogScrollPosition, { passive: true });
+  log.addEventListener("wheel", markGenerateEventLogUserScroll, { passive: true });
+  log.addEventListener("touchmove", markGenerateEventLogUserScroll, { passive: true });
+  log.addEventListener("mousedown", markGenerateEventLogUserScroll);
+  log.addEventListener("keydown", markGenerateEventLogUserScroll);
 }
 
 function timelinePreview(item) {
@@ -1532,6 +1643,7 @@ function hardwareConsoleSummary() {
 
 function resetGenerateConsoleScrollState() {
   clearGenerateConsoleResumeTimers();
+  resetGenerateEventLogScrollState();
   for (const id of GENERATE_CONSOLE_PANE_IDS) {
     const pane = generateConsoleScrollState[id];
     pane.programmatic = false;
