@@ -1246,6 +1246,7 @@ function appendGenerateOpenCodeEvent(data) {
   const chunks = [];
   if (data.summary) chunks.push(`**${data.summary}**`);
   const meta = [
+    data.session_label ? `会话: ${data.session_label}` : "",
     data.raw_type ? `事件: ${data.raw_type}` : "",
     data.phase ? `阶段: ${data.phase}` : "",
     data.batch ? `模块: ${data.batch}` : "",
@@ -1256,7 +1257,8 @@ function appendGenerateOpenCodeEvent(data) {
   ].filter(Boolean);
   if (meta.length) chunks.push(meta.join(" · "));
   if (data.detail) chunks.push(`\`\`\`text\n${safeCodeFence(data.detail)}\n\`\`\``);
-  appendGenerateTimeline(`opencode-${kind}`, title, chunks.join("\n\n"), {
+  const displayTitle = data.is_subagent && data.session_label ? `子智能体 · ${data.session_label} · ${title}` : title;
+  appendGenerateTimeline(`opencode-${kind}`, displayTitle, chunks.join("\n\n"), {
     merge: kind === "assistant" || kind === "reasoning",
     activeKey: kind === "assistant" || kind === "reasoning" ? `opencode-${kind}` : "",
     preview: data.summary || data.detail || "",

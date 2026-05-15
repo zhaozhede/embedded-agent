@@ -23,6 +23,14 @@ type SourceServer = {
   close: () => Promise<void>
 }
 
+type SessionInfo = {
+  id: string
+  parentID?: string
+  label?: string
+  description?: string
+  title?: string
+}
+
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url))
 const ROOT_DIR = path.resolve(SCRIPT_DIR, "..")
 const SOURCE_DIR = path.resolve(process.env.OPENCODE_SOURCE_DIR || path.join(ROOT_DIR, "tools", "opencode"))
@@ -73,11 +81,12 @@ async function main() {
     activeSessionID = sessionID
 
     const emitted = new Set<string>()
+    const sessions = new Map<string, SessionInfo>([[sessionID, { id: sessionID, label: "主会话" }]])
     // Match OpenCode's own headless CLI: the client already carries the
     // directory/workspace context, and adding another directory query here can
     // subscribe to an event stream that never receives the prompt's parts.
     const events = await client.event.subscribe()
-    const consumeTask = consumeEvents(client, events, sessionID, args, emitted)
+    const consumeTask = consumeEvents(client, events, sessionID, args, emitted, sessions)
     emit("bridge", {
       part: {
         type: "bridge",
@@ -96,7 +105,7 @@ async function main() {
       emit("error", { error: result.error })
       throw new Error(formatError(result.error))
     }
-    emitPromptResult(result.data, sessionID, args, emitted)
+    emitPromptResult(result.data, sessionID, args, emitted, sessions)
     const errorText = await Promise.race([consumeTask, delay(750).then(() => "")])
     if (errorText) throw new Error(errorText)
   } finally {
@@ -282,6 +291,7 @@ async function consumeEvents(
   sessionID: string,
   args: RunArgs,
   emitted: Set<string>,
+  sessions: Map<string, SessionInfo>,
 ) {
   let errorText = ""
 
@@ -290,54 +300,55 @@ async function consumeEvents(
     const properties = (event as any).properties || {}
     if (type === "message.part.updated") {
       const part = properties.part
-      if (!part || part.sessionID !== sessionID) continue
+      if (!part || !sessionTracked(part.sessionID, sessions)) continue
+      maybeTrackTaskSession(part, sessions)
       const key = partEmitKey(part)
       if (part.type === "tool") {
         if (part.state?.status === "running") {
           if (emitted.has(key)) continue
           emitted.add(key)
-          emit("tool_use", { part })
+          emit("tool_use", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
           continue
         }
         if (part.state?.status === "completed" || part.state?.status === "error") {
           if (emitted.has(key)) continue
           emitted.add(key)
-          emit("tool_use", { part })
+          emit("tool_use", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
           continue
         }
       }
       if (part.type === "step-start") {
         if (emitted.has(key)) continue
         emitted.add(key)
-        emit("step_start", { part })
+        emit("step_start", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
         continue
       }
       if (part.type === "step-finish") {
         if (emitted.has(key)) continue
         emitted.add(key)
-        emit("step_finish", { part })
+        emit("step_finish", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
         continue
       }
       if (part.type === "text" && part.time?.end) {
         if (emitted.has(key)) continue
         emitted.add(key)
-        emit("text", { part })
+        emit("text", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
         continue
       }
       if (part.type === "reasoning" && part.time?.end && args.thinking) {
         if (emitted.has(key)) continue
         emitted.add(key)
-        emit("reasoning", { part })
+        emit("reasoning", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
       }
     }
 
-    if (type === "session.error" && properties.sessionID === sessionID && properties.error) {
+    if (type === "session.error" && sessionTracked(properties.sessionID, sessions) && properties.error) {
       const next = formatError(properties.error)
       errorText = errorText ? `${errorText}\n${next}` : next
-      emit("error", { error: properties.error })
+      emit("error", { error: properties.error, ...sessionMeta(properties.sessionID, sessionID, sessions) })
     }
 
-    if (type === "permission.asked" && properties.sessionID === sessionID) {
+    if (type === "permission.asked" && sessionTracked(properties.sessionID, sessions)) {
       const reply = args.skipPermissions ? "once" : "reject"
       await client.permission.reply({
         requestID: properties.id,
@@ -348,6 +359,7 @@ async function consumeEvents(
           type: "bridge",
           text: `权限请求 ${properties.permission || "-"} 已${reply === "once" ? "自动允许一次" : "拒绝"}。`,
         },
+        ...sessionMeta(properties.sessionID, sessionID, sessions),
       })
     }
 
@@ -364,39 +376,82 @@ function emitPromptResult(
   sessionID: string,
   args: RunArgs,
   emitted: Set<string>,
+  sessions: Map<string, SessionInfo>,
 ) {
   if (!data || typeof data !== "object") return
   const parts = (data as any).parts
   if (!Array.isArray(parts)) return
   for (const part of parts) {
-    if (!part || part.sessionID !== sessionID) continue
+    if (!part || !sessionTracked(part.sessionID, sessions)) continue
+    maybeTrackTaskSession(part, sessions)
     const key = partEmitKey(part)
     if (emitted.has(key)) continue
     if (part.type === "tool") {
       emitted.add(key)
-      emit("tool_use", { part })
+      emit("tool_use", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
       continue
     }
     if (part.type === "step-start") {
       emitted.add(key)
-      emit("step_start", { part })
+      emit("step_start", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
       continue
     }
     if (part.type === "step-finish") {
       emitted.add(key)
-      emit("step_finish", { part })
+      emit("step_finish", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
       continue
     }
     if (part.type === "text" && part.time?.end) {
       emitted.add(key)
-      emit("text", { part })
+      emit("text", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
       continue
     }
     if (part.type === "reasoning" && part.time?.end && args.thinking) {
       emitted.add(key)
-      emit("reasoning", { part })
+      emit("reasoning", { part, ...sessionMeta(part.sessionID, sessionID, sessions) })
     }
   }
+}
+
+function maybeTrackTaskSession(part: any, sessions: Map<string, SessionInfo>) {
+  if (part?.type !== "tool" || part?.tool !== "task") return
+  const childID = metadataText(part, "sessionId") || metadataText(part, "sessionID")
+  if (!childID || sessions.has(childID)) return
+  const input = part.state?.input || {}
+  const info: SessionInfo = {
+    id: childID,
+    parentID: part.sessionID,
+    label: String(input.subagent_type || "subagent"),
+    description: String(input.description || ""),
+    title: String(part.state?.title || ""),
+  }
+  sessions.set(childID, info)
+  emit("subagent_session", {
+    ...sessionMeta(childID, sessions.values().next().value?.id || part.sessionID, sessions),
+    part,
+    subagent: info,
+  })
+}
+
+function sessionTracked(sessionID: unknown, sessions: Map<string, SessionInfo>) {
+  return typeof sessionID === "string" && sessions.has(sessionID)
+}
+
+function sessionMeta(sessionID: unknown, rootSessionID: string, sessions: Map<string, SessionInfo>) {
+  const id = typeof sessionID === "string" ? sessionID : rootSessionID
+  const info = sessions.get(id)
+  return {
+    sessionID: id,
+    rootSessionID,
+    parentSessionID: info?.parentID,
+    isSubagent: Boolean(info?.parentID),
+    subagent: info,
+  }
+}
+
+function metadataText(part: any, key: string) {
+  const value = part?.state?.metadata?.[key] ?? part?.metadata?.[key]
+  return typeof value === "string" ? value : undefined
 }
 
 function partEmitKey(part: any) {

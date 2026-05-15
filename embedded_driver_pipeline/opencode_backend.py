@@ -366,6 +366,8 @@ class OpenCodeBackend:
                     clean = line.rstrip("\n")
                     if not clean:
                         continue
+                    if _is_noisy_opencode_stderr(clean):
+                        continue
                     last_meaningful_output_at = time.time()
                     stderr_lines.append(clean)
                     if on_event:
@@ -570,6 +572,10 @@ def _opencode_line_is_meaningful(line: str) -> bool:
     return event_type not in {"", "heartbeat"}
 
 
+def _is_noisy_opencode_stderr(line: str) -> bool:
+    return "OPENCODE_SERVER_PASSWORD is not set" in line
+
+
 def _handle_opencode_stdout_line(
     line: str,
     log_handle: TextIO,
@@ -662,6 +668,22 @@ def _emit_opencode_event(
     event_type = str(event.get("type") or "unknown")
     part = event.get("part") if isinstance(event.get("part"), dict) else {}
     timestamp = event.get("timestamp")
+    session_id = str(event.get("sessionID") or part.get("sessionID") or "")
+    parent_session_id = str(event.get("parentSessionID") or "")
+    root_session_id = str(event.get("rootSessionID") or "")
+    subagent = event.get("subagent") if isinstance(event.get("subagent"), dict) else None
+    is_subagent = bool(event.get("isSubagent") or parent_session_id)
+    session_label = _session_label(session_id, is_subagent, subagent)
+    base.update(
+        {
+            "session_id": session_id,
+            "root_session_id": root_session_id,
+            "parent_session_id": parent_session_id,
+            "is_subagent": is_subagent,
+            "subagent": subagent,
+            "session_label": session_label,
+        }
+    )
     if event_type == "text":
         text = str(part.get("text") or "")
         if text:
@@ -725,6 +747,21 @@ def _emit_opencode_event(
                 "label": "OpenCode 源码 bridge",
                 "summary": _first_line(text, "bridge event"),
                 "detail": _limit(text, 8000),
+            },
+        )
+    elif event_type == "subagent_session":
+        label = session_label or "子智能体"
+        detail = json.dumps(_compact_event(event), ensure_ascii=False, indent=2)
+        on_event(
+            "opencode_event",
+            {
+                **base,
+                "kind": "process",
+                "raw_type": event_type,
+                "timestamp": timestamp,
+                "label": f"子智能体会话: {label}",
+                "summary": f"{label} 已启动",
+                "detail": _limit(detail, 8000),
             },
         )
     else:
@@ -1067,6 +1104,23 @@ def _format_error(value: Any) -> str:
         return json.dumps(value, ensure_ascii=False, indent=2)
     except TypeError:
         return str(value)
+
+
+def _session_label(session_id: str, is_subagent: bool, subagent: dict[str, Any] | None) -> str:
+    if not session_id:
+        return ""
+    if not is_subagent:
+        return "主会话"
+    if subagent:
+        label = str(subagent.get("label") or "").strip()
+        description = str(subagent.get("description") or subagent.get("title") or "").strip()
+        if label and description:
+            return f"{label} · {description}"
+        if label:
+            return label
+        if description:
+            return description
+    return f"子会话 {session_id[-6:]}"
 
 
 def _compact_event(event: dict[str, Any]) -> dict[str, Any]:
