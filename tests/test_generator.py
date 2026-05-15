@@ -358,7 +358,7 @@ int main(void) { return 0; }
                     sdk_api_index,
                 )
 
-            self.assertEqual(len(payloads), 7)
+            self.assertEqual(len(payloads), 6)
             self.assertIn("本轮只做计划", payloads[0]["messages"][1]["content"])
             self.assertEqual(payloads[0]["thinking"], {"type": "disabled"})
             self.assertIsNone(payloads[0]["reasoning_effort"])
@@ -366,18 +366,19 @@ int main(void) { return 0; }
             self.assertEqual(payloads[1]["thinking"], {"type": "enabled"})
             self.assertEqual(payloads[0]["max_tokens"], 32000)
             self.assertEqual(payloads[1]["max_tokens"], 32000)
-            self.assertIn("第 1/5 个模块", payloads[2]["messages"][2]["content"])
-            self.assertIn("第 5/5 个模块", payloads[-1]["messages"][2]["content"])
+            self.assertIn("第 1/4 个模块", payloads[2]["messages"][2]["content"])
+            self.assertIn("第 4/4 个模块", payloads[-1]["messages"][2]["content"])
             self.assertIn("本模块串口验收日志", payloads[2]["messages"][2]["content"])
             self.assertIn("计划审查结论", payloads[2]["messages"][1]["content"])
             self.assertIn("串口调试代码契约", payloads[0]["messages"][1]["content"])
-            self.assertIn("Debug_Log/Debug_Printf", payloads[2]["messages"][1]["content"])
-            self.assertIn("写完一个模块就编译并通过 debug 串口做最小调试", payloads[2]["messages"][0]["content"])
+            self.assertIn("Inc/debug_log.h", payloads[2]["messages"][1]["content"])
+            self.assertIn("Src/debug_log.c", payloads[2]["messages"][1]["content"])
+            self.assertIn("具体业务代码由需求文档和用户对话决定", payloads[2]["messages"][0]["content"])
             self.assertTrue((result.project_dir / "Inc" / "board_config.h").exists())
             self.assertTrue(model_output_path(root / "out", "deepseek_plan_round_0.md").exists())
             self.assertTrue(model_output_path(root / "out", "deepseek_plan_review_round_0.md").exists())
             self.assertIn("DeepSeek 模块里程碑生成记录", result.response_path.read_text(encoding="utf-8"))
-            self.assertTrue((root / "out" / "module_debug" / "debug_uart" / "events.jsonl").exists())
+            self.assertTrue((root / "out" / "module_debug" / "board_support" / "events.jsonl").exists())
 
     def test_deepseek_payload_requires_chinese_visible_reasoning(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -646,7 +647,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             )
         )
 
-    def test_opencode_module_task_uses_state_and_defers_build(self):
+    def test_opencode_module_task_uses_state_and_generic_structure(self):
         config = ProjectConfig(
             project_name="demo",
             schematic_files=(),
@@ -668,10 +669,13 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
 
         self.assertIn(".embedded_agent_codegen/state/project_state.json", task)
         self.assertIn("流水线会在所有模块结束后统一运行构建命令", task)
-        self.assertIn("[STATE] LED", task)
+        self.assertIn("Inc/<module>.h", task)
+        self.assertIn("Src/<module>.c", task)
+        self.assertIn("具体生成哪些业务模块，必须来自", task)
+        self.assertIn("需求相关 `[STATE]`", task)
         self.assertNotIn("必须运行构建命令", task)
 
-    def test_esp8266_server_milestone_requires_cipmux_before_cipserver(self):
+    def test_module_milestones_are_generic_and_requirements_driven(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             hardware = root / "hardware.md"
@@ -691,10 +695,12 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
 
             milestones = _module_milestones_for_project(config, hardware, pin_map)
 
-        server = next(batch for batch in milestones if batch.name == "esp8266_tcp_server")
-        self.assertIn("AT+CIPMUX=1", server.instruction)
-        self.assertIn("AT+CIPSERVER=1,<port>", server.instruction)
-        self.assertIn("[WARN]", server.instruction)
+        names = [batch.name for batch in milestones]
+        self.assertEqual(names, ["board_support", "requirements_modules", "app_integration", "project_docs"])
+        requirements = next(batch for batch in milestones if batch.name == "requirements_modules")
+        self.assertIn("requirements.md", requirements.instruction)
+        self.assertIn("Inc/<module>.h", requirements.file_targets)
+        self.assertNotIn("esp8266", "\n".join(batch.instruction.lower() for batch in milestones))
 
     def test_module_milestone_repairs_same_module_before_continuing(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -720,15 +726,13 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
                 module_milestone_debug=True,
             )
             responses = [
-                "计划：先做 debug UART。",
+                "计划：先做板级支撑。",
                 "审查：可以执行。",
                 "本模块未完成，建议下一轮继续。",
-                "已补齐 debug UART 代码并通过 build_project。",
+                "已补齐板级支撑代码并通过 build_project。",
+                "需求模块完成。",
                 "业务集成完成。",
                 "文档完成。",
-                "额外模块完成。",
-                "额外模块完成。",
-                "额外模块完成。",
             ]
             payloads = []
 
@@ -772,12 +776,12 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
 
             self.assertIn("当前处于模块里程碑修复", payloads[3]["messages"][1]["content"])
             self.assertIn("不能进入后续模块", payloads[3]["messages"][1]["content"])
-            self.assertTrue((root / "out" / "module_debug" / "debug_uart" / "repair_context_attempt_1.json").exists())
-            self.assertTrue(model_output_path(root / "out", "deepseek_response_round_0_batch_01_debug_uart_repair_01.md").exists())
+            self.assertTrue((root / "out" / "module_debug" / "board_support" / "repair_context_attempt_1.json").exists())
+            self.assertTrue(model_output_path(root / "out", "deepseek_response_round_0_batch_01_board_support_repair_01.md").exists())
             self.assertTrue((root / "out" / "experience" / "experience_log.jsonl").exists())
             self.assertTrue(any(event == "module_milestone_repair_needed" for event, _payload in events))
             self.assertTrue(any(event == "experience_recorded" for event, _payload in events))
-            self.assertIn("调试串口基础 修复 1", result.response_path.read_text(encoding="utf-8"))
+            self.assertIn("板级支撑与日志骨架 修复 1", result.response_path.read_text(encoding="utf-8"))
 
 
 def _fake_f103_sdk_and_catalog(root: Path) -> tuple[Path, Path]:

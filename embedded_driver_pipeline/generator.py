@@ -120,20 +120,38 @@ class ModuleVerification:
     details: dict[str, Any] | None = None
 
 
-BASE_MODULE_MILESTONES = (
+GENERIC_MODULE_MILESTONES = (
     GenerationBatch(
-        name="debug_uart",
-        title="调试串口基础",
+        name="board_support",
+        title="板级支撑与日志骨架",
         file_targets=("Inc/board_config.h", "Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
-        instruction="只建立最小启动和 debug UART 日志能力。启动后必须能输出 BOOT 和 INIT 日志，后续所有模块都依赖它。",
-        required_logs=("[BOOT]", "[INIT] DEBUG UART"),
+        instruction=(
+            "读取需求文档、硬件解析和 pin_map，只建立可复用板级支撑：board_config、调试日志、主循环入口、driver_api 骨架和构建入口。"
+            "不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。"
+        ),
+        required_logs=("[BOOT]", "[INIT]"),
+        requires_runtime_probe=True,
+    ),
+    GenerationBatch(
+        name="requirements_modules",
+        title="需求功能模块实现",
+        file_targets=("Inc/<module>.h", "Src/<module>.c", "Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
+        instruction=(
+            "只根据 requirements.md、模块资料、硬件解析和 pin_map 中明确沟通出的需求实现功能模块。"
+            "每个独立功能模块默认使用一对 `Inc/<module>.h` + `Src/<module>.c` 文件，模块名由需求语义决定。"
+            "不要根据开发板上存在的外设自动添加未被需求要求的功能。"
+        ),
+        required_logs=("[STATE]",),
         requires_runtime_probe=True,
     ),
     GenerationBatch(
         name="app_integration",
-        title="业务集成",
+        title="业务编排与接口集成",
         file_targets=("Inc/driver_api.h", "Src/driver_api.c", "Src/main.c"),
-        instruction="在已经通过模块自测的驱动 API 上集成最终业务逻辑；不要重写已通过模块，只做胶水逻辑和状态机编排。",
+        instruction=(
+            "在已实现的需求模块之上做业务编排、状态机、错误处理和 driver_api 对外接口集成。"
+            "不要重写已通过模块，只做胶水逻辑和需求闭环。"
+        ),
         required_logs=("[STATE]",),
         requires_runtime_probe=True,
     ),
@@ -151,79 +169,16 @@ def _module_milestones_for_project(
     hardware_knowledge_path: Path,
     pin_map_path: Path,
 ) -> tuple[GenerationBatch, ...]:
-    evidence = _project_evidence_text(config, hardware_knowledge_path, pin_map_path)
-    milestones: list[GenerationBatch] = [BASE_MODULE_MILESTONES[0]]
-    if _evidence_has_any(evidence, ("led", "user_led", "status_led", "灯", "pa1")):
-        milestones.append(
-            GenerationBatch(
-                name="led_gpio",
-                title="LED GPIO 模块",
-                file_targets=("Inc/board_config.h", "Inc/led.h", "Src/led.c", "Src/main.c", "Makefile"),
-                instruction="只实现 LED GPIO 驱动和最小自测入口，验证有效电平、初始化状态和一次开关/翻转。不要接入业务协议。",
-                required_logs=("[TEST] LED", "[PASS] LED"),
-                requires_runtime_probe=True,
-            )
-        )
-    if _evidence_has_any(evidence, ("key", "button", "按键", "pa0")):
-        milestones.append(
-            GenerationBatch(
-                name="key_input",
-                title="按键输入模块",
-                file_targets=("Inc/board_config.h", "Inc/key.h", "Src/key.c", "Src/main.c", "Makefile"),
-                instruction="只实现按键输入/边沿检测和最小自测日志。硬件消抖存在时不要增加复杂软件消抖。",
-                required_logs=("[TEST] KEY", "[PASS] KEY"),
-                requires_runtime_probe=True,
-            )
-        )
-    if _evidence_has_any(evidence, ("esp8266", "wifi", "at+cw", "at+cip", "usart2")):
-        milestones.extend(
-            [
-                GenerationBatch(
-                    name="esp8266_uart",
-                    title="ESP8266 UART 通信模块",
-                    file_targets=("Inc/board_config.h", "Inc/esp8266_at.h", "Src/esp8266_at.c", "Src/main.c", "Makefile"),
-                    instruction="只验证 USART2 能向 ESP8266 发送 AT 并收到 OK；先不要实现 TCP 业务。",
-                    required_logs=("[ESP] AT", "[PASS] ESP8266 UART"),
-                    requires_runtime_probe=True,
-                ),
-                GenerationBatch(
-                    name="esp8266_tcp_server",
-                    title="ESP8266 AP/TCP Server 模块",
-                    file_targets=("Inc/esp8266_at.h", "Src/esp8266_at.c", "Src/main.c", "Makefile"),
-                    instruction=(
-                        "在已通过 AT 通信的基础上，只实现 AP 和 TCP Server 初始化、自检日志、CIPSERVER/CIPSEND 基础能力。"
-                        "命令顺序必须包含 AT+CIPMUX=1，再执行 AT+CIPSERVER=1,<port>；如果 CIPSERVER 返回 ERROR，"
-                        "先执行 AT+CIPSERVER=0 清理旧 server，再重试 AT+CIPMUX=1 和 AT+CIPSERVER=1,<port>。"
-                        "可恢复异常日志使用 [WARN]，不要输出 [FAIL] 或 fail 字样。禁止留下 TODO 或空发送函数。"
-                    ),
-                    required_logs=("[ESP] CWSAP", "[ESP] CIPSERVER", "[PASS] ESP8266 SERVER"),
-                    requires_runtime_probe=True,
-                ),
-            ]
-        )
-    milestones.extend(BASE_MODULE_MILESTONES[1:])
-    return tuple(milestones)
-
-
-def _project_evidence_text(config: ProjectConfig, hardware_knowledge_path: Path, pin_map_path: Path) -> str:
-    parts = [config.project_name, config.target_chip]
-    for path in (hardware_knowledge_path, pin_map_path, *config.module_docs):
-        if path.exists():
-            parts.append(path.read_text(encoding="utf-8", errors="ignore")[:30_000])
-    return "\n".join(parts).lower()
-
-
-def _evidence_has_any(evidence: str, terms: tuple[str, ...]) -> bool:
-    return any(term.lower() in evidence for term in terms)
+    return GENERIC_MODULE_MILESTONES
 
 DEBUG_LOGGING_CONTRACT = """
 串口调试代码契约：
-- 如果 pin_map/hardware_knowledge 中存在 CH340、USB-UART、ST-Link VCP 或其它调试串口，必须在生成代码中接入调试日志。
-- 在 Inc/board_config.h 中声明 DEBUG_UART/DEBUG_USART 相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。
-- 在 driver_api.c 或独立 debug_log.c/.h 中实现 Debug_Log/Debug_Printf 或等价函数；不得使用 semihosting，不得阻塞主循环。
-- main 启动后必须通过调试串口输出短日志：BOOT、芯片/工程名、关键外设初始化结果、业务状态变化、错误码。
-- 因为流水线会在烧录复位后再打开串口，启动早期日志可能被错过；固件进入主循环后前 10 秒必须周期性重复输出运行摘要，至少包含 `[BOOT]`、`[INIT]`、`[INIT] ESP8266`、`[STATE] LED`。
-- 日志格式必须稳定短行，推荐形如 [BOOT] xxx、[INIT] UART2 OK、[STATE] LED=ON，便于系统自动捕获并交给 DeepSeek 调试。
+- 如果需求文档明确要求调试，或 pin_map/hardware_knowledge 中存在可用调试串口，生成代码中必须接入调试日志。
+- 在 Inc/board_config.h 中声明调试通道相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。
+- 独立调试模块优先使用 `Inc/debug_log.h` + `Src/debug_log.c`；不得使用 semihosting，不得阻塞主循环。
+- main 启动后必须通过调试通道输出短日志：`[BOOT]`、`[INIT]`、芯片/工程名、关键外设初始化结果、业务状态变化、错误码。
+- 因为流水线会在烧录复位后再打开串口，启动早期日志可能被错过；固件进入主循环后前 10 秒应周期性重复输出运行摘要，至少包含 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。
+- 日志格式必须稳定短行，推荐形如 `[BOOT] xxx`、`[INIT] driver ok`、`[STATE] mode=running`。
 - 可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志里输出 `[FAIL]` 或 fail 字样。
 - 如果本批次暂不负责串口初始化，也必须保留接口/宏给后续批次补齐；不得完全忽略调试日志能力。
 """.strip()
@@ -929,6 +884,13 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 模块要求：
 {batch.instruction}
 
+通用代码结构要求：
+- 具体生成哪些业务模块，必须来自 `.embedded_agent_codegen/context/module_docs/` 中的需求文档和用户对话沉淀，不得因为开发板存在某个外设就自动生成无关功能。
+- 独立功能模块默认一对文件：`Inc/<module>.h` + `Src/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。
+- `Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。
+- `Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。
+- `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。
+
 本模块串口验收日志：
 {_milestone_log_contract(batch)}
 
@@ -940,7 +902,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 - 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 新增 `.c` 文件时必须同步更新 `Makefile`。
 - 本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增 `.c` 文件、修改 `Makefile` 或需要确认语法时，才运行一次构建命令，禁止反复构建。
-- 调试串口运行摘要必须在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]`、`[INIT] ESP8266`、`[STATE] LED`。
+- 调试运行摘要应在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。
 - 可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。
 - 最终回答只需中文摘要和验证结果，不要输出完整文件。
 """.strip()
@@ -3413,7 +3375,7 @@ def _deepseek_payload_from_messages(
         "除代码、路径、宏名、寄存器名、JSON 字段名等技术标识符外，所有自然语言必须为中文。"
         f"{CHINESE_VISIBLE_REASONING_RULE}"
         "你正在基于本地 STM32 模板基座按模块里程碑生成工程。"
-        "每次只处理当前模块要求的少数文件，写完一个模块就编译并通过 debug 串口做最小调试，避免一次性输出整个工程。"
+        "每次只处理当前模块要求的少数文件，具体业务代码由需求文档和用户对话决定，完整构建和运行验证由流水线统一调度。"
         "你可以使用本地工具查看工程文件、搜索代码、检索资料、应用 patch、编译工程、读取串口日志。"
         "必须优先使用 read_file/search_code 获取现有代码，再用 apply_patch 做最小改动；不要谎称无法查看代码。"
         "必须使用已复制到本地的 STM32Cube HAL/CMSIS 文件，绝不要改写厂商 SDK 文件。"
@@ -3524,7 +3486,7 @@ build 目标必须能编译生成工程，并且最终达到 0 warning。
 不要重新生成或改写 ST 厂商 HAL/CMSIS 文件；不要为了风格原因重写模板基座；只修改确实需要变化的项目特有文件，例如应用代码、板级胶水代码和模块驱动。
 按小里程碑实现：先保证最小板级基础工程可编译，再把每个用户要求的模块放在清晰的 C API 后面。
 代码注释、驱动接口文档、README 和说明性文本都必须使用中文；代码标识符、路径、宏名、寄存器名等技术标识符保持原样。
-优先实现用户明确要求的应用行为。除非用户需求明确要求，否则不要添加无关的 EEPROM/SPI/LED 闪烁冒烟测试功能。
+优先实现用户明确要求的应用行为。除非用户需求明确要求，否则不要添加无关外设初始化、演示例程或冒烟测试功能。
 只能使用 pin_map 和项目需求中给出的引脚分配，不要套用常见 STM32F103 开发板默认引脚。
 对于 STM32 HAL 工程，必须包含完整的 Inc/stm32f1xx_hal_conf.h，并避免 Makefile 目标名冲突，例如不要让构建命令目标和构建目录使用同一个目标名。
 默认使用中文思考和回答；除代码、路径、宏名、JSON 字段名等必要技术标识符外，所有自然语言必须为中文。
@@ -3578,7 +3540,7 @@ def _deepseek_repair_payload(
 - 默认使用本地工具 read_file/search_code 查看相关代码，再用 apply_patch 修改最小必要行。
 - 不要输出完整文件；如果只需改 1 个函数、1 个 typedef 或 1 个变量名，就只提交对应小 patch。
 - 如果修复上下文包含 target=serial_debug 的串口捕获报告，请结合串口输出判断固件运行行为。
-- 串口调试能力是工程契约的一部分：不得删除 Debug_Log/Debug_Printf 或等价实现；缺失时只补齐相关文件。
+- 调试日志能力是工程契约的一部分：不得删除既有 debug_log 或等价实现；缺失时只补齐相关文件。
 
 修复上下文：
 {_read_limited(repair_context_path, 24_000)}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -691,13 +692,32 @@ def _runtime_required_events(config: ProjectConfig, schematic: SchematicArtifact
         for path in (schematic.hardware_knowledge_path, schematic.pin_map_path):
             if path.exists():
                 evidence_parts.append(path.read_text(encoding="utf-8", errors="ignore")[:20_000])
-    evidence = "\n".join(evidence_parts).lower()
+    evidence = "\n".join(evidence_parts)
+    explicit = _explicit_required_log_events(evidence)
     events = ["[BOOT]", "[INIT]"]
-    if "esp8266" in evidence or "wifi" in evidence:
-        events.extend(["[INIT] ESP8266", "[ESP] AT", "[ESP] CIPSERVER"])
-    if "led" in evidence or "灯" in evidence:
-        events.append("[STATE] LED")
-    return tuple(events)
+    if explicit:
+        events.extend(explicit)
+    elif any(term in evidence.lower() for term in ("调试", "日志", "状态", "state", "debug")):
+        events.append("[STATE]")
+    return tuple(dict.fromkeys(events))
+
+
+def _explicit_required_log_events(text: str) -> list[str]:
+    events: list[str] = []
+    in_log_section = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        lowered = stripped.lower()
+        if any(term in lowered for term in ("required_logs", "required log", "验收日志", "调试日志", "日志契约")):
+            in_log_section = True
+        elif stripped.startswith("#") and in_log_section:
+            in_log_section = False
+        if not in_log_section and not any(term in lowered for term in ("日志", "log", "串口", "serial")):
+            continue
+        for match in re.findall(r"\[[A-Za-z0-9_ -]{2,32}\]", stripped):
+            if match not in {"[ERROR]", "[WARN]", "[FAIL]"}:
+                events.append(match)
+    return events[:20]
 
 
 def _record_git_event(work_dir: Path, event: GitEvent) -> None:
