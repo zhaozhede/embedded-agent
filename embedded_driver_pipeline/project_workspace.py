@@ -497,46 +497,12 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
     pins = [item for item in pin_map.get("pins", []) if isinstance(item, dict)]
     led_circuits = [item for item in pin_map.get("led_circuits", []) if isinstance(item, dict)]
     circuits = [item for item in pin_map.get("circuits", []) if isinstance(item, dict)]
-
-    led_modules = _matching_records(modules, ("用户led", "user led", "blue led", "power led", "电源led", "d2 blue"))
-    led_circuit_facts = _matching_records(
-        led_circuits + circuits,
-        ("用户led", "user led", "blue led", "power led", "电源led", "d2", "led", "pa1"),
-    )
-    esp_modules = _matching_records(modules, ("esp8266", "wifi"))
-    uart_peripherals = [
-        item
-        for item in peripherals
-        if _record_contains(item, ("uart", "usart", "esp8266"))
-        and str(item.get("type", "")).lower() in {"uart", ""}
-    ]
-    relevant_pins = _matching_records(
-        pins,
-        (
-            "用户led",
-            "user led",
-            "blue led",
-            "d2",
-            "esp8266",
-            "usart2",
-            "usart3",
-            "uart",
-            "gpio0",
-            "gpio2",
-            "rst",
-            "reset",
-            "en",
-            "ch_pd",
-            "i2c2",
-            "pc13",
-            "pa1",
-            "pa2",
-            "pa3",
-            "pb10",
-            "pb11",
-        ),
-    )
-    pin_roles = _pin_roles(relevant_pins)
+    compact_modules = _compact_records(modules, 80)
+    compact_peripherals = _compact_records(peripherals, 120)
+    compact_pins = _compact_records(pins, 180)
+    compact_circuits = _compact_records(circuits, 120)
+    compact_led_circuits = _compact_records(led_circuits, 80)
+    pin_roles = _pin_roles(compact_pins + compact_led_circuits + compact_circuits)
 
     return {
         "source": path.relative_to(workspace.root).as_posix(),
@@ -545,13 +511,13 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
         "rule": (
             "必须优先使用这些事实，而不是历史 assistant 猜测或常见 STM32 开发板默认值。"
             "如果这里没有某个引脚角色，请回答未知，不要编造。"
-            "对于 LED，必须使用 led_circuits 的 drive_polarity/on_level 判断 GPIO 高电平还是低电平点亮。"
+            "如果记录中存在电平、极性、复位、电源或连接方向字段，必须按记录处理。"
         ),
-        "led_modules": led_modules[:8],
-        "led_circuits": led_circuit_facts[:12],
-        "esp8266_modules": esp_modules[:8],
-        "uart_peripherals": uart_peripherals[:8],
-        "relevant_pins": relevant_pins[:40],
+        "modules": compact_modules,
+        "peripherals": compact_peripherals,
+        "pins": compact_pins,
+        "circuits": compact_circuits,
+        "led_circuits": compact_led_circuits,
         "pin_roles": pin_roles,
     }
 
@@ -667,6 +633,10 @@ def _safe_filename(value: str) -> str:
 
 def _matching_records(records: list[dict[str, Any]], keywords: tuple[str, ...]) -> list[dict[str, Any]]:
     return [_compact_record(record) for record in records if _record_contains(record, keywords)]
+
+
+def _compact_records(records: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    return [_compact_record(record) for record in records[:limit]]
 
 
 def _record_contains(record: dict[str, Any], keywords: tuple[str, ...]) -> bool:

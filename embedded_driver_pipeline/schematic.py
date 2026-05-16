@@ -266,25 +266,25 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
         "package": "string",
         "pins": [
             {
-                "pin": "PA9",
-                "signal": "USART1_TX",
+                "pin": "MCU_PIN",
+                "signal": "SIGNAL_NAME",
                 "net": "string",
                 "connected_to": "component pin or net",
-                "circuit_role": "UART/GPIO/LED/RESET/etc",
+                "circuit_role": "UART/GPIO/LED/KEY/RESET/POWER/BOOT/other",
                 "active_level": "high|low|unknown",
                 "evidence": "string",
             }
         ],
-        "peripherals": [{"name": "USART1", "type": "UART", "pins": ["PA9", "PA10"]}],
+        "peripherals": [{"name": "peripheral name", "type": "UART/I2C/SPI/GPIO/TIM/ADC/other", "pins": ["MCU_PIN"]}],
         "modules": [{"name": "module name", "interface": "I2C/SPI/UART/GPIO", "evidence": "string"}],
         "led_circuits": [
             {
-                "name": "USER_LED/D2/etc",
-                "refdes": "D2",
-                "gpio_pin": "PA1",
-                "gpio_net": "PA1 or LED net name",
-                "anode_net": "VCC/3V3/PA1/etc",
-                "cathode_net": "GND/PA1/etc",
+                "name": "LED name or reference",
+                "refdes": "LED reference",
+                "gpio_pin": "MCU GPIO pin or unknown",
+                "gpio_net": "GPIO or LED net name",
+                "anode_net": "anode net",
+                "cathode_net": "cathode net",
                 "series_resistor": "Rxx",
                 "resistor_value": "string or unknown",
                 "drive_polarity": "active_high|active_low|unknown",
@@ -341,7 +341,8 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
                             f"请解析第 {page_index} 页原理图。"
                             f"目标厂商: {config.target_vendor}; 目标芯片: {config.target_chip}; "
                             f"目标封装: {config.target_package}。"
-                            "请特别关注用户 LED，例如 PA1、D2、LED 网络等，并准确描述 LED 电路的连接方式。"
+                            "请特别关注所有连接到 MCU GPIO 的用户可控电路、外接模块、通信接口、复位/启动/电源控制信号。"
+                            "不要假设固定开发板、固定外设或固定引脚；只根据图中可见网络和器件标注输出。"
                             "输出要短而完整，避免长篇分析。"
                             "只返回一个 JSON 对象，JSON 字段名保持 schema 中的英文标识符，字段值中的说明、证据和疑问默认用中文。"
                             f"JSON schema: {json.dumps(schema, ensure_ascii=False)}"

@@ -40,7 +40,8 @@ class SchematicPayloadTest(unittest.TestCase):
             self.assertIn("anode", prompt_text)
             self.assertIn("cathode", prompt_text)
             self.assertIn("series_resistor", prompt_text)
-            self.assertIn("PA1", prompt_text)
+            self.assertIn("MCU GPIO", prompt_text)
+            self.assertNotIn("PA1", prompt_text)
             self.assertIn("active_low", system_text)
 
     def test_kimi_payload_uses_base64_without_uploaded_file(self):

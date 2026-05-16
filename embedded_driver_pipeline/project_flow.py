@@ -23,7 +23,7 @@ from .output_layout import (
     raw_schematic_pages_path,
 )
 from .pipeline import run_pipeline
-from .project_chat import write_requirements_log
+from .project_chat import requirements_summary_status, write_requirements_log
 from .project_workspace import (
     ProjectWorkspace,
     delete_generated_project_outputs,
@@ -96,6 +96,7 @@ def generate_project(workspace: ProjectWorkspace, catalog_path: Path) -> dict[st
     if board_preflight_blocks_generation(preflight):
         raise ValueError(f"开发板预检失败，已停止生成工程：{preflight.get('summary')}")
     write_requirements_log(workspace)
+    _ensure_requirements_ready(workspace)
     if not vision_documents(workspace) and not _schematic_artifacts_exist(workspace):
         _write_text_only_artifacts(workspace)
     config_path = write_project_config(workspace, catalog_path)
@@ -122,6 +123,10 @@ def generate_project_stream(
         on_event("preflight_blocked", {"summary": preflight.get("summary"), "blockers": preflight.get("blockers", [])})
         raise ValueError(f"开发板预检失败，已停止生成工程：{preflight.get('summary')}")
     write_requirements_log(workspace)
+    requirements_status = requirements_summary_status(workspace)
+    if not requirements_status["ready"]:
+        on_event("requirements_not_ready", requirements_status)
+        raise ValueError("需求文档还不能驱动工程生成：" + "；".join(requirements_status["missing"]))
     if not vision_documents(workspace) and not _schematic_artifacts_exist(workspace):
         _write_text_only_artifacts(workspace)
     config_path = write_project_config(workspace, catalog_path)
@@ -148,6 +153,12 @@ def generate_project_stream(
     }
     on_event("generate_result", payload)
     return payload
+
+
+def _ensure_requirements_ready(workspace: ProjectWorkspace) -> None:
+    status = requirements_summary_status(workspace)
+    if not status["ready"]:
+        raise ValueError("需求文档还不能驱动工程生成：" + "；".join(status["missing"]))
 
 
 def initialize_project_template(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:

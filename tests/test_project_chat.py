@@ -9,6 +9,7 @@ from embedded_driver_pipeline.project_chat import (
     REQUIREMENTS_SUMMARY_END,
     REQUIREMENTS_SUMMARY_START,
     chat_with_project,
+    requirements_summary_status,
     write_requirements_log,
     _messages,
     _messages_with_tool_results,
@@ -104,13 +105,17 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("manual_search", joined)
         self.assertIn("默认波特率是9600", joined)
 
-    def test_esp8266_retrieval_query_adds_uart_manual_terms(self):
+    def test_retrieval_query_adds_generic_terms_from_hardware_facts(self):
         query = _retrieval_query(
             "生成联网功能",
-            {"esp8266_modules": [{"name": "P5_ESP8266_WIFI"}]},
+            {
+                "modules": [{"name": "P5_ESP8266_WIFI", "interface": "UART/GPIO"}],
+                "peripherals": [{"name": "USART2", "type": "UART", "pins": ["PA2", "PA3"]}],
+            },
         )
-        self.assertIn("AT+CIOBAUD", query)
-        self.assertIn("波特率", query)
+        self.assertIn("P5_ESP8266_WIFI", query)
+        self.assertIn("USART2", query)
+        self.assertIn("PA2", query)
 
     def test_messages_require_chinese_visible_reasoning(self):
         messages = _messages(
@@ -133,6 +138,36 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("不要告诉用户在聊天框输入“生成工程”", system_prompt)
         self.assertIn(REQUIREMENTS_SUMMARY_START, system_prompt)
         self.assertIn("结构化需求摘要块", system_prompt)
+        self.assertIn("生成文件树", system_prompt)
+
+    def test_messages_preserve_latest_summary_even_when_assistant_history_skipped(self):
+        messages = _messages(
+            "demo",
+            {"digest": "abc", "files": [], "document_index": {}, "parsed_artifacts": []},
+            [],
+            [],
+            [],
+            [],
+            {"source": "output/analysis/pin_map.json", "authoritative": True, "pin_roles": {"PA1": []}},
+            [
+                {"role": "user", "content": "第一轮需求"},
+                {
+                    "role": "assistant",
+                    "content": (
+                        "回复\n"
+                        f"{REQUIREMENTS_SUMMARY_START}\n"
+                        "### 项目目标\n- A\n\n"
+                        "### 生成文件树\n- `Inc/a.h`: A 接口。\n"
+                        f"{REQUIREMENTS_SUMMARY_END}"
+                    ),
+                },
+            ],
+            "继续补充",
+        )
+
+        joined = "\n".join(message["content"] for message in messages)
+        self.assertIn("上一轮已经沉淀的结构化需求摘要", joined)
+        self.assertIn("`Inc/a.h`", joined)
 
     def test_tool_followup_keeps_reasoning_content_for_deepseek_thinking_mode(self):
         messages = _messages_with_tool_results(
@@ -272,6 +307,9 @@ class ProjectChatTest(unittest.TestCase):
                     "- 具体引脚以 `output/analysis/pin_map.json` 为准。\n\n"
                     "### 建议模块拆分\n"
                     "- `feature_a.h / feature_a.c`：实现功能 A。\n\n"
+                    "### 生成文件树\n"
+                    "- `Inc/feature_a.h`: 功能 A 对外接口。\n"
+                    "- `Src/feature_a.c`: 功能 A 实现。\n\n"
                     "### 验收标准\n"
                     "- 工程能编译通过。\n"
                     f"{REQUIREMENTS_SUMMARY_END}"
@@ -281,15 +319,38 @@ class ProjectChatTest(unittest.TestCase):
             write_requirements_log(workspace)
 
             text = (workspace.root / "requirements.md").read_text(encoding="utf-8")
+            status = requirements_summary_status(workspace)
 
         self.assertIn("## 结构化需求摘要", text)
         self.assertIn("功能 A 来自当前需求对话", text)
         self.assertIn("`feature_a.h / feature_a.c`", text)
+        self.assertIn("### 生成文件树", text)
+        self.assertIn("Inc/feature_a.h", text)
         self.assertIn("## 权威硬件事实来源", text)
         self.assertIn("output/analysis/pin_map.json", text)
         self.assertIn("## 原始需求对话来源", text)
         self.assertIn("chat_history.jsonl", text)
         self.assertNotIn("原始用户说了一大段未整理需求", text)
+        self.assertTrue(status["ready"])
+
+    def test_requirements_status_rejects_summary_without_file_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n- A\n\n"
+                    "### 验收标准\n- 编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            status = requirements_summary_status(workspace)
+
+        self.assertFalse(status["ready"])
+        self.assertTrue(any("生成文件树" in item for item in status["missing"]))
 
 
 if __name__ == "__main__":

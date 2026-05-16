@@ -467,6 +467,9 @@ def _agents_md() -> str:
 
 每次任务开始时先读取 `.embedded_agent_codegen/context/task.md`。该文件会指向稳定上下文文件：
 
+- `.embedded_agent_codegen/context/project_metadata.json`
+- `.embedded_agent_codegen/context/requirements.md`
+- `.embedded_agent_codegen/context/hardware_summary.json`
 - `.embedded_agent_codegen/context/hardware_knowledge.md`
 - `.embedded_agent_codegen/context/pin_map.json`
 - `.embedded_agent_codegen/context/sdk_manifest.json`
@@ -477,7 +480,8 @@ def _agents_md() -> str:
 
 - 只修改当前 STM32 工程中的项目特有文件，例如 `Inc/`、`Src/`、`Makefile`、`README.md`、`scripts/`。
 - 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
-- 先读任务、需求文档和相关工程文件；具体生成哪些业务代码必须来自需求文档中的“结构化需求摘要”和用户确认结论，不要因为开发板存在某个外设就自动生成无关功能。
+- 先读任务、需求文档和相关工程文件；具体生成哪些业务代码、哪些文件、每个文件职责，必须来自 `requirements.md` 中的“结构化需求摘要”和“生成文件树”，不要因为开发板存在某个外设就自动生成无关功能。
+- 任务提示只描述通用工作方式；具体硬件、具体需求和具体文件规划都必须从上下文文件读取，不要从提示词或历史项目反推。
 - `requirements.md` 是需求主入口；除非摘要缺失或冲突，不要读取完整需求对话日志。
 - 独立功能模块默认采用一对文件：`Inc/<module>.h` + `Src/<module>.c`；`driver_api` 只做对外入口和业务编排。
 - `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。

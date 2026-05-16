@@ -228,6 +228,8 @@ class ProjectWorkspaceTest(unittest.TestCase):
             facts = hardware_facts(workspace)
 
             self.assertTrue(facts["authoritative"])
+            self.assertEqual(facts["modules"][0]["name"], "用户LED")
+            self.assertEqual(facts["peripherals"][0]["name"], "USART2")
             self.assertIn("PA1", facts["pin_roles"])
             self.assertIn("PA2", facts["pin_roles"])
             self.assertIn("PA3", facts["pin_roles"])
@@ -235,6 +237,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual(facts["pin_roles"]["PB10"][0]["signal"], "I2C2_SCL")
             self.assertEqual(facts["led_circuits"][0]["gpio_pin"], "PA1")
             self.assertEqual(facts["led_circuits"][0]["on_level"], "GPIO_LOW")
+            self.assertNotIn("esp8266_modules", facts)
 
 
 if __name__ == "__main__":

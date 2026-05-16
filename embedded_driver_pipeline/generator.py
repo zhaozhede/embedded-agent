@@ -126,7 +126,7 @@ GENERIC_MODULE_MILESTONES = (
         title="板级支撑与日志骨架",
         file_targets=("Inc/board_config.h", "Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
         instruction=(
-            "读取需求文档、硬件解析和 pin_map，只建立可复用板级支撑：board_config、调试日志、主循环入口、driver_api 骨架和构建入口。"
+            "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：board_config、调试日志、主循环入口、driver_api 骨架和构建入口。"
             "不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。"
         ),
         required_logs=("[BOOT]", "[INIT]"),
@@ -137,7 +137,7 @@ GENERIC_MODULE_MILESTONES = (
         title="需求功能模块实现",
         file_targets=("Inc/<module>.h", "Src/<module>.c", "Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
         instruction=(
-            "只根据 requirements.md、模块资料、硬件解析和 pin_map 中明确沟通出的需求实现功能模块。"
+            "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。"
             "每个独立功能模块默认使用一对 `Inc/<module>.h` + `Src/<module>.c` 文件，模块名由需求语义决定。"
             "不要根据开发板上存在的外设自动添加未被需求要求的功能。"
         ),
@@ -661,8 +661,6 @@ def _write_opencode_project_state(
     completed_names = {str(module.get("name") or "") for module in completed_modules}
     payload = {
         "project": config.project_name,
-        "target_chip": config.target_chip,
-        "target_package": config.target_package,
         "purpose": "给 OpenCode 后续模块读取的轻量状态摘要，避免每个模块重新扫描全工程。",
         "read_strategy": [
             "先读当前 task.md 和本 project_state.json。",
@@ -827,6 +825,25 @@ def _prepare_opencode_context(
         _write_text_if_changed(path, text)
         written.append(path.relative_to(project_dir).as_posix())
 
+    write(
+        "project_metadata.json",
+        dumps_pretty(
+            {
+                "project": config.project_name,
+                "target_vendor": config.target_vendor,
+                "target_chip": config.target_chip,
+                "target_package": config.target_package,
+                "build_command": config.make_build.command,
+                "flash_command": config.make_flash.command,
+                "verify_command": config.make_verify.command,
+                "note": "具体项目元数据在本文件中维护；任务提示不内嵌具体硬件事实。",
+            }
+        ),
+    )
+    requirements_text = _primary_requirements_text(config.module_docs)
+    if requirements_text:
+        write("requirements.md", requirements_text)
+    write("hardware_summary.json", dumps_pretty(_hardware_summary_from_pin_map(pin_map_path)))
     write("hardware_knowledge.md", _read_limited(hardware_knowledge_path, 180_000))
     write("pin_map.json", _read_limited(pin_map_path, 80_000))
     write("sdk_manifest.json", _read_limited(sdk_manifest_path, 80_000))
@@ -849,15 +866,79 @@ def _prepare_opencode_context(
         written.append(state_path.relative_to(project_dir).as_posix())
 
     manifest = {
-        "project": config.project_name,
-        "target_chip": config.target_chip,
-        "target_package": config.target_package,
         "context_files": written,
+        "primary_inputs": {
+            "project_metadata": ".embedded_agent_codegen/context/project_metadata.json",
+            "requirements": ".embedded_agent_codegen/context/requirements.md",
+            "hardware_summary": ".embedded_agent_codegen/context/hardware_summary.json",
+            "hardware_knowledge": ".embedded_agent_codegen/context/hardware_knowledge.md",
+            "pin_map": ".embedded_agent_codegen/context/pin_map.json",
+            "sdk_relevant_api": ".embedded_agent_codegen/context/sdk_relevant_api.md",
+            "module_docs": ".embedded_agent_codegen/context/module_docs/",
+        },
         "module_docs": module_paths,
-        "cache_note": "提示词只引用固定 task.md；大上下文文件保持固定路径，由 OpenCode 工具按需读取，以提高缓存命中率。",
+        "cache_note": "任务提示只引用固定 task.md；具体需求、硬件和项目元数据都在固定上下文文件中，由 OpenCode 按需读取，以提高缓存命中率。",
     }
     write("manifest.json", dumps_pretty(manifest))
     return written
+
+
+def _primary_requirements_text(module_docs: tuple[Path, ...]) -> str:
+    for path in module_docs:
+        if path.name == "requirements.md" and path.exists() and path.is_file():
+            return _read_limited(path, 120_000)
+    return ""
+
+
+def _hardware_summary_from_pin_map(pin_map_path: Path) -> dict[str, Any]:
+    try:
+        pin_map = json.loads(pin_map_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"source": str(pin_map_path), "available": False}
+    if not isinstance(pin_map, dict):
+        return {"source": str(pin_map_path), "available": False}
+    return {
+        "source": str(pin_map_path),
+        "available": True,
+        "target": pin_map.get("target", {}),
+        "modules": _compact_context_records(pin_map.get("modules"), 80),
+        "peripherals": _compact_context_records(pin_map.get("peripherals"), 120),
+        "pins": _compact_context_records(pin_map.get("pins"), 180),
+        "circuits": _compact_context_records(pin_map.get("circuits"), 120),
+        "led_circuits": _compact_context_records(pin_map.get("led_circuits"), 80),
+        "note": "这是通用硬件事实摘要；完整证据以 pin_map.json 和 hardware_knowledge.md 为准。",
+    }
+
+
+def _compact_context_records(value: Any, limit: int) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        return []
+    records: list[dict[str, Any]] = []
+    keep = (
+        "name",
+        "refdes",
+        "interface",
+        "type",
+        "pins",
+        "pin",
+        "gpio_pin",
+        "signal",
+        "net",
+        "gpio_net",
+        "anode_net",
+        "cathode_net",
+        "series_resistor",
+        "resistor_value",
+        "drive_polarity",
+        "on_level",
+        "active_level",
+        "connection",
+        "evidence",
+    )
+    for item in value[:limit]:
+        if isinstance(item, dict):
+            records.append({key: item[key] for key in keep if key in item})
+    return records
 
 
 def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: GenerationBatch, batch_index: int, batch_total: int) -> str:
@@ -865,19 +946,24 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 # OpenCode STM32 模块任务
 
 阶段：初始工程生成，第 {batch_index}/{batch_total} 个模块
-项目：{config.project_name}
-目标芯片：{config.target_chip}
-目标封装：{config.target_package}
 本地工程目录：{project_dir}
+
+分层输入：
+- 具体项目元数据：`.embedded_agent_codegen/context/project_metadata.json`
+- 具体需求和生成文件树：`.embedded_agent_codegen/context/requirements.md`
+- 通用硬件事实摘要：`.embedded_agent_codegen/context/hardware_summary.json`
+- 完整硬件证据：`.embedded_agent_codegen/context/pin_map.json`、`.embedded_agent_codegen/context/hardware_knowledge.md`
+- SDK 摘要：`.embedded_agent_codegen/context/sdk_relevant_api.md`
+- 其他模块资料：`.embedded_agent_codegen/context/module_docs/`
 
 缓存要求：
 - 先读取本文件、`.embedded_agent_codegen/context/manifest.json` 和 `.embedded_agent_codegen/state/project_state.json`。
 - `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
 - 只读取当前模块确实要修改/验证的允许文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；不要读取 `ThirdParty/`、`build/` 或无关模块源码。
-- `requirements.md` 的“结构化需求摘要”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
+- `requirements.md` 的“结构化需求摘要”和“生成文件树”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
-当前模块：{batch.title}
+当前里程碑：{batch.title}
 模块标识：{batch.name}
 允许/预期修改文件：
 {_bullet_lines(batch.file_targets)}
@@ -886,8 +972,8 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 {batch.instruction}
 
 通用代码结构要求：
-- 具体生成哪些业务模块，必须来自 `.embedded_agent_codegen/context/module_docs/` 中的需求文档和用户对话沉淀，不得因为开发板存在某个外设就自动生成无关功能。
-- 读取 `requirements.md` 时优先使用其中的“结构化需求摘要”；原始需求对话来源只用于追溯，不得覆盖摘要里的已确认结论。
+- 具体生成哪些业务模块、文件名和接口，必须来自 `.embedded_agent_codegen/context/requirements.md` 中的结构化需求摘要和生成文件树，不得从本任务提示或硬件存在性反推业务功能。
+- 原始需求对话来源只用于追溯，不得覆盖 `requirements.md` 里的已确认结论。
 - 独立功能模块默认一对文件：`Inc/<module>.h` + `Src/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。
 - `Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。
 - `Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。
@@ -925,9 +1011,9 @@ def _opencode_module_repair_task(
 # OpenCode STM32 模块修复任务
 
 阶段：模块里程碑修复，第 {batch_index}/{batch_total} 个模块，修复 {attempt}/{max_attempts}
-项目：{config.project_name}
-目标芯片：{config.target_chip}
 本地工程目录：{project_dir}
+
+具体项目元数据、需求、生成文件树和硬件事实均在 `.embedded_agent_codegen/context/` 下，先读 manifest 和 repair_context，再按需读取具体文件。
 
 当前模块：{batch.title}
 模块标识：{batch.name}
@@ -941,7 +1027,7 @@ def _opencode_module_repair_task(
 {_limit_text(last_response, 6000, "上一轮 OpenCode 摘要")}
 
 请继续修复当前模块：
-1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json` 和相关源码；
+1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json`、`.embedded_agent_codegen/context/requirements.md` 和相关源码；
 2. 只做阻塞问题需要的最小修改；
 3. 运行 `{config.make_build.command}`；
 4. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
@@ -972,15 +1058,14 @@ def _opencode_repair_or_single_task(
     return f"""
 # OpenCode STM32 {phase}
 
-项目：{config.project_name}
-目标芯片：{config.target_chip}
-目标封装：{config.target_package}
 本地工程目录：{project_dir}
 
 请先读取：
 - `.embedded_agent_codegen/context/manifest.json`
-- `.embedded_agent_codegen/context/hardware_knowledge.md`
-- `.embedded_agent_codegen/context/pin_map.json`
+- `.embedded_agent_codegen/context/project_metadata.json`
+- `.embedded_agent_codegen/context/requirements.md`
+- `.embedded_agent_codegen/context/hardware_summary.json`
+- `.embedded_agent_codegen/context/pin_map.json` 和 `.embedded_agent_codegen/context/hardware_knowledge.md`
 - `.embedded_agent_codegen/context/sdk_relevant_api.md`
 - 模块资料目录：`.embedded_agent_codegen/context/module_docs/`
 {repair_line}
@@ -1005,11 +1090,11 @@ def _opencode_repair_or_single_task(
 def _opencode_full_project_module_plan(config: ProjectConfig, hardware_knowledge_path: Path, pin_map_path: Path) -> str:
     milestones = _module_milestones_for_project(config, hardware_knowledge_path, pin_map_path)
     lines = [
-        f"- 项目：{config.project_name} / {config.target_chip} / {config.target_package}",
-        "- 基于现有模板增量修改，优先完成用户需求中的真实业务功能。",
+        "- 基于现有模板增量修改，优先完成 `requirements.md` 中结构化需求摘要和生成文件树规划的真实业务功能。",
+        "- 具体项目名称、芯片、封装、硬件连接和用户需求必须从 `.embedded_agent_codegen/context/` 下的上下文文件读取。",
         "- Makefile 保留 help、clean、build、flash、verify 目标。",
         "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误。",
-        "- 建议按下面模块在一次会话内完成：",
+        "- 建议按下面通用里程碑在一次会话内完成：",
     ]
     for index, batch in enumerate(milestones, start=1):
         logs = f"；日志：{', '.join(batch.required_logs)}" if batch.required_logs else ""

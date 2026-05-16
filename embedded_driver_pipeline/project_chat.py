@@ -184,6 +184,7 @@ def _messages(
     history: list[dict[str, Any]],
     user_message: str,
 ) -> list[dict[str, str]]:
+    latest_summary = _latest_requirements_summary(history)
     stable_context = {
         "project_name": project_name,
         "context_digest": context.get("digest"),
@@ -199,6 +200,7 @@ def _messages(
             for item in context.get("parsed_artifacts", [])
         ],
         "hardware_facts_available": bool(facts),
+        "latest_requirements_summary_available": bool(latest_summary),
     }
     messages: list[dict[str, str]] = [
         {
@@ -221,7 +223,9 @@ def _messages(
                 "每次回复末尾必须维护一个结构化需求摘要块，格式严格为 "
                 f"{REQUIREMENTS_SUMMARY_START} ... {REQUIREMENTS_SUMMARY_END}。"
                 "摘要块是后续代码生成的主输入，必须通用适配任意开发板，不得依赖固定板卡、固定外设或历史项目。"
-                "摘要块中必须包含：项目目标、已确认功能需求、硬件事实约束、接口/协议/参数、建议模块拆分、验收标准、待确认问题。"
+                "摘要块中必须包含：项目目标、已确认功能需求、硬件事实约束、接口/协议/参数、生成文件树、模块职责与接口、验收标准、待确认问题。"
+                "生成文件树必须规划后续工程生成要新增或修改的文件路径、每个文件职责、主要公开接口；"
+                "不能确定的文件或功能写“待确认”，不要为了补齐树形结构而猜测具体外设。"
                 "如果信息缺失，写“待确认”，不要用常见开发板默认值或经验猜测补全。"
                 "摘要块应简洁可执行，不复制完整原始对话，不输出源码。"
                 "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
@@ -273,6 +277,15 @@ def _messages(
             }
         )
         messages.append({"role": "assistant", "content": "已读取本轮预检索手册片段。"})
+    if latest_summary:
+        messages.append(
+            {
+                "role": "user",
+                "content": "上一轮已经沉淀的结构化需求摘要。请在本轮回复末尾维护并更新它，不要回退为原始对话堆叠:\n"
+                + latest_summary,
+            }
+        )
+        messages.append({"role": "assistant", "content": "已读取上一轮结构化需求摘要，并会在本轮继续维护。"})
     for record in history[-12:]:
         role = record.get("role")
         content = record.get("content")
@@ -294,14 +307,46 @@ def _messages(
 
 
 def _retrieval_query(user_message: str, facts: dict[str, Any]) -> str:
-    query = user_message
-    evidence = f"{user_message}\n{_stable_json(facts) if facts else ''}".lower()
-    if "esp8266" in evidence or "wifi" in evidence:
-        query += (
-            "\nESP8266 WiFi UART USART 串口 波特率 baud 默认 9600 115200 "
-            "AT+CIOBAUD AT+UART AT 指令 AT 命令 透传"
-        )
-    return query
+    terms = _query_terms_from_facts(facts)
+    if not terms:
+        return user_message
+    return user_message + "\n" + " ".join(terms)
+
+
+def _query_terms_from_facts(facts: dict[str, Any], limit: int = 48) -> list[str]:
+    terms: list[str] = []
+    seen: set[str] = set()
+
+    def add(value: Any) -> None:
+        if len(terms) >= limit or value is None:
+            return
+        if isinstance(value, (list, tuple)):
+            for item in value:
+                add(item)
+            return
+        text = str(value).strip()
+        if not text or len(text) > 80:
+            return
+        key = text.lower()
+        if key in seen:
+            return
+        seen.add(key)
+        terms.append(text)
+
+    for section in ("modules", "peripherals", "pins", "circuits", "led_circuits"):
+        for record in facts.get(section, []) if isinstance(facts.get(section), list) else []:
+            if not isinstance(record, dict):
+                continue
+            for key in ("name", "refdes", "interface", "type", "pin", "gpio_pin", "signal", "net", "gpio_net"):
+                add(record.get(key))
+            add(record.get("pins"))
+    for pin, roles in (facts.get("pin_roles") or {}).items():
+        add(pin)
+        for role in roles if isinstance(roles, list) else []:
+            if isinstance(role, dict):
+                add(role.get("signal"))
+                add(role.get("net"))
+    return terms
 
 
 def _manual_search_tools() -> list[dict[str, Any]]:
@@ -423,12 +468,24 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
     ]
     if summary:
         lines.extend(["## 结构化需求摘要", "", summary, ""])
+        status = _requirements_summary_status_from_text(summary)
+        if not status["ready"]:
+            lines.extend(
+                [
+                    "## 需求文档检查",
+                    "",
+                    "当前结构化摘要还不能直接驱动工程生成，请继续需求对话补齐：",
+                    "",
+                    *[f"- {item}" for item in status["missing"]],
+                    "",
+                ]
+            )
     else:
         lines.extend(
             [
                 "## 结构化需求摘要",
                 "",
-                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、模块拆分和验收标准。",
+                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、生成文件树、模块职责与接口和验收标准。",
                 "",
             ]
         )
@@ -453,6 +510,23 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
         ]
     )
     (workspace.root / "requirements.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def requirements_summary_status(workspace: ProjectWorkspace) -> dict[str, Any]:
+    summary = _latest_requirements_summary(read_chat(workspace, limit=200))
+    return _requirements_summary_status_from_text(summary)
+
+
+def _requirements_summary_status_from_text(summary: str) -> dict[str, Any]:
+    missing: list[str] = []
+    text = summary.strip()
+    if not text:
+        missing.append("缺少结构化需求摘要")
+    if text and "生成文件树" not in text and "文件树" not in text:
+        missing.append("缺少生成文件树：需要列出后续工程要新增或修改的文件路径、文件职责和主要接口")
+    if text and "验收" not in text:
+        missing.append("缺少验收标准：需要说明构建、运行日志、功能验证或人工检查标准")
+    return {"ready": not missing, "missing": missing}
 
 
 def _latest_requirements_summary(history: list[dict[str, Any]]) -> str:

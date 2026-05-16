@@ -668,12 +668,16 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
         task = _opencode_module_task(config, Path("/tmp/project"), batch, 2, 4)
 
         self.assertIn(".embedded_agent_codegen/state/project_state.json", task)
+        self.assertIn(".embedded_agent_codegen/context/project_metadata.json", task)
+        self.assertIn(".embedded_agent_codegen/context/requirements.md", task)
         self.assertIn("流水线会在所有模块结束后统一运行构建命令", task)
         self.assertIn("Inc/<module>.h", task)
         self.assertIn("Src/<module>.c", task)
-        self.assertIn("具体生成哪些业务模块，必须来自", task)
+        self.assertIn("生成文件树", task)
+        self.assertIn("具体生成哪些业务模块、文件名和接口，必须来自", task)
         self.assertIn("需求相关 `[STATE]`", task)
         self.assertNotIn("必须运行构建命令", task)
+        self.assertNotIn("STM32F103C8T6", task)
 
     def test_module_milestones_are_generic_and_requirements_driven(self):
         with tempfile.TemporaryDirectory() as temp:
