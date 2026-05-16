@@ -849,6 +849,8 @@ function renderProjectProgress(projectState = state.projectState) {
   if (rollbackBtn) rollbackBtn.disabled = !hasGeneratedRun;
   const deleteBtn = $("deleteGeneratedProjectBtn");
   if (deleteBtn) deleteBtn.disabled = !canResetTemplate;
+  const preflightBtn = $("progressBoardPreflightBtn");
+  if (preflightBtn) preflightBtn.disabled = !canResetTemplate;
 }
 
 function projectProgressModel(projectState) {
@@ -3247,7 +3249,7 @@ async function rollbackGeneratedProject() {
 async function boardPreflight() {
   const name = activeProjectName();
   if (!name) return;
-  $("boardPreflightBtn").disabled = true;
+  setBoardPreflightButtonsDisabled(true);
   openParseConsole();
   prepareParseConsoleForRun("新一轮开发板预检", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
   setParseConsoleStatus("running");
@@ -3277,7 +3279,15 @@ async function boardPreflight() {
     setProjectWorkStatus("开发板预检失败", msg, "failed");
   } finally {
     if (parseConsoleState.status === "running") setParseConsoleStatus("done");
-    $("boardPreflightBtn").disabled = false;
+    setBoardPreflightButtonsDisabled(false);
+    renderProjectProgress(state.projectState);
+  }
+}
+
+function setBoardPreflightButtonsDisabled(disabled) {
+  for (const id of ["boardPreflightBtn", "progressBoardPreflightBtn"]) {
+    const button = $(id);
+    if (button) button.disabled = disabled;
   }
 }
 
@@ -3614,7 +3624,7 @@ async function generateProject() {
   const name = activeProjectName();
   if (!name) return;
   $("generateProjectBtn").disabled = true;
-  $("boardPreflightBtn").disabled = true;
+  setBoardPreflightButtonsDisabled(true);
   setProjectWorkStatus("生成 STM32 工程中...", "详情见工程生成窗口", "running");
   openGenerateConsole();
   prepareGenerateConsoleForRun("新一轮工程生成", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
@@ -4035,7 +4045,8 @@ async function generateProject() {
   } finally {
     generateStreamActive = false;
     $("generateProjectBtn").disabled = false;
-    $("boardPreflightBtn").disabled = false;
+    setBoardPreflightButtonsDisabled(false);
+    renderProjectProgress(state.projectState);
   }
 }
 
@@ -4074,6 +4085,7 @@ function bindEvents() {
   bind($("closeParseConsoleBtn"), "click", closeParseConsole);
   bind($("openParsePromptBtn"), "click", () => openPromptViewer("硬件准备必要提示", parseConsoleState.prompt));
   bind($("boardPreflightBtn"), "click", boardPreflight);
+  bind($("progressBoardPreflightBtn"), "click", boardPreflight);
   bind($("hardwareStatusHistoryBtn"), "click", openProjectWorkStatusHistory);
   bind($("openGenerateConsoleBtn"), "click", openGenerateConsole);
   bind($("closeGenerateConsoleBtn"), "click", closeGenerateConsole);

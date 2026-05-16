@@ -400,6 +400,7 @@ button:disabled {
 
 /* Primary action buttons */
 .action-row button,
+.project-workflow-actions button,
 .chat-compose button,
 .upload-box button[type="submit"],
 #createProjectBtn,
@@ -414,6 +415,7 @@ button:disabled {
 }
 
 .action-row button:hover,
+.project-workflow-actions button:hover,
 .chat-compose button:hover,
 .upload-box button[type="submit"]:hover,
 #createProjectBtn:hover,
@@ -2249,6 +2251,17 @@ pre {
   flex: 0 0 auto;
 }
 
+.project-workflow-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.project-workflow-actions button {
+  min-width: 0;
+  padding: 0 10px;
+}
+
 .project-maintenance-actions button {
   min-height: 34px;
   padding: 0 10px;
@@ -2636,6 +2649,10 @@ pre {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .project-workflow-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .project-progress-summary,
   .project-next-action {
     flex-direction: column;
@@ -2657,6 +2674,10 @@ pre {
 
 @media (max-width: 720px) {
   .project-progress-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .project-workflow-actions {
     grid-template-columns: 1fr;
   }
 }
