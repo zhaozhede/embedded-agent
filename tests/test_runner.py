@@ -159,12 +159,14 @@ class RunnerTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             project = root / "stm32_project"
-            for rel in ("Inc", "Src"):
+            for rel in ("Inc", "Src", "ThirdParty/STM32Cube/Drivers/STM32F1xx_HAL_Driver/Inc"):
                 (project / rel).mkdir(parents=True)
             for rel in ("Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"):
                 path = project / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("// test\n", encoding="utf-8")
+            vendor_header = project / "ThirdParty" / "STM32Cube" / "Drivers" / "STM32F1xx_HAL_Driver" / "Inc" / "stm32f1xx_hal_gpio.h"
+            vendor_header.write_text("// gpio api\n", encoding="utf-8")
             runtime_gate = root / "runtime_gate.json"
             runtime_gate.write_text(
                 json.dumps(
@@ -173,6 +175,7 @@ class RunnerTest(unittest.TestCase):
                         "status": "failed",
                         "missing_events": ["[BOOT]", "[INIT]"],
                         "stdout_excerpt": "[STATE] only",
+                        "stderr": "ThirdParty/STM32Cube/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h: GPIO_InitTypeDef",
                     }
                 ),
                 encoding="utf-8",
@@ -184,8 +187,10 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("focus_files", payload)
         self.assertIn("Src/debug_log.c", payload["focus_files"])
         self.assertIn("Src/driver_api.c", payload["focus_files"])
+        self.assertIn("ThirdParty/STM32Cube/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h", payload["focus_files"])
         self.assertTrue(any("project_state" in item for item in payload["read_strategy"]))
         self.assertTrue(any("不要重新扫描全工程" in item for item in payload["read_strategy"]))
+        self.assertTrue(any("允许按需读取 ThirdParty/STM32Cube" in item for item in payload["read_strategy"]))
 
 
 if __name__ == "__main__":

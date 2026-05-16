@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
@@ -669,7 +670,8 @@ def _write_opencode_project_state(
         "read_strategy": [
             "先读当前 task.md 和本 project_state.json。",
             "若文件摘要已经在 source_files/recent_writes 中，只有当前模块要修改或验证该文件时才再次 read。",
-            "不要读取 ThirdParty、build、无关模块源码或刚刚写过但不需要继续修改的文件。",
+            "允许按需读取 ThirdParty/STM32Cube 的头文件、源码或示例来确认 HAL/CMSIS 接口；禁止修改 ThirdParty。",
+            "不要读取 build、无关模块源码或刚刚写过但不需要继续修改的文件。",
         ],
         "completed_modules": completed_modules,
         "current_module": _opencode_batch_state(current_batch) if current_batch else None,
@@ -963,7 +965,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 缓存要求：
 - 先读取本文件、`.embedded_agent_codegen/context/manifest.json` 和 `.embedded_agent_codegen/state/project_state.json`。
 - `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
-- 只读取当前模块确实要修改/验证的允许文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；不要读取 `ThirdParty/`、`build/` 或无关模块源码。
+- 只读取当前模块确实要修改/验证的项目文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；需要确认 HAL/CMSIS 接口时允许按需读取 `ThirdParty/STM32Cube`，但禁止修改；不要读取 `build/` 或无关模块源码。
 - `requirements.md` 的“结构化需求摘要”和“生成文件树”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
@@ -1033,7 +1035,7 @@ def _opencode_module_repair_task(
 请继续修复当前模块：
 1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json` 和 `.embedded_agent_codegen/context/requirements.md`；
 2. 先根据 repair_context 中的 reports/focus_files/read_strategy 和 project_state 的文件摘要判断问题位置；
-3. 只有在信息不足、准备修改或需要确认实现细节时，才读取 focus_files 中的相关源码；
+3. 只有在信息不足、准备修改、需要确认实现细节或需要确认 HAL/CMSIS 接口时，才读取 focus_files 或 ThirdParty/STM32Cube 中的相关源码/头文件；
 4. 只做阻塞问题需要的最小修改；
 5. 运行 `{config.make_build.command}`；
 6. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
@@ -1084,13 +1086,14 @@ def _opencode_repair_or_single_task(
 - 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
 - {work_scope}
-- 修复轮必须优先使用 repair_context 的 reports/focus_files/read_strategy 和 project_state 的 source_files/recent_writes；只有不确定或准备修改时才 read 具体文件，避免重新读取全工程。
+- 修复轮必须优先使用 repair_context 的 reports/focus_files/read_strategy 和 project_state 的 source_files/recent_writes；只有不确定、准备修改或需要确认 SDK 接口时才 read 具体文件，避免重新读取全工程。
 - 如果真实串口/烧录环境暂时没有输出，不要无限等待；优先保证工程可编译并在代码中保留清晰调试日志。
 - 最终回答只用中文摘要和验证结果。
 
 缓存要求：
 - 大上下文都在固定文件路径中，按需读取即可。
 - 修复轮不要重复读取已经在 project_state 中有摘要且与本次失败无关的文件。
+- 可以读取 ThirdParty/STM32Cube 里的相关 HAL/CMSIS 文件确认接口；不要把厂商 SDK 全量扫描进上下文。
 - 不要把大段上下文复制进最终回答。
 """.strip()
 
@@ -1908,14 +1911,15 @@ def _execute_generation_tool(
         if name == "project_tree":
             return GenerationToolResult(_tool_json(_tool_project_tree(project_dir, int(args.get("max_files") or 160))), [], [])
         if name == "read_file":
-            relative = _safe_project_relative_path(str(args.get("path") or ""), allow_vendor=False)
+            relative = _safe_project_relative_path(str(args.get("path") or ""), allow_vendor=True)
             max_chars = max(1_000, min(int(args.get("max_chars") or 20_000), 60_000))
             return GenerationToolResult(_tool_json(_tool_read_file(project_dir, relative, max_chars)), [], [])
         if name == "search_code":
             query = str(args.get("query") or "")
             file_glob = str(args.get("file_glob") or "**/*")
             max_matches = max(1, min(int(args.get("max_matches") or 40), 120))
-            return GenerationToolResult(_tool_json(_tool_search_code(project_dir, query, file_glob, max_matches)), [], [])
+            include_vendor = _glob_targets_vendor(file_glob)
+            return GenerationToolResult(_tool_json(_tool_search_code(project_dir, query, file_glob, max_matches, include_vendor=include_vendor)), [], [])
         if name == "search_docs":
             query = str(args.get("query") or "")
             limit = max(1, min(int(args.get("limit") or 5), 12))
@@ -1998,7 +2002,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "read_file",
-                "description": "读取当前 STM32 工程中的项目文件。不能读取 ThirdParty 厂商 SDK 文件，也不能越过工程目录。",
+                "description": "读取当前 STM32 工程内文件。允许按需读取 ThirdParty/STM32Cube 的 HAL/CMSIS 头文件、源码和示例以确认接口，但不能越过工程目录；修改 ThirdParty 仍被禁止。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2015,7 +2019,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "search_code",
-                "description": "在当前 STM32 工程项目文件中搜索代码或文本。默认跳过 ThirdParty、build、.git。",
+                "description": "在当前 STM32 工程中搜索代码或文本。默认跳过 ThirdParty、build、.git；如果 file_glob 指向 ThirdParty/**，则只在匹配的 SDK 文件中按需搜索。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2243,13 +2247,20 @@ def _tool_read_file(project_dir: Path, relative: Path, max_chars: int) -> dict[s
     }
 
 
-def _tool_search_code(project_dir: Path, query: str, file_glob: str, max_matches: int) -> dict[str, Any]:
+def _tool_search_code(
+    project_dir: Path,
+    query: str,
+    file_glob: str,
+    max_matches: int,
+    *,
+    include_vendor: bool = False,
+) -> dict[str, Any]:
     if not query.strip():
         return {"ok": False, "tool": "search_code", "error": "query 不能为空"}
     matches: list[dict[str, Any]] = []
-    for path in _iter_project_files(project_dir):
+    for path in _iter_project_files(project_dir, include_vendor=include_vendor):
         relative = path.relative_to(project_dir)
-        if file_glob and file_glob != "**/*" and not relative.match(file_glob):
+        if not _path_matches_glob(relative, file_glob):
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for line_no, line in enumerate(text.splitlines(), start=1):
@@ -2260,12 +2271,28 @@ def _tool_search_code(project_dir: Path, query: str, file_glob: str, max_matches
     return {"ok": True, "tool": "search_code", "query": query, "matches": matches, "truncated": False}
 
 
-def _iter_project_files(project_dir: Path) -> list[Path]:
+def _glob_targets_vendor(file_glob: str) -> bool:
+    normalized = file_glob.replace("\\", "/").lstrip("./")
+    return normalized == "ThirdParty" or normalized.startswith("ThirdParty/")
+
+
+def _path_matches_glob(relative: Path, file_glob: str) -> bool:
+    if not file_glob or file_glob == "**/*":
+        return True
+    normalized = file_glob.replace("\\", "/")
+    value = relative.as_posix()
+    return fnmatch.fnmatchcase(value, normalized) or relative.match(normalized)
+
+
+def _iter_project_files(project_dir: Path, *, include_vendor: bool = False) -> list[Path]:
     if not project_dir.exists():
         return []
     files: list[Path] = []
+    skip_dirs = set(SKIP_TREE_DIRS)
+    if include_vendor:
+        skip_dirs.discard("ThirdParty")
     for root, dirnames, filenames in os.walk(project_dir):
-        dirnames[:] = [name for name in dirnames if name not in SKIP_TREE_DIRS]
+        dirnames[:] = [name for name in dirnames if name not in skip_dirs]
         root_path = Path(root)
         for filename in sorted(filenames):
             files.append(root_path / filename)
@@ -2436,7 +2463,7 @@ def _safe_project_relative_path(value: str, *, allow_vendor: bool) -> Path:
     if relative.parts and relative.parts[0] in {".git", "build"}:
         raise ValueError(f"禁止访问生成工程内部目录: {value}")
     if not allow_vendor and relative.parts and relative.parts[0] == "ThirdParty":
-        raise ValueError(f"禁止修改或读取 ThirdParty 厂商 SDK 文件: {value}")
+        raise ValueError(f"禁止修改 ThirdParty 厂商 SDK 文件: {value}")
     return relative
 
 
@@ -3804,7 +3831,7 @@ def _repair_project_snapshot(project_dir: Path, repair_context_path: Path, limit
 def _repair_focus_paths(project_dir: Path, repair_context_path: Path) -> list[Path]:
     report_text = _repair_report_text(repair_context_path)
     candidates: set[str] = {"Makefile"}
-    for match in re.finditer(r"\b(?:Src|Inc|Linker|scripts)/[A-Za-z0-9_./+-]+\.(?:c|h|ld|s|S|sh)\b", report_text):
+    for match in re.finditer(r"\b(?:Src|Inc|Linker|scripts|ThirdParty)/[A-Za-z0-9_./+-]+\.(?:c|h|ld|s|S|sh)\b", report_text):
         candidates.add(match.group(0).strip())
     for match in re.finditer(r"\bbuild/(Src/[A-Za-z0-9_./+-]+)\.o\b", report_text):
         candidates.add(match.group(1) + ".c")
@@ -3827,7 +3854,7 @@ def _repair_focus_paths(project_dir: Path, repair_context_path: Path) -> list[Pa
         rel = Path(item)
         if rel.is_absolute() or ".." in rel.parts:
             continue
-        if rel.parts and rel.parts[0] in {"ThirdParty", "build", ".git"}:
+        if rel.parts and rel.parts[0] in {"build", ".git"}:
             continue
         ordered.append(rel)
     return ordered[:16]

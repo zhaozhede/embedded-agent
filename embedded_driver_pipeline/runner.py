@@ -120,14 +120,15 @@ def make_repair_context(project_dir: Path, reports: list[Path], output_path: Pat
             "先看 reports、focus_files 和 .embedded_agent_codegen/state/project_state.json 的文件摘要。",
             "如果 project_state 已能确定问题位置，不要重新扫描全工程。",
             "只在准备修改、报告信息不足或文件摘要不足以判断时读取 focus_files 中的相关文件。",
-            "不要读取 ThirdParty、build、.git 或无关模块源码。",
+            "允许按需读取 ThirdParty/STM32Cube 中的头文件、源码和示例以确认 HAL/CMSIS 接口；禁止修改 ThirdParty。",
+            "不要读取 build、.git 或无关模块源码。",
         ],
         "instruction": (
             "请在现有本地 STM32 工程中增量修改。修复轮严禁返回完整 file block，必须先读取相关文件，"
             "再通过 apply_patch 本地工具提交最小 diff。"
             "除非报告证明相关文件参与了错误，否则保留已经工作的文件。"
             "如果 reports 中包含 target=serial_debug 的串口捕获报告，必须结合串口输出判断固件运行行为。"
-            "优先根据 focus_files 和 project_state 理解上下文；不确定或需要修改时才读取具体文件。"
+            "优先根据 focus_files 和 project_state 理解上下文；不确定、需要修改或需要确认 SDK 接口时才读取具体文件。"
             "默认使用中文说明；代码、路径、宏名等技术标识符保持原样。"
             f"{CHINESE_VISIBLE_REASONING_RULE}"
         ),
@@ -139,7 +140,7 @@ def make_repair_context(project_dir: Path, reports: list[Path], output_path: Pat
 def _repair_focus_files(project_dir: Path, reports: list[dict[str, object]]) -> list[str]:
     report_text = json.dumps(reports, ensure_ascii=False)
     candidates: set[str] = {"Makefile"}
-    for match in re.finditer(r"\b(?:Src|Inc|Linker|scripts)/[A-Za-z0-9_./+-]+\.(?:c|h|ld|s|S|sh)\b", report_text):
+    for match in re.finditer(r"\b(?:Src|Inc|Linker|scripts|ThirdParty)/[A-Za-z0-9_./+-]+\.(?:c|h|ld|s|S|sh)\b", report_text):
         candidates.add(match.group(0).strip())
     for match in re.finditer(r"\bbuild/(Src/[A-Za-z0-9_./+-]+)\.o\b", report_text):
         candidates.add(match.group(1) + ".c")
@@ -169,7 +170,7 @@ def _repair_focus_files(project_dir: Path, reports: list[dict[str, object]]) -> 
         rel = Path(item)
         if rel.is_absolute() or ".." in rel.parts:
             continue
-        if rel.parts and rel.parts[0] in {"ThirdParty", "build", ".git", ".embedded_agent_codegen"}:
+        if rel.parts and rel.parts[0] in {"build", ".git", ".embedded_agent_codegen"}:
             continue
         if (project_dir / rel).exists() or item in candidates:
             ordered.append(rel.as_posix())

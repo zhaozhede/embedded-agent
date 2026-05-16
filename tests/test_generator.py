@@ -12,6 +12,8 @@ from embedded_driver_pipeline.generator import (
     _opencode_module_task,
     _opencode_use_module_milestones,
     _tool_apply_patch,
+    _tool_read_file,
+    _tool_search_code,
     apply_project_template,
     generate_driver_project,
     generated_project_dir,
@@ -69,6 +71,51 @@ int main(void) { return 0; }
             self.assertIn("#define BOARD_HAS_STATUS_LED 1", target.read_text(encoding="utf-8"))
             self.assertIn('"ok": true', result.content)
             self.assertEqual([path.relative_to(project).as_posix() for path in result.written], ["Inc/board_config.h"])
+
+    def test_tools_allow_read_only_vendor_sdk_access_when_targeted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            vendor = project / "ThirdParty" / "STM32Cube" / "Drivers" / "STM32F1xx_HAL_Driver" / "Inc"
+            vendor.mkdir(parents=True)
+            header = vendor / "stm32f1xx_hal_gpio.h"
+            header.write_text("#define GPIO_MODE_OUTPUT_PP 0x00000001U\n", encoding="utf-8")
+            (project / "Inc").mkdir()
+            (project / "Inc" / "board_config.h").write_text("#define BOARD_LED_PIN 1\n", encoding="utf-8")
+
+            default_search = _tool_search_code(project, "GPIO_MODE_OUTPUT_PP", "**/*", 20)
+            sdk_search = _tool_search_code(
+                project,
+                "GPIO_MODE_OUTPUT_PP",
+                "ThirdParty/**/*.h",
+                20,
+                include_vendor=True,
+            )
+            sdk_read = _tool_read_file(
+                project,
+                Path("ThirdParty/STM32Cube/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"),
+                4000,
+            )
+
+            self.assertEqual(default_search["matches"], [])
+            self.assertEqual(sdk_search["matches"][0]["path"], "ThirdParty/STM32Cube/Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h")
+            self.assertIn("GPIO_MODE_OUTPUT_PP", sdk_read["content"])
+
+    def test_apply_patch_tool_rejects_vendor_sdk_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp)
+            vendor = project / "ThirdParty" / "STM32Cube"
+            vendor.mkdir(parents=True)
+            (vendor / "vendor.c").write_text("int vendor;\n", encoding="utf-8")
+            patch_text = """diff --git a/ThirdParty/STM32Cube/vendor.c b/ThirdParty/STM32Cube/vendor.c
+--- a/ThirdParty/STM32Cube/vendor.c
++++ b/ThirdParty/STM32Cube/vendor.c
+@@ -1 +1 @@
+-int vendor;
++int vendor_changed;
+"""
+
+            with self.assertRaisesRegex(ValueError, "禁止修改 ThirdParty"):
+                _tool_apply_patch(project, patch_text)
 
     def test_postprocess_adds_hal_conf_and_patches_build_dir_target(self):
         with tempfile.TemporaryDirectory() as temp:
