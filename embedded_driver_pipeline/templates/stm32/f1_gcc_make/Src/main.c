@@ -1,5 +1,4 @@
-#include "stm32f1xx_hal.h"
-
+#include "main.h"
 #include "driver_api.h"
 
 static void SystemClock_Config(void);

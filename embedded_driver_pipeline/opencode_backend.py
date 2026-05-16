@@ -484,7 +484,9 @@ def _agents_md() -> str:
 - 先读任务、需求文档和相关工程文件；具体生成哪些业务代码、哪些文件、每个文件职责，必须来自 `requirements.md` 中的“结构化需求摘要”和“生成文件树”，不要因为开发板存在某个外设就自动生成无关功能。
 - 任务提示只描述通用工作方式；具体硬件、具体需求和具体文件规划都必须从上下文文件读取，不要从提示词或历史项目反推。
 - `requirements.md` 是需求主入口；除非摘要缺失或冲突，不要读取完整需求对话日志。
-- 独立功能模块默认采用一对文件：`Inc/<module>.h` + `Src/<module>.c`；`driver_api` 只做对外入口和业务编排。
+- 通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；`driver_api` 只做对外入口和业务编排。
+- 独立功能模块默认采用一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；模块名来自需求摘要和生成文件树。
+- 新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。
 - `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。
 - 完整工程生成或修复任务完成前必须运行 `make build` 或任务文件中指定的构建命令；模块里程碑任务如果任务文件说明由流水线统一构建，则不要每个模块都重复完整构建。
 - 禁止留下 TODO、占位实现、空函数、仅 `(void)param` 的伪实现。

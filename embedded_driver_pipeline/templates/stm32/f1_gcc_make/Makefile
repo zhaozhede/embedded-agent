@@ -16,6 +16,7 @@ CPU_FLAGS = -mcpu=cortex-m3 -mthumb
 DEFINES   = -DUSE_HAL_DRIVER -D$(DEVICE_DEFINE)
 INCLUDES  = \
     -IInc \
+    -IInc/modules \
     -I$(SDK_BASE)/Drivers/CMSIS/Include \
     -I$(SDK_BASE)/Drivers/CMSIS/Device/ST/{{CMSIS_DEVICE_DIR}}/Include \
     -I$(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Inc
@@ -29,7 +30,8 @@ LDLIBS   = -Wl,--start-group -lc -lm -lnosys -Wl,--end-group
 PROJECT_SRC = \
     Src/main.c \
     Src/driver_api.c \
-    Src/syscalls.c
+    Src/syscalls.c \
+    $(wildcard Src/modules/*.c)
 
 HAL_SRC = \
     $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal.c \

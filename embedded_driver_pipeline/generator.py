@@ -125,9 +125,9 @@ GENERIC_MODULE_MILESTONES = (
     GenerationBatch(
         name="board_support",
         title="板级支撑与日志骨架",
-        file_targets=("Inc/board_config.h", "Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
+        file_targets=("Inc/main.h", "Src/main.c", "Inc/board_config.h", "Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Makefile"),
         instruction=(
-            "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：board_config、调试日志、主循环入口、driver_api 骨架和构建入口。"
+            "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。"
             "不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。"
         ),
         required_logs=("[BOOT]", "[INIT]"),
@@ -136,10 +136,11 @@ GENERIC_MODULE_MILESTONES = (
     GenerationBatch(
         name="requirements_modules",
         title="需求功能模块实现",
-        file_targets=("Inc/<module>.h", "Src/<module>.c", "Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
+        file_targets=("Inc/modules/<module>.h", "Src/modules/<module>.c", "Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
         instruction=(
             "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。"
-            "每个独立功能模块默认使用一对 `Inc/<module>.h` + `Src/<module>.c` 文件，模块名由需求语义决定。"
+            "每个独立功能模块默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c` 文件，模块名由需求语义决定。"
+            "新增模块源文件后必须确认 Makefile 已纳入 `Src/modules/*.c` 或显式列出新模块源文件。"
             "不要根据开发板上存在的外设自动添加未被需求要求的功能。"
         ),
         required_logs=("[STATE]",),
@@ -148,7 +149,7 @@ GENERIC_MODULE_MILESTONES = (
     GenerationBatch(
         name="app_integration",
         title="业务编排与接口集成",
-        file_targets=("Inc/driver_api.h", "Src/driver_api.c", "Src/main.c"),
+        file_targets=("Inc/main.h", "Src/main.c", "Inc/driver_api.h", "Src/driver_api.c"),
         instruction=(
             "在已实现的需求模块之上做业务编排、状态机、错误处理和 driver_api 对外接口集成。"
             "不要重写已通过模块，只做胶水逻辑和需求闭环。"
@@ -980,7 +981,9 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 通用代码结构要求：
 - 具体生成哪些业务模块、文件名和接口，必须来自 `.embedded_agent_codegen/context/requirements.md` 中的结构化需求摘要和生成文件树，不得从本任务提示或硬件存在性反推业务功能。
 - 原始需求对话来源只用于追溯，不得覆盖 `requirements.md` 里的已确认结论。
-- 独立功能模块默认一对文件：`Inc/<module>.h` + `Src/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。
+- 通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；缺失时先补齐结构，再实现功能。
+- 独立功能模块默认一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。
+- 新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。
 - `Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。
 - `Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。
 - `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。
@@ -3558,7 +3561,7 @@ def _deepseek_payload(
 当前阶段：
 - 第 0 轮：本地模板基座已经复制完成，它应当先保持可编译。
 - 不要从零重写 Makefile、启动文件、链接脚本、HAL 配置或厂商 SDK 文件。
-- 只在用户需求或 pin_map 明确需要时，增量修改 Inc/board_config.h、Src/driver_api.c/.h、Src/main.c 或新增项目特有模块。
+- 只在用户需求或 pin_map 明确需要时，增量修改 Inc/main.h、Src/main.c、Inc/board_config.h、Src/driver_api.c/.h，或在 Inc/modules/ 与 Src/modules/ 下新增项目特有模块。
 - 如果模板已经足够作为第一轮基础工程，可以不返回任何 file block，让系统直接构建模板。
 
 当前模板工程快照：
@@ -3846,7 +3849,7 @@ def _repair_focus_paths(project_dir: Path, repair_context_path: Path) -> list[Pa
             expanded.add(f"Inc/{path.stem}.h")
         if len(path.parts) == 2 and path.parts[0] == "Inc" and path.suffix == ".h":
             expanded.add(f"Src/{path.stem}.c")
-    for stable in ("Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c"):
+    for stable in ("Inc/main.h", "Src/main.c", "Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c"):
         if (project_dir / stable).exists():
             expanded.add(stable)
     ordered = []

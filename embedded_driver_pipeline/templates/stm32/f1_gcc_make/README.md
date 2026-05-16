@@ -13,7 +13,14 @@
 
 这个模板只负责提供稳定、可编译的 STM32 HAL 工程骨架。它不假设板载 LED、调试串口或外设引脚；这些内容必须来自原理图解析结果或用户确认。
 
-模型后续应优先增量修改 `Inc/board_config.h`、`Src/driver_api.c`、`Src/driver_api.h`，必要时再修改 `Src/main.c` 和 `Makefile`。
+模型后续应优先保持 `Src/main.c` 短小，只通过 `Inc/driver_api.h` / `Src/driver_api.c` 编排业务模块。
+
+具体功能模块默认放在：
+
+- `Inc/modules/<module>.h`
+- `Src/modules/<module>.c`
+
+新增模块源文件后，确认 `Makefile` 已纳入 `Src/modules/*.c`。
 
 ## 常用命令
 

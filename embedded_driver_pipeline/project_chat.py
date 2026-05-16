@@ -225,6 +225,11 @@ def _messages(
                 "摘要块是后续代码生成的主输入，必须通用适配任意开发板，不得依赖固定板卡、固定外设或历史项目。"
                 "摘要块中必须包含：项目目标、已确认功能需求、硬件事实约束、接口/协议/参数、生成文件树、模块职责与接口、验收标准、待确认问题。"
                 "生成文件树必须规划后续工程生成要新增或修改的文件路径、每个文件职责、主要公开接口；"
+                "生成文件树至少必须包含通用工程骨架：`Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`。"
+                "`main` 只做系统初始化和主循环调度；`driver_api` 只做 embedded-agent 统一入口、业务编排和模块调用。"
+                "具体功能模块必须放入模块目录，默认使用 `Inc/modules/<module>.h` + `Src/modules/<module>.c`，"
+                "`<module>` 由需求语义决定，不能写死 ESP8266、按键、传感器等具体名称，除非用户需求或硬件事实已经确认。"
+                "生成文件树还必须说明模块目录下每个模块文件的职责、主要接口和依赖硬件资源；Makefile 如需纳入新模块源文件也要列入修改计划。"
                 "不能确定的文件或功能写“待确认”，不要为了补齐树形结构而猜测具体外设。"
                 "如果信息缺失，写“待确认”，不要用常见开发板默认值或经验猜测补全。"
                 "摘要块应简洁可执行，不复制完整原始对话，不输出源码。"
@@ -485,7 +490,7 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
             [
                 "## 结构化需求摘要",
                 "",
-                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、生成文件树、模块职责与接口和验收标准。",
+                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、生成文件树、模块职责与接口和验收标准；生成文件树应包含 main、driver_api 和 Inc/modules/、Src/modules/ 模块目录。",
                 "",
             ]
         )
@@ -522,8 +527,19 @@ def _requirements_summary_status_from_text(summary: str) -> dict[str, Any]:
     text = summary.strip()
     if not text:
         missing.append("缺少结构化需求摘要")
-    if text and "生成文件树" not in text and "文件树" not in text:
+    has_file_tree = bool(text and ("生成文件树" in text or "文件树" in text))
+    if text and not has_file_tree:
         missing.append("缺少生成文件树：需要列出后续工程要新增或修改的文件路径、文件职责和主要接口")
+    if has_file_tree:
+        lowered = text.lower()
+        required_groups = (
+            ("缺少 main 骨架：生成文件树必须包含 `Inc/main.h` 和 `Src/main.c`", ("inc/main.h", "src/main.c")),
+            ("缺少 driver_api 统一入口：生成文件树必须包含 `Inc/driver_api.h` 和 `Src/driver_api.c`", ("inc/driver_api.h", "src/driver_api.c")),
+            ("缺少模块目录：具体功能模块必须规划到 `Inc/modules/` 和 `Src/modules/`", ("inc/modules/", "src/modules/")),
+        )
+        for message, terms in required_groups:
+            if not all(term in lowered for term in terms):
+                missing.append(message)
     if text and "验收" not in text:
         missing.append("缺少验收标准：需要说明构建、运行日志、功能验证或人工检查标准")
     return {"ready": not missing, "missing": missing}
