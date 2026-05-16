@@ -1,11 +1,12 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+import json
 import unittest
 from unittest.mock import patch
 
 from embedded_driver_pipeline.config import SerialDebugConfig
-from embedded_driver_pipeline.runner import capture_serial_debug, run_runtime_log_gate, run_static_quality_gate
+from embedded_driver_pipeline.runner import capture_serial_debug, make_repair_context, run_runtime_log_gate, run_static_quality_gate
 
 
 class RunnerTest(unittest.TestCase):
@@ -153,6 +154,38 @@ class RunnerTest(unittest.TestCase):
 
             self.assertEqual(report.status, "failed")
             self.assertIn("[FAIL]", report.forbidden)
+
+    def test_repair_context_includes_focus_files_and_cache_strategy(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "stm32_project"
+            for rel in ("Inc", "Src"):
+                (project / rel).mkdir(parents=True)
+            for rel in ("Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"):
+                path = project / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("// test\n", encoding="utf-8")
+            runtime_gate = root / "runtime_gate.json"
+            runtime_gate.write_text(
+                json.dumps(
+                    {
+                        "target": "runtime_log_gate",
+                        "status": "failed",
+                        "missing_events": ["[BOOT]", "[INIT]"],
+                        "stdout_excerpt": "[STATE] only",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            context_path = make_repair_context(project, [runtime_gate], root / "repair_context.json")
+            payload = json.loads(context_path.read_text(encoding="utf-8"))
+
+        self.assertIn("focus_files", payload)
+        self.assertIn("Src/debug_log.c", payload["focus_files"])
+        self.assertIn("Src/driver_api.c", payload["focus_files"])
+        self.assertTrue(any("project_state" in item for item in payload["read_strategy"]))
+        self.assertTrue(any("不要重新扫描全工程" in item for item in payload["read_strategy"]))
 
 
 if __name__ == "__main__":

@@ -580,7 +580,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             ),
             "model": os.environ.get("OPENCODE_MODEL", "deepseek/deepseek-v4-pro"),
             "agent": os.environ.get("OPENCODE_AGENT", "embedded-stm32"),
-            "variant": os.environ.get("OPENCODE_VARIANT", ""),
+            "variant": os.environ.get("OPENCODE_VARIANT", "runtime-repair"),
             "timeout_seconds": int(os.environ.get("OPENCODE_TIMEOUT_SECONDS", "900")),
             "idle_timeout_seconds": int(os.environ.get("OPENCODE_IDLE_TIMEOUT_SECONDS", "180")),
             "dangerously_skip_permissions": os.environ.get("OPENCODE_SKIP_PERMISSIONS", "1") not in {"0", "false", "False"},

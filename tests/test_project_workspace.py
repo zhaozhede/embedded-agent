@@ -85,6 +85,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertIn("run_opencode_source_bridge.sh", config["code_agent"]["command"])
             self.assertEqual(config["code_agent"]["model"], "deepseek/deepseek-v4-pro")
             self.assertEqual(config["code_agent"]["agent"], "embedded-stm32")
+            self.assertEqual(config["code_agent"]["variant"], "runtime-repair")
             self.assertEqual(config["code_agent"]["idle_timeout_seconds"], 180)
 
     def test_context_includes_kimi_parsed_artifacts(self):

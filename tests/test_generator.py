@@ -461,8 +461,9 @@ int main(void) { return 0; }
             content = payload["messages"][1]["content"]
 
             self.assertIn("只做小范围编译/链接/串口运行修复", content)
-            self.assertIn("默认使用本地工具 read_file/search_code", content)
-            self.assertIn("apply_patch 修改最小必要行", content)
+            self.assertIn("reports/focus_files/read_strategy", content)
+            self.assertIn("如果仍不确定或准备修改，再用 read_file/search_code", content)
+            self.assertIn("apply_patch 做最小修复", content)
             self.assertIn("Src/app_controller.c", content)
             self.assertNotIn("Src/unrelated.c", content)
             self.assertIn("apply_patch 做最小修改", payload["messages"][0]["content"])

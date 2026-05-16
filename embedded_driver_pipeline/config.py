@@ -45,7 +45,7 @@ class CodeAgentConfig:
     command: str = "opencode"
     model: str = "deepseek/deepseek-v4-pro"
     agent: str = "embedded-stm32"
-    variant: str = ""
+    variant: str = "runtime-repair"
     timeout_seconds: int = 1200
     idle_timeout_seconds: int = 180
     dangerously_skip_permissions: bool = True

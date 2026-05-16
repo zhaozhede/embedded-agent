@@ -407,10 +407,14 @@ def _generate_project_with_opencode(
 
 def _opencode_use_module_milestones(config: ProjectConfig) -> bool:
     variant = str(config.code_agent.variant or "").strip().lower()
+    tokens = {token for token in re.split(r"[\s,;+]+", variant) if token}
     single_variants = {"single", "full", "full_project", "full-project", "monolithic", "none", "off", "disabled"}
-    if variant in single_variants:
+    if variant in single_variants or tokens.intersection(single_variants):
         return False
-    return variant in {"", "milestone", "milestones", "module", "module_milestone", "module-milestone"}
+    milestone_variants = {"milestone", "milestones", "module", "module_milestone", "module-milestone"}
+    if not tokens or tokens == {"runtime-repair"} or tokens == {"runtime_repair"}:
+        return True
+    return bool(tokens.intersection(milestone_variants))
 
 
 def _generate_initial_project_with_opencode(
@@ -1027,11 +1031,13 @@ def _opencode_module_repair_task(
 {_limit_text(last_response, 6000, "上一轮 OpenCode 摘要")}
 
 请继续修复当前模块：
-1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json`、`.embedded_agent_codegen/context/requirements.md` 和相关源码；
-2. 只做阻塞问题需要的最小修改；
-3. 运行 `{config.make_build.command}`；
-4. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
-5. 不能进入后续模块，不能用总结代替代码修改。
+1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json` 和 `.embedded_agent_codegen/context/requirements.md`；
+2. 先根据 repair_context 中的 reports/focus_files/read_strategy 和 project_state 的文件摘要判断问题位置；
+3. 只有在信息不足、准备修改或需要确认实现细节时，才读取 focus_files 中的相关源码；
+4. 只做阻塞问题需要的最小修改；
+5. 运行 `{config.make_build.command}`；
+6. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
+7. 不能进入后续模块，不能用总结代替代码修改。
 
 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 """.strip()
@@ -1078,11 +1084,13 @@ def _opencode_repair_or_single_task(
 - 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
 - {work_scope}
+- 修复轮必须优先使用 repair_context 的 reports/focus_files/read_strategy 和 project_state 的 source_files/recent_writes；只有不确定或准备修改时才 read 具体文件，避免重新读取全工程。
 - 如果真实串口/烧录环境暂时没有输出，不要无限等待；优先保证工程可编译并在代码中保留清晰调试日志。
 - 最终回答只用中文摘要和验证结果。
 
 缓存要求：
 - 大上下文都在固定文件路径中，按需读取即可。
+- 修复轮不要重复读取已经在 project_state 中有摘要且与本次失败无关的文件。
 - 不要把大段上下文复制进最终回答。
 """.strip()
 
@@ -3620,14 +3628,14 @@ def _deepseek_repair_payload(
 目标封装：{config.target_package}
 本地工程目录：{project_dir}
 
-当前阶段：
-- 第 {round_index} 轮：只做小范围编译/链接/串口运行修复。
-- 目标是修复修复上下文中的第一组阻塞问题，不是重新生成工程。
-- 不要重写无关文件，不要重新输出 README，不要重新输出已经可工作的模块。
-- 默认使用本地工具 read_file/search_code 查看相关代码，再用 apply_patch 修改最小必要行。
-- 不要输出完整文件；如果只需改 1 个函数、1 个 typedef 或 1 个变量名，就只提交对应小 patch。
-- 如果修复上下文包含 target=serial_debug 的串口捕获报告，请结合串口输出判断固件运行行为。
-- 调试日志能力是工程契约的一部分：不得删除既有 debug_log 或等价实现；缺失时只补齐相关文件。
+    当前阶段：
+    - 第 {round_index} 轮：只做小范围编译/链接/串口运行修复。
+    - 目标是修复修复上下文中的第一组阻塞问题，不是重新生成工程。
+    - 不要重写无关文件，不要重新输出 README，不要重新输出已经可工作的模块。
+    - 先根据修复上下文中的 reports/focus_files/read_strategy 和当前相关文件快照判断问题位置；如果仍不确定或准备修改，再用 read_file/search_code 查看相关代码。
+    - 不要输出完整文件；如果只需改 1 个函数、1 个 typedef 或 1 个变量名，就只提交对应小 patch。
+    - 如果修复上下文包含 target=serial_debug 的串口捕获报告，请结合串口输出判断固件运行行为。
+    - 调试日志能力是工程契约的一部分：不得删除既有 debug_log 或等价实现；缺失时只补齐相关文件。
 
 修复上下文：
 {_read_limited(repair_context_path, 24_000)}
@@ -3646,11 +3654,12 @@ def _deepseek_repair_payload(
 
 {DEBUG_LOGGING_CONTRACT}
 
-请按下面方式工作：
-1. 如果当前快照不足，调用 read_file/search_code 查看相关文件；
-2. 调用 apply_patch 做最小修复；
-3. 调用 build_project 验证编译；如果是运行修复且已经烧录过，可调用 serial_capture 查看真实串口日志；
-4. 最终只用中文输出 3 行以内修复摘要和验证结果。
+    请按下面方式工作：
+    1. 先基于修复上下文、focus_files 和当前相关文件快照判断；
+    2. 如果当前快照不足，调用 read_file/search_code 查看相关文件；
+    3. 调用 apply_patch 做最小修复；
+    4. 调用 build_project 验证编译；如果是运行修复且已经烧录过，可调用 serial_capture 查看真实串口日志；
+    5. 最终只用中文输出 3 行以内修复摘要和验证结果。
 
 硬性要求：
 - 只能修改和错误直接相关的项目特有文件；严禁改写 ThirdParty/STM32Cube。

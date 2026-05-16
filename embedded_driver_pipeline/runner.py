@@ -110,20 +110,75 @@ def run_make_target(name: str, command: CommandConfig, cwd: Path, report_path: P
 
 
 def make_repair_context(project_dir: Path, reports: list[Path], output_path: Path) -> Path:
+    report_payloads = [json.loads(path.read_text(encoding="utf-8")) for path in reports if path.exists()]
+    focus_files = _repair_focus_files(project_dir, report_payloads)
     payload = {
         "project_dir": str(project_dir),
-        "reports": [json.loads(path.read_text(encoding="utf-8")) for path in reports if path.exists()],
+        "reports": report_payloads,
+        "focus_files": focus_files,
+        "read_strategy": [
+            "先看 reports、focus_files 和 .embedded_agent_codegen/state/project_state.json 的文件摘要。",
+            "如果 project_state 已能确定问题位置，不要重新扫描全工程。",
+            "只在准备修改、报告信息不足或文件摘要不足以判断时读取 focus_files 中的相关文件。",
+            "不要读取 ThirdParty、build、.git 或无关模块源码。",
+        ],
         "instruction": (
             "请在现有本地 STM32 工程中增量修改。修复轮严禁返回完整 file block，必须先读取相关文件，"
             "再通过 apply_patch 本地工具提交最小 diff。"
             "除非报告证明相关文件参与了错误，否则保留已经工作的文件。"
             "如果 reports 中包含 target=serial_debug 的串口捕获报告，必须结合串口输出判断固件运行行为。"
+            "优先根据 focus_files 和 project_state 理解上下文；不确定或需要修改时才读取具体文件。"
             "默认使用中文说明；代码、路径、宏名等技术标识符保持原样。"
             f"{CHINESE_VISIBLE_REASONING_RULE}"
         ),
     }
     output_path.write_text(dumps_pretty(payload), encoding="utf-8")
     return output_path
+
+
+def _repair_focus_files(project_dir: Path, reports: list[dict[str, object]]) -> list[str]:
+    report_text = json.dumps(reports, ensure_ascii=False)
+    candidates: set[str] = {"Makefile"}
+    for match in re.finditer(r"\b(?:Src|Inc|Linker|scripts)/[A-Za-z0-9_./+-]+\.(?:c|h|ld|s|S|sh)\b", report_text):
+        candidates.add(match.group(0).strip())
+    for match in re.finditer(r"\bbuild/(Src/[A-Za-z0-9_./+-]+)\.o\b", report_text):
+        candidates.add(match.group(1) + ".c")
+    if any(_report_target_is(report, {"serial_debug", "runtime_log_gate", "verify"}) for report in reports):
+        candidates.update(
+            (
+                "Inc/board_config.h",
+                "Inc/debug_log.h",
+                "Src/debug_log.c",
+                "Inc/driver_api.h",
+                "Src/driver_api.c",
+                "Src/main.c",
+            )
+        )
+
+    expanded: set[str] = set()
+    for item in candidates:
+        expanded.add(item)
+        path = Path(item)
+        if len(path.parts) == 2 and path.parts[0] == "Src" and path.suffix == ".c":
+            expanded.add(f"Inc/{path.stem}.h")
+        if len(path.parts) == 2 and path.parts[0] == "Inc" and path.suffix == ".h":
+            expanded.add(f"Src/{path.stem}.c")
+
+    ordered: list[str] = []
+    for item in sorted(expanded, key=lambda value: (value != "Makefile", value)):
+        rel = Path(item)
+        if rel.is_absolute() or ".." in rel.parts:
+            continue
+        if rel.parts and rel.parts[0] in {"ThirdParty", "build", ".git", ".embedded_agent_codegen"}:
+            continue
+        if (project_dir / rel).exists() or item in candidates:
+            ordered.append(rel.as_posix())
+    return ordered[:20]
+
+
+def _report_target_is(report: dict[str, object], targets: set[str]) -> bool:
+    target = str(report.get("target") or "")
+    return target in targets
 
 
 def run_static_quality_gate(project_dir: Path, report_path: Path) -> QualityGateReport:
