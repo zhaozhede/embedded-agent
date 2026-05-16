@@ -18,6 +18,8 @@ from .project_workspace import (
 )
 
 MAX_MANUAL_TOOL_ROUNDS = 6
+REQUIREMENTS_SUMMARY_START = "<embedded-agent-requirements-summary>"
+REQUIREMENTS_SUMMARY_END = "</embedded-agent-requirements-summary>"
 
 
 def chat_with_project(
@@ -216,6 +218,12 @@ def _messages(
                 "如果用户要求写代码，请先把它整理成明确需求和接口约束，并提示：确认无误后请点击页面操作区的“生成工程”按钮。"
                 "不要告诉用户在聊天框输入“生成工程”；聊天输入只用于继续澄清需求，不能触发本地工程生成。"
                 "先澄清目标芯片、开发板功能、外设、验证方式；再形成可执行的驱动生成需求。"
+                "每次回复末尾必须维护一个结构化需求摘要块，格式严格为 "
+                f"{REQUIREMENTS_SUMMARY_START} ... {REQUIREMENTS_SUMMARY_END}。"
+                "摘要块是后续代码生成的主输入，必须通用适配任意开发板，不得依赖固定板卡、固定外设或历史项目。"
+                "摘要块中必须包含：项目目标、已确认功能需求、硬件事实约束、接口/协议/参数、建议模块拆分、验收标准、待确认问题。"
+                "如果信息缺失，写“待确认”，不要用常见开发板默认值或经验猜测补全。"
+                "摘要块应简洁可执行，不复制完整原始对话，不输出源码。"
                 "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
                 "默认使用中文思考和回答；除代码、路径、芯片型号、引脚名、宏名等技术标识符外，所有自然语言必须为中文。"
                 f"{CHINESE_VISIBLE_REASONING_RULE}"
@@ -406,30 +414,68 @@ def _stable_json(data: dict[str, Any]) -> str:
 def write_requirements_log(workspace: ProjectWorkspace) -> None:
     history = read_chat(workspace, limit=200)
     facts = hardware_facts(workspace)
+    summary = _latest_requirements_summary(history)
     lines = [
         f"# 项目需求：{workspace.name}",
         "",
-        "本文件由用户需求和权威硬件解析事实生成。模型默认使用中文回答；代码、路径、宏名等技术标识符保持原样。",
+        "本文件由需求对话阶段的 DeepSeek 结构化摘要生成。代码生成智能体必须优先读取“结构化需求摘要”；原始对话只作为追溯来源，不应反向覆盖摘要里的已确认结论。",
         "",
     ]
-    if facts:
+    if summary:
+        lines.extend(["## 结构化需求摘要", "", summary, ""])
+    else:
         lines.extend(
             [
-                "## 权威硬件事实",
+                "## 结构化需求摘要",
                 "",
-                "```json",
-                _stable_json(facts),
-                "```",
+                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、模块拆分和验收标准。",
                 "",
             ]
         )
-    lines.extend(["## 用户需求", ""])
-    for record in history:
-        role = record.get("role", "unknown")
-        if role != "user":
-            continue
-        content = str(record.get("content", "")).strip()
-        if not content:
-            continue
-        lines.extend(["### 用户", "", content, ""])
+    if facts:
+        lines.extend(
+            [
+                "## 权威硬件事实来源",
+                "",
+                f"- `{facts.get('source', 'output/analysis/pin_map.json')}`",
+                "- 代码生成时必须以该文件和 `output/analysis/hardware_knowledge.md` 为硬件事实依据。",
+                "- 如果结构化摘要与权威硬件事实冲突，以权威硬件事实为准，并在生成前暴露冲突。",
+                "",
+            ]
+        )
+    lines.extend(
+        [
+            "## 原始需求对话来源",
+            "",
+            "- `chat_history.jsonl` 保存完整需求对话，用于人工追溯。",
+            "- 工程生成阶段默认只以本文件的“结构化需求摘要”和权威硬件事实为主输入，避免重复读取长对话。",
+            "",
+        ]
+    )
     (workspace.root / "requirements.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def _latest_requirements_summary(history: list[dict[str, Any]]) -> str:
+    for record in reversed(history):
+        if record.get("role") != "assistant":
+            continue
+        content = str(record.get("content", ""))
+        summary = _extract_requirements_summary(content)
+        if summary:
+            return summary
+    return ""
+
+
+def _extract_requirements_summary(content: str) -> str:
+    start = content.rfind(REQUIREMENTS_SUMMARY_START)
+    end = content.rfind(REQUIREMENTS_SUMMARY_END)
+    if start < 0 or end < 0 or end <= start:
+        return ""
+    start += len(REQUIREMENTS_SUMMARY_START)
+    summary = content[start:end].strip()
+    if summary.startswith("#"):
+        lines = summary.splitlines()
+        while lines and lines[0].lstrip().startswith("#"):
+            lines.pop(0)
+        summary = "\n".join(lines).strip()
+    return summary

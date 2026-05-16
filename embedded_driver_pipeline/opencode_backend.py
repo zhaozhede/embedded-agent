@@ -477,7 +477,8 @@ def _agents_md() -> str:
 
 - 只修改当前 STM32 工程中的项目特有文件，例如 `Inc/`、`Src/`、`Makefile`、`README.md`、`scripts/`。
 - 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
-- 先读任务、需求文档和相关工程文件；具体生成哪些业务代码必须来自需求文档和用户对话沉淀，不要因为开发板存在某个外设就自动生成无关功能。
+- 先读任务、需求文档和相关工程文件；具体生成哪些业务代码必须来自需求文档中的“结构化需求摘要”和用户确认结论，不要因为开发板存在某个外设就自动生成无关功能。
+- `requirements.md` 是需求主入口；除非摘要缺失或冲突，不要读取完整需求对话日志。
 - 独立功能模块默认采用一对文件：`Inc/<module>.h` + `Src/<module>.c`；`driver_api` 只做对外入口和业务编排。
 - `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。
 - 完整工程生成或修复任务完成前必须运行 `make build` 或任务文件中指定的构建命令；模块里程碑任务如果任务文件说明由流水线统一构建，则不要每个模块都重复完整构建。

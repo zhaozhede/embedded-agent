@@ -874,6 +874,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 - 先读取本文件、`.embedded_agent_codegen/context/manifest.json` 和 `.embedded_agent_codegen/state/project_state.json`。
 - `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
 - 只读取当前模块确实要修改/验证的允许文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；不要读取 `ThirdParty/`、`build/` 或无关模块源码。
+- `requirements.md` 的“结构化需求摘要”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
 当前模块：{batch.title}
@@ -886,6 +887,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 
 通用代码结构要求：
 - 具体生成哪些业务模块，必须来自 `.embedded_agent_codegen/context/module_docs/` 中的需求文档和用户对话沉淀，不得因为开发板存在某个外设就自动生成无关功能。
+- 读取 `requirements.md` 时优先使用其中的“结构化需求摘要”；原始需求对话来源只用于追溯，不得覆盖摘要里的已确认结论。
 - 独立功能模块默认一对文件：`Inc/<module>.h` + `Src/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。
 - `Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。
 - `Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。

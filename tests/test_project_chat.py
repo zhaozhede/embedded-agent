@@ -5,8 +5,16 @@ import unittest
 from unittest.mock import patch
 
 from embedded_driver_pipeline.llm import ChatResponse
-from embedded_driver_pipeline.project_chat import chat_with_project, _messages, _messages_with_tool_results, _retrieval_query
-from embedded_driver_pipeline.project_workspace import create_project
+from embedded_driver_pipeline.project_chat import (
+    REQUIREMENTS_SUMMARY_END,
+    REQUIREMENTS_SUMMARY_START,
+    chat_with_project,
+    write_requirements_log,
+    _messages,
+    _messages_with_tool_results,
+    _retrieval_query,
+)
+from embedded_driver_pipeline.project_workspace import append_chat, create_project
 
 
 class ProjectChatTest(unittest.TestCase):
@@ -123,6 +131,8 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("The user wants", system_prompt)
         self.assertIn("点击页面操作区的“生成工程”按钮", system_prompt)
         self.assertIn("不要告诉用户在聊天框输入“生成工程”", system_prompt)
+        self.assertIn(REQUIREMENTS_SUMMARY_START, system_prompt)
+        self.assertIn("结构化需求摘要块", system_prompt)
 
     def test_tool_followup_keeps_reasoning_content_for_deepseek_thinking_mode(self):
         messages = _messages_with_tool_results(
@@ -215,6 +225,71 @@ class ProjectChatTest(unittest.TestCase):
         self.assertEqual(payloads[1]["messages"][-2]["reasoning_content"], "r1")
         self.assertEqual(payloads[2]["messages"][-2]["reasoning_content"], "r2")
         self.assertTrue(any("本地工具 manual_search" in event.get("content", "") for event in events))
+
+    def test_requirements_log_uses_latest_deepseek_summary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            analysis_dir = workspace.output_dir / "analysis"
+            analysis_dir.mkdir(parents=True, exist_ok=True)
+            (analysis_dir / "pin_map.json").write_text(
+                json.dumps(
+                    {
+                        "target": {"chip": "STM32F103C8T6", "package": "LQFP48"},
+                        "led_circuits": [
+                            {
+                                "name": "USER_LED",
+                                "gpio_pin": "PA1",
+                                "drive_polarity": "active_low",
+                                "on_level": "GPIO_LOW",
+                            }
+                        ],
+                        "pins": [
+                            {"pin": "PA0", "signal": "KEY", "evidence": "KEY ↔ PA0"},
+                            {"pin": "PA2", "signal": "USART2_TX", "evidence": "ESP8266 USART2_TX"},
+                            {"pin": "PA3", "signal": "USART2_RX", "evidence": "ESP8266 USART2_RX"},
+                            {"pin": "PA9", "signal": "USART1_TX", "evidence": "CH340G debug TX"},
+                            {"pin": "PA10", "signal": "USART1_RX", "evidence": "CH340G debug RX"},
+                        ],
+                        "modules": [{"name": "ESP8266 WIFI模块", "interface": "UART"}],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            append_chat(workspace, "user", "原始用户说了一大段未整理需求")
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    "已整理当前需求。\n"
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n"
+                    "- 生成一个可构建的 STM32 固件工程。\n\n"
+                    "### 已确认功能需求\n"
+                    "- 功能 A 来自当前需求对话。\n"
+                    "- 功能 B 需要遵守硬件事实。\n\n"
+                    "### 硬件事实约束\n"
+                    "- 具体引脚以 `output/analysis/pin_map.json` 为准。\n\n"
+                    "### 建议模块拆分\n"
+                    "- `feature_a.h / feature_a.c`：实现功能 A。\n\n"
+                    "### 验收标准\n"
+                    "- 工程能编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            write_requirements_log(workspace)
+
+            text = (workspace.root / "requirements.md").read_text(encoding="utf-8")
+
+        self.assertIn("## 结构化需求摘要", text)
+        self.assertIn("功能 A 来自当前需求对话", text)
+        self.assertIn("`feature_a.h / feature_a.c`", text)
+        self.assertIn("## 权威硬件事实来源", text)
+        self.assertIn("output/analysis/pin_map.json", text)
+        self.assertIn("## 原始需求对话来源", text)
+        self.assertIn("chat_history.jsonl", text)
+        self.assertNotIn("原始用户说了一大段未整理需求", text)
 
 
 if __name__ == "__main__":
