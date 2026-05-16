@@ -2061,6 +2061,199 @@ pre {
   gap: 6px;
 }
 
+.project-progress-panel {
+  overflow: hidden;
+}
+
+.project-progress-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 18px;
+}
+
+.project-progress-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.project-progress-summary > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.project-progress-summary strong {
+  font-size: 16px;
+}
+
+.project-progress-summary span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.progress-percent,
+.progress-step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-badge-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.project-progress-track {
+  height: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--section-head-bg), var(--panel));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.project-progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--good));
+  transition: width 0.35s ease, background 0.25s ease;
+}
+
+.project-progress-bar.status-warning {
+  background: linear-gradient(90deg, var(--accent), var(--warning));
+}
+
+.project-progress-bar.status-failed {
+  background: linear-gradient(90deg, var(--accent), var(--bad));
+}
+
+.project-progress-steps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.project-progress-step {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--section-head-bg);
+  color: var(--text-muted);
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.project-progress-step strong {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.project-progress-step span {
+  color: inherit;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.project-progress-step::before {
+  content: "";
+  width: 22px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.project-progress-step.status-done {
+  border-color: rgba(48, 177, 84, 0.38);
+  background: rgba(48, 177, 84, 0.08);
+  color: var(--text-secondary);
+}
+
+.project-progress-step.status-done::before {
+  background: var(--good);
+}
+
+.project-progress-step.status-current {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+}
+
+.project-progress-step.status-current::before {
+  background: var(--accent);
+}
+
+.project-progress-step.status-warning {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--text-secondary);
+}
+
+.project-progress-step.status-warning::before {
+  background: var(--warning);
+}
+
+.project-progress-step.status-failed {
+  border-color: rgba(227, 79, 68, 0.38);
+  background: rgba(227, 79, 68, 0.08);
+  color: var(--text-secondary);
+}
+
+.project-progress-step.status-failed::before {
+  background: var(--bad);
+}
+
+.project-next-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.project-next-action > div:first-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-next-action strong {
+  font-size: 12px;
+}
+
+.project-next-action span {
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.project-maintenance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.project-maintenance-actions button {
+  min-height: 34px;
+  padding: 0 10px;
+}
+
 /* ── New project dialog ────────────────────── */
 
 .dialog-box-wide {
@@ -2364,6 +2557,10 @@ pre {
 }
 
 @media (max-width: 720px) {
+  .project-progress-steps {
+    grid-template-columns: 1fr;
+  }
+
   .delete-impact-grid {
     grid-template-columns: 1fr;
   }
@@ -2435,11 +2632,31 @@ pre {
     grid-template-columns: 1fr;
   }
 
+  .project-progress-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .project-progress-summary,
+  .project-next-action {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .project-maintenance-actions {
+    justify-content: flex-start;
+  }
+
   .status-history-head {
     flex-direction: column;
   }
 
   #newProjectDialog .dialog-box {
     min-width: unset;
+  }
+}
+
+@media (max-width: 720px) {
+  .project-progress-steps {
+    grid-template-columns: 1fr;
   }
 }

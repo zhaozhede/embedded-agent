@@ -138,6 +138,35 @@
               <button id="closeProjectBtn" class="text-btn">关闭项目</button>
             </div>
           </div>
+          <div class="panel project-progress-panel">
+            <div class="section-head">
+              <h2>工程进度</h2>
+              <span id="projectProgressPercent" class="progress-percent">0%</span>
+            </div>
+            <div class="project-progress-body">
+              <div class="project-progress-summary">
+                <div>
+                  <strong id="projectProgressTitle">未打开项目</strong>
+                  <span id="projectProgressDetail">打开项目后显示当前阶段和下一步动作</span>
+                </div>
+                <span id="projectProgressStep" class="progress-step-pill">0/6</span>
+              </div>
+              <div class="project-progress-track" role="progressbar" aria-label="工程进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div id="projectProgressBar" class="project-progress-bar"></div>
+              </div>
+              <div id="projectProgressSteps" class="project-progress-steps"></div>
+              <div class="project-next-action">
+                <div>
+                  <strong>下一步</strong>
+                  <span id="projectNextActionText">打开项目或创建项目</span>
+                </div>
+                <div class="project-maintenance-actions">
+                  <button id="rollbackGeneratedProjectBtn" type="button" class="text-btn danger-text">回退生成工程</button>
+                  <button id="deleteGeneratedProjectBtn" type="button" class="text-btn danger-text">删除并恢复模板</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="split workspace">
             <div class="panel">
               <div class="section-head"><h2>项目配置</h2></div>
@@ -233,8 +262,6 @@
           </div>
           <div class="parse-console-actions">
             <button id="generateProjectBtn" type="button">生成工程</button>
-            <button id="rollbackGeneratedProjectBtn" type="button" class="text-btn danger-text">回退生成工程</button>
-            <button id="deleteGeneratedProjectBtn" type="button" class="text-btn danger-text">删除并恢复模板</button>
             <button id="openGeneratePromptBtn" type="button" class="text-btn">必要提示</button>
             <button id="openGenerateLogBtn" type="button" class="text-btn">事件日志</button>
             <button id="closeGenerateConsoleBtn" type="button" class="text-btn">关闭</button>

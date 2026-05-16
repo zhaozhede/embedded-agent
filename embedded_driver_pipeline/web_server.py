@@ -20,7 +20,7 @@ from .manual_library import (
     sync_project_manuals,
 )
 from .manual_parser_bridge import read_manual_outputs
-from .project_chat import chat_with_project
+from .project_chat import chat_with_project, requirements_summary_status
 from .project_flow import (
     generate_project,
     generate_project_stream,
@@ -520,6 +520,7 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             },
             "reports": reports,
             "board_preflight": read_board_preflight_report(workspace),
+            "requirements": requirements_summary_status(workspace),
             "summary": summary,
             "output_dir": str(workspace.output_dir),
             "generated_project_dir": generated_project_dir,

@@ -356,6 +356,20 @@ function boardPreflightStatusLabel(status) {
   return labels[status] || status || "未知";
 }
 
+function statusLabel(status) {
+  const labels = {
+    passed: "全部通过",
+    build_passed: "构建通过",
+    build_failed: "构建失败",
+    flash_failed: "烧录失败",
+    verify_failed: "验证失败",
+    template_initialized: "模板已初始化",
+    stm32_project_removed: "已回退工程",
+    generated_cleared: "生成内容已清理",
+  };
+  return labels[status] || status || "未知";
+}
+
 function serialStatusLabel(status) {
   const labels = {
     usable: "已接入",
@@ -798,6 +812,188 @@ function idleProjectWorkStatus(projectState = state.projectState) {
   const summaryStatus = projectState?.summary?.status || metadata.status || "已打开";
   const chip = metadata.target_chip ? `目标芯片 ${metadata.target_chip}` : "尚未设置目标芯片";
   setProjectWorkStatus(`当前状态：${summaryStatus}`, chip, "info", { record: false });
+}
+
+function renderProjectProgress(projectState = state.projectState) {
+  const model = projectProgressModel(projectState);
+  props("projectProgressPercent", "textContent", `${model.percent}%`);
+  props("projectProgressTitle", "textContent", model.title);
+  props("projectProgressDetail", "textContent", model.detail);
+  props("projectProgressStep", "textContent", model.stepText);
+  props("projectNextActionText", "textContent", model.nextAction);
+
+  const track = $("projectProgressBar")?.parentElement;
+  if (track) track.setAttribute("aria-valuenow", String(model.percent));
+  const bar = $("projectProgressBar");
+  if (bar) {
+    bar.className = `project-progress-bar status-${model.barKind}`;
+    bar.style.width = `${model.percent}%`;
+  }
+
+  const stepsRoot = $("projectProgressSteps");
+  if (stepsRoot) {
+    stepsRoot.innerHTML = model.steps.map((step) => `
+      <div class="project-progress-step status-${escapeHtml(step.status)}">
+        <strong>${escapeHtml(step.label)}</strong>
+        <span>${escapeHtml(step.detail)}</span>
+      </div>
+    `).join("");
+  }
+
+  const canResetTemplate = Boolean(projectState && (projectState.metadata || {}).target_chip);
+  const hasGeneratedRun = Boolean(projectState && (
+    projectState.summary ||
+    generationPipelineStatuses().has((projectState.metadata || {}).status || "")
+  ));
+  const rollbackBtn = $("rollbackGeneratedProjectBtn");
+  if (rollbackBtn) rollbackBtn.disabled = !hasGeneratedRun;
+  const deleteBtn = $("deleteGeneratedProjectBtn");
+  if (deleteBtn) deleteBtn.disabled = !canResetTemplate;
+}
+
+function projectProgressModel(projectState) {
+  if (!projectState) {
+    const steps = progressStepSkeleton();
+    return {
+      steps,
+      percent: 0,
+      title: "未打开项目",
+      detail: "打开项目后显示当前阶段和下一步动作",
+      nextAction: "打开已有项目或创建新项目",
+      stepText: `0/${steps.length}`,
+      barKind: "current",
+    };
+  }
+
+  const metadata = projectState.metadata || {};
+  const requirements = projectState.requirements || {};
+  const preflight = projectState.board_preflight || null;
+  const summary = projectState.summary || null;
+  const summaryStatus = String(summary?.status || metadata.status || "");
+  const pipelineStatus = String(summary?.status || metadata.status || "");
+  const targetChip = String(metadata.target_chip || "").trim();
+  const templateStatus = String(metadata.template_status || "");
+  const hardwareReady = projectHasHardwareArtifacts(projectState);
+  const requirementsReady = Boolean(requirements.ready);
+  const preflightStatus = String(preflight?.status || "");
+  const preflightFailed = preflightStatus === "failed";
+  const preflightReady = Boolean(preflight) && !preflightFailed;
+  const generationStarted = Boolean(summary) || generationPipelineStatuses().has(pipelineStatus);
+  const generationFailed = ["build_failed", "flash_failed", "verify_failed"].includes(pipelineStatus);
+  const generationPassed = pipelineStatus === "passed";
+  const generationPartial = pipelineStatus === "build_passed";
+
+  const steps = [
+    {
+      label: "项目配置",
+      status: !targetChip ? "current" : templateStatus === "failed" ? "failed" : "done",
+      detail: targetChip ? `${targetChip}${templateStatus ? ` · 模板 ${templateStatus}` : ""}` : "设置目标芯片",
+    },
+    {
+      label: "硬件准备",
+      status: !targetChip || templateStatus === "failed" ? "pending" : hardwareReady ? "done" : "current",
+      detail: hardwareReady ? "硬件知识已生成" : "解析原理图/资料",
+    },
+    {
+      label: "开发板预检",
+      status: !hardwareReady ? "pending" : preflightFailed ? "failed" : preflightStatus === "warning" ? "warning" : preflightReady ? "done" : "current",
+      detail: preflight ? boardPreflightStatusLabel(preflightStatus) : "检查烧录和串口",
+    },
+    {
+      label: "需求文档",
+      status: !preflightReady ? "pending" : requirementsReady ? "done" : "current",
+      detail: requirementsReady ? "结构化需求可用" : requirementsMissingText(requirements),
+    },
+    {
+      label: "工程生成",
+      status: !requirementsReady ? "pending" : generationStarted ? "done" : "current",
+      detail: generationStarted ? statusLabel(pipelineStatus || summaryStatus) : "等待 OpenCode 生成",
+    },
+    {
+      label: "构建验证",
+      status: !generationStarted ? "pending" : generationPassed ? "done" : generationFailed ? "failed" : generationPartial ? "warning" : "current",
+      detail: generationPassed ? "全部通过" : generationFailed ? statusLabel(pipelineStatus) : generationPartial ? "构建通过，待完整验证" : "等待构建/烧录/串口验证",
+    },
+  ];
+
+  const completeCount = steps.filter((step) => ["done", "warning"].includes(step.status)).length;
+  const percent = Math.round((completeCount / steps.length) * 100);
+  const activeIndex = steps.findIndex((step) => ["current", "failed"].includes(step.status));
+  const currentIndex = activeIndex >= 0 ? activeIndex : steps.length - 1;
+  const current = steps[currentIndex];
+  const barKind = steps.some((step) => step.status === "failed")
+    ? "failed"
+    : steps.some((step) => step.status === "warning")
+      ? "warning"
+      : "current";
+
+  return {
+    steps,
+    percent,
+    title: progressTitleFor(current, generationPassed),
+    detail: current.detail || "",
+    nextAction: nextProjectAction({
+      targetChip,
+      templateStatus,
+      hardwareReady,
+      preflight,
+      preflightFailed,
+      preflightReady,
+      requirements,
+      requirementsReady,
+      generationStarted,
+      generationFailed,
+      generationPassed,
+      generationPartial,
+      pipelineStatus,
+    }),
+    stepText: `${Math.min(completeCount + (generationPassed ? 0 : 1), steps.length)}/${steps.length}`,
+    barKind,
+  };
+}
+
+function progressStepSkeleton() {
+  return ["项目配置", "硬件准备", "开发板预检", "需求文档", "工程生成", "构建验证"].map((label) => ({
+    label,
+    status: "pending",
+    detail: "等待开始",
+  }));
+}
+
+function projectHasHardwareArtifacts(projectState) {
+  const artifacts = projectState?.context?.parsed_artifacts || [];
+  const paths = new Set(artifacts.map((item) => String(item.path || "")));
+  return paths.has("output/analysis/hardware_knowledge.md") && paths.has("output/analysis/pin_map.json");
+}
+
+function requirementsMissingText(requirements) {
+  const missing = requirements?.missing || [];
+  if (!missing.length) return "等待需求对话总结";
+  return missing.slice(0, 2).join("；");
+}
+
+function generationPipelineStatuses() {
+  return new Set(["passed", "build_passed", "build_failed", "flash_failed", "verify_failed"]);
+}
+
+function progressTitleFor(current, finished) {
+  if (finished) return "工程已完成";
+  if (current?.status === "failed") return `${current.label}需要处理`;
+  return `当前：${current?.label || "准备中"}`;
+}
+
+function nextProjectAction(model) {
+  if (!model.targetChip) return "填写目标芯片和封装，然后点击“保存”。";
+  if (model.templateStatus === "failed") return "检查目标芯片、本地 SDK 和模板配置，修复后重新保存项目配置。";
+  if (!model.hardwareReady) return "点击“硬件准备”，完成 Kimi 解析或文本资料整理。";
+  if (model.preflightFailed) return "处理开发板预检阻止项，然后在“硬件准备”窗口重新预检。";
+  if (!model.preflightReady) return "在“硬件准备”窗口执行开发板预检。";
+  if (!model.requirementsReady) return `点击“需求对话”，补齐：${requirementsMissingText(model.requirements)}。`;
+  if (!model.generationStarted) return "打开“工程生成”窗口，点击“生成工程”。";
+  if (model.generationFailed) return "打开“工程生成”窗口查看事件日志，按失败报告继续修复或重新生成。";
+  if (model.generationPartial) return "构建已通过，继续完成烧录、串口日志和验证。";
+  if (model.generationPassed) return "流程已完成，可查看生成工程和事件日志。";
+  return "查看工程生成窗口，确认当前运行状态。";
 }
 
 function resetParseConsole(options = {}) {
@@ -2240,6 +2436,7 @@ function renderProjectState(projectState) {
     props("projectFiles", "innerHTML", "");
     props("chatDialogLog", "innerHTML", "");
     renderProjectDetails(null);
+    renderProjectProgress(null);
     props("cacheStats", "textContent", "cache: -");
     props("projectManualSelector", "innerHTML", "");
     $("projectHeaderName").textContent = "-";
@@ -2260,6 +2457,7 @@ function renderProjectState(projectState) {
   renderProjectManualSelector(projectState);
   renderChat(projectState.chat || []);
   renderProjectDetails(projectState);
+  renderProjectProgress(projectState);
 }
 
 function projectDetailPayload(projectState = state.projectState) {
@@ -2271,6 +2469,7 @@ function projectDetailPayload(projectState = state.projectState) {
     context: projectState.context,
     reports: projectState.reports || {},
     board_preflight: projectState.board_preflight || null,
+    requirements: projectState.requirements || null,
     selected_manuals: projectState.selected_manuals || [],
     generated_project_dir: projectState.generated_project_dir,
     output_dir: projectState.output_dir,
@@ -2312,6 +2511,7 @@ function projectDetailHumanText(payload) {
   const routing = context.document_index?.routing || {};
   const reports = payload.reports || {};
   const preflight = payload.board_preflight || null;
+  const requirements = payload.requirements || null;
   const selectedManuals = payload.selected_manuals || [];
   const files = payload.files || [];
   const parsedArtifacts = context.parsed_artifacts || [];
@@ -2343,6 +2543,11 @@ function projectDetailHumanText(payload) {
     }
   } else {
     lines.push("- 暂无");
+  }
+  lines.push("", "需求文档");
+  lines.push(`- 状态：${requirements?.ready ? "可用于生成" : "未就绪"}`);
+  if (requirements && !requirements.ready && requirements.missing?.length) {
+    lines.push(`- 缺失：${requirements.missing.join("；")}`);
   }
   lines.push("", "构建/烧录/验证");
   lines.push(`- 开发板预检: ${preflight ? boardPreflightStatusLabel(preflight.status) : "未执行"}`);
