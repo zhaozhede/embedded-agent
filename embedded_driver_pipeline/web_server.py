@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import re
+import shlex
+import shutil
+import stat
+import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -53,6 +58,14 @@ from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, sear
 
 STATIC_DIR = Path(__file__).resolve().parent / "web_static"
 PROJECT_REPORT_NAMES = ("build", "static_quality", "flash", "serial_debug", "runtime_log_gate", "verify")
+OPENCODE_TERMINAL_CANDIDATES = (
+    "x-terminal-emulator",
+    "gnome-terminal",
+    "kgx",
+    "konsole",
+    "xfce4-terminal",
+    "xterm",
+)
 
 
 def run_web_server(
@@ -341,6 +354,16 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self._json(blocked, status=409)
                 return
             result = run_board_preflight(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "opencode-terminal":
+            if not _is_local_client(self.client_address[0] if self.client_address else ""):
+                self._json({"error": "only local requests can open OpenCode terminal"}, status=403)
+                return
+            try:
+                result = open_opencode_terminal(self.repo_root, workspace)
+            except FileNotFoundError as exc:
+                self._json({"error": str(exc)}, status=409)
+                return
             self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "hardware-verification":
             payload = self._read_json_body()
@@ -752,6 +775,117 @@ def _within(path: Path, root: Path) -> bool:
         return True
     except ValueError:
         return False
+
+
+def prepare_opencode_terminal_launcher(repo_root: Path, workspace) -> dict[str, object]:
+    repo_root = repo_root.resolve()
+    project_dir = (workspace.output_dir / "stm32_project").resolve()
+    if not project_dir.exists() or not project_dir.is_dir():
+        raise FileNotFoundError("当前项目还没有 output/stm32_project，请先初始化模板或完成工程准备。")
+    run_script = (repo_root / "scripts" / "run_opencode.sh").resolve()
+    if not run_script.exists():
+        raise FileNotFoundError(f"未找到 OpenCode 启动脚本：{run_script}")
+    script_path = (workspace.root / "open_opencode.sh").resolve()
+    if not _within(script_path, workspace.root):
+        raise ValueError("OpenCode launcher path escapes project workspace")
+    script = _opencode_launcher_script(repo_root, project_dir)
+    script_path.write_text(script, encoding="utf-8")
+    script_path.chmod(script_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return {
+        "script": str(script_path),
+        "project_dir": str(project_dir),
+        "repo_root": str(repo_root),
+        "manual_command": f"bash {shlex.quote(str(script_path))}",
+    }
+
+
+def open_opencode_terminal(repo_root: Path, workspace) -> dict[str, object]:
+    launcher = prepare_opencode_terminal_launcher(repo_root, workspace)
+    terminal = _find_terminal()
+    if not terminal:
+        return {
+            **launcher,
+            "status": "manual",
+            "message": "未检测到可用图形终端，请在系统终端中手动执行 manual_command。",
+        }
+    command = _terminal_command(terminal, Path(str(launcher["script"])))
+    env = os.environ.copy()
+    env["EMBEDDED_AGENT_ROOT"] = str(launcher["repo_root"])
+    try:
+        subprocess.Popen(
+            command,
+            cwd=str(launcher["project_dir"]),
+            env=env,
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError as exc:
+        return {
+            **launcher,
+            "status": "manual",
+            "terminal": terminal,
+            "terminal_command": command,
+            "message": f"启动图形终端失败：{exc}。请手动执行 manual_command。",
+        }
+    return {
+        **launcher,
+        "status": "opened",
+        "terminal": terminal,
+        "terminal_command": command,
+        "message": "OpenCode 终端已打开。",
+    }
+
+
+def _opencode_launcher_script(repo_root: Path, project_dir: Path) -> str:
+    return "\n".join(
+        [
+            "#!/usr/bin/env bash",
+            "set -euo pipefail",
+            f"PROJECT_DIR={shlex.quote(str(project_dir))}",
+            f"EMBEDDED_AGENT_ROOT={shlex.quote(str(repo_root))}",
+            'cd "$PROJECT_DIR"',
+            "export EMBEDDED_AGENT_ROOT",
+            'echo "[embedded-agent] 工程目录：$PROJECT_DIR"',
+            'echo "[embedded-agent] OpenCode 插件根目录：$EMBEDDED_AGENT_ROOT"',
+            'echo "[embedded-agent] 启动 OpenCode，退出后将保留当前终端。"',
+            "set +e",
+            '"$EMBEDDED_AGENT_ROOT/scripts/run_opencode.sh" "$@"',
+            "status=$?",
+            "set -e",
+            'echo ""',
+            'echo "[embedded-agent] OpenCode 已退出，状态码：$status"',
+            'echo "[embedded-agent] 可在此终端继续查看输出或重新执行 opencode。"',
+            'exec "${SHELL:-/bin/bash}"',
+            "",
+        ]
+    )
+
+
+def _find_terminal() -> str:
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return ""
+    for name in OPENCODE_TERMINAL_CANDIDATES:
+        path = shutil.which(name)
+        if path:
+            return path
+    return ""
+
+
+def _terminal_command(terminal: str, script_path: Path) -> list[str]:
+    name = Path(terminal).name
+    if name in {"gnome-terminal", "kgx"}:
+        return [terminal, "--", str(script_path)]
+    if name == "konsole":
+        return [terminal, "-e", str(script_path)]
+    if name == "xfce4-terminal":
+        return [terminal, "--command", str(script_path)]
+    return [terminal, "-e", str(script_path)]
+
+
+def _is_local_client(host: str) -> bool:
+    value = str(host or "").strip().lower()
+    return value in {"127.0.0.1", "::1", "localhost"} or value.startswith("127.") or value.startswith("::ffff:127.")
 
 
 def _multipart_files(body: bytes, content_type: str) -> list[tuple[str, bytes]]:

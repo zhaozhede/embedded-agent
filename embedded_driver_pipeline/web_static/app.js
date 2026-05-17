@@ -994,6 +994,8 @@ function renderProjectProgress(projectState = state.projectState) {
   if (deleteBtn) deleteBtn.disabled = !canResetTemplate;
   const preflightBtn = $("progressBoardPreflightBtn");
   if (preflightBtn) preflightBtn.disabled = !canResetTemplate;
+  const openOpencodeBtn = $("openOpencodeTerminalBtn");
+  if (openOpencodeBtn) openOpencodeBtn.disabled = !hasStm32Project;
   const repairBtn = $("openRepairDialogBtn");
   if (repairBtn) repairBtn.disabled = !hasStm32Project;
 }
@@ -3707,6 +3709,35 @@ async function rollbackGeneratedProject() {
   setProjectWorkStatus("已回退生成工程", `删除 ${removed.length} 项，需求对话和解析结果已保留`, "done");
 }
 
+async function openOpencodeTerminal() {
+  const name = activeProjectName();
+  if (!name) return;
+  setProjectWorkStatus("正在打开 OpenCode...", "准备当前项目终端启动脚本", "running");
+  const data = await postJson(`/api/projects/${encodeURIComponent(name)}/opencode-terminal`, {});
+  state.projectState = data.state || state.projectState;
+  if (data.state) renderProjectState(data.state);
+  const result = data.result || {};
+  const status = result.status || "unknown";
+  const manualText = [
+    result.message || "",
+    "",
+    "工程目录：",
+    result.project_dir || "-",
+    "",
+    "启动脚本：",
+    result.script || "-",
+    "",
+    "手动执行命令：",
+    result.manual_command || "-",
+  ].join("\n");
+  if (status === "opened") {
+    setProjectWorkStatus("OpenCode 终端已打开", result.project_dir || "", "done");
+    return;
+  }
+  setProjectWorkStatus("需要手动打开 OpenCode", result.message || "未能自动打开系统终端", "warning");
+  openPromptViewer("打开 OpenCode", manualText);
+}
+
 async function boardPreflight() {
   const name = activeProjectName();
   if (!name) return;
@@ -4677,6 +4708,7 @@ function bindEvents() {
   bind($("progressBoardPreflightBtn"), "click", boardPreflight);
   bind($("hardwareStatusHistoryBtn"), "click", openProjectWorkStatusHistory);
   bind($("openGenerateConsoleBtn"), "click", openGenerateConsole);
+  bind($("openOpencodeTerminalBtn"), "click", openOpencodeTerminal);
   bind($("closeGenerateConsoleBtn"), "click", closeGenerateConsole);
   bind($("openGeneratePromptBtn"), "click", () => openPromptViewer("工程生成必要提示", generateConsoleState.prompt));
   bind($("openGenerateLogBtn"), "click", () => openPromptViewer("工程生成事件日志", generateConsoleState.log));
