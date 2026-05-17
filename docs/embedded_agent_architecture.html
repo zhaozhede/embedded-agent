@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>embedded-agent 架构审视图</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --panel-2: #f1f4f8;
+      --text: #111827;
+      --muted: #5f6b7a;
+      --line: #d8dee8;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #16803c;
+      --green-soft: #dff5e7;
+      --yellow: #9a6700;
+      --yellow-soft: #fff3c4;
+      --red: #c2410c;
+      --red-soft: #ffe4d5;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1115;
+        --panel: #171a21;
+        --panel-2: #1e232d;
+        --text: #e6eaf0;
+        --muted: #9aa5b1;
+        --line: #2d3542;
+        --blue: #7ab0ff;
+        --blue-soft: #12233d;
+        --green: #75d68a;
+        --green-soft: #132a1b;
+        --yellow: #ffd166;
+        --yellow-soft: #33280e;
+        --red: #ff9b72;
+        --red-soft: #3a1b12;
+        --purple: #c4b5fd;
+        --purple-soft: #261d3d;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.32);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.62 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1520px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 26px 30px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 { margin: 0; line-height: 1.25; }
+    h1 { font-size: 30px; letter-spacing: 0; }
+    h2 { font-size: 22px; margin-bottom: 14px; }
+    h3 { font-size: 17px; margin-bottom: 8px; }
+    p { margin: 8px 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 980px;
+      margin-top: 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .node {
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 176px;
+    }
+
+    .node::after {
+      content: "→";
+      position: absolute;
+      right: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 20px;
+    }
+
+    .node:nth-child(4n)::after,
+    .node:last-child::after { content: ""; }
+
+    .node strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .node small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 5px;
+      margin-bottom: 6px;
+    }
+
+    .tag.input { color: var(--blue); background: var(--blue-soft); }
+    .tag.output { color: var(--green); background: var(--green-soft); }
+    .tag.risk { color: var(--red); background: var(--red-soft); }
+    .tag.rule { color: var(--purple); background: var(--purple-soft); }
+    .tag.check { color: var(--yellow); background: var(--yellow-soft); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+      padding: 16px;
+    }
+
+    .card ul, .node ul {
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+
+    .card li, .node li {
+      margin: 5px 0;
+    }
+
+    .risk-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    .risk-table th,
+    .risk-table td {
+      vertical-align: top;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+    }
+
+    .risk-table th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .risk-table tr:last-child td { border-bottom: 0; }
+
+    .lane {
+      border-left: 4px solid var(--blue);
+      padding: 12px 14px;
+      background: var(--panel-2);
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .lane.warn { border-left-color: var(--yellow); }
+    .lane.bad { border-left-color: var(--red); }
+    .lane.good { border-left-color: var(--green); }
+
+    .file-tree {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel-2), #000 3%);
+      overflow: auto;
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .flow, .grid, .file-tree { grid-template-columns: 1fr 1fr; }
+      .node::after { content: ""; }
+    }
+
+    @media (max-width: 700px) {
+      main { width: min(100vw - 22px, 1520px); padding-top: 16px; }
+      header, section { padding: 16px; }
+      .flow, .grid, .file-tree { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>embedded-agent 架构审视图</h1>
+    <p class="subtitle">
+      当前项目应定位为“项目资料生产与流水线编排器”：负责原理图、手册、需求、SDK、验证报告和上下文包；
+      OpenCode 才是代码生成与修改主体。调用 OpenCode 总出错时，优先检查上下文包、运行适配层、权限边界和构建/串口验证闭环。
+    </p>
+    <div class="legend">
+      <span class="pill">入口：Web + 项目工作区</span>
+      <span class="pill">事实源：原理图 / 手册 / SDK / 需求摘要</span>
+      <span class="pill">生成主体：OpenCode</span>
+      <span class="pill">验证：make / flash / serial / static quality</span>
+      <span class="pill">状态：reports / logs / agent_context</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>一、总流程</h2>
+    <div class="flow">
+      <div class="node">
+        <strong>1. Web 工作台</strong>
+        <small><code>web_server.py</code> + <code>web_static/</code></small>
+        <span class="tag input">输入</span>
+        <span class="tag output">项目动作</span>
+        <ul>
+          <li>新建/打开项目、上传资料、选择芯片和手册。</li>
+          <li>触发硬件准备、需求对话、工程生成、调试修复。</li>
+          <li>通过 SSE 显示生成和修复事件。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>2. 项目工作区</strong>
+        <small><code>project_workspace.py</code></small>
+        <span class="tag output">user_file/&lt;project&gt;</span>
+        <ul>
+          <li>维护 <code>project_config.json</code>、<code>uploads/</code>、<code>chat_history.jsonl</code>。</li>
+          <li>整理 <code>output/</code> 目录和回退/清理范围。</li>
+          <li>保存人工硬件确认状态。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>3. 资料解析</strong>
+        <small><code>schematic.py</code>、<code>manual_library.py</code></small>
+        <span class="tag output">硬件事实</span>
+        <ul>
+          <li>原理图生成 <code>hardware_knowledge.md</code>、<code>pin_map.json</code>。</li>
+          <li>手册本地解析，图片页按需 OCR，产出 <code>chunks.jsonl</code>。</li>
+          <li>项目选择的手册汇总进 <code>derived/selected_manuals.md</code>。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>4. 需求对话</strong>
+        <small><code>project_chat.py</code></small>
+        <span class="tag output">requirements.md</span>
+        <ul>
+          <li>DeepSeek 和用户对话，整理结构化需求摘要。</li>
+          <li>要求包含生成文件树、模块职责、接口规划和验收标准。</li>
+          <li>未满足契约时阻止进入工程生成。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>5. SDK 与模板</strong>
+        <small><code>sdk_indexer.py</code>、<code>templates/stm32/</code></small>
+        <span class="tag output">stm32_project</span>
+        <ul>
+          <li>索引 STM32Cube SDK，生成 <code>sdk_manifest.json</code>、<code>sdk_api_index.json</code>。</li>
+          <li>复制 STM32 工程模板作为 OpenCode 修改基座。</li>
+          <li>生成 Makefile、启动文件、链接脚本等基础环境。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>6. 上下文包</strong>
+        <small><code>generator.py</code></small>
+        <span class="tag output">.embedded_agent_codegen/context</span>
+        <ul>
+          <li>写入 <code>task.md</code>、<code>manifest.json</code>、<code>requirements.md</code>。</li>
+          <li>加入硬件、SDK、手册、STM32 指南、代码生成 skills。</li>
+          <li>同步可视化副本到 <code>output/agent_context/</code>。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>7. OpenCode 生成</strong>
+        <small><code>opencode_backend.py</code></small>
+        <span class="tag output">Inc/Src/Makefile</span>
+        <span class="tag risk">高风险</span>
+        <ul>
+          <li>写 <code>AGENTS.md</code> 和 <code>opencode.json</code>。</li>
+          <li>调用 <code>scripts/run_opencode_source_bridge.sh</code>。</li>
+          <li>解析 OpenCode JSON 事件流，记录文件变更。</li>
+        </ul>
+      </div>
+
+      <div class="node">
+        <strong>8. 验证与修复</strong>
+        <small><code>pipeline.py</code>、<code>runner.py</code>、<code>project_repair.py</code></small>
+        <span class="tag output">reports/logs</span>
+        <ul>
+          <li>执行 build、static quality、flash、serial capture、runtime gate。</li>
+          <li>失败后生成 repair context，再调用 OpenCode 小范围修复。</li>
+          <li>经验写入本地记录，供后续参考。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、各部分职责、产物和易错点</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Web/API 层</h3>
+        <p><span class="tag output">负责</span> 项目管理、按钮动作、弹窗、SSE 流式事件。</p>
+        <p><span class="tag output">生成</span> 前端状态、事件窗口内容、项目摘要。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>SSE 事件过多时界面挤压、自动滚动策略不稳定。</li>
+          <li>按钮状态依赖输出文件，旧残留会导致“新项目像旧项目”。</li>
+          <li>终端日志和 Web 事件不是同一套视图，排错时容易漏信息。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>工作区层</h3>
+        <p><span class="tag output">负责</span> <code>user_file/&lt;project&gt;</code> 下所有用户态文件。</p>
+        <p><span class="tag output">生成</span> <code>project_config.json</code>、<code>requirements.md</code>、<code>output/</code>。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>回退范围不清会误删或漏删。</li>
+          <li><code>derived/</code>、<code>output/analysis</code>、<code>output/reports</code> 混淆时状态判断容易错。</li>
+          <li>人工硬件确认状态如果没和 pin_map 绑定版本，可能确认了旧文件。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>硬件解析层</h3>
+        <p><span class="tag output">负责</span> 从原理图、图片和上传资料提取硬件事实。</p>
+        <p><span class="tag output">生成</span> <code>output/analysis/hardware_knowledge.md</code>、<code>pin_map.json</code>。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>Kimi 解析可能漏网络名、页间连接、上拉/下拉、电平转换。</li>
+          <li>pin_map 是 AI 解析产物，必须人工二次确认。</li>
+          <li>硬件事实不完整时，OpenCode 会补脑生成错误驱动。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>手册解析层</h3>
+        <p><span class="tag output">负责</span> 技术手册本地文本提取、图片页按需 OCR、永久缓存。</p>
+        <p><span class="tag output">生成</span> <code>document.md</code>、<code>chunks.jsonl</code>、<code>parse_report.json</code>。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>图片页、页眉页脚、表格跨页会影响检索质量。</li>
+          <li>“部分完成”如果被当作“完全可信”，后面需求和代码会引入风险。</li>
+          <li>OCR 缓存版本变化时，旧失败缓存可能污染新解析。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>需求对话层</h3>
+        <p><span class="tag output">负责</span> 把用户语言整理成可执行需求。</p>
+        <p><span class="tag output">生成</span> <code>requirements.md</code> 和结构化摘要。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>如果只是堆叠聊天原文，OpenCode 会自行决定功能。</li>
+          <li>文件树和后续通用支撑文件不一致，会导致生成代码“多出来”或“漏掉”。</li>
+          <li>验收标准不具体时，构建通过但板上行为不可确认。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>上下文包层</h3>
+        <p><span class="tag output">负责</span> 把资料变成 OpenCode 可读的固定路径上下文。</p>
+        <p><span class="tag output">生成</span> <code>.embedded_agent_codegen/context/*</code>。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>上下文过大或路径频繁变化会降低缓存命中率。</li>
+          <li>上下文中同时存在旧需求、旧报告、旧工程摘要会诱导重复读取。</li>
+          <li>事实层和规则层边界不清，agent 会把规则当业务需求。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>OpenCode 适配层</h3>
+        <p><span class="tag output">负责</span> 启动 OpenCode、传入任务、接收事件、限制权限。</p>
+        <p><span class="tag output">生成</span> 代码变更、<code>opencode_events/*.jsonl</code>、模型响应。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>源码 bridge、Bun、Node、node-gyp、tree-sitter 任一依赖异常都会失败。</li>
+          <li>OpenCode 事件 schema 变化会导致 UI 或日志解析异常。</li>
+          <li>权限拒绝厂商 SDK/控制文件修改是正确的，但会表现成“OpenCode 出错”。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>构建与运行验证层</h3>
+        <p><span class="tag output">负责</span> make、烧录、复位、串口捕获、运行日志门禁。</p>
+        <p><span class="tag output">生成</span> <code>build_report.json</code>、<code>flash_report.json</code>、<code>serial_debug_report.json</code>。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>编译通过不等于板上运行正确。</li>
+          <li>串口被 VSCode、浏览器串口工具或旧进程占用时会误判固件无输出。</li>
+          <li>启动日志打开晚容易漏，需要周期性状态日志。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>调试修复层</h3>
+        <p><span class="tag output">负责</span> 把用户现象、串口日志、报告合成 repair context。</p>
+        <p><span class="tag output">生成</span> <code>output/repair/*.json</code> 和小范围修复任务。</p>
+        <p><span class="tag risk">易错</span></p>
+        <ul>
+          <li>用户现象太少时，OpenCode 会误改软件而不是先列硬件核查项。</li>
+          <li>focus_files 过宽会再次进入全工程阅读循环。</li>
+          <li>修复没有“最小 diff”约束时，会把已正确模块改坏。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、OpenCode 调用为什么容易出错</h2>
+    <table class="risk-table">
+      <thead>
+        <tr>
+          <th style="width: 18%">风险点</th>
+          <th style="width: 28%">典型表现</th>
+          <th>应该检查什么</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag risk">依赖/启动</span></td>
+          <td>刚开始生成就失败；提示找不到 bun、node-gyp、opencode；server unsecured warning 混进日志。</td>
+          <td>
+            <code>scripts/run_opencode_source_bridge.sh</code>、<code>scripts/install_opencode_source_deps.sh</code>、
+            <code>tools/opencode</code>、<code>.tools/bun</code>、Node/Bun PATH、<code>DEEPSEEK_API_KEY</code>。
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag risk">事件流适配</span></td>
+          <td>Web 窗口卡住、左侧事件重复、只看到 step_start、不显示有效工具内容。</td>
+          <td>
+            <code>output/logs/opencode_events/*.jsonl</code> 是否有真实 text/tool/file 事件；
+            OpenCode SDK 输出 schema 是否和 <code>opencode_backend.py</code> 的解析逻辑一致。
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag risk">上下文漂移</span></td>
+          <td>重复读取刚写过的文件、读全工程、旧项目残留影响新项目。</td>
+          <td>
+            <code>.embedded_agent_codegen/context/manifest.json</code>、<code>project_state.json</code>、
+            <code>requirements.md</code> 是否是当前项目当前轮次；回退是否清掉了生成态文件。
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag risk">权限边界</span></td>
+          <td>OpenCode 明明生成了内容，但流水线拒绝本轮结果。</td>
+          <td>
+            是否修改了 <code>ThirdParty/STM32Cube</code>、<code>AGENTS.md</code>、<code>opencode.json</code>、
+            <code>.embedded_agent_codegen/</code>。这些拒绝是保护机制，不应简单放开。
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag risk">需求不结构化</span></td>
+          <td>生成代码和真实需求不一致；出现未要求功能；文件树前后不一致。</td>
+          <td>
+            <code>requirements.md</code> 是否包含结构化需求摘要、生成文件树、模块职责、接口、验收标准。
+            生成文件树应包含 main、driver_api、modules 和通用支撑文件。
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag risk">构建闭环弱</span></td>
+          <td>OpenCode 生成后没有把新模块加入 Makefile；HAL conf 没开；构建失败反复修。</td>
+          <td>
+            <code>build_report.json</code>、Makefile 的 source list、<code>stm32*_hal_conf.h</code>、include path、HAL 源文件。
+          </td>
+        </tr>
+        <tr>
+          <td><span class="tag risk">串口/板级环境</span></td>
+          <td>编译通过但验证失败；AI 看不到真实现象；修复方向不稳定。</td>
+          <td>
+            预检报告、串口端口占用、波特率、复位时序、烧录器、BOOT 引脚、供电、日志开关和周期性 <code>[STATE]</code> 输出。
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>四、关键输出目录</h2>
+    <div class="file-tree">
+      <pre>user_file/&lt;project&gt;/
+  project_config.json        项目配置、芯片、命令、模型后端
+  chat_history.jsonl         需求对话原始记录
+  requirements.md            结构化需求主入口
+  uploads/                   用户上传资料
+  derived/
+    selected_manuals.md      当前项目选择的手册摘要
+    module_knowledge.md      派生模块知识，需避免混入旧项目
+  output/
+    analysis/                硬件解析事实
+    sdk/                     SDK 索引
+    stm32_project/           OpenCode 修改的工程
+    agent_context/           给用户查看的上下文副本
+    reports/                 构建/烧录/验证报告
+    repair/                  修复上下文
+    logs/                    模型调用、事件、git 日志
+    model_outputs/           模型响应记录</pre>
+
+      <pre>output/stm32_project/
+  AGENTS.md                  OpenCode 工程约束
+  opencode.json              OpenCode 权限和 agent 配置
+  .embedded_agent_codegen/
+    context/
+      task.md
+      manifest.json
+      requirements.md
+      hardware_knowledge.md
+      pin_map.json
+      sdk_relevant_api.md
+      stm32_development_guide.md
+      codegen_skills/
+      module_docs/
+    state/
+      project_state.json
+  Inc/
+  Src/
+  ThirdParty/STM32Cube/      只读，不允许修改
+  Makefile</pre>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、建议的稳定化改造顺序</h2>
+    <div class="lane bad">
+      <h3>第一优先级：OpenCode 健康检查前置</h3>
+      <p>
+        在真正生成工程前增加 <code>opencode doctor</code> 类检查：命令存在、Bun/Node/node-gyp 可用、DeepSeek key 存在、
+        bridge 可启动、能返回一次最小 JSON 事件、能读写临时工程文件。失败时不要进入工程生成。
+      </p>
+    </div>
+    <div class="lane warn">
+      <h3>第二优先级：上下文包校验</h3>
+      <p>
+        调用 OpenCode 前校验 <code>requirements.md</code>、<code>pin_map.json</code>、<code>sdk_relevant_api.md</code>、
+        <code>codegen_skills/index.md</code>、<code>AGENTS.md</code>、<code>opencode.json</code> 是否存在且属于当前项目版本。
+      </p>
+    </div>
+    <div class="lane warn">
+      <h3>第三优先级：事件流标准化</h3>
+      <p>
+        将 OpenCode 原始事件先落盘，再转成 embedded-agent 自己的统一事件格式：
+        <code>phase</code>、<code>kind</code>、<code>tool</code>、<code>file</code>、<code>summary</code>、<code>raw</code>。
+        Web 只消费统一格式，避免 OpenCode 升级后 UI 直接崩。
+      </p>
+    </div>
+    <div class="lane good">
+      <h3>第四优先级：修复从“全工程再生成”改成“报告驱动小补丁”</h3>
+      <p>
+        repair context 应明确 focus_files、失败报告、用户现象、串口日志和禁止修改范围。
+        OpenCode 只读相关文件，先给根因假设，再最小 diff，最后 build/serial 验证。
+      </p>
+    </div>
+    <div class="lane good">
+      <h3>第五优先级：把模板和 agent 责任彻底分清</h3>
+      <p>
+        embedded-agent 生成确定性的工程基座、上下文和验收门禁；OpenCode 只做需求驱动的业务模块实现和修复。
+        不要让 embedded-agent 的提示词写死某块板子的业务逻辑。
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2>六、结论</h2>
+    <p>
+      目前 OpenCode 出错通常不是“模型不会写代码”这一类单因子问题，而是适配层承担了太多不稳定输入：
+      依赖启动、上下文构建、权限控制、事件解析、构建验证、串口验证都叠在一次调用里。
+      正确方向是让 embedded-agent 只做稳定的项目信息生产、上下文封装和验证门禁，让 OpenCode 只做代码 agent。
+    </p>
+    <p>
+      架构上最需要补的是“调用 OpenCode 前的健康检查”和“OpenCode 事件流标准化”。这两项完成后，再看模型生成质量问题才有意义。
+    </p>
+    <p class="footer-note">
+      生成日期：2026-05-17。该图基于当前代码中的 <code>embedded_driver_pipeline/</code>、<code>local-ai-pdf-parser/</code>、
+      <code>scripts/</code>、<code>templates/stm32/</code> 和 <code>user_file/</code> 工作区结构整理。
+    </p>
+  </section>
+</main>
+</body>
+</html>
