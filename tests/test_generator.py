@@ -8,8 +8,10 @@ from embedded_driver_pipeline.config import CodeAgentConfig, ProjectConfig
 from embedded_driver_pipeline.generator import (
     GenerationBatch,
     _deepseek_payload,
+    _generation_contract,
     _module_milestones_for_project,
     _opencode_module_task,
+    _opencode_repair_or_single_task,
     _opencode_use_module_milestones,
     _tool_apply_patch,
     _tool_read_file,
@@ -408,7 +410,7 @@ int main(void) { return 0; }
                     sdk_api_index,
                 )
 
-            self.assertEqual(len(payloads), 6)
+            self.assertEqual(len(payloads), 5)
             self.assertIn("本轮只做计划", payloads[0]["messages"][1]["content"])
             self.assertEqual(payloads[0]["thinking"], {"type": "disabled"})
             self.assertIsNone(payloads[0]["reasoning_effort"])
@@ -416,8 +418,8 @@ int main(void) { return 0; }
             self.assertEqual(payloads[1]["thinking"], {"type": "enabled"})
             self.assertEqual(payloads[0]["max_tokens"], 32000)
             self.assertEqual(payloads[1]["max_tokens"], 32000)
-            self.assertIn("第 1/4 个模块", payloads[2]["messages"][2]["content"])
-            self.assertIn("第 4/4 个模块", payloads[-1]["messages"][2]["content"])
+            self.assertIn("第 1/3 个模块", payloads[2]["messages"][2]["content"])
+            self.assertIn("第 3/3 个模块", payloads[-1]["messages"][2]["content"])
             self.assertIn("本模块串口验收日志", payloads[2]["messages"][2]["content"])
             self.assertIn("计划审查结论", payloads[2]["messages"][1]["content"])
             self.assertIn("串口调试代码契约", payloads[0]["messages"][1]["content"])
@@ -667,6 +669,11 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             )
             self.assertTrue((result.project_dir / "AGENTS.md").exists())
             self.assertTrue((result.project_dir / "opencode.json").exists())
+            guide_path = result.project_dir / ".embedded_agent_codegen" / "context" / "stm32_development_guide.md"
+            self.assertTrue(guide_path.exists())
+            self.assertIn("STM32 通用开发指南", guide_path.read_text(encoding="utf-8"))
+            manifest = (result.project_dir / ".embedded_agent_codegen" / "context" / "manifest.json").read_text(encoding="utf-8")
+            self.assertIn("stm32_development_guide", manifest)
             self.assertTrue(model_output_path(root / "out", "opencode_response_round_0.md").exists())
             self.assertIn("OpenCode 完整工程生成记录", result.response_path.read_text(encoding="utf-8"))
 
@@ -721,6 +728,8 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
         self.assertIn(".embedded_agent_codegen/state/project_state.json", task)
         self.assertIn(".embedded_agent_codegen/context/project_metadata.json", task)
         self.assertIn(".embedded_agent_codegen/context/requirements.md", task)
+        self.assertIn(".embedded_agent_codegen/context/stm32_development_guide.md", task)
+        self.assertIn("不得覆盖 `requirements.md`", task)
         self.assertIn("流水线会在所有模块结束后统一运行构建命令", task)
         self.assertIn("Inc/modules/<module>.h", task)
         self.assertIn("Src/modules/<module>.c", task)
@@ -730,6 +739,37 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
         self.assertIn("需求相关 `[STATE]`", task)
         self.assertNotIn("必须运行构建命令", task)
         self.assertNotIn("STM32F103C8T6", task)
+
+    def test_opencode_repair_task_is_focused_and_actionable(self):
+        config = ProjectConfig(
+            project_name="demo",
+            schematic_files=(),
+            target_vendor="STMicroelectronics",
+            target_chip="STM32F103C8T6",
+            target_package="LQFP48",
+            sdk_path=Path("/tmp/sdk"),
+            output_dir=Path("/tmp/out"),
+            code_agent=CodeAgentConfig(backend="opencode"),
+        )
+
+        task = _opencode_repair_or_single_task(
+            config,
+            Path("/tmp/project"),
+            Path("/tmp/hardware.md"),
+            Path("/tmp/pin_map.json"),
+            Path("/tmp/sdk_manifest.json"),
+            Path("/tmp/sdk_api_index.json"),
+            Path("/tmp/repair_context.json"),
+            3,
+        )
+
+        self.assertIn(".embedded_agent_codegen/context/repair_context.json", task)
+        self.assertIn(".embedded_agent_codegen/state/project_state.json", task)
+        self.assertIn("本轮最多读取 8 个项目文件", task)
+        self.assertIn("必须调用 edit/patch 做最小修改", task)
+        self.assertIn("字节流状态机", task)
+        self.assertIn("按声明长度提取 payload", task)
+        self.assertNotIn("模块资料目录", task)
 
     def test_module_milestones_are_generic_and_requirements_driven(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -752,9 +792,12 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             milestones = _module_milestones_for_project(config, hardware, pin_map)
 
         names = [batch.name for batch in milestones]
-        self.assertEqual(names, ["board_support", "requirements_modules", "app_integration", "project_docs"])
+        self.assertEqual(names, ["board_support", "requirements_modules", "project_docs"])
+        self.assertEqual([item["name"] for item in _generation_contract()["milestones"]], names)
+        self.assertIn("[STATE]", milestones[0].required_logs)
         requirements = next(batch for batch in milestones if batch.name == "requirements_modules")
         self.assertIn("requirements.md", requirements.instruction)
+        self.assertIn("业务状态机", requirements.instruction)
         self.assertIn("Inc/modules/<module>.h", requirements.file_targets)
         self.assertIn("Src/modules/<module>.c", requirements.file_targets)
         self.assertNotIn("esp8266", "\n".join(batch.instruction.lower() for batch in milestones))

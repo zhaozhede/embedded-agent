@@ -27,6 +27,7 @@ from .project_chat import requirements_summary_status, write_requirements_log
 from .project_workspace import (
     ProjectWorkspace,
     delete_generated_project_outputs,
+    hardware_verification_status,
     list_project_files,
     read_metadata,
     refresh_project_context,
@@ -92,6 +93,7 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
 
 def generate_project(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
     refresh_project_context(workspace)
+    _ensure_hardware_verified(workspace)
     preflight = run_board_preflight(workspace, catalog_path)
     if board_preflight_blocks_generation(preflight):
         raise ValueError(f"开发板预检失败，已停止生成工程：{preflight.get('summary')}")
@@ -118,6 +120,7 @@ def generate_project_stream(
 ) -> dict[str, Any]:
     on_event("generate_prepare", {"project": workspace.name, "step": "refresh_project_context"})
     refresh_project_context(workspace)
+    _ensure_hardware_verified(workspace)
     preflight = run_board_preflight(workspace, catalog_path, on_event=on_event)
     if board_preflight_blocks_generation(preflight):
         on_event("preflight_blocked", {"summary": preflight.get("summary"), "blockers": preflight.get("blockers", [])})
@@ -159,6 +162,12 @@ def _ensure_requirements_ready(workspace: ProjectWorkspace) -> None:
     status = requirements_summary_status(workspace)
     if not status["ready"]:
         raise ValueError("需求文档还不能驱动工程生成：" + "；".join(status["missing"]))
+
+
+def _ensure_hardware_verified(workspace: ProjectWorkspace) -> None:
+    status = hardware_verification_status(workspace)
+    if status["ready"] and not status["verified"]:
+        raise ValueError("进入下一步前需要人工核查硬件解析结果")
 
 
 def initialize_project_template(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:

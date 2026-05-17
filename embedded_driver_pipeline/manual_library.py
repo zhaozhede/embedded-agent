@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .json_tools import dumps_pretty
-from .manual_parser_bridge import parse_manual_pdf_to_dir, read_manual_outputs
+from .manual_parser_bridge import ManualParseResult, parse_manual_pdf_to_dir, read_manual_outputs
 
 
 MAX_SELECTED_MANUAL_CHARS = 160_000
@@ -105,7 +105,14 @@ def save_manual_upload(root: Path, filename: str, data: bytes) -> dict[str, Any]
     return metadata
 
 
-def parse_manual(root: Path, manual_id: str, *, force: bool = False, use_vision: bool = True) -> dict[str, Any]:
+def parse_manual(
+    root: Path,
+    manual_id: str,
+    *,
+    force: bool = False,
+    use_vision: bool = True,
+    ocr_pages: tuple[int, ...] = (),
+) -> dict[str, Any]:
     manual = read_manual(root, manual_id)
     manual_dir = _manual_dir(root, manual_id)
     source_path = Path(str(manual["source_path"]))
@@ -114,7 +121,14 @@ def parse_manual(root: Path, manual_id: str, *, force: bool = False, use_vision:
 
     _write_manual_metadata(manual_dir, {**manual, "status": "parsing", "updated_at": _now()})
     try:
-        result = parse_manual_pdf_to_dir(source_path, output_dir, data_dir, force=force, use_vision=use_vision)
+        result = parse_manual_pdf_to_dir(
+            source_path,
+            output_dir,
+            data_dir,
+            force=force,
+            use_vision=use_vision,
+            ocr_pages=ocr_pages,
+        )
     except Exception as exc:
         failed = {**manual, "status": "failed", "error": str(exc), "updated_at": _now()}
         _write_manual_metadata(manual_dir, failed)
@@ -136,6 +150,13 @@ def parse_manual(root: Path, manual_id: str, *, force: bool = False, use_vision:
         updated["status"] = "partial"
     _write_manual_metadata(manual_dir, updated)
     return updated
+
+
+def repair_manual_ocr_pages(root: Path, manual_id: str, pages: list[int] | tuple[int, ...]) -> dict[str, Any]:
+    unique_pages = tuple(sorted({int(page) for page in pages if int(page) > 0}))
+    if not unique_pages:
+        return read_manual(root, manual_id)
+    return parse_manual(root, manual_id, force=False, use_vision=True, ocr_pages=unique_pages)
 
 
 def sync_project_manuals(workspace: Any, manual_root: Path, manual_ids: list[str]) -> dict[str, Any]:
@@ -235,6 +256,16 @@ def search_manual_chunks(
         result = read_manual_outputs(output_dir) if output_dir.exists() else None
         if not result:
             continue
+        repair_pages = _manual_search_ocr_pages(manual_root, manual, result, query, tokens)
+        if repair_pages:
+            try:
+                manual = repair_manual_ocr_pages(manual_root, manual_id, repair_pages)
+                output_dir = Path(str(manual.get("parsed_output_dir", "")))
+                result = read_manual_outputs(output_dir) if output_dir.exists() else None
+            except Exception:
+                pass
+            if not result:
+                continue
         filename = str(manual.get("filename", manual_id))
         for index, chunk in enumerate(result.chunks):
             text = str(chunk.get("text", "")).strip()
@@ -437,6 +468,15 @@ def _manual_query_tokens(query: str) -> set[str]:
             "时序",
             "初始化",
             "配置",
+            "服务器",
+            "客户端",
+            "连接",
+            "发送",
+            "接收",
+            "数据",
+            "格式",
+            "语法",
+            "热点",
         )
         if term in query
     )
@@ -452,6 +492,85 @@ def _manual_chunk_score(haystack: str, tokens: set[str], raw_query: str) -> int:
         if keyword.lower() in haystack and keyword.lower() in lowered_query:
             score += 3
     return score
+
+
+def _manual_search_ocr_pages(
+    manual_root: Path,
+    manual: dict[str, Any],
+    result: ManualParseResult,
+    query: str,
+    tokens: set[str],
+) -> list[int]:
+    unresolved = _manual_unresolved_ocr_pages(manual_root, manual)
+    if not unresolved:
+        return []
+
+    pages_by_match: set[int] = set()
+    for chunk in result.chunks:
+        page = _safe_int(chunk.get("page"))
+        if page not in unresolved:
+            continue
+        haystack = f"{chunk.get('title') or ''}\n{chunk.get('text') or ''}".lower()
+        if _manual_chunk_score(haystack, tokens, query) > 0:
+            pages_by_match.add(page)
+    if pages_by_match:
+        return sorted(pages_by_match)
+
+    if _query_has_precise_identifier(query):
+        full_text = "\n".join(str(chunk.get("text") or "") for chunk in result.chunks).lower()
+        if not any(token in full_text for token in tokens if token.startswith("at+") or token.startswith("+")):
+            return sorted(unresolved)[:8]
+    return []
+
+
+def _manual_unresolved_ocr_pages(manual_root: Path, manual: dict[str, Any]) -> set[int]:
+    pages: set[int] = set()
+    for page_data in _manual_parser_page_data(manual_root, manual):
+        page = _safe_int(page_data.get("page"))
+        if page <= 0:
+            continue
+        ocr_result = page_data.get("page_ocr_result")
+        if isinstance(ocr_result, dict) and ocr_result:
+            status = str(ocr_result.get("status") or "")
+            if status == "parsed" or status in {"vision_skipped_no_api_key", "vision_skipped_api_key_invalid"}:
+                continue
+        text = str(page_data.get("markdown") or "")
+        if page_data.get("needs_page_ocr") or (
+            page_data.get("needs_vision") and len(text.strip()) < 220 and not page_data.get("figures")
+        ):
+            pages.add(page)
+    return pages
+
+
+def _manual_parser_page_data(manual_root: Path, manual: dict[str, Any]) -> list[dict[str, Any]]:
+    source_path = Path(str(manual.get("source_path", "")))
+    if not source_path.exists():
+        return []
+    try:
+        doc_id = hashlib.sha256(source_path.read_bytes()).hexdigest()[:16]
+    except OSError:
+        return []
+    pages_dir = manual_root / ".parser_data" / "library" / doc_id / "pages"
+    if not pages_dir.exists():
+        return []
+    pages: list[dict[str, Any]] = []
+    for path in sorted(pages_dir.glob("page_*.json")):
+        try:
+            pages.append(json.loads(path.read_text(encoding="utf-8")))
+        except Exception:
+            continue
+    return pages
+
+
+def _query_has_precise_identifier(query: str) -> bool:
+    return bool(re.search(r"\b[A-Za-z]{1,8}\+[A-Za-z0-9_]+", query) or re.search(r"\+[A-Za-z0-9_]{2,}", query))
+
+
+def _safe_int(value: Any) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
 
 
 def _manual_outputs(output_dir: Path) -> dict[str, str]:

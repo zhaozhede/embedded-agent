@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+import re
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -20,6 +23,7 @@ from .project_workspace import (
 MAX_MANUAL_TOOL_ROUNDS = 6
 REQUIREMENTS_SUMMARY_START = "<embedded-agent-requirements-summary>"
 REQUIREMENTS_SUMMARY_END = "</embedded-agent-requirements-summary>"
+REQUIREMENTS_CONTRACT_PATH = Path(__file__).with_name("contracts") / "requirements_contract.json"
 
 
 def chat_with_project(
@@ -202,6 +206,7 @@ def _messages(
         "hardware_facts_available": bool(facts),
         "latest_requirements_summary_available": bool(latest_summary),
     }
+    requirements_contract_prompt = _requirements_contract_prompt()
     messages: list[dict[str, str]] = [
         {
             "role": "system",
@@ -223,14 +228,7 @@ def _messages(
                 "每次回复末尾必须维护一个结构化需求摘要块，格式严格为 "
                 f"{REQUIREMENTS_SUMMARY_START} ... {REQUIREMENTS_SUMMARY_END}。"
                 "摘要块是后续代码生成的主输入，必须通用适配任意开发板，不得依赖固定板卡、固定外设或历史项目。"
-                "摘要块中必须包含：项目目标、已确认功能需求、硬件事实约束、接口/协议/参数、生成文件树、模块职责与接口、验收标准、待确认问题。"
-                "生成文件树必须规划后续工程生成要新增或修改的文件路径、每个文件职责、主要公开接口；"
-                "生成文件树至少必须包含通用工程骨架：`Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`。"
-                "`main` 只做系统初始化和主循环调度；`driver_api` 只做 embedded-agent 统一入口、业务编排和模块调用。"
-                "具体功能模块必须放入模块目录，默认使用 `Inc/modules/<module>.h` + `Src/modules/<module>.c`，"
-                "`<module>` 由需求语义决定，不能写死 ESP8266、按键、传感器等具体名称，除非用户需求或硬件事实已经确认。"
-                "生成文件树还必须说明模块目录下每个模块文件的职责、主要接口和依赖硬件资源；Makefile 如需纳入新模块源文件也要列入修改计划。"
-                "不能确定的文件或功能写“待确认”，不要为了补齐树形结构而猜测具体外设。"
+                f"{requirements_contract_prompt}"
                 "如果信息缺失，写“待确认”，不要用常见开发板默认值或经验猜测补全。"
                 "摘要块应简洁可执行，不复制完整原始对话，不输出源码。"
                 "为了命中 DeepSeek context cache，稳定项目上下文放在本轮对话前缀中。"
@@ -473,6 +471,23 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
     ]
     if summary:
         lines.extend(["## 结构化需求摘要", "", summary, ""])
+        missing_support_files = _requirements_missing_generic_support_files(summary)
+        if missing_support_files:
+            contract = _requirements_contract()
+            lines.extend(
+                [
+                    f"## {contract['support_plan_section_title']}",
+                    "",
+                    str(contract["support_plan_intro"]),
+                    "",
+                    *[
+                        f"- `{item['path']}`：{item['description']}"
+                        for item in contract["generic_support_files"]
+                        if item["path"] in missing_support_files
+                    ],
+                    "",
+                ]
+            )
         status = _requirements_summary_status_from_text(summary)
         if not status["ready"]:
             lines.extend(
@@ -524,6 +539,7 @@ def requirements_summary_status(workspace: ProjectWorkspace) -> dict[str, Any]:
 
 def _requirements_summary_status_from_text(summary: str) -> dict[str, Any]:
     missing: list[str] = []
+    contract = _requirements_contract()
     text = summary.strip()
     if not text:
         missing.append("缺少结构化需求摘要")
@@ -531,18 +547,148 @@ def _requirements_summary_status_from_text(summary: str) -> dict[str, Any]:
     if text and not has_file_tree:
         missing.append("缺少生成文件树：需要列出后续工程要新增或修改的文件路径、文件职责和主要接口")
     if has_file_tree:
-        lowered = text.lower()
-        required_groups = (
-            ("缺少 main 骨架：生成文件树必须包含 `Inc/main.h` 和 `Src/main.c`", ("inc/main.h", "src/main.c")),
-            ("缺少 driver_api 统一入口：生成文件树必须包含 `Inc/driver_api.h` 和 `Src/driver_api.c`", ("inc/driver_api.h", "src/driver_api.c")),
-            ("缺少模块目录：具体功能模块必须规划到 `Inc/modules/` 和 `Src/modules/`", ("inc/modules/", "src/modules/")),
-        )
-        for message, terms in required_groups:
-            if not all(term in lowered for term in terms):
-                missing.append(message)
+        file_tree_text = _requirements_file_tree_section(text)
+        file_paths = _extract_requirements_file_tree_paths(file_tree_text or text)
+        for group in contract["required_file_groups"]:
+            terms = tuple(str(path) for path in group["paths"])
+            if not all(_requirements_file_tree_has(file_paths, term) for term in terms):
+                missing.append(str(group["message"]))
     if text and "验收" not in text:
         missing.append("缺少验收标准：需要说明构建、运行日志、功能验证或人工检查标准")
     return {"ready": not missing, "missing": missing}
+
+
+def _requirements_missing_generic_support_files(summary: str) -> set[str]:
+    contract = _requirements_contract()
+    text = str(summary or "")
+    lowered = text.lower()
+    file_tree_text = _requirements_file_tree_section(text)
+    paths = _extract_requirements_file_tree_paths(file_tree_text or text)
+    missing: set[str] = set()
+    for item in contract["generic_support_files"]:
+        path = str(item["path"])
+        normalized = _normalize_requirements_path(path)
+        if normalized not in lowered and not _requirements_file_tree_has(paths, normalized):
+            missing.add(path)
+    return missing
+
+
+@lru_cache(maxsize=1)
+def _requirements_contract() -> dict[str, Any]:
+    data = json.loads(REQUIREMENTS_CONTRACT_PATH.read_text(encoding="utf-8"))
+    _validate_requirements_contract(data)
+    return data
+
+
+def _validate_requirements_contract(data: dict[str, Any]) -> None:
+    required_keys = {
+        "summary_required_sections",
+        "file_tree_prompt",
+        "required_file_groups",
+        "support_plan_section_title",
+        "support_plan_intro",
+        "generic_support_files",
+    }
+    missing = sorted(required_keys - set(data))
+    if missing:
+        raise ValueError(f"requirements contract missing keys: {', '.join(missing)}")
+    for key in ("summary_required_sections", "file_tree_prompt", "required_file_groups", "generic_support_files"):
+        if not isinstance(data.get(key), list):
+            raise ValueError(f"requirements contract key must be a list: {key}")
+
+
+def _requirements_contract_prompt() -> str:
+    contract = _requirements_contract()
+    sections = "、".join(str(item) for item in contract["summary_required_sections"])
+    lines = [f"摘要块中必须包含：{sections}。"]
+    lines.extend(str(item) for item in contract["file_tree_prompt"])
+    return "".join(lines)
+
+
+def _requirements_file_tree_section(text: str) -> str:
+    match = re.search(r"(?:^|\n)#{1,6}\s*生成文件树\b", text)
+    if not match:
+        match = re.search(r"生成文件树", text)
+    if not match:
+        return ""
+    section = text[match.start():]
+    next_heading = re.search(r"\n#{1,6}\s+(?!生成文件树\b)", section[1:])
+    if next_heading:
+        return section[: next_heading.start() + 1]
+    return section
+
+
+def _extract_requirements_file_tree_paths(text: str) -> set[str]:
+    paths: set[str] = set()
+    current_dir = ""
+    full_path_pattern = re.compile(r"\b(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+(?:\.[A-Za-z0-9_+-]+)?/?\b")
+
+    for raw_line in text.splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line or line.startswith("```"):
+            continue
+
+        for match in full_path_pattern.finditer(line):
+            paths.add(_normalize_requirements_path(match.group(0)))
+
+        token = _requirements_tree_token(line)
+        if not token:
+            continue
+        normalized_token = _normalize_requirements_path(token)
+        if normalized_token.endswith("/"):
+            if "/" in normalized_token.strip("/"):
+                current_dir = normalized_token.rstrip("/")
+                paths.add(normalized_token)
+            elif normalized_token in {"inc/", "src/"}:
+                current_dir = normalized_token.rstrip("/")
+                paths.add(normalized_token)
+            elif current_dir:
+                current_dir = f"{current_dir}/{normalized_token.strip('/')}"
+                paths.add(current_dir + "/")
+            continue
+        if "/" in normalized_token:
+            paths.add(normalized_token)
+            continue
+        if current_dir and re.search(r"\.(?:c|h|s|ld|mk|json|md|txt|cfg|ini|yaml|yml)$", normalized_token, re.IGNORECASE):
+            paths.add(f"{current_dir}/{normalized_token}")
+        elif current_dir and normalized_token.lower() == "makefile":
+            paths.add(f"{current_dir}/{normalized_token}")
+
+    return {path for path in paths if path}
+
+
+def _requirements_tree_token(line: str) -> str:
+    cleaned = line.strip()
+    cleaned = re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", cleaned)
+    cleaned = re.sub(r"^[`'\"]+|[`'\"]+$", "", cleaned.strip())
+    cleaned = re.sub(r"^[│┃\s]*[├└╰╭─━┬┼┤┐┘┴]+[>\-\s]*", "", cleaned).strip()
+    cleaned = re.sub(r"^[│┃\s]+", "", cleaned).strip()
+    cleaned = cleaned.strip("`'\"")
+    if not cleaned:
+        return ""
+    token = re.split(r"\s+", cleaned, maxsplit=1)[0]
+    token = token.rstrip(":：,，")
+    token = token.strip("`'\"")
+    if token in {".", ".."}:
+        return ""
+    if token.endswith("/") or re.search(r"\.(?:c|h|s|ld|mk|json|md|txt|cfg|ini|yaml|yml)$", token, re.IGNORECASE):
+        return token
+    if token.lower() == "makefile":
+        return token
+    return ""
+
+
+def _normalize_requirements_path(path: str) -> str:
+    normalized = str(path or "").strip().replace("\\", "/").strip("`'\"")
+    normalized = re.sub(r"/+", "/", normalized)
+    return normalized.lower()
+
+
+def _requirements_file_tree_has(paths: set[str], term: str) -> bool:
+    normalized = _normalize_requirements_path(term)
+    if normalized.endswith("/"):
+        return any(path == normalized or path.startswith(normalized) for path in paths)
+    return normalized in paths
 
 
 def _latest_requirements_summary(history: list[dict[str, Any]]) -> str:

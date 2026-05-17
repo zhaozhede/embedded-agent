@@ -5,8 +5,14 @@ import json
 import unittest
 from unittest.mock import patch
 
-from embedded_driver_pipeline.config import SerialDebugConfig
-from embedded_driver_pipeline.runner import capture_serial_debug, make_repair_context, run_runtime_log_gate, run_static_quality_gate
+from embedded_driver_pipeline.config import CommandConfig, SerialDebugConfig
+from embedded_driver_pipeline.runner import (
+    capture_serial_debug,
+    capture_serial_debug_after_reset,
+    make_repair_context,
+    run_runtime_log_gate,
+    run_static_quality_gate,
+)
 
 
 class RunnerTest(unittest.TestCase):
@@ -56,6 +62,60 @@ class RunnerTest(unittest.TestCase):
             self.assertEqual(report.status, "captured")
             self.assertEqual(report.bytes_read, len(b"BOOT OK\r\n"))
             self.assertIn("BOOT OK", report.path.read_text(encoding="utf-8"))
+
+    def test_capture_serial_debug_after_reset_opens_serial_before_reset(self):
+        events = []
+
+        class FakeSerial:
+            def __init__(self, *args, **kwargs):
+                self.data = bytearray()
+
+            def __enter__(self):
+                events.append("serial_open")
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            @property
+            def in_waiting(self):
+                return len(self.data)
+
+            def reset_input_buffer(self):
+                events.append("serial_clear")
+
+            def read(self, size):
+                chunk = self.data[:size]
+                del self.data[:size]
+                return bytes(chunk)
+
+        fake_handle = FakeSerial()
+
+        def serial_factory(*args, **kwargs):
+            return fake_handle
+
+        def fake_run(*args, **kwargs):
+            events.append("reset")
+            fake_handle.data.extend(b"[BOOT] after reset\r\n")
+            return SimpleNamespace(returncode=0, stdout="reset ok\n", stderr="")
+
+        fake_serial = SimpleNamespace(Serial=serial_factory)
+        with TemporaryDirectory() as tmp, patch.dict("sys.modules", {"serial": fake_serial}), patch(
+            "embedded_driver_pipeline.runner.subprocess.run",
+            side_effect=fake_run,
+        ):
+            report = capture_serial_debug_after_reset(
+                SerialDebugConfig(port="/dev/ttyUSB0", capture_seconds=0.1),
+                Path(tmp),
+                Path(tmp) / "serial_reset.json",
+                reset_command=CommandConfig("make reset", timeout_seconds=3),
+            )
+
+            payload = json.loads(report.path.read_text(encoding="utf-8"))
+            self.assertEqual(events[:3], ["serial_open", "serial_clear", "reset"])
+            self.assertEqual(report.status, "captured")
+            self.assertEqual(payload["reset"]["status"], "passed")
+            self.assertIn("[BOOT] after reset", payload["stdout"])
 
     def test_static_quality_gate_rejects_todo_and_void_only_function(self):
         with TemporaryDirectory() as tmp:
@@ -112,6 +172,55 @@ class RunnerTest(unittest.TestCase):
             report = run_static_quality_gate(root, root / "quality.json")
 
             self.assertEqual(report.status, "passed")
+
+    def test_static_quality_gate_flags_fragile_at_stream_parser(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "Src" / "modules").mkdir(parents=True)
+            (root / "Src" / "driver_api.c").write_text(
+                'static void send_state(void) { const char *msg = "LED_ON"; esp_send(0, msg, 7); }\n',
+                encoding="utf-8",
+            )
+            (root / "Src" / "modules" / "esp8266_at.c").write_text(
+                "static int esp_extract_line(void)\n"
+                "{\n"
+                "    unsigned char byte;\n"
+                "    line_pos = 0;\n"
+                "    while (esp_ring_pop(&byte)) {\n"
+                "        if (byte == '\\n') return 1;\n"
+                "    }\n"
+                "    return 0;\n"
+                "}\n"
+                "static void esp_process_line(void)\n"
+                "{\n"
+                "    const char *l = esp_line_buffer;\n"
+                "    /* CIPSEND waits for ESP8266 prompt. */\n"
+                "    if (l[0] == '>') { send_phase = ESP_SEND_PHASE_DATA; }\n"
+                "    if (strncmp(l, \"+IPD,\", 5) == 0) {\n"
+                "        const char *data_start = l;\n"
+                "        int remaining = strlen(data_start);\n"
+                "        (void)remaining;\n"
+                "    }\n"
+                "}\n"
+                "int esp_send(unsigned char id, const char *data, unsigned short len)\n"
+                "{\n"
+                "    (void)id; (void)len;\n"
+                "    send_data_ptr = data;\n"
+                "    return 0;\n"
+                "}\n",
+                encoding="utf-8",
+            )
+
+            report = run_static_quality_gate(root, root / "quality.json")
+
+            payload = json.loads(report.path.read_text(encoding="utf-8"))
+            kinds = {finding["kind"] for finding in payload["findings"]}
+            self.assertEqual(report.status, "failed")
+            self.assertIn("destructive_uart_line_parser", kinds)
+            self.assertIn("length_prefixed_payload_uses_strlen", kinds)
+            self.assertIn("cipsend_prompt_line_only_parser", kinds)
+            self.assertIn("async_send_uses_external_payload_pointer", kinds)
+            self.assertIn("literal_payload_length_mismatch", kinds)
 
     def test_runtime_log_gate_requires_real_serial_events(self):
         with TemporaryDirectory() as tmp:

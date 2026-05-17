@@ -43,6 +43,7 @@ def parse_manual_pdf_to_dir(
     *,
     force: bool = False,
     use_vision: bool = True,
+    ocr_pages: tuple[int, ...] = (),
     timeout_seconds: int = 1800,
 ) -> ManualParseResult:
     parser_root = local_parser_root()
@@ -72,22 +73,34 @@ def parse_manual_pdf_to_dir(
         command.append("--force")
     if not use_vision:
         command.append("--no-vision")
+    if ocr_pages:
+        command.extend(["--ocr-pages", ",".join(str(int(page)) for page in ocr_pages if int(page) > 0)])
 
     total_pages = _pdf_page_count(pdf_path)
     sha = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
     doc_id = sha[:16]
     log_dir = data_dir / doc_id / "logs"
     progress_path = output_dir / ".parse_progress.json"
+    env["MANUAL_PROGRESS_PATH"] = str(progress_path.resolve())
 
-    def _write_progress(parsed: int, status: str) -> None:
-        progress_path.write_text(json.dumps({
+    def _write_progress(parsed: int, status: str, **extra: Any) -> None:
+        current: dict[str, Any] = {}
+        if progress_path.exists():
+            try:
+                current = json.loads(progress_path.read_text(encoding="utf-8"))
+            except Exception:
+                current = {}
+        current.update({
             "total_pages": total_pages,
             "parsed_pages": parsed,
             "status": status,
             "doc_id": doc_id,
-        }, ensure_ascii=False), encoding="utf-8")
+            "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            **extra,
+        })
+        progress_path.write_text(json.dumps(current, ensure_ascii=False), encoding="utf-8")
 
-    _write_progress(0, "parsing")
+    _write_progress(0, "parsing", phase="starting", message="准备解析手册")
 
     stop_monitor = threading.Event()
 
@@ -120,7 +133,7 @@ def parse_manual_pdf_to_dir(
             timeout=timeout_seconds,
         )
         if completed.returncode != 0:
-            _write_progress(0, "failed")
+            _write_progress(0, "failed", phase="failed")
             detail = completed.stderr.strip() or completed.stdout.strip()
             raise RuntimeError(f"manual parser failed for {pdf_path.name}: {detail}")
     finally:
@@ -129,7 +142,25 @@ def parse_manual_pdf_to_dir(
 
     result = read_manual_outputs(output_dir)
     parsed_count = len(result.chunks)
-    _write_progress(total_pages or parsed_count, "done")
+    report_path = output_dir / "parse_report.json"
+    report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
+    final_total_pages = int(report.get("total_pages") or total_pages or 0)
+    final_parsed_pages = int(report.get("parsed_pages") or final_total_pages or parsed_count)
+    image_pages = report.get("image_pages", report.get("low_quality_pages", []))
+    final_status = str(report.get("status") or "parsed")
+    progress_status = "partial" if final_status == "partial" else "done"
+    _write_progress(
+        final_parsed_pages,
+        progress_status,
+        phase=progress_status,
+        message="手册解析部分完成" if progress_status == "partial" else "手册解析完成",
+        total_pages=final_total_pages,
+        low_quality_pages=report.get("low_quality_pages", []),
+        image_pages=image_pages,
+        page_ocr_pages=report.get("page_ocr_pages", []),
+        page_ocr_skipped_pages=report.get("page_ocr_skipped_pages", []),
+        warnings=report.get("warnings", []),
+    )
     html_path = _generate_manual_html(output_dir, pdf_path.name, result)
     return ManualParseResult(
         output_dir=result.output_dir,

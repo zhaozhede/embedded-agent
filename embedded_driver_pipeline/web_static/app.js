@@ -43,6 +43,14 @@ const generateConsoleState = {
   detailPinned: false,
 };
 
+const repairDialogState = {
+  status: "idle",
+  log: "",
+  pendingUser: "",
+  serialLog: "",
+  serialStatus: "未读取",
+};
+
 const PARSE_CONSOLE_AUTO_RESUME_MS = 10000;
 const PARSE_CONSOLE_PANE_IDS = [
   "parseConsoleTimeline",
@@ -103,6 +111,7 @@ let boardLiveStatusPollingStarted = false;
 let boardLiveStatusInFlight = false;
 let boardLiveStatusRefreshQueued = false;
 let generateStreamActive = false;
+let repairStreamActive = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -317,6 +326,7 @@ function setMarkdownContent(node, value) {
 }
 
 let confirmResolve = null;
+let hardwareVerifyResolve = null;
 
 function showError(error) {
   const message = error?.message || String(error);
@@ -338,6 +348,105 @@ function hideConfirm(confirmed) {
   if (confirmResolve) {
     confirmResolve(confirmed);
     confirmResolve = null;
+  }
+}
+
+function formatBytes(value) {
+  const bytes = Number(value || 0);
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function hardwareVerification(projectState = state.projectState) {
+  return projectState?.hardware_verification || {};
+}
+
+async function ensureHardwareVerifiedForNextStep(nextLabel) {
+  if (!state.projectState || !projectHasHardwareArtifacts(state.projectState)) return true;
+  const verification = hardwareVerification(state.projectState);
+  if (verification.verified) return true;
+  if (!verification.ready) {
+    setProjectWorkStatus("硬件核查不可用", requirementsMissingText({ missing: verification.missing || [] }), "warning");
+    openParseConsole();
+    return false;
+  }
+  return showHardwareVerificationDialog(nextLabel);
+}
+
+function showHardwareVerificationDialog(nextLabel = "下一步") {
+  return new Promise((resolve) => {
+    hardwareVerifyResolve = resolve;
+    const verification = hardwareVerification();
+    $("hardwareVerifyTitle").textContent = `确认硬件解析结果：${state.activeProject || "-"}`;
+    $("hardwareVerifyMessage").textContent =
+      `即将进入「${nextLabel}」。请先核查 pin_map.json、hardware_knowledge.md 等解析产物与真实原理图一致。`;
+    $("hardwareVerifyInput").value = "";
+    $("hardwareVerifyOk").disabled = true;
+    props("hardwareVerifyPreview", "textContent", "点击左侧“预览”查看内容。");
+    renderHardwareVerifyArtifactList(verification);
+    $("hardwareVerifyDialog")?.removeAttribute("hidden");
+    $("hardwareVerifyInput")?.focus();
+  });
+}
+
+function renderHardwareVerifyArtifactList(verification) {
+  const root = $("hardwareVerifyArtifactList");
+  if (!root) return;
+  const artifacts = verification?.artifacts || [];
+  const missing = verification?.missing || [];
+  const rows = [
+    ...artifacts.map((item) => ({ ...item, missing: false })),
+    ...missing.map((path) => ({ path, missing: true, required: true, bytes: 0, sha256: "" })),
+  ];
+  if (!rows.length) {
+    root.innerHTML = `<li><div><strong>暂无硬件解析产物</strong><span>请先完成硬件准备。</span></div></li>`;
+    return;
+  }
+  root.innerHTML = rows.map((item) => `
+    <li>
+      <div>
+        <strong>${escapeHtml(item.path || "-")}</strong>
+        <span>${item.missing ? "缺失" : `${item.required ? "必核查" : "参考"} · ${escapeHtml(item.kind || "text")} · ${formatBytes(item.bytes)} · ${escapeHtml(String(item.sha256 || "").slice(0, 12))}`}</span>
+      </div>
+      ${item.missing ? "" : `<button type="button" class="text-btn" data-hardware-preview="${escapeHtml(item.path)}">预览</button>`}
+    </li>
+  `).join("");
+  root.querySelectorAll("[data-hardware-preview]").forEach((button) => {
+    button.addEventListener("click", () => previewHardwareArtifact(button.dataset.hardwarePreview || "").catch(showError));
+  });
+}
+
+async function previewHardwareArtifact(path) {
+  const name = activeProjectName();
+  if (!name || !path) return;
+  props("hardwareVerifyPreview", "textContent", "读取中...");
+  const data = await getJson(`/api/projects/${encodeURIComponent(name)}/artifact?path=${encodeURIComponent(path)}`);
+  props("hardwareVerifyPreview", "textContent", `# ${data.path}\n\n${data.content || ""}`);
+}
+
+function closeHardwareVerificationDialog(result = false) {
+  $("hardwareVerifyDialog")?.setAttribute("hidden", "");
+  if (hardwareVerifyResolve) {
+    hardwareVerifyResolve(result);
+    hardwareVerifyResolve = null;
+  }
+}
+
+async function confirmHardwareVerificationDialog() {
+  const name = activeProjectName();
+  if (!name) return;
+  $("hardwareVerifyOk").disabled = true;
+  try {
+    const data = await postJson(`/api/projects/${encodeURIComponent(name)}/hardware-verification`, { confirm: "yes" });
+    state.projectState = data.state;
+    renderProjectState(data.state);
+    setProjectWorkStatus("硬件解析已人工确认", "已记录核查状态，可进入下一步", "done");
+    closeHardwareVerificationDialog(true);
+  } catch (error) {
+    $("hardwareVerifyOk").disabled = $("hardwareVerifyInput").value.trim().toLowerCase() !== "yes";
+    throw error;
   }
 }
 
@@ -664,9 +773,21 @@ function saveGenerateConsoleState(projectName = activeProjectName()) {
   });
 }
 
+function saveRepairDialogState(projectName = activeProjectName()) {
+  const key = consoleStorageKey("repair", projectName);
+  if (!key) return;
+  safeWriteLocalStorage(key, {
+    status: repairDialogState.status || "idle",
+    log: trimStoredText(repairDialogState.log),
+    serialLog: trimStoredText(repairDialogState.serialLog, 200000),
+    serialStatus: repairDialogState.serialStatus || "未读取",
+  });
+}
+
 function restoreConsoleStates(projectName = activeProjectName()) {
   restoreParseConsoleState(projectName);
   restoreGenerateConsoleState(projectName);
+  restoreRepairDialogState(projectName);
 }
 
 function restoreParseConsoleState(projectName = activeProjectName()) {
@@ -718,6 +839,24 @@ function restoreGenerateConsoleState(projectName = activeProjectName()) {
     resetGenerateConsoleScrollState();
   } catch {
     resetGenerateConsole({ persist: false });
+  }
+}
+
+function restoreRepairDialogState(projectName = activeProjectName()) {
+  const raw = localStorage.getItem(consoleStorageKey("repair", projectName));
+  if (!raw) {
+    resetRepairDialog({ persist: false });
+    return;
+  }
+  try {
+    const data = JSON.parse(raw);
+    repairDialogState.status = data.status || "idle";
+    repairDialogState.log = data.log || "";
+    repairDialogState.pendingUser = "";
+    repairDialogState.serialLog = data.serialLog || "";
+    repairDialogState.serialStatus = data.serialStatus || "未读取";
+  } catch {
+    resetRepairDialog({ persist: false });
   }
 }
 
@@ -841,7 +980,11 @@ function renderProjectProgress(projectState = state.projectState) {
   }
 
   const canResetTemplate = Boolean(projectState && (projectState.metadata || {}).target_chip);
+  const hasStm32Project = Boolean(projectState?.generated_project_dir || (projectState?.metadata || {}).generated_project_dir);
+  const hasGeneratedCleanup = Boolean(projectState?.generated_cleanup?.available);
   const hasGeneratedRun = Boolean(projectState && (
+    hasGeneratedCleanup ||
+    hasStm32Project ||
     projectState.summary ||
     generationPipelineStatuses().has((projectState.metadata || {}).status || "")
   ));
@@ -851,6 +994,8 @@ function renderProjectProgress(projectState = state.projectState) {
   if (deleteBtn) deleteBtn.disabled = !canResetTemplate;
   const preflightBtn = $("progressBoardPreflightBtn");
   if (preflightBtn) preflightBtn.disabled = !canResetTemplate;
+  const repairBtn = $("openRepairDialogBtn");
+  if (repairBtn) repairBtn.disabled = !hasStm32Project;
 }
 
 function projectProgressModel(projectState) {
@@ -876,10 +1021,12 @@ function projectProgressModel(projectState) {
   const targetChip = String(metadata.target_chip || "").trim();
   const templateStatus = String(metadata.template_status || "");
   const hardwareReady = projectHasHardwareArtifacts(projectState);
+  const verification = hardwareVerification(projectState);
+  const hardwareVerified = hardwareReady && Boolean(verification.verified);
   const requirementsReady = Boolean(requirements.ready);
   const preflightStatus = String(preflight?.status || "");
   const preflightFailed = preflightStatus === "failed";
-  const preflightReady = Boolean(preflight) && !preflightFailed;
+  const preflightReady = hardwareVerified && Boolean(preflight) && !preflightFailed;
   const generationStarted = Boolean(summary) || generationPipelineStatuses().has(pipelineStatus);
   const generationFailed = ["build_failed", "flash_failed", "verify_failed"].includes(pipelineStatus);
   const generationPassed = pipelineStatus === "passed";
@@ -897,8 +1044,13 @@ function projectProgressModel(projectState) {
       detail: hardwareReady ? "硬件知识已生成" : "解析原理图/资料",
     },
     {
+      label: "硬件核查",
+      status: !hardwareReady ? "pending" : hardwareVerified ? "done" : "current",
+      detail: hardwareVerified ? `已确认 ${verification.verified_at || ""}`.trim() : "人工核对解析产物与真实原理图",
+    },
+    {
       label: "开发板预检",
-      status: !hardwareReady ? "pending" : preflightFailed ? "failed" : preflightStatus === "warning" ? "warning" : preflightReady ? "done" : "current",
+      status: !hardwareVerified ? "pending" : preflightFailed ? "failed" : preflightStatus === "warning" ? "warning" : preflightReady ? "done" : "current",
       detail: preflight ? boardPreflightStatusLabel(preflightStatus) : "检查烧录和串口",
     },
     {
@@ -938,6 +1090,8 @@ function projectProgressModel(projectState) {
       targetChip,
       templateStatus,
       hardwareReady,
+      hardwareVerified,
+      verification,
       preflight,
       preflightFailed,
       preflightReady,
@@ -955,7 +1109,7 @@ function projectProgressModel(projectState) {
 }
 
 function progressStepSkeleton() {
-  return ["项目配置", "硬件准备", "开发板预检", "需求文档", "工程生成", "构建验证"].map((label) => ({
+  return ["项目配置", "硬件准备", "硬件核查", "开发板预检", "需求文档", "工程生成", "构建验证"].map((label) => ({
     label,
     status: "pending",
     detail: "等待开始",
@@ -988,6 +1142,7 @@ function nextProjectAction(model) {
   if (!model.targetChip) return "填写目标芯片和封装，然后点击“保存”。";
   if (model.templateStatus === "failed") return "检查目标芯片、本地 SDK 和模板配置，修复后重新保存项目配置。";
   if (!model.hardwareReady) return "点击“硬件准备”，完成 Kimi 解析或文本资料整理。";
+  if (!model.hardwareVerified) return "进入下一步前需人工核查 pin_map.json、hardware_knowledge.md 等解析产物与真实原理图一致。";
   if (model.preflightFailed) return "处理开发板预检阻止项，然后在“硬件准备”窗口重新预检。";
   if (!model.preflightReady) return "在“硬件准备”窗口执行开发板预检。";
   if (!model.requirementsReady) return `点击“需求对话”，补齐：${requirementsMissingText(model.requirements)}。`;
@@ -2347,15 +2502,29 @@ async function renderChips() {
 function renderReports(reports) {
   const root = $("reports");
   if (!root) return;
-  root.innerHTML = ["build", "flash", "verify"].map((name) => {
+  root.innerHTML = ["build", "static_quality", "flash", "serial_debug", "runtime_log_gate", "verify"].map((name) => {
     const report = reports[name];
     const status = statusText(report);
+    const details = name === "serial_debug"
+      ? [
+          `port: ${report?.port || "-"}`,
+          `bytes: ${report?.bytes_read ?? "-"}`,
+          report?.stdout ? `stdout: ${String(report.stdout).slice(-160)}` : "",
+        ].filter(Boolean)
+      : name === "runtime_log_gate"
+        ? [
+            `missing: ${(report?.missing_events || []).join(", ") || "-"}`,
+            `forbidden: ${(report?.forbidden_events || []).join(", ") || "-"}`,
+          ]
+        : [
+            `returncode: ${report?.returncode ?? "-"}`,
+            `warnings: ${report?.warnings ?? "-"} · errors: ${report?.errors ?? "-"}`,
+            `elapsed: ${report?.elapsed_seconds ?? "-"}s`,
+          ];
     return `
       <div class="report ${escapeHtml(status)}">
         <div><strong>${name}</strong> · ${escapeHtml(status)}</div>
-        <div>returncode: ${escapeHtml(report?.returncode ?? "-")}</div>
-        <div>warnings: ${escapeHtml(report?.warnings ?? "-")} · errors: ${escapeHtml(report?.errors ?? "-")}</div>
-        <div>elapsed: ${escapeHtml(report?.elapsed_seconds ?? "-")}s</div>
+        ${details.map((line) => `<div>${escapeHtml(line)}</div>`).join("")}
       </div>
     `;
   }).join("");
@@ -2437,8 +2606,10 @@ function renderProjectState(projectState) {
     props("projectPackageInput", "value", "");
     props("projectFiles", "innerHTML", "");
     props("chatDialogLog", "innerHTML", "");
+    props("repairDialogLog", "innerHTML", "");
     renderProjectDetails(null);
     renderProjectProgress(null);
+    renderRepairDialog();
     props("cacheStats", "textContent", "cache: -");
     props("projectManualSelector", "innerHTML", "");
     $("projectHeaderName").textContent = "-";
@@ -2458,8 +2629,10 @@ function renderProjectState(projectState) {
   renderProjectFiles(projectState.files || []);
   renderProjectManualSelector(projectState);
   renderChat(projectState.chat || []);
+  renderRepairChat(projectState.repair_chat || []);
   renderProjectDetails(projectState);
   renderProjectProgress(projectState);
+  renderRepairDialog();
 }
 
 function projectDetailPayload(projectState = state.projectState) {
@@ -2469,6 +2642,7 @@ function projectDetailPayload(projectState = state.projectState) {
     status: projectState.summary?.status || metadata.status || "-",
     metadata,
     context: projectState.context,
+    hardware_verification: projectState.hardware_verification || null,
     reports: projectState.reports || {},
     board_preflight: projectState.board_preflight || null,
     requirements: projectState.requirements || null,
@@ -2513,6 +2687,7 @@ function projectDetailHumanText(payload) {
   const routing = context.document_index?.routing || {};
   const reports = payload.reports || {};
   const preflight = payload.board_preflight || null;
+  const verification = payload.hardware_verification || null;
   const requirements = payload.requirements || null;
   const selectedManuals = payload.selected_manuals || [];
   const files = payload.files || [];
@@ -2546,6 +2721,12 @@ function projectDetailHumanText(payload) {
   } else {
     lines.push("- 暂无");
   }
+  lines.push("", "硬件核查");
+  lines.push(`- 状态：${verification?.verified ? "已人工确认" : verification?.ready ? "待人工确认" : "不可确认"}`);
+  if (verification?.verified_at) lines.push(`- 确认时间：${verification.verified_at}`);
+  if (verification && !verification.ready && verification.missing?.length) {
+    lines.push(`- 缺失：${verification.missing.join("；")}`);
+  }
   lines.push("", "需求文档");
   lines.push(`- 状态：${requirements?.ready ? "可用于生成" : "未就绪"}`);
   if (requirements && !requirements.ready && requirements.missing?.length) {
@@ -2565,9 +2746,38 @@ function projectDetailHumanText(payload) {
     if (blockers.length) lines.push(`  阻止项：${blockers.join("；")}`);
     if (warnings.length) lines.push(`  警告：${warnings.slice(0, 4).join("；")}${warnings.length > 4 ? "；..." : ""}`);
   }
-  for (const name of ["build", "flash", "verify"]) {
+  for (const name of ["build", "static_quality", "flash", "serial_debug", "runtime_log_gate", "verify"]) {
     const report = reports[name];
     lines.push(`- ${name}: ${statusText(report)}${report?.returncode !== undefined ? ` · returncode ${report.returncode}` : ""}`);
+  }
+  const serialReport = reports.serial_debug || null;
+  if (serialReport) {
+    lines.push("", "串口输出记录");
+    lines.push(`- 端口：${serialReport.port || "-"}`);
+    lines.push(`- 波特率：${serialReport.baud || "-"}`);
+    lines.push(`- 状态：${serialReport.status || "-"}`);
+    lines.push(`- 字节数：${serialReport.bytes_read ?? 0}`);
+    const stdout = String(serialReport.stdout || "").trim();
+    const stderr = String(serialReport.stderr || "").trim();
+    if (stdout) {
+      lines.push("```serial");
+      lines.push(stdout.slice(-4000));
+      lines.push("```");
+    } else if (stderr) {
+      lines.push("```serial");
+      lines.push(stderr.slice(-2000));
+      lines.push("```");
+    } else {
+      lines.push("- 暂无串口输出。");
+    }
+  }
+  const runtimeGate = reports.runtime_log_gate || null;
+  if (runtimeGate) {
+    lines.push("", "运行日志验收");
+    lines.push(`- 状态：${runtimeGate.status || "-"}`);
+    lines.push(`- 必需事件：${(runtimeGate.required_events || []).join("，") || "-"}`);
+    lines.push(`- 缺失事件：${(runtimeGate.missing_events || []).join("，") || "-"}`);
+    lines.push(`- 禁止事件：${(runtimeGate.forbidden_events || []).join("，") || "-"}`);
   }
   if (selectedManuals.length) {
     lines.push("", "引用手册");
@@ -2605,7 +2815,9 @@ function renderManualLibrary() {
   }
   root.innerHTML = state.manuals.map((manual) => {
     const status = manual.status || "uploaded";
+    const isParsing = status === "parsing";
     const isParsed = status === "parsed" || status === "partial";
+    const canParse = status === "uploaded";
     const canReparse = isParsed || status === "failed";
     const chunks = manual.chunk_count ?? "-";
     const kb = manual.bytes ? (manual.bytes / 1024).toFixed(1) + " KB" : "-";
@@ -2629,7 +2841,8 @@ function renderManualLibrary() {
         <span class="path">${escapeHtml(manual.manual_id)}</span>
       </div>
       <div class="manual-row-actions">
-        ${!canReparse ? `<button data-parse-manual="${escapeHtml(manual.manual_id)}" class="text-btn">解析</button>` : ""}
+        ${canParse ? `<button data-parse-manual="${escapeHtml(manual.manual_id)}" class="text-btn">解析</button>` : ""}
+        ${isParsing ? `<button data-manual-progress="${escapeHtml(manual.manual_id)}" class="text-btn">进度</button>` : ""}
         ${canReparse ? `<button data-reparse-manual="${escapeHtml(manual.manual_id)}" class="text-btn">重新解析</button>` : ""}
         ${isParsed ? `<button data-view-manual="${escapeHtml(manual.manual_id)}" class="text-btn">查看</button>` : ""}
         <button data-delete-manual="${escapeHtml(manual.manual_id)}" class="text-btn danger-text">删除</button>
@@ -2641,6 +2854,12 @@ function renderManualLibrary() {
   });
   document.querySelectorAll("[data-reparse-manual]").forEach((button) => {
     button.addEventListener("click", () => reparseManual(button.dataset.reparseManual).catch(showError));
+  });
+  document.querySelectorAll("[data-manual-progress]").forEach((button) => {
+    button.addEventListener("click", () => {
+      openManualParseProgress(button.dataset.manualProgress);
+      pollProgress(button.dataset.manualProgress);
+    });
   });
   document.querySelectorAll("[data-view-manual]").forEach((button) => {
     button.addEventListener("click", () => viewManual(button.dataset.viewManual));
@@ -2866,6 +3085,11 @@ function openChatDialog() {
   $("chatInput")?.focus();
 }
 
+async function openChatDialogWithHardwareGate() {
+  if (!(await ensureHardwareVerifiedForNextStep("需求对话"))) return;
+  openChatDialog();
+}
+
 function closeChatDialog() {
   $("chatDialog")?.setAttribute("hidden", "");
 }
@@ -2874,6 +3098,230 @@ function renderChatDialogStatus() {
   const status = Object.values(chatScrollStates).some((pane) => pane.streaming) ? "streaming" : "ready";
   const count = $("chatDialogLog")?.children.length || 0;
   props("chatDialogStatus", "textContent", `${status} · ${count} 条消息`);
+}
+
+/* ── Repair chat ───────────────────────── */
+
+function resetRepairDialog(options = {}) {
+  repairDialogState.status = "idle";
+  repairDialogState.log = "";
+  repairDialogState.pendingUser = "";
+  repairDialogState.serialLog = "";
+  repairDialogState.serialStatus = "未读取";
+  if (options.persist !== false) saveRepairDialogState();
+  renderRepairDialog();
+}
+
+function openRepairDialog() {
+  renderRepairDialog();
+  $("repairDialog")?.removeAttribute("hidden");
+  $("repairInput")?.focus();
+}
+
+function closeRepairDialog() {
+  $("repairDialog")?.setAttribute("hidden", "");
+}
+
+function renderRepairChat(messages = state.projectState?.repair_chat || []) {
+  const root = $("repairDialogLog");
+  if (!root) return;
+  if (!messages.length) {
+    root.innerHTML = `<div class="empty">暂无调试修复对话。描述板上现象后，OpenCode 会基于已有工程做增量修复。</div>`;
+  } else {
+    root.innerHTML = messages.map((message) => {
+      const role = String(message.role || "assistant");
+      const content = String(message.content || "");
+      const body = role === "assistant" ? renderMarkdown(content) : escapeHtml(content);
+      return `
+        <div class="chat-message ${escapeHtml(role)}">
+          <strong class="chat-role">${escapeHtml(role)}</strong>
+          <div class="${role === "assistant" ? "chat-content markdown-body" : "chat-content"}">${body}</div>
+        </div>
+      `;
+    }).join("");
+    root.scrollTop = root.scrollHeight;
+  }
+  props("repairChatCount", "textContent", `${messages.length} 条`);
+}
+
+function renderRepairDialog() {
+  const messages = [...(state.projectState?.repair_chat || [])];
+  if (repairDialogState.pendingUser) messages.push({ role: "user", content: repairDialogState.pendingUser });
+  renderRepairChat(messages);
+  props("repairDialogStatus", "textContent", repairDialogStatusText());
+  const log = $("repairEventLog");
+  if (log) {
+    log.textContent = repairDialogState.log || "暂无事件日志。";
+    log.scrollTop = log.scrollHeight;
+  }
+  const lines = repairDialogState.log.split("\n").filter(Boolean).length;
+  props("repairEventCount", "textContent", `${lines} 行`);
+  const serial = $("repairSerialOutput");
+  if (serial && serial.value !== repairDialogState.serialLog) serial.value = repairDialogState.serialLog;
+  const serialBytes = new Blob([repairDialogState.serialLog || ""]).size;
+  props("repairSerialStatus", "textContent", `${repairDialogState.serialStatus || "未读取"} · ${serialBytes} bytes`);
+}
+
+function repairDialogStatusText() {
+  const count = state.projectState?.repair_chat?.length || 0;
+  const status = repairStreamActive ? "running" : (repairDialogState.status || "ready");
+  return `${status} · ${count} 条消息`;
+}
+
+function appendRepairEventLog(line) {
+  repairDialogState.log += line.endsWith("\n") ? line : `${line}\n`;
+  saveRepairDialogState();
+  renderRepairDialog();
+}
+
+function syncRepairSerialFromInput() {
+  repairDialogState.serialLog = $("repairSerialOutput")?.value || "";
+  repairDialogState.serialStatus = repairDialogState.serialLog ? "手动内容" : "未读取";
+  saveRepairDialogState();
+  renderRepairDialog();
+}
+
+function repairEventLine(type, data = {}) {
+  if (type === "repair_stream_start") return `[repair_stream_start] 项目: ${data.project || activeProjectName()}\n`;
+  if (type === "repair_prepare") return `[repair_prepare] ${data.project || ""} · ${data.project_dir || ""}\n`;
+  if (type === "repair_auto_debug_start") {
+    return `[repair_auto_debug_start] 自动复位并采集串口 · ${data.capture_seconds || "-"}s · ${data.reset_command || "无复位命令"}\n`;
+  }
+  if (type === "repair_auto_debug_done") {
+    return `[repair_auto_debug_done] ${data.status || ""} · reset=${data.reset_status || "-"} · ${data.port || "-"} · ${data.bytes_read || 0} bytes · ${data.report || ""}\n`;
+  }
+  if (type === "repair_context") return `[repair_context] round ${data.round ?? "-"} · ${data.kind || ""} · ${data.path || ""}\n`;
+  if (type === "repair_backend") return `[repair_backend] ${data.backend || "-"} · ${data.model || "-"} · ${data.command || "-"}\n`;
+  if (type === "reuse") return `[reuse] ${data.kind || ""} · ${data.message || ""}\n`;
+  if (type === "sdk_index_start") return `[sdk_index_start] ${data.sdk_path || ""} · ${data.reason || ""}\n`;
+  if (type === "opencode_context_ready") return `[opencode_context_ready] round ${data.round ?? "-"} · ${data.phase || ""} · ${data.task || ""}\n`;
+  if (type === "llm_request") return `[llm_request] round ${data.round ?? "-"} · ${data.phase || ""} · ${data.title || ""} · ${data.model || ""}\n`;
+  if (type === "opencode_event") {
+    const bits = [data.kind, data.raw_type, data.tool, data.status, data.summary || data.label].filter(Boolean).join(" · ");
+    return `[opencode_event] ${bits}\n`;
+  }
+  if (type === "opencode_file_touched" || type === "opencode_files_changed") {
+    return `[${type}] ${data.count || 0} 个文件\n${(data.files || []).join("\n")}${data.files?.length ? "\n" : ""}`;
+  }
+  if (type === "local_tool_start") return `[tool_start] ${data.tool || ""} · ${JSON.stringify(data.args || {})}\n`;
+  if (type === "local_tool_done") return `[tool_done] ${data.tool || ""} · ${data.elapsed_seconds || 0}s · ${JSON.stringify(data.result || {}).slice(0, 2000)}\n`;
+  if (type === "files_written") return `[files_written] round ${data.round ?? "-"} · ${data.count || 0} 个文件\n${(data.files || []).join("\n")}${data.files?.length ? "\n" : ""}`;
+  if (type === "repair_codegen_done") return `[repair_codegen_done] round ${data.round ?? "-"} · ${data.response_path || ""}\n${(data.files_written || []).join("\n")}${data.files_written?.length ? "\n" : ""}`;
+  if (type === "repair_build_start") return `[repair_build_start] ${data.command || ""} · ${data.cwd || ""}\n`;
+  if (type === "repair_build_done") return `[repair_build_done] ${data.status || ""} · returncode ${data.returncode ?? "-"} · warnings ${data.warnings ?? "-"} · errors ${data.errors ?? "-"} · ${data.report || ""}\n`;
+  if (type === "repair_static_quality_done") return `[repair_static_quality_done] ${data.status || ""} · findings ${data.finding_count ?? data.findings ?? 0} · ${data.report || ""}\n`;
+  if (type === "repair_result") return `[repair_result] ${data.status || ""} · round ${data.round ?? "-"}\n`;
+  if (type === "done") return `[done] ${data.result?.status || "unknown"}\n`;
+  if (type === "error") return `[error] ${data.error || "repair stream failed"}\n`;
+  if (type === "heartbeat") return `[heartbeat]\n`;
+  return `[${type}] ${JSON.stringify(data).slice(0, 3000)}\n`;
+}
+
+async function sendRepair() {
+  const name = activeProjectName();
+  if (!name) return;
+  const input = $("repairInput");
+  const message = input?.value.trim() || "";
+  if (!message) return;
+  repairDialogState.serialLog = $("repairSerialOutput")?.value || repairDialogState.serialLog || "";
+  input.value = "";
+  repairDialogState.status = "running";
+  repairDialogState.pendingUser = message;
+  appendRepairEventLog(`[start] 项目: ${name}\n`);
+  setProjectWorkStatus("调试修复中...", "详情见调试修复窗口", "running");
+  renderRepairChat([...(state.projectState?.repair_chat || []), { role: "user", content: message }]);
+  repairStreamActive = true;
+  $("sendRepairBtn").disabled = true;
+  try {
+    await postEventStream(
+      `/api/projects/${encodeURIComponent(name)}/repair-stream`,
+      { message, serial_log: repairDialogState.serialLog },
+      (event) => {
+        const data = event.data || {};
+        appendRepairEventLog(repairEventLine(event.type, data));
+        if (event.type === "repair_auto_debug_start") {
+          setProjectWorkStatus("自动复位并读取串口", `${data.capture_seconds || "-"}s`, "running");
+        } else if (event.type === "repair_auto_debug_done") {
+          const text = data.stdout || data.stderr || "";
+          if (text) repairDialogState.serialLog = text;
+          repairDialogState.serialStatus = `自动复位 ${data.status || "unknown"} · ${data.port || "-"} · ${data.bytes_read || 0} bytes`;
+          renderRepairDialog();
+          setProjectWorkStatus("自动复位串口采集完成", repairDialogState.serialStatus, data.status === "captured" ? "done" : "warning");
+        } else if (event.type === "repair_backend") {
+          setProjectWorkStatus("OpenCode 调试修复已启动", data.model || data.agent || "", "running");
+        } else if (event.type === "opencode_event") {
+          if (data.kind === "tool") setProjectWorkStatus(`调试工具: ${data.tool || "-"}`, data.summary || data.status || "", "running");
+          if (data.kind === "reasoning") setProjectWorkStatus("OpenCode 正在分析修复", data.summary || "", "running");
+        } else if (event.type === "opencode_file_touched" || event.type === "opencode_files_changed") {
+          setProjectWorkStatus("调试修复已修改文件", `${data.count || 0} 个文件`, "running");
+        } else if (event.type === "repair_build_done") {
+          setProjectWorkStatus(data.status === "passed" ? "调试修复构建通过" : "调试修复构建失败", `warnings ${data.warnings || 0} · errors ${data.errors || 0}`, data.status === "passed" ? "done" : "warning");
+        } else if (event.type === "done") {
+          state.projectState = data.state;
+          repairDialogState.status = data.result?.status || "done";
+          repairDialogState.pendingUser = "";
+          renderProjectState(data.state);
+          setProjectWorkStatus("调试修复完成", data.result?.status || "done", data.result?.status === "repair_build_passed" ? "done" : "warning");
+        } else if (event.type === "error") {
+          if (data.state) {
+            state.projectState = data.state;
+            repairDialogState.pendingUser = "";
+            renderProjectState(data.state);
+          }
+          throw new Error(data.error || "repair stream failed");
+        }
+      }
+    );
+  } catch (error) {
+    const msg = error?.message || String(error);
+    repairDialogState.status = "failed";
+    appendRepairEventLog(`[error] ${msg}\n`);
+    setProjectWorkStatus("调试修复失败", msg, "failed");
+  } finally {
+    repairStreamActive = false;
+    $("sendRepairBtn").disabled = false;
+    saveRepairDialogState();
+    renderRepairDialog();
+    renderProjectProgress(state.projectState);
+  }
+}
+
+async function captureRepairSerial() {
+  const name = activeProjectName();
+  if (!name) return;
+  const seconds = Number($("repairSerialSeconds")?.value || 5);
+  $("captureRepairSerialBtn").disabled = true;
+  repairDialogState.serialStatus = "读取中";
+  appendRepairEventLog(`[serial_capture_start] ${seconds}s\n`);
+  setProjectWorkStatus("读取调试串口中...", `${seconds}s`, "running");
+  try {
+    const data = await postJson(`/api/projects/${encodeURIComponent(name)}/repair-serial`, { capture_seconds: seconds });
+    state.projectState = data.state;
+    const result = data.result || {};
+    const stdout = result.stdout || "";
+    const stderr = result.stderr || "";
+    repairDialogState.serialLog = stdout || stderr || "";
+    repairDialogState.serialStatus = `${result.status || "unknown"} · ${result.port || "-"} · ${result.bytes_read || 0} bytes`;
+    appendRepairEventLog(`[serial_capture_done] ${repairDialogState.serialStatus} · ${result.report || ""}\n`);
+    renderProjectState(data.state);
+    setProjectWorkStatus("串口读取完成", repairDialogState.serialStatus, result.status === "captured" ? "done" : "warning");
+  } catch (error) {
+    const msg = error?.message || String(error);
+    repairDialogState.serialStatus = "读取失败";
+    appendRepairEventLog(`[serial_capture_error] ${msg}\n`);
+    setProjectWorkStatus("串口读取失败", msg, "failed");
+  } finally {
+    $("captureRepairSerialBtn").disabled = false;
+    saveRepairDialogState();
+    renderRepairDialog();
+  }
+}
+
+function clearRepairSerial() {
+  repairDialogState.serialLog = "";
+  repairDialogState.serialStatus = "未读取";
+  saveRepairDialogState();
+  renderRepairDialog();
 }
 
 /* ── SSE stream ────────────────────────── */
@@ -3131,6 +3579,7 @@ function showDeleteGeneratedProjectDialog() {
     confirmText: "删除并恢复标准模板",
     deleteItems: [
       { path: "chat_history.jsonl", note: "需求对话记录" },
+      { path: "repair_chat.jsonl", note: "调试修复对话记录" },
       { path: "requirements.md", note: "从对话整理出的需求文档" },
       { path: "project_config.json", note: "本次工程生成配置" },
       { path: "project_context.json", note: "项目上下文缓存" },
@@ -3141,7 +3590,10 @@ function showDeleteGeneratedProjectDialog() {
       { path: "output/repair/", note: "自动修复上下文" },
       { path: "output/logs/", note: "生成事件和工具写入日志" },
       { path: "output/reports/build_report.json", note: "构建报告" },
+      { path: "output/reports/static_quality_report.json", note: "静态质量报告" },
       { path: "output/reports/flash_report.json", note: "烧录报告" },
+      { path: "output/reports/serial_debug_report.json", note: "串口输出记录" },
+      { path: "output/reports/runtime_log_gate_report.json", note: "运行日志验收报告" },
       { path: "output/reports/verify_report.json", note: "验证报告" },
       { path: "output/reports/board_preflight_report.json", note: "开发板预检记录" },
       { path: "output/pipeline_summary.json", note: "流水线摘要" },
@@ -3162,18 +3614,25 @@ function showDeleteGeneratedProjectDialog() {
 function showRollbackGeneratedProjectDialog() {
   const name = activeProjectName();
   if (!name) return;
+  const cleanup = state.projectState?.generated_cleanup || {};
   configureGeneratedProjectDeleteDialog({
     mode: "rollback-stm32",
     title: `回退生成工程：${name}`,
-    message: `这只会删除项目「${name}」本次生成出来的 STM32 工程和生成报告，不会删除需求、上传文件或 Kimi 解析结果。`,
-    alert: "输入 yes 后只删除红色清单中的生成产物；绿色清单会完整保留。",
+    message: `这只会删除项目「${name}」本次生成出来的 STM32 工程、生成报告和可重建缓存，不会删除需求、上传文件或 Kimi 解析结果。`,
+    alert: `当前检测到 ${cleanup.count || 0} 项可清理生成产物。输入 yes 后只删除红色清单中的生成产物；绿色清单会完整保留。`,
     confirmText: "回退生成工程",
     deleteItems: [
       { path: "output/stm32_project/", note: "本次生成的 STM32 工程目录" },
+      { path: "repair_chat.jsonl", note: "调试修复对话记录" },
+      { path: "output/sdk/", note: "SDK 索引缓存，下次生成会自动重建" },
       { path: "output/reports/", note: "工程生成报告目录（保留开发板预检）" },
       { path: "output/pipeline_summary.json", note: "流水线摘要" },
       { path: "output/reports/build_report.json", note: "构建报告" },
+      { path: "output/reports/validation_report.json", note: "工程生成前置校验报告" },
+      { path: "output/reports/static_quality_report.json", note: "静态质量报告" },
       { path: "output/reports/flash_report.json", note: "烧录报告" },
+      { path: "output/reports/serial_debug_report.json", note: "串口输出记录" },
+      { path: "output/reports/runtime_log_gate_report.json", note: "运行日志验收报告" },
       { path: "output/reports/verify_report.json", note: "验证报告" },
       { path: "output/model_outputs/", note: "模型计划与生成响应" },
       { path: "output/repair/", note: "自动修复上下文" },
@@ -3213,8 +3672,9 @@ async function deleteGeneratedProject() {
   const data = await postJson(`/api/projects/${encodeURIComponent(name)}/generated-project`, { confirm: "yes" });
   state.projectState = data.state;
   renderProjectState(data.state);
-  clearProjectConsoleStorage(name, ["generate"]);
+  clearProjectConsoleStorage(name, ["generate", "repair"]);
   clearGenerateConsole();
+  resetRepairDialog({ persist: false });
   const cleared = data.result?.cleared || {};
   const template = data.result?.template || {};
   if (template.status === "ready") {
@@ -3236,12 +3696,13 @@ async function rollbackGeneratedProject() {
   const name = activeProjectName();
   if (!name) return;
   $("deleteGeneratedProjectDialog").setAttribute("hidden", "");
-  setProjectWorkStatus("回退生成工程中...", "只删除 STM32 工程和生成报告，保留需求对话", "running");
+  setProjectWorkStatus("回退生成工程中...", "只删除 STM32 工程、生成报告和可重建缓存，保留需求对话", "running");
   const data = await postJson(`/api/projects/${encodeURIComponent(name)}/generated-stm32-project`, { confirm: "yes" });
   state.projectState = data.state;
   renderProjectState(data.state);
-  clearProjectConsoleStorage(name, ["generate"]);
+  clearProjectConsoleStorage(name, ["generate", "repair"]);
   clearGenerateConsole();
+  resetRepairDialog({ persist: false });
   const removed = data.result?.removed || [];
   setProjectWorkStatus("已回退生成工程", `删除 ${removed.length} 项，需求对话和解析结果已保留`, "done");
 }
@@ -3249,6 +3710,7 @@ async function rollbackGeneratedProject() {
 async function boardPreflight() {
   const name = activeProjectName();
   if (!name) return;
+  if (!(await ensureHardwareVerifiedForNextStep("开发板预检"))) return;
   setBoardPreflightButtonsDisabled(true);
   openParseConsole();
   prepareParseConsoleForRun("新一轮开发板预检", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
@@ -3386,15 +3848,32 @@ async function parseManual(manualId, force = false) {
   startParseProgress(manualId);
   try {
     await postJson(`/api/manuals/${encodeURIComponent(manualId)}/parse`, { force, use_vision: true });
+    await pollProgress(manualId);
     stopParseProgress();
     await reloadManuals();
     const updated = state.manuals.find((m) => m.manual_id === manualId);
     if (updated?.status === "failed") {
+      renderManualParseProgress(manualId, { status: "failed", phase: "failed", message: updated.error || "未知错误" });
       alert(`解析失败: ${updated.error || "未知错误"}`);
+    } else {
+      const report = updated?.parse_report || {};
+      renderManualParseProgress(manualId, {
+        status: updated?.status || "done",
+        phase: "done",
+        message: "手册解析完成",
+        total_pages: report.total_pages || 0,
+        parsed_pages: report.parsed_pages || 0,
+        low_quality_pages: report.low_quality_pages || [],
+        image_pages: report.image_pages || report.low_quality_pages || [],
+        page_ocr_pages: report.page_ocr_pages || [],
+        page_ocr_skipped_pages: report.page_ocr_skipped_pages || [],
+        warnings: report.warnings || [],
+      });
     }
   } catch (err) {
     stopParseProgress();
     await reloadManuals();
+    renderManualParseProgress(manualId, { status: "failed", phase: "failed", message: err?.message || String(err) });
     alert(`解析失败: ${err?.message || String(err)}`);
   }
 }
@@ -3402,22 +3881,31 @@ async function parseManual(manualId, force = false) {
 let _parseTimer = null;
 let _parseStart = 0;
 let _progressManualId = null;
+let _lastManualParseProgress = null;
 
 async function pollProgress(manualId) {
   try {
     const data = await getJson(`/api/manuals/${encodeURIComponent(manualId)}/progress`);
     const badge = document.querySelector(`[data-parse-progress="${manualId}"]`);
-    if (!badge) return;
     const total = data.total_pages || 0;
     const parsed = data.parsed_pages || 0;
     const elapsed = Math.floor((Date.now() - _parseStart) / 1000);
-    if (total > 0) {
-      badge.textContent = `解析中 ${parsed}/${total} 页 ${elapsed}s`;
-    } else {
-      badge.textContent = `解析中 ${elapsed}s`;
+    if (badge) {
+      if (total > 0) {
+        badge.textContent = `解析中 ${parsed}/${total} 页 ${elapsed}s`;
+      } else {
+        badge.textContent = `解析中 ${elapsed}s`;
+      }
     }
+    renderManualParseProgress(manualId, data);
+    return data;
   } catch (e) {
-    // ignore poll errors silently
+    renderManualParseProgress(manualId, {
+      status: "poll_error",
+      phase: "poll_error",
+      message: e?.message || String(e),
+    });
+    return null;
   }
 }
 
@@ -3429,8 +3917,9 @@ function startParseProgress(manualId) {
   _progressManualId = manualId;
   if (_parseTimer) clearInterval(_parseTimer);
   setProjectWorkStatus("手册解析中...", manual?.filename || manualId, "running");
+  openManualParseProgress(manualId);
   pollProgress(manualId);
-  _parseTimer = setInterval(() => pollProgress(manualId), 2000);
+  _parseTimer = setInterval(() => pollProgress(manualId), 1200);
 }
 
 function stopParseProgress() {
@@ -3439,6 +3928,103 @@ function stopParseProgress() {
     _parseTimer = null;
   }
   _progressManualId = null;
+}
+
+function openManualParseProgress(manualId) {
+  const manual = state.manuals.find((m) => m.manual_id === manualId);
+  props("manualParseTitle", "textContent", manual?.filename || manualId || "手册解析");
+  $("manualParseProgressDialog")?.removeAttribute("hidden");
+  renderManualParseProgress(manualId, {
+    status: "parsing",
+    phase: "starting",
+    message: "准备解析手册",
+    total_pages: 0,
+    parsed_pages: 0,
+  });
+}
+
+function closeManualParseProgress() {
+  $("manualParseProgressDialog")?.setAttribute("hidden", "");
+}
+
+function renderManualParseProgress(manualId, data = {}) {
+  _lastManualParseProgress = { manualId, data };
+  const dialog = $("manualParseProgressDialog");
+  if (!dialog || dialog.hasAttribute("hidden")) return;
+
+  const manual = state.manuals.find((m) => m.manual_id === manualId);
+  const total = Number(data.total_pages || 0);
+  const parsed = Number(data.parsed_pages || 0);
+  const percent = total > 0 ? Math.max(0, Math.min(100, Math.round((parsed / total) * 100))) : 0;
+  const status = data.status || manual?.status || "parsing";
+  const phase = manualParsePhaseLabel(data.phase || status);
+  const message = data.message || phase;
+  const imagePages = data.image_pages || data.low_quality_pages || [];
+  const ocrDone = data.page_ocr_pages || [];
+  const ocrSkipped = data.page_ocr_skipped_pages || [];
+  const warnings = data.warnings || [];
+
+  props("manualParseStatus", "textContent", `${manualStatusLabel(status)} · ${phase}`);
+  props("manualParsePercent", "textContent", total > 0 ? `${percent}%` : "-");
+  props("manualParseCurrent", "textContent", total > 0 ? `${parsed}/${total} 页` : "等待页数");
+  props("manualParseMessage", "textContent", message);
+  const bar = $("manualParseProgressBar");
+  if (bar) {
+    bar.style.width = `${percent}%`;
+    bar.className = `manual-parse-progress-bar status-${String(status).replace(/[^a-z0-9_-]/gi, "")}`;
+  }
+  const detail = $("manualParseDetail");
+  if (detail) {
+    detail.innerHTML = `
+      <div><strong>当前阶段</strong><span>${escapeHtml(phase)}</span></div>
+      <div><strong>当前页</strong><span>${escapeHtml(data.current_page || "-")}</span></div>
+      <div><strong>含图片页</strong><span>${escapeHtml(formatPageList(imagePages))}</span></div>
+      <div><strong>OCR 已缓存</strong><span>${escapeHtml(formatPageList(ocrDone))}</span></div>
+      <div><strong>OCR 未完成</strong><span>${escapeHtml(formatPageList(ocrSkipped))}</span></div>
+      <div><strong>更新时间</strong><span>${escapeHtml(data.updated_at || "-")}</span></div>
+    `;
+  }
+  const log = $("manualParseLog");
+  if (log) {
+    const lines = [
+      `状态: ${manualStatusLabel(status)} / ${phase}`,
+      `进度: ${total > 0 ? `${parsed}/${total} 页 (${percent}%)` : "等待解析器上报页数"}`,
+      `消息: ${message}`,
+      `含图片页: ${formatPageList(imagePages)}`,
+      `OCR 已缓存: ${formatPageList(ocrDone)}`,
+      `OCR 未完成: ${formatPageList(ocrSkipped)}`,
+    ];
+    if (warnings.length) {
+      lines.push("", "警告:");
+      for (const warning of warnings.slice(-8)) lines.push(`- ${warning}`);
+    }
+    log.textContent = lines.join("\n");
+  }
+}
+
+function manualParsePhaseLabel(phase) {
+  const labels = {
+    starting: "准备解析",
+    page: "读取页面",
+    low_quality_page: "发现含图片页",
+    page_ocr: "页面 OCR",
+    page_ocr_done: "OCR 已缓存",
+    page_ocr_skipped: "OCR 未完成",
+    done: "完成",
+    failed: "失败",
+    idle: "空闲",
+    poll_error: "进度读取失败",
+  };
+  return labels[phase] || phase || "-";
+}
+
+function formatPageList(pages) {
+  const values = Array.isArray(pages) ? pages.filter((item) => item !== undefined && item !== null) : [];
+  if (!values.length) return "-";
+  if (values.length > 20) {
+    return `${values.slice(0, 20).join(", ")} ... 共 ${values.length} 页`;
+  }
+  return values.join(", ");
 }
 
 async function reparseManual(manualId) {
@@ -3473,6 +4059,7 @@ async function sendChat() {
   const name = activeProjectName();
   const message = $("chatInput").value.trim();
   if (!name || !message) return;
+  if (!(await ensureHardwareVerifiedForNextStep("需求对话"))) return;
   $("sendChatBtn").disabled = true;
   setProjectWorkStatus("需求对话中...", "DeepSeek 正在整理需求，不在此阶段写入工程文件", "running");
   $("chatInput").value = "";
@@ -3602,7 +4189,7 @@ async function parseProject() {
           if (state.projectState) renderProjectState(state.projectState);
           appendParseLog("[done] 解析完成\n");
           setParseConsoleStatus("done");
-          setProjectWorkStatus("Kimi 解析完成", "已更新硬件知识和引脚映射", "done");
+          setProjectWorkStatus("Kimi 解析完成", "已更新硬件知识和引脚映射；进入下一步前需要人工核查", "done");
         } else if (event.type === "error") {
           throw new Error(data.error || "parse stream failed");
         } else if (event.type === "heartbeat") {
@@ -3623,6 +4210,7 @@ async function parseProject() {
 async function generateProject() {
   const name = activeProjectName();
   if (!name) return;
+  if (!(await ensureHardwareVerifiedForNextStep("工程生成"))) return;
   $("generateProjectBtn").disabled = true;
   setBoardPreflightButtonsDisabled(true);
   setProjectWorkStatus("生成 STM32 工程中...", "详情见工程生成窗口", "running");
@@ -4073,12 +4661,13 @@ function bindEvents() {
   bind($("themeToggle"), "click", toggleTheme);
   bind($("reloadProjectsBtn"), "click", () => loadProjects(state.activeProject));
   bind($("reloadManualsBtn"), "click", reloadManuals);
+  bind($("closeManualParseProgressBtn"), "click", closeManualParseProgress);
   bind($("saveMetadataBtn"), "click", saveProjectMetadata);
   safeBind("uploadForm", "submit", (e) => uploadFiles(e));
   safeBind("manualUploadForm", "submit", (e) => uploadManuals(e));
   bind($("saveProjectManualsBtn"), "click", saveProjectManuals);
   bind($("sendChatBtn"), "click", sendChat);
-  bind($("openChatDialogBtn"), "click", openChatDialog);
+  bind($("openChatDialogBtn"), "click", openChatDialogWithHardwareGate);
   bind($("closeChatDialogBtn"), "click", closeChatDialog);
   bind($("parseProjectBtn"), "click", parseProject);
   bind($("openHardwarePrepBtn"), "click", openParseConsole);
@@ -4092,6 +4681,11 @@ function bindEvents() {
   bind($("openGeneratePromptBtn"), "click", () => openPromptViewer("工程生成必要提示", generateConsoleState.prompt));
   bind($("openGenerateLogBtn"), "click", () => openPromptViewer("工程生成事件日志", generateConsoleState.log));
   bind($("generateProjectBtn"), "click", generateProject);
+  bind($("openRepairDialogBtn"), "click", openRepairDialog);
+  bind($("sendRepairBtn"), "click", sendRepair);
+  bind($("closeRepairDialogBtn"), "click", closeRepairDialog);
+  bind($("captureRepairSerialBtn"), "click", captureRepairSerial);
+  bind($("clearRepairSerialBtn"), "click", clearRepairSerial);
   bind($("rollbackGeneratedProjectBtn"), "click", showRollbackGeneratedProjectDialog);
   bind($("deleteGeneratedProjectBtn"), "click", showDeleteGeneratedProjectDialog);
   bind($("closeProjectBtn"), "click", closeProject);
@@ -4122,6 +4716,17 @@ function bindEvents() {
   bind($("confirmOk"), "click", () => hideConfirm(true));
   $("confirmDialog").addEventListener("click", (e) => {
     if (e.target === $("confirmDialog")) hideConfirm(false);
+  });
+  bind($("hardwareVerifyCancel"), "click", () => closeHardwareVerificationDialog(false));
+  bind($("hardwareVerifyOk"), "click", confirmHardwareVerificationDialog);
+  $("hardwareVerifyDialog")?.addEventListener("click", (e) => {
+    if (e.target === $("hardwareVerifyDialog")) closeHardwareVerificationDialog(false);
+  });
+  $("hardwareVerifyInput")?.addEventListener("input", (e) => {
+    $("hardwareVerifyOk").disabled = e.target.value.trim().toLowerCase() !== "yes";
+  });
+  $("manualParseProgressDialog")?.addEventListener("click", (e) => {
+    if (e.target === $("manualParseProgressDialog")) closeManualParseProgress();
   });
 
   // New project dialog
@@ -4170,6 +4775,13 @@ function bindEvents() {
   $("chatDialog")?.addEventListener("click", (e) => {
     if (e.target === $("chatDialog")) closeChatDialog();
   });
+  $("repairDialog")?.addEventListener("click", (e) => {
+    if (e.target === $("repairDialog")) closeRepairDialog();
+  });
+  $("repairInput")?.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") sendRepair().catch(showError);
+  });
+  $("repairSerialOutput")?.addEventListener("input", syncRepairSerialFromInput);
   bind($("closePromptViewerBtn"), "click", closePromptViewer);
   $("promptViewerDialog")?.addEventListener("click", (e) => {
     if (e.target === $("promptViewerDialog")) closePromptViewer();

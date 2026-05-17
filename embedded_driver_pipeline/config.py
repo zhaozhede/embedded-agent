@@ -64,8 +64,10 @@ class ProjectConfig:
     auto_resolve_st_sdk: bool = True
     module_docs: tuple[Path, ...] = ()
     flash_recipe: str = ""
+    reset_recipe: str = ""
     verify_recipe: str = ""
     make_build: CommandConfig = field(default_factory=lambda: CommandConfig("make build"))
+    make_reset: CommandConfig = field(default_factory=lambda: CommandConfig("make reset"))
     make_flash: CommandConfig = field(default_factory=lambda: CommandConfig("make flash"))
     make_verify: CommandConfig = field(default_factory=lambda: CommandConfig("make verify"))
     serial_debug: SerialDebugConfig = field(default_factory=SerialDebugConfig)
@@ -115,8 +117,10 @@ class ProjectConfig:
             auto_resolve_st_sdk=auto_resolve_st_sdk,
             module_docs=tuple(rel(v) for v in data.get("module_docs", [])),
             flash_recipe=str(data.get("flash", {}).get("command", "")),
+            reset_recipe=str(data.get("reset", {}).get("command", "")),
             verify_recipe=str(data.get("verify", {}).get("command", "")),
             make_build=_command_config(data.get("make_build", {"command": "make build"})),
+            make_reset=_command_config(data.get("make_reset", {"command": "make reset"})),
             make_flash=_command_config(data.get("make_flash", {"command": "make flash"})),
             make_verify=_command_config(data.get("make_verify", {"command": "make verify"})),
             serial_debug=_serial_debug_config(data.get("serial_debug", {})),

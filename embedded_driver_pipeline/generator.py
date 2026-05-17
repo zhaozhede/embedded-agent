@@ -10,6 +10,7 @@ import stat
 import subprocess
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
@@ -33,6 +34,8 @@ MAX_GENERATION_TOOL_CALLS_PER_ROUND = 6
 MAX_MODULE_MILESTONE_REPAIR_ROUNDS = 3
 MAX_TOOL_RESULT_CHARS = 24_000
 SKIP_TREE_DIRS = {".git", "build", "ThirdParty", "__pycache__"}
+GENERATION_CONTRACT_PATH = Path(__file__).with_name("contracts") / "generation_contract.json"
+STM32_DEVELOPMENT_GUIDE_PATH = Path(__file__).with_name("knowledge") / "stm32_development_guide.md"
 
 STM32F1_HAL_SOURCE_ENTRIES = (
     "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c",
@@ -121,69 +124,78 @@ class ModuleVerification:
     details: dict[str, Any] | None = None
 
 
-GENERIC_MODULE_MILESTONES = (
-    GenerationBatch(
-        name="board_support",
-        title="板级支撑与日志骨架",
-        file_targets=("Inc/main.h", "Src/main.c", "Inc/board_config.h", "Inc/debug_log.h", "Src/debug_log.c", "Inc/driver_api.h", "Src/driver_api.c", "Makefile"),
-        instruction=(
-            "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。"
-            "不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。"
-        ),
-        required_logs=("[BOOT]", "[INIT]"),
-        requires_runtime_probe=True,
-    ),
-    GenerationBatch(
-        name="requirements_modules",
-        title="需求功能模块实现",
-        file_targets=("Inc/modules/<module>.h", "Src/modules/<module>.c", "Inc/board_config.h", "Inc/driver_api.h", "Src/driver_api.c", "Src/main.c", "Makefile"),
-        instruction=(
-            "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。"
-            "每个独立功能模块默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c` 文件，模块名由需求语义决定。"
-            "新增模块源文件后必须确认 Makefile 已纳入 `Src/modules/*.c` 或显式列出新模块源文件。"
-            "不要根据开发板上存在的外设自动添加未被需求要求的功能。"
-        ),
-        required_logs=("[STATE]",),
-        requires_runtime_probe=True,
-    ),
-    GenerationBatch(
-        name="app_integration",
-        title="业务编排与接口集成",
-        file_targets=("Inc/main.h", "Src/main.c", "Inc/driver_api.h", "Src/driver_api.c"),
-        instruction=(
-            "在已实现的需求模块之上做业务编排、状态机、错误处理和 driver_api 对外接口集成。"
-            "不要重写已通过模块，只做胶水逻辑和需求闭环。"
-        ),
-        required_logs=("[STATE]",),
-        requires_runtime_probe=True,
-    ),
-    GenerationBatch(
-        name="project_docs",
-        title="构建与说明",
-        file_targets=("Makefile", "README.md"),
-        instruction="更新构建入口和 README，只描述已经实现和已调试通过的模块、调试日志和使用方式。",
-    ),
-)
-
-
 def _module_milestones_for_project(
     config: ProjectConfig,
     hardware_knowledge_path: Path,
     pin_map_path: Path,
 ) -> tuple[GenerationBatch, ...]:
-    return GENERIC_MODULE_MILESTONES
+    return _generation_milestones()
 
-DEBUG_LOGGING_CONTRACT = """
-串口调试代码契约：
-- 如果需求文档明确要求调试，或 pin_map/hardware_knowledge 中存在可用调试串口，生成代码中必须接入调试日志。
-- 在 Inc/board_config.h 中声明调试通道相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。
-- 独立调试模块优先使用 `Inc/debug_log.h` + `Src/debug_log.c`；不得使用 semihosting，不得阻塞主循环。
-- main 启动后必须通过调试通道输出短日志：`[BOOT]`、`[INIT]`、芯片/工程名、关键外设初始化结果、业务状态变化、错误码。
-- 因为流水线会在烧录复位后再打开串口，启动早期日志可能被错过；固件进入主循环后前 10 秒应周期性重复输出运行摘要，至少包含 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。
-- 日志格式必须稳定短行，推荐形如 `[BOOT] xxx`、`[INIT] driver ok`、`[STATE] mode=running`。
-- 可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志里输出 `[FAIL]` 或 fail 字样。
-- 如果本批次暂不负责串口初始化，也必须保留接口/宏给后续批次补齐；不得完全忽略调试日志能力。
-""".strip()
+
+def _debug_logging_contract() -> str:
+    return "串口调试代码契约：\n" + _contract_bullets("debug_logging_contract")
+
+
+def _stm32_development_guide_context(limit: int = 32_000) -> str:
+    if not STM32_DEVELOPMENT_GUIDE_PATH.exists():
+        return "（未找到 STM32 通用开发指南）"
+    return _read_limited(STM32_DEVELOPMENT_GUIDE_PATH, limit)
+
+
+@lru_cache(maxsize=1)
+def _generation_contract() -> dict[str, Any]:
+    data = json.loads(GENERATION_CONTRACT_PATH.read_text(encoding="utf-8"))
+    _validate_generation_contract(data)
+    return data
+
+
+def _validate_generation_contract(data: dict[str, Any]) -> None:
+    required = {
+        "milestones",
+        "debug_logging_contract",
+        "opencode_module_structure_rules",
+        "opencode_module_hard_requirements",
+        "opencode_repair_strategy",
+        "serial_protocol_repair_contract",
+    }
+    missing = sorted(key for key in required if key not in data)
+    if missing:
+        raise ValueError(f"generation contract missing keys: {', '.join(missing)}")
+    if not isinstance(data["milestones"], list) or not data["milestones"]:
+        raise ValueError("generation contract milestones must be a non-empty list")
+    for key in required - {"milestones"}:
+        if not isinstance(data[key], list) or not all(isinstance(item, str) and item.strip() for item in data[key]):
+            raise ValueError(f"generation contract key must be a non-empty string list: {key}")
+    for index, item in enumerate(data["milestones"], start=1):
+        if not isinstance(item, dict):
+            raise ValueError(f"generation contract milestone #{index} must be object")
+        for key in ("name", "title", "file_targets", "instruction", "required_logs", "requires_runtime_probe"):
+            if key not in item:
+                raise ValueError(f"generation contract milestone #{index} missing key: {key}")
+        if not isinstance(item["file_targets"], list) or not all(isinstance(value, str) for value in item["file_targets"]):
+            raise ValueError(f"generation contract milestone #{index} file_targets must be string list")
+        if not isinstance(item["required_logs"], list) or not all(isinstance(value, str) for value in item["required_logs"]):
+            raise ValueError(f"generation contract milestone #{index} required_logs must be string list")
+
+
+def _generation_milestones() -> tuple[GenerationBatch, ...]:
+    milestones: list[GenerationBatch] = []
+    for item in _generation_contract()["milestones"]:
+        milestones.append(
+            GenerationBatch(
+                name=str(item["name"]),
+                title=str(item["title"]),
+                file_targets=tuple(str(value) for value in item["file_targets"]),
+                instruction=str(item["instruction"]),
+                required_logs=tuple(str(value) for value in item["required_logs"]),
+                requires_runtime_probe=bool(item["requires_runtime_probe"]),
+            )
+        )
+    return tuple(milestones)
+
+
+def _contract_bullets(key: str) -> str:
+    return "\n".join(f"- {item}" for item in _generation_contract().get(key, []))
 
 
 def generate_driver_project(
@@ -841,6 +853,7 @@ def _prepare_opencode_context(
                 "target_chip": config.target_chip,
                 "target_package": config.target_package,
                 "build_command": config.make_build.command,
+                "reset_command": config.make_reset.command,
                 "flash_command": config.make_flash.command,
                 "verify_command": config.make_verify.command,
                 "note": "具体项目元数据在本文件中维护；任务提示不内嵌具体硬件事实。",
@@ -855,6 +868,7 @@ def _prepare_opencode_context(
     write("pin_map.json", _read_limited(pin_map_path, 80_000))
     write("sdk_manifest.json", _read_limited(sdk_manifest_path, 80_000))
     write("sdk_relevant_api.md", _build_relevant_sdk_context(pin_map_path, sdk_api_index_path))
+    write("stm32_development_guide.md", _stm32_development_guide_context(80_000))
     if repair_context_path:
         write("repair_context.json", _read_limited(repair_context_path, 80_000))
 
@@ -881,6 +895,7 @@ def _prepare_opencode_context(
             "hardware_knowledge": ".embedded_agent_codegen/context/hardware_knowledge.md",
             "pin_map": ".embedded_agent_codegen/context/pin_map.json",
             "sdk_relevant_api": ".embedded_agent_codegen/context/sdk_relevant_api.md",
+            "stm32_development_guide": ".embedded_agent_codegen/context/stm32_development_guide.md",
             "module_docs": ".embedded_agent_codegen/context/module_docs/",
         },
         "module_docs": module_paths,
@@ -961,12 +976,14 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 - 通用硬件事实摘要：`.embedded_agent_codegen/context/hardware_summary.json`
 - 完整硬件证据：`.embedded_agent_codegen/context/pin_map.json`、`.embedded_agent_codegen/context/hardware_knowledge.md`
 - SDK 摘要：`.embedded_agent_codegen/context/sdk_relevant_api.md`
+- 通用 STM32 开发指南：`.embedded_agent_codegen/context/stm32_development_guide.md`
 - 其他模块资料：`.embedded_agent_codegen/context/module_docs/`
 
 缓存要求：
 - 先读取本文件、`.embedded_agent_codegen/context/manifest.json` 和 `.embedded_agent_codegen/state/project_state.json`。
 - `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
 - 只读取当前模块确实要修改/验证的项目文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；需要确认 HAL/CMSIS 接口时允许按需读取 `ThirdParty/STM32Cube`，但禁止修改；不要读取 `build/` 或无关模块源码。
+- `stm32_development_guide.md` 只提供通用 STM32 工程经验；不得覆盖 `requirements.md`、`pin_map.json` 和 `hardware_knowledge.md` 中的具体项目事实。
 - `requirements.md` 的“结构化需求摘要”和“生成文件树”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
@@ -979,14 +996,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 {batch.instruction}
 
 通用代码结构要求：
-- 具体生成哪些业务模块、文件名和接口，必须来自 `.embedded_agent_codegen/context/requirements.md` 中的结构化需求摘要和生成文件树，不得从本任务提示或硬件存在性反推业务功能。
-- 原始需求对话来源只用于追溯，不得覆盖 `requirements.md` 里的已确认结论。
-- 通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；缺失时先补齐结构，再实现功能。
-- 独立功能模块默认一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。
-- 新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。
-- `Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。
-- `Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。
-- `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。
+{_contract_bullets("opencode_module_structure_rules")}
 
 本模块串口验收日志：
 {_milestone_log_contract(batch)}
@@ -995,13 +1005,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 {config.make_build.command}
 
 硬性要求：
-- 只能处理当前模块，禁止提前实现后续模块。
-- 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
-- 新增 `.c` 文件时必须同步更新 `Makefile`。
-- 本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增 `.c` 文件、修改 `Makefile` 或需要确认语法时，才运行一次构建命令，禁止反复构建。
-- 调试运行摘要应在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。
-- 可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。
-- 最终回答只需中文摘要和验证结果，不要输出完整文件。
+{_contract_bullets("opencode_module_hard_requirements")}
 """.strip()
 
 
@@ -1023,6 +1027,7 @@ def _opencode_module_repair_task(
 本地工程目录：{project_dir}
 
 具体项目元数据、需求、生成文件树和硬件事实均在 `.embedded_agent_codegen/context/` 下，先读 manifest 和 repair_context，再按需读取具体文件。
+通用 STM32 开发指南在 `.embedded_agent_codegen/context/stm32_development_guide.md`，只用于工程方法和常见坑排查，不得覆盖项目事实。
 
 当前模块：{batch.title}
 模块标识：{batch.name}
@@ -1038,7 +1043,8 @@ def _opencode_module_repair_task(
 请继续修复当前模块：
 1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json` 和 `.embedded_agent_codegen/context/requirements.md`；
 2. 先根据 repair_context 中的 reports/focus_files/read_strategy 和 project_state 的文件摘要判断问题位置；
-3. 只有在信息不足、准备修改、需要确认实现细节或需要确认 HAL/CMSIS 接口时，才读取 focus_files 或 ThirdParty/STM32Cube 中的相关源码/头文件；
+3. 读取策略：
+{_contract_bullets("opencode_repair_strategy")}
 4. 只做阻塞问题需要的最小修改；
 5. 运行 `{config.make_build.command}`；
 6. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
@@ -1059,7 +1065,39 @@ def _opencode_repair_or_single_task(
     round_index: int,
 ) -> str:
     phase = f"第 {round_index} 轮小范围修复" if repair_context_path else "单次工程生成"
-    repair_line = "- `.embedded_agent_codegen/context/repair_context.json`" if repair_context_path else "（无）"
+    if repair_context_path:
+        initial_reads = """
+- `.embedded_agent_codegen/context/repair_context.json`
+- `.embedded_agent_codegen/state/project_state.json`
+- `.embedded_agent_codegen/context/requirements.md`
+- repair_context 的 `focus_files` 中与本次现象直接相关的少数文件
+
+只有在确认硬件事实、引脚、SDK 接口或通用工程方法时，才继续读取 `pin_map.json`、`hardware_knowledge.md`、`sdk_relevant_api.md`、`stm32_development_guide.md` 或 `ThirdParty/STM32Cube` 里的相关单个文件。
+""".strip()
+        execution_contract = f"""
+修复轮执行闭环：
+- 当前是实际调试修复，不是规划咨询；给出根因假设后必须继续完成文件修改和验证。
+- 根因假设必须短，最多 5 行；如果 repair_context.latest_reports 里已有 static_quality findings，优先按 finding 的 path/line/kind 定点读取和修改。
+- 本轮最多读取 8 个项目文件；不得重复读取同一文件，除非修改后验证失败需要二次确认。
+- 如果已经能定位为软件问题，必须调用 edit/patch 做最小修改，不能只输出分析。
+- 如果判断更可能是硬件连接/供电/串口线序问题，输出明确核查项并结束，不能静默等待。
+- 修改后必须运行 `{config.make_build.command}`；构建失败则继续小范围修复一次。
+
+通用串口/协议类故障规则：
+{_contract_bullets("serial_protocol_repair_contract")}
+""".strip()
+    else:
+        initial_reads = """
+- `.embedded_agent_codegen/context/manifest.json`
+- `.embedded_agent_codegen/context/project_metadata.json`
+- `.embedded_agent_codegen/context/requirements.md`
+- `.embedded_agent_codegen/context/hardware_summary.json`
+- `.embedded_agent_codegen/context/pin_map.json` 和 `.embedded_agent_codegen/context/hardware_knowledge.md`
+- `.embedded_agent_codegen/context/sdk_relevant_api.md`
+- `.embedded_agent_codegen/context/stm32_development_guide.md`
+- 模块资料目录：`.embedded_agent_codegen/context/module_docs/`
+""".strip()
+        execution_contract = ""
     module_plan = "" if repair_context_path else _opencode_full_project_module_plan(config, hardware_knowledge_path, pin_map_path)
     work_scope = (
         "修复轮只解决 repair context 中的阻塞问题，不要重写整个工程。"
@@ -1072,14 +1110,7 @@ def _opencode_repair_or_single_task(
 本地工程目录：{project_dir}
 
 请先读取：
-- `.embedded_agent_codegen/context/manifest.json`
-- `.embedded_agent_codegen/context/project_metadata.json`
-- `.embedded_agent_codegen/context/requirements.md`
-- `.embedded_agent_codegen/context/hardware_summary.json`
-- `.embedded_agent_codegen/context/pin_map.json` 和 `.embedded_agent_codegen/context/hardware_knowledge.md`
-- `.embedded_agent_codegen/context/sdk_relevant_api.md`
-- 模块资料目录：`.embedded_agent_codegen/context/module_docs/`
-{repair_line}
+{initial_reads}
 
 完整工程目标：
 {module_plan}
@@ -1089,14 +1120,17 @@ def _opencode_repair_or_single_task(
 - 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
 - {work_scope}
-- 修复轮必须优先使用 repair_context 的 reports/focus_files/read_strategy 和 project_state 的 source_files/recent_writes；只有不确定、准备修改或需要确认 SDK 接口时才 read 具体文件，避免重新读取全工程。
+- 修复轮按“现象驱动自动诊断”工作：用户可能只描述板上现象，不会指出具体根因；必须先读取 repair_context 中的 user_observation、manual_serial_log、latest_reports、project_state，再自行定位问题范围。
+- 开始修改前先给出根因假设和待读文件清单；如果信息不足，优先读取 focus_files、报告指向文件和必要 SDK 接口文件。
+- 如果 repair_context.latest_reports 包含 static_quality findings，先处理这些确定缺陷；不要重新展开长篇推理。
+- 修复轮读取策略：
+{_contract_bullets("opencode_repair_strategy")}
+{execution_contract}
 - 如果真实串口/烧录环境暂时没有输出，不要无限等待；优先保证工程可编译并在代码中保留清晰调试日志。
 - 最终回答只用中文摘要和验证结果。
 
 缓存要求：
 - 大上下文都在固定文件路径中，按需读取即可。
-- 修复轮不要重复读取已经在 project_state 中有摘要且与本次失败无关的文件。
-- 可以读取 ThirdParty/STM32Cube 里的相关 HAL/CMSIS 文件确认接口；不要把厂商 SDK 全量扫描进上下文。
 - 不要把大段上下文复制进最终回答。
 """.strip()
 
@@ -2603,6 +2637,7 @@ def _template_context(config: ProjectConfig) -> dict[str, str]:
     flash_kb, ram_kb = _stm32_memory_sizes_kb(config.target_chip, family)
     startup_src = _startup_source_for_template(config, str(resolved.get("startup_path") or ""), family_token)
     flash_command = config.flash_recipe or 'echo "未配置烧录命令"'
+    reset_command = config.reset_recipe or f'openocd -f interface/stlink.cfg -f target/{_openocd_target_for_family(family)} -c "init; reset run; shutdown"'
     verify_command = config.verify_recipe or "./scripts/smoke_verify.sh /dev/ttyUSB0 115200"
     return {
         "PROJECT_NAME": _make_identifier(config.project_name),
@@ -2617,6 +2652,7 @@ def _template_context(config: ProjectConfig) -> dict[str, str]:
         "FLASH_KB": str(flash_kb),
         "RAM_KB": str(ram_kb),
         "FLASH_COMMAND": flash_command,
+        "RESET_COMMAND": reset_command,
         "VERIFY_COMMAND": verify_command,
         "OPENOCD_TARGET": _openocd_target_for_family(family),
         "TEMPLATE_NAME": _template_name_for_config(config),
@@ -3219,13 +3255,16 @@ SDK 清单：
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
+通用 STM32 开发指南：
+{_stm32_development_guide_context(24_000)}
+
 项目需求和模块资料：
 {_module_docs_context(config.module_docs)}
 
 当前模板工程快照：
 {_project_snapshot(project_dir, 36_000)}
 
-{DEBUG_LOGGING_CONTRACT}
+{_debug_logging_contract()}
 
 请先输出一个简洁、可审查的中文工程生成计划，不要输出任何 file block，不要输出完整代码。
 计划必须包含：
@@ -3282,13 +3321,16 @@ SDK 清单：
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
+通用 STM32 开发指南：
+{_stm32_development_guide_context(24_000)}
+
 项目需求和模块资料：
 {_module_docs_context(config.module_docs)}
 
 当前模板工程快照：
 {_project_snapshot(project_dir, 36_000)}
 
-{DEBUG_LOGGING_CONTRACT}
+{_debug_logging_contract()}
 
 请审查上面的计划是否可以作为后续分批代码生成契约。
 只输出中文审查结论，不输出代码，不输出 file block。
@@ -3341,10 +3383,13 @@ def _deepseek_batch_payload(
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
+通用 STM32 开发指南：
+{_stm32_development_guide_context(24_000)}
+
 项目需求和模块资料：
 {_module_docs_context(config.module_docs)}
 
-{DEBUG_LOGGING_CONTRACT}
+{_debug_logging_contract()}
 """.strip()
     batch_task = f"""
 本轮是模块里程碑生成的第 {batch_index}/{batch_total} 个模块：{batch.title}
@@ -3588,6 +3633,9 @@ SDK 清单：
 下面的 SDK 路径相对于 ThirdParty/STM32Cube，用于说明如何 include 或编译已复制的本地厂商文件。
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
+通用 STM32 开发指南：
+{_stm32_development_guide_context(24_000)}
+
 项目需求和模块资料。请把这部分视为最主要的产品需求：
 {_module_docs_context(config.module_docs)}
 
@@ -3597,7 +3645,7 @@ Makefile 的 flash 目标中期望使用的烧录命令：
 Makefile 的 verify 目标中期望使用的验证命令：
 {config.verify_recipe or "echo configure verify.command in project config"}
 
-{DEBUG_LOGGING_CONTRACT}
+{_debug_logging_contract()}
 
 {mode_text}
 
@@ -3682,7 +3730,10 @@ def _deepseek_repair_payload(
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-{DEBUG_LOGGING_CONTRACT}
+通用 STM32 开发指南：
+{_stm32_development_guide_context(18_000)}
+
+{_debug_logging_contract()}
 
     请按下面方式工作：
     1. 先基于修复上下文、focus_files 和当前相关文件快照判断；

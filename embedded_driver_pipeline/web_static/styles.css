@@ -408,7 +408,8 @@ button:disabled {
 #saveProjectManualsBtn,
 #parseProjectBtn,
 #boardPreflightBtn,
-#generateProjectBtn {
+#generateProjectBtn,
+#hardwareVerifyOk {
   background: var(--primary-bg);
   border-color: var(--primary-border);
   color: var(--primary-text);
@@ -423,7 +424,8 @@ button:disabled {
 #saveProjectManualsBtn:hover,
 #parseProjectBtn:hover,
 #boardPreflightBtn:hover,
-#generateProjectBtn:hover {
+#generateProjectBtn:hover,
+#hardwareVerifyOk:hover {
   background: var(--primary-hover-bg);
   border-color: var(--primary-hover-border);
   filter: none;
@@ -1176,6 +1178,137 @@ pre {
   gap: 8px;
 }
 
+/* ── Manual parse progress ───────────────── */
+
+.manual-parse-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(760px, calc(100vh - 64px));
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+}
+
+.manual-parse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--section-head-bg);
+}
+
+.manual-parse-head h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.manual-parse-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 18px 10px;
+}
+
+.manual-parse-summary > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--section-head-bg);
+}
+
+.manual-parse-summary strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+}
+
+.manual-parse-summary span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.manual-parse-progress-track {
+  height: 8px;
+  margin: 0 18px 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.manual-parse-progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.manual-parse-progress-bar.status-failed {
+  background: var(--bad);
+}
+
+.manual-parse-progress-bar.status-partial {
+  background: var(--warning);
+}
+
+.manual-parse-message {
+  margin: 0 18px 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.manual-parse-hint {
+  margin: -4px 18px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.manual-parse-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 18px 14px;
+}
+
+.manual-parse-detail > div {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.manual-parse-detail strong,
+.manual-parse-detail span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.manual-parse-detail strong {
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.manual-parse-log {
+  margin: 0;
+  padding: 14px 18px;
+  min-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 /* ── Kimi parse console ───────────────────── */
 
 .parse-console-overlay {
@@ -1295,6 +1428,98 @@ pre {
   width: min(1180px, 100%);
   height: min(860px, calc(100vh - 48px));
   grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.repair-dialog-box {
+  width: min(1640px, calc(100vw - 48px));
+  height: min(880px, calc(100vh - 48px));
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.repair-dialog-grid {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.repair-chat-pane,
+.repair-serial-pane,
+.repair-event-pane {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.repair-serial-pane,
+.repair-event-pane {
+  border-left: 1px solid var(--line);
+}
+
+.repair-event-pane {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.repair-dialog-grid .generate-files-head {
+  min-height: 46px;
+  align-items: center;
+}
+
+.repair-chat-pane .chat-dialog-log {
+  padding: 16px 18px;
+  overflow-x: hidden;
+}
+
+.repair-serial-output {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 16px;
+  background: var(--code-bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.repair-serial-actions {
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) minmax(92px, auto) minmax(64px, auto);
+  gap: 8px;
+  align-items: end;
+  padding: 10px 12px;
+}
+
+.repair-serial-actions label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.repair-serial-actions input {
+  min-height: 34px;
+  padding: 0 8px;
+}
+
+.repair-event-pane .generate-event-log {
+  border: 0;
+  border-radius: 0;
+  height: 100%;
+  min-height: 0;
+  resize: none;
 }
 
 .generate-console-box {
@@ -2253,7 +2478,7 @@ pre {
 
 .project-workflow-actions {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2532,6 +2757,119 @@ pre {
   font-size: 11px;
 }
 
+/* ── Hardware verification dialog ──────────── */
+
+#hardwareVerifyDialog .hardware-verify-dialog {
+  width: min(980px, calc(100vw - 32px));
+  max-width: 980px;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  gap: 14px;
+}
+
+.hardware-verify-badge {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.hardware-verify-alert {
+  border: 1px solid var(--warning-border);
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--warning-bg);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.hardware-verify-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.86fr) minmax(340px, 1.14fr);
+  gap: 12px;
+  min-height: 320px;
+}
+
+.hardware-verify-body section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.hardware-verify-body h3 {
+  margin: 0;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.hardware-artifact-list {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.hardware-artifact-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hardware-artifact-list li:last-child {
+  border-bottom: 0;
+}
+
+.hardware-artifact-list strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.hardware-artifact-list span {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.hardware-artifact-list button {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.hardware-artifact-preview {
+  height: 420px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+  color: var(--text);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 860px) {
+  .hardware-verify-body {
+    grid-template-columns: 1fr;
+  }
+}
+
 .delete-impact-danger li {
   color: var(--bad);
   background: rgba(227, 79, 68, 0.04);
@@ -2585,6 +2923,17 @@ pre {
   .generate-console-workbench {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(0, 1fr) 220px;
+  }
+
+  .repair-dialog-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(220px, 0.75fr) minmax(220px, 0.75fr);
+  }
+
+  .repair-serial-pane,
+  .repair-event-pane {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 
   .console-splitter {

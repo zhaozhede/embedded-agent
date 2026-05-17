@@ -18,10 +18,12 @@ from .output_layout import (
     MODEL_OUTPUTS_DIR,
     REPAIR_DIR,
     REPORTS_DIR,
+    SDK_DIR,
     existing_schematic_artifact_paths,
     first_existing_path,
     organize_output_tree,
     pin_map_path,
+    schematic_artifact_path_candidates,
 )
 from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 
@@ -29,14 +31,22 @@ from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 DEFAULT_USER_FILE_ROOT = Path("user_file")
 TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
 VISUAL_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
-CONTROL_FILES = {"project.json", "chat_history.jsonl", "project_context.json", "project_config.json", "requirements.md"}
+CONTROL_FILES = {
+    "project.json",
+    "chat_history.jsonl",
+    "repair_chat.jsonl",
+    "project_context.json",
+    "project_config.json",
+    "requirements.md",
+}
 PROJECT_DERIVED_INPUTS = {"derived/selected_manuals.md"}
 PARSED_ARTIFACTS = ("output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json")
 LEGACY_PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
+HARDWARE_VERIFICATION_REQUIRED = ("output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json")
 GENERATED_OUTPUT_KEEP = {
     ANALYSIS_DIR,
 }
-GENERATED_STM32_ROLLBACK_DIRS = ("stm32_project", MODEL_OUTPUTS_DIR, REPAIR_DIR)
+GENERATED_STM32_ROLLBACK_DIRS = ("stm32_project", MODEL_OUTPUTS_DIR, REPAIR_DIR, SDK_DIR)
 GENERATED_STM32_ROLLBACK_FILES = (
     "pipeline_summary.json",
     "build_report.json",
@@ -58,6 +68,7 @@ class ProjectWorkspace:
     uploads_dir: Path
     metadata_path: Path
     chat_path: Path
+    repair_chat_path: Path
     context_path: Path
     output_dir: Path
 
@@ -75,6 +86,8 @@ def safe_project_name(value: str) -> str:
 def create_project(root: Path, project_name: str) -> ProjectWorkspace:
     name = safe_project_name(project_name)
     workspace = workspace_for(root, name)
+    if workspace.root.exists() and any(workspace.root.iterdir()):
+        raise FileExistsError(f"项目已存在：{name}。请打开已有项目，或换一个新项目名称。")
     workspace.root.mkdir(parents=True, exist_ok=True)
     workspace.uploads_dir.mkdir(exist_ok=True)
     workspace.output_dir.mkdir(parents=True, exist_ok=True)
@@ -103,7 +116,12 @@ def delete_generated_project_outputs(workspace: ProjectWorkspace) -> dict[str, A
     removed: list[str] = []
     organize_output_tree(workspace.output_dir)
 
-    for path in (workspace.chat_path, workspace.root / "requirements.md", workspace.root / "project_config.json"):
+    for path in (
+        workspace.chat_path,
+        workspace.repair_chat_path,
+        workspace.root / "requirements.md",
+        workspace.root / "project_config.json",
+    ):
         if path.exists():
             path.unlink()
             removed.append(path.relative_to(workspace.root).as_posix())
@@ -153,6 +171,10 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
     removed: list[str] = []
     organize_output_tree(workspace.output_dir)
 
+    if workspace.repair_chat_path.exists():
+        workspace.repair_chat_path.unlink()
+        removed.append(workspace.repair_chat_path.relative_to(workspace.root).as_posix())
+
     if workspace.output_dir.exists():
         for name in GENERATED_STM32_ROLLBACK_DIRS:
             _remove_project_output_path(workspace, workspace.output_dir / name, removed)
@@ -185,6 +207,49 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
             "output/reports/board_preflight_report.json",
         ],
     }
+
+
+def generated_stm32_cleanup_status(workspace: ProjectWorkspace) -> dict[str, Any]:
+    if not workspace.root.exists():
+        return {"available": False, "count": 0, "paths": []}
+    paths = _generated_stm32_cleanup_paths(workspace)
+    return {"available": bool(paths), "count": len(paths), "paths": paths}
+
+
+def _generated_stm32_cleanup_paths(workspace: ProjectWorkspace) -> list[str]:
+    if not workspace.output_dir.exists():
+        return []
+    organize_output_tree(workspace.output_dir)
+    paths: list[str] = []
+
+    def add(path: Path) -> None:
+        if not path.exists():
+            return
+        rel = path.relative_to(workspace.root).as_posix()
+        if path.is_dir():
+            rel += "/"
+        if rel not in paths:
+            paths.append(rel)
+
+    for name in GENERATED_STM32_ROLLBACK_DIRS:
+        add(workspace.output_dir / name)
+    for name in GENERATED_STM32_ROLLBACK_FILES:
+        add(workspace.output_dir / name)
+    for pattern in GENERATED_STM32_ROLLBACK_PATTERNS:
+        for path in sorted(workspace.output_dir.glob(pattern)):
+            add(path)
+
+    reports_dir = workspace.output_dir / REPORTS_DIR
+    if reports_dir.exists():
+        for child in sorted(reports_dir.iterdir()):
+            if child.name == "board_preflight_report.json":
+                continue
+            add(child)
+
+    logs_dir = workspace.output_dir / LOGS_DIR
+    for name in ("git_events.jsonl", "model_write_events.jsonl", "opencode_events"):
+        add(logs_dir / name)
+    return paths
 
 
 def _remove_project_output_path(workspace: ProjectWorkspace, path: Path, removed: list[str]) -> None:
@@ -239,6 +304,7 @@ def workspace_for(root: Path, project_name: str) -> ProjectWorkspace:
         uploads_dir=project_root / "uploads",
         metadata_path=project_root / "project.json",
         chat_path=project_root / "chat_history.jsonl",
+        repair_chat_path=project_root / "repair_chat.jsonl",
         context_path=project_root / "project_context.json",
         output_dir=project_root / "output",
     )
@@ -270,6 +336,95 @@ def update_metadata(workspace: ProjectWorkspace, updates: dict[str, Any]) -> dic
     metadata["updated_at"] = _now()
     workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
     return metadata
+
+
+def hardware_verification_status(workspace: ProjectWorkspace) -> dict[str, Any]:
+    artifacts = hardware_verification_artifacts(workspace)
+    artifact_paths = {item["path"] for item in artifacts}
+    missing = [path for path in HARDWARE_VERIFICATION_REQUIRED if path not in artifact_paths]
+    digest = hardware_verification_digest(workspace, artifacts)
+    metadata = read_metadata(workspace)
+    verified = (
+        not missing
+        and bool(metadata.get("hardware_verified"))
+        and str(metadata.get("hardware_verified_digest") or "") == digest
+    )
+    return {
+        "ready": not missing,
+        "verified": verified,
+        "missing": missing,
+        "digest": digest,
+        "artifacts": artifacts,
+        "verified_at": metadata.get("hardware_verified_at") if verified else None,
+        "verified_by": metadata.get("hardware_verified_by") if verified else None,
+    }
+
+
+def confirm_hardware_verification(workspace: ProjectWorkspace, confirm: str) -> dict[str, Any]:
+    if confirm.strip().lower() != "yes":
+        raise ValueError("confirm must be yes")
+    status = hardware_verification_status(workspace)
+    if not status["ready"]:
+        raise ValueError("硬件解析产物不完整，不能确认：" + "；".join(status["missing"]))
+    metadata = update_metadata(
+        workspace,
+        {
+            "hardware_verified": True,
+            "hardware_verified_at": _now(),
+            "hardware_verified_by": "human",
+            "hardware_verified_digest": status["digest"],
+        },
+    )
+    return {
+        **hardware_verification_status(workspace),
+        "metadata_updated_at": metadata.get("updated_at"),
+    }
+
+
+def hardware_verification_artifacts(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
+    artifacts: list[dict[str, Any]] = []
+    for preferred, legacy in schematic_artifact_path_candidates(workspace.output_dir):
+        path = first_existing_path(preferred, legacy)
+        if not path or not path.is_file():
+            continue
+        rel = (
+            preferred.relative_to(workspace.root).as_posix()
+            if path == preferred
+            else path.relative_to(workspace.root).as_posix()
+        )
+        stat = path.stat()
+        artifacts.append(
+            {
+                "path": rel,
+                "bytes": stat.st_size,
+                "sha256": sha256_file(path),
+                "kind": file_kind(path),
+                "updated_at": int(stat.st_mtime),
+                "required": rel in HARDWARE_VERIFICATION_REQUIRED,
+            }
+        )
+    return artifacts
+
+
+def hardware_verification_digest(workspace: ProjectWorkspace, artifacts: list[dict[str, Any]] | None = None) -> str:
+    metadata = read_metadata(workspace)
+    artifact_items = artifacts if artifacts is not None else hardware_verification_artifacts(workspace)
+    source_files = [
+        {
+            "path": item["path"],
+            "sha256": item["sha256"],
+        }
+        for item in list_project_files(workspace)
+        if str(item.get("path", "")).startswith("uploads/")
+    ]
+    payload = {
+        "target_chip": metadata.get("target_chip") or "",
+        "target_package": metadata.get("target_package") or "",
+        "source_files": source_files,
+        "artifacts": [{"path": item["path"], "sha256": item["sha256"]} for item in artifact_items],
+    }
+    payload_bytes = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(payload_bytes).hexdigest()
 
 
 def save_upload(workspace: ProjectWorkspace, filename: str, data: bytes) -> Path:
@@ -380,6 +535,26 @@ def append_chat(
     usage: dict[str, Any] | None = None,
     reasoning_content: str | None = None,
 ) -> None:
+    _append_chat_record(workspace.chat_path, role, content, usage=usage, reasoning_content=reasoning_content)
+
+
+def append_repair_chat(
+    workspace: ProjectWorkspace,
+    role: str,
+    content: str,
+    usage: dict[str, Any] | None = None,
+    reasoning_content: str | None = None,
+) -> None:
+    _append_chat_record(workspace.repair_chat_path, role, content, usage=usage, reasoning_content=reasoning_content)
+
+
+def _append_chat_record(
+    path: Path,
+    role: str,
+    content: str,
+    usage: dict[str, Any] | None = None,
+    reasoning_content: str | None = None,
+) -> None:
     record = {
         "time": _now(),
         "role": role,
@@ -388,14 +563,22 @@ def append_chat(
     }
     if reasoning_content:
         record["reasoning_content"] = reasoning_content
-    with workspace.chat_path.open("a", encoding="utf-8") as handle:
+    with path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
 
 
 def read_chat(workspace: ProjectWorkspace, limit: int = 50) -> list[dict[str, Any]]:
-    if not workspace.chat_path.exists():
+    return _read_chat_records(workspace.chat_path, limit=limit)
+
+
+def read_repair_chat(workspace: ProjectWorkspace, limit: int = 50) -> list[dict[str, Any]]:
+    return _read_chat_records(workspace.repair_chat_path, limit=limit)
+
+
+def _read_chat_records(path: Path, limit: int = 50) -> list[dict[str, Any]]:
+    if not path.exists():
         return []
-    lines = workspace.chat_path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     records = [json.loads(line) for line in lines if line.strip()]
     return records[-limit:]
 
@@ -545,8 +728,12 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
         "flash": {
             "command": "openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c \"program build/firmware.elf verify reset exit\""
         },
+        "reset": {
+            "command": "openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c \"init; reset run; shutdown\""
+        },
         "verify": {"command": "./scripts/smoke_verify.sh /dev/ttyUSB0 115200"},
         "make_build": {"command": "make clean build", "timeout_seconds": 300},
+        "make_reset": {"command": "make reset", "timeout_seconds": 60},
         "make_flash": {"command": "make flash", "timeout_seconds": 300},
         "make_verify": {"command": "make verify", "timeout_seconds": 300},
         "serial_debug": {

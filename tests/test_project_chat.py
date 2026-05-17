@@ -140,6 +140,9 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("结构化需求摘要块", system_prompt)
         self.assertIn("生成文件树", system_prompt)
         self.assertIn("Inc/main.h", system_prompt)
+        self.assertIn("Inc/board_config.h", system_prompt)
+        self.assertIn("Inc/debug_log.h", system_prompt)
+        self.assertIn("Src/debug_log.c", system_prompt)
         self.assertIn("Inc/driver_api.h", system_prompt)
         self.assertIn("Inc/modules/<module>.h", system_prompt)
         self.assertIn("Src/modules/<module>.c", system_prompt)
@@ -313,9 +316,12 @@ class ProjectChatTest(unittest.TestCase):
                     "- `Inc/modules/feature_a.h` / `Src/modules/feature_a.c`：实现功能 A。\n\n"
                     "### 生成文件树\n"
                     "- `Inc/main.h`: 主头文件，放全局声明和 HAL 入口声明。\n"
+                    "- `Inc/board_config.h`: 板级引脚和串口配置。\n"
+                    "- `Inc/debug_log.h`: 调试日志接口。\n"
                     "- `Src/main.c`: 系统初始化和主循环调度。\n"
                     "- `Inc/driver_api.h`: embedded-agent 统一入口声明。\n"
                     "- `Src/driver_api.c`: 调用需求模块并实现 Driver_Init/Driver_Tick。\n"
+                    "- `Src/debug_log.c`: 调试日志输出实现。\n"
                     "- `Inc/modules/feature_a.h`: 功能 A 对外接口。\n"
                     "- `Src/modules/feature_a.c`: 功能 A 实现。\n"
                     "- `Makefile`: 纳入 Src/modules/*.c。\n\n"
@@ -337,6 +343,7 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("Inc/main.h", text)
         self.assertIn("Src/driver_api.c", text)
         self.assertIn("Inc/modules/feature_a.h", text)
+        self.assertNotIn("## embedded-agent 通用支撑文件规划", text)
         self.assertIn("## 权威硬件事实来源", text)
         self.assertIn("output/analysis/pin_map.json", text)
         self.assertIn("## 原始需求对话来源", text)
@@ -363,6 +370,36 @@ class ProjectChatTest(unittest.TestCase):
         self.assertFalse(status["ready"])
         self.assertTrue(any("生成文件树" in item for item in status["missing"]))
 
+    def test_requirements_log_adds_generic_support_plan_when_summary_omits_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n- A\n\n"
+                    "### 生成文件树\n"
+                    "- `Inc/main.h`: 主头文件。\n"
+                    "- `Src/main.c`: 主循环。\n"
+                    "- `Inc/driver_api.h`: 统一入口声明。\n"
+                    "- `Src/driver_api.c`: 统一入口实现。\n"
+                    "- `Inc/modules/feature_a.h`: 功能接口。\n"
+                    "- `Src/modules/feature_a.c`: 功能实现。\n"
+                    "- `Makefile`: 构建入口。\n\n"
+                    "### 验收标准\n- 编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            write_requirements_log(workspace)
+            text = (workspace.root / "requirements.md").read_text(encoding="utf-8")
+
+        self.assertIn("## embedded-agent 通用支撑文件规划", text)
+        self.assertIn("Inc/board_config.h", text)
+        self.assertIn("Inc/debug_log.h", text)
+        self.assertIn("Src/debug_log.c", text)
+
     def test_requirements_status_rejects_file_tree_without_required_architecture(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = create_project(Path(tmp) / "user_file", "demo")
@@ -386,6 +423,37 @@ class ProjectChatTest(unittest.TestCase):
         self.assertTrue(any("main 骨架" in item for item in status["missing"]))
         self.assertTrue(any("driver_api" in item for item in status["missing"]))
         self.assertTrue(any("模块目录" in item for item in status["missing"]))
+
+    def test_requirements_status_accepts_directory_tree_file_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n- A\n\n"
+                    "### 生成文件树\n"
+                    "```\n"
+                    "Inc/\n"
+                    "├── main.h\n"
+                    "├── driver_api.h\n"
+                    "├── modules/\n"
+                    "│   └── feature_a.h\n"
+                    "Src/\n"
+                    "├── main.c\n"
+                    "├── driver_api.c\n"
+                    "├── modules/\n"
+                    "│   └── feature_a.c\n"
+                    "```\n\n"
+                    "### 验收标准\n- 编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            status = requirements_summary_status(workspace)
+
+        self.assertTrue(status["ready"], status["missing"])
 
 
 if __name__ == "__main__":

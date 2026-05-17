@@ -5,6 +5,7 @@ DEVICE_DEFINE = {{DEVICE_DEFINE}}
 LD_SCRIPT    = {{LD_SCRIPT}}
 STARTUP_SRC  = {{STARTUP_SOURCE}}
 FLASH_COMMAND ?= {{FLASH_COMMAND}}
+RESET_COMMAND ?= {{RESET_COMMAND}}
 VERIFY_COMMAND ?= {{VERIFY_COMMAND}}
 
 CROSS_COMPILE ?= arm-none-eabi-
@@ -61,12 +62,12 @@ S_OBJS     = $(addprefix $(BUILD_DIR)/,$(S_SOURCES:.s=.o))
 OBJS       = $(C_OBJS) $(S_OBJS)
 DEPS       = $(OBJS:.o=.d)
 
-.PHONY: all help build clean flash verify size
+.PHONY: all help build clean flash reset verify size
 
 all: build
 
 help:
-	@echo "目标: build clean flash verify size"
+	@echo "目标: build clean flash reset verify size"
 	@echo "芯片: {{TARGET_CHIP}} / $(DEVICE_DEFINE)"
 	@echo "模板: {{TEMPLATE_NAME}}"
 
@@ -95,6 +96,9 @@ size: $(BUILD_DIR)/firmware.elf
 
 flash: $(BUILD_DIR)/firmware.elf
 	$(FLASH_COMMAND)
+
+reset:
+	$(RESET_COMMAND)
 
 verify:
 	$(VERIFY_COMMAND)

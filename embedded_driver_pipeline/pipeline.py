@@ -694,11 +694,9 @@ def _runtime_required_events(config: ProjectConfig, schematic: SchematicArtifact
                 evidence_parts.append(path.read_text(encoding="utf-8", errors="ignore")[:20_000])
     evidence = "\n".join(evidence_parts)
     explicit = _explicit_required_log_events(evidence)
-    events = ["[BOOT]", "[INIT]"]
+    events = ["[BOOT]", "[INIT]", "[STATE]"]
     if explicit:
         events.extend(explicit)
-    elif any(term in evidence.lower() for term in ("调试", "日志", "状态", "state", "debug")):
-        events.append("[STATE]")
     return tuple(dict.fromkeys(events))
 
 

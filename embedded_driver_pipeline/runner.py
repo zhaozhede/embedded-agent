@@ -201,6 +201,7 @@ def run_static_quality_gate(project_dir: Path, report_path: Path) -> QualityGate
                 )
         if path.suffix.lower() in {".c", ".cpp"}:
             findings.extend(_empty_or_void_only_functions(relative, text))
+            findings.extend(_protocol_stream_parser_findings(relative, text))
     status = "passed" if not findings else "failed"
     report = {
         "target": "static_quality",
@@ -231,6 +232,121 @@ def _iter_quality_files(project_dir: Path) -> list[Path]:
                 continue
             files.append(root_path / filename)
     return files
+
+
+def _protocol_stream_parser_findings(relative: Path, text: str) -> list[dict[str, object]]:
+    """Catch common generated UART/AT protocol bugs before board debugging."""
+
+    if not _looks_like_stream_protocol_source(relative, text):
+        return []
+
+    findings: list[dict[str, object]] = []
+    compact = re.sub(r"\s+", " ", text)
+
+    destructive_match = re.search(
+        r"line_pos\s*=\s*0\s*;.{0,1800}while\s*\(\s*[A-Za-z_][A-Za-z0-9_]*ring_pop\s*\([^)]*\)\s*\).{0,1800}return\s+0\s*;",
+        compact,
+        re.IGNORECASE,
+    )
+    if destructive_match and _contains_all(text, ("ring_pop", "line_pos", "return 0")):
+        findings.append(
+            {
+                "kind": "destructive_uart_line_parser",
+                "path": relative.as_posix(),
+                "line": _line_number_match(text, r"(?m)^\s*line_pos\s*=\s*0\s*;"),
+                "text": "串口/AT 行解析在未形成完整帧时会 pop 环形缓冲并清空累积位置，容易丢半包。",
+                "suggestion": "改为持久化字节流解析缓冲；没有完整行、完整长度帧或提示符前不得丢弃已收到字节。",
+            }
+        )
+
+    if "+IPD" in text and re.search(r"strlen\s*\(\s*(data_start|payload|p)\s*\)", text):
+        findings.append(
+            {
+                "kind": "length_prefixed_payload_uses_strlen",
+                "path": relative.as_posix(),
+                "line": _line_number_match(text, r"strlen\s*\("),
+                "text": "+IPD/长度前缀 payload 使用 strlen 推断有效长度，遇到半包或二进制数据会误判。",
+                "suggestion": "先解析声明长度，只有缓冲区已包含完整 payload 后才按声明长度回调。",
+            }
+        )
+
+    if "CIPSEND" in text and re.search(r"\[\s*0\s*\]\s*==\s*'>'", text) and "line_buffer" in text:
+        findings.append(
+            {
+                "kind": "cipsend_prompt_line_only_parser",
+                "path": relative.as_posix(),
+                "line": _line_number_match(text, r"\[\s*0\s*\]\s*==\s*'>'"),
+                "text": "ESP8266 CIPSEND 的 '>' 提示符可能没有换行，按行解析会漏掉提示符。",
+                "suggestion": "在字节流状态机中单独识别 '>'，确认进入数据接收阶段后再发送业务 payload。",
+            }
+        )
+
+    if re.search(r"send_data_ptr\s*=\s*data\s*;", text):
+        findings.append(
+            {
+                "kind": "async_send_uses_external_payload_pointer",
+                "path": relative.as_posix(),
+                "line": _line_number_match(text, r"send_data_ptr\s*=\s*data\s*;"),
+                "text": "异步发送流程保存调用者传入的 payload 指针，后续发送阶段可能引用失效或被覆盖的数据。",
+                "suggestion": "esp_send 内部复制 payload 到模块私有发送缓冲区，再等待提示符发送。",
+            }
+        )
+
+    literal_length = _literal_send_length_mismatch(relative, text)
+    if literal_length:
+        findings.append(literal_length)
+
+    return findings
+
+
+def _looks_like_stream_protocol_source(relative: Path, text: str) -> bool:
+    path_text = relative.as_posix().lower()
+    lowered = text.lower()
+    return any(
+        token in path_text or token in lowered
+        for token in (
+            "esp8266",
+            "at+",
+            "+ipd",
+            "cipsend",
+            "uart",
+            "usart",
+            "serial",
+            "esp_send",
+        )
+    )
+
+
+def _contains_all(text: str, tokens: tuple[str, ...]) -> bool:
+    return all(token in text for token in tokens)
+
+
+def _line_number(text: str, needle: str) -> int:
+    index = text.find(needle)
+    if index < 0:
+        return 1
+    return text.count("\n", 0, index) + 1
+
+
+def _line_number_match(text: str, pattern: str) -> int:
+    match = re.search(pattern, text)
+    if not match:
+        return 1
+    return text.count("\n", 0, match.start()) + 1
+
+
+def _literal_send_length_mismatch(relative: Path, text: str) -> dict[str, object] | None:
+    if not re.search(r'esp_send\s*\([^;]*,\s*msg\s*,\s*7\s*\)', text, re.DOTALL):
+        return None
+    if '"LED_ON"' not in text:
+        return None
+    return {
+        "kind": "literal_payload_length_mismatch",
+        "path": relative.as_posix(),
+        "line": _line_number(text, "esp_send"),
+        "text": "固定发送长度 7 与字符串 LED_ON 的业务长度不一致，会把结尾 NUL 一起发送。",
+        "suggestion": "按 strlen(msg) 或 sizeof(\"LED_ON\") - 1 / sizeof(\"LED_OFF\") - 1 计算真实 payload 长度。",
+    }
 
 
 def run_runtime_log_gate(
@@ -355,6 +471,122 @@ def capture_serial_debug(config: SerialDebugConfig, cwd: Path, report_path: Path
     report["stderr"] = stderr
     report["bytes_read"] = len(raw)
     return _write_serial_report(report_path, report, started)
+
+
+def capture_serial_debug_after_reset(
+    config: SerialDebugConfig,
+    cwd: Path,
+    report_path: Path,
+    *,
+    reset_command: CommandConfig | None = None,
+) -> SerialDebugReport:
+    """Open the serial port first, reset the board, then capture boot/runtime logs."""
+
+    started = time.time()
+    port = config.port if config.port and config.port != "auto" else _auto_serial_port()
+    report: dict[str, object] = {
+        "target": "serial_debug",
+        "mode": "reset_then_capture",
+        "cwd": str(cwd),
+        "status": "skipped",
+        "port": port or "",
+        "baud": config.baud,
+        "capture_seconds": config.capture_seconds,
+        "max_bytes": config.max_bytes,
+        "elapsed_seconds": 0,
+        "stdout": "",
+        "stderr": "",
+        "reset": {"status": "skipped", "command": reset_command.command if reset_command else ""},
+    }
+    if not config.enabled:
+        report["stderr"] = "serial debug disabled"
+        return _write_serial_report(report_path, report, started)
+    if not port:
+        report["status"] = "missing"
+        report["stderr"] = "no usable serial port detected"
+        report["reset"] = _run_reset_command(reset_command, cwd) if reset_command else report["reset"]
+        return _write_serial_report(report_path, report, started)
+    try:
+        import serial  # type: ignore
+    except Exception as exc:
+        if reset_command:
+            report["reset"] = _run_reset_command(reset_command, cwd)
+        return _capture_serial_with_shell(config, cwd, report_path, report, started, f"pyserial unavailable: {exc}")
+
+    chunks: list[bytes] = []
+    stderr = ""
+    status = "no_data"
+    try:
+        with serial.Serial(port, baudrate=config.baud, timeout=0.2) as handle:  # type: ignore[attr-defined]
+            try:
+                handle.reset_input_buffer()
+            except Exception:
+                pass
+            if reset_command:
+                report["reset"] = _run_reset_command(reset_command, cwd)
+            deadline = time.time() + max(0.1, config.capture_seconds)
+            remaining = max(1, config.max_bytes)
+            while time.time() < deadline and remaining > 0:
+                waiting = int(getattr(handle, "in_waiting", 0) or 0)
+                size = max(1, min(remaining, waiting or 256))
+                data = handle.read(size)
+                if data:
+                    chunks.append(data)
+                    remaining -= len(data)
+                else:
+                    time.sleep(0.05)
+        status = "captured" if chunks else "no_data"
+    except Exception as exc:
+        status = "failed"
+        stderr = str(exc)
+    raw = b"".join(chunks)
+    report["status"] = status
+    report["stdout"] = raw.decode("utf-8", errors="replace")
+    report["stderr"] = stderr
+    report["bytes_read"] = len(raw)
+    return _write_serial_report(report_path, report, started)
+
+
+def _run_reset_command(command: CommandConfig | None, cwd: Path) -> dict[str, object]:
+    if command is None or not command.command.strip():
+        return {"status": "skipped", "command": ""}
+    started = time.time()
+    try:
+        completed = subprocess.run(
+            command.command,
+            cwd=cwd,
+            shell=True,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=command.timeout_seconds,
+        )
+        return {
+            "status": "passed" if completed.returncode == 0 else "failed",
+            "command": command.command,
+            "returncode": completed.returncode,
+            "elapsed_seconds": round(time.time() - started, 3),
+            "stdout": completed.stdout[-8000:],
+            "stderr": completed.stderr[-8000:],
+        }
+    except subprocess.TimeoutExpired as exc:
+        return {
+            "status": "timeout",
+            "command": command.command,
+            "returncode": 124,
+            "elapsed_seconds": round(time.time() - started, 3),
+            "stdout": _as_text(exc.stdout)[-8000:],
+            "stderr": (_as_text(exc.stderr) + f"\ncommand timed out after {command.timeout_seconds}s")[-8000:],
+        }
+    except Exception as exc:
+        return {
+            "status": "failed",
+            "command": command.command,
+            "returncode": 1,
+            "elapsed_seconds": round(time.time() - started, 3),
+            "stdout": "",
+            "stderr": str(exc),
+        }
 
 
 def _capture_serial_with_shell(

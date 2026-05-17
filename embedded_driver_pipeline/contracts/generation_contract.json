@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "milestones": [
+    {
+      "name": "board_support",
+      "title": "板级支撑与日志骨架",
+      "file_targets": [
+        "Inc/main.h",
+        "Src/main.c",
+        "Inc/board_config.h",
+        "Inc/debug_log.h",
+        "Src/debug_log.c",
+        "Inc/driver_api.h",
+        "Src/driver_api.c",
+        "Makefile"
+      ],
+      "instruction": "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。",
+      "required_logs": ["[BOOT]", "[INIT]", "[STATE]"],
+      "requires_runtime_probe": true
+    },
+    {
+      "name": "requirements_modules",
+      "title": "需求功能模块与业务编排实现",
+      "file_targets": [
+        "Inc/modules/<module>.h",
+        "Src/modules/<module>.c",
+        "Inc/board_config.h",
+        "Inc/driver_api.h",
+        "Src/driver_api.c",
+        "Src/main.c",
+        "Makefile"
+      ],
+      "instruction": "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。每个独立功能模块默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c` 文件，模块名由需求语义决定。新增模块源文件后必须确认 Makefile 已纳入 `Src/modules/*.c` 或显式列出新模块源文件。同时完成 `driver_api` 对外入口、业务状态机、错误处理和 `main` 主循环调度集成。不要根据开发板上存在的外设自动添加未被需求要求的功能。",
+      "required_logs": ["[STATE]"],
+      "requires_runtime_probe": true
+    },
+    {
+      "name": "project_docs",
+      "title": "构建与说明",
+      "file_targets": ["Makefile", "README.md"],
+      "instruction": "更新构建入口和 README，只描述已经实现和已调试通过的模块、调试日志和使用方式。",
+      "required_logs": [],
+      "requires_runtime_probe": false
+    }
+  ],
+  "debug_logging_contract": [
+    "如果需求文档明确要求调试，或 pin_map/hardware_knowledge 中存在可用调试串口，生成代码中必须接入调试日志。",
+    "在 Inc/board_config.h 中声明调试通道相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。",
+    "调试日志必须有编译期开关，默认调试期开启：`BOARD_ENABLE_DEBUG_LOG` 默认 1，`Makefile` 支持 `DEBUG ?= 1` 并传入 `-DBOARD_ENABLE_DEBUG_LOG=$(DEBUG)`；用户发布构建时可执行 `make clean build DEBUG=0` 关闭日志。",
+    "关闭调试时不得要求用户删除代码：`debug_print_init()` 必须无害返回成功，`debug_log(...)` 必须编译为空操作，调试串口初始化和字符串日志应被编译器裁掉。",
+    "状态日志建议独立受 `BOARD_ENABLE_STATE_LOG` 控制，默认跟随 `BOARD_ENABLE_DEBUG_LOG`；如关闭状态日志，主循环不得残留无意义阻塞或额外串口发送。",
+    "独立调试模块优先使用 `Inc/debug_log.h` + `Src/debug_log.c`；不得使用 semihosting，不得阻塞主循环。",
+    "main 启动后必须通过调试通道输出短日志：`[BOOT]`、`[INIT]`、芯片/工程名、关键外设初始化结果、业务状态变化、错误码。",
+    "固件进入主循环前或刚进入主循环时必须立即输出一次 `[STATE]`，随后前 10 秒周期性重复输出运行摘要，避免 5 秒串口采集窗口刚好错过第一条状态日志。",
+    "因为流水线会在烧录复位后再打开串口，启动早期日志可能被错过；固件进入主循环后前 10 秒应周期性重复输出运行摘要，至少包含 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。",
+    "日志格式必须稳定短行，推荐形如 `[BOOT] xxx`、`[INIT] driver ok`、`[STATE] mode=running`。",
+    "可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志里输出 `[FAIL]` 或 fail 字样。",
+    "如果本批次暂不负责串口初始化，也必须保留接口/宏给后续批次补齐；不得完全忽略调试日志能力。"
+  ],
+  "opencode_module_structure_rules": [
+    "具体生成哪些业务模块、文件名和接口，必须来自 `.embedded_agent_codegen/context/requirements.md` 中的结构化需求摘要和生成文件树，不得从本任务提示或硬件存在性反推业务功能。",
+    "原始需求对话来源只用于追溯，不得覆盖 `requirements.md` 里的已确认结论。",
+    "通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；缺失时先补齐结构，再实现功能。",
+    "独立功能模块默认一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。",
+    "新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。",
+    "`Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。",
+    "`Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。",
+    "`Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。"
+  ],
+  "opencode_module_hard_requirements": [
+    "只能处理当前模块，禁止提前实现后续模块。",
+    "严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。",
+    "新增 `.c` 文件时必须同步更新 `Makefile`。",
+    "本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增 `.c` 文件、修改 `Makefile` 或需要确认语法时，才运行一次构建命令，禁止反复构建。",
+    "调试运行摘要应在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。",
+    "可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。",
+    "最终回答只需中文摘要和验证结果，不要输出完整文件。"
+  ],
+  "opencode_repair_strategy": [
+    "修复轮必须优先使用 repair_context 的 reports/focus_files/read_strategy 和 project_state 的 source_files/recent_writes。",
+    "修复轮不允许重写全工程，不允许修改无关模块，只能围绕本次失败现象做最小 diff。",
+    "开始修改前必须先说明根因假设，并列出准备读取的文件。",
+    "修复轮不是只做诊断总结；定位为软件问题后必须在同一轮继续调用 edit/patch 做最小修改并验证。",
+    "单次修复最多读取 8 个项目文件，优先读取 repair_context.focus_files；不要为了熟悉工程重复读取无关文件。",
+    "同一文件不得重复读取，除非修改后验证失败需要二次确认。",
+    "只有不确定、准备修改或需要确认 SDK 接口时才 read 具体文件。",
+    "可以读取 ThirdParty/STM32Cube 里的相关 HAL/CMSIS 文件确认接口；不要把厂商 SDK 全量扫描进上下文。",
+    "不要重复读取已经在 project_state 中有摘要且与本次失败无关的文件。",
+    "必须给出验证步骤；能本地验证时调用 build_project。",
+    "不能确定是硬件问题还是软件问题时，先给硬件核查项，不直接乱改代码。"
+  ],
+  "serial_protocol_repair_contract": [
+    "如果日志或需求出现 UART/USART/串口、AT 命令、命令提示符、长度前缀 payload、TCP/UDP 收发等现象，优先检查协议解析是否按字节流状态机处理。",
+    "串口接收缓冲不得破坏性丢弃未完成帧；没有收到完整分隔符或完整长度前，不得把已 pop 的半包清空。",
+    "命令提示符类 token（例如无换行的单字符提示符）必须单独识别，不能只依赖按行解析。",
+    "长度前缀数据帧必须按声明长度提取 payload，不能用 strlen 或换行来推断有效数据长度。",
+    "命令发送阶段和数据发送阶段必须分离；只有确认设备已进入数据接收阶段后才能发送 payload。",
+    "如果协议有 echo，应在初始化阶段关闭 echo，或在解析器中明确忽略 echo，避免把命令回显当作业务数据。"
+  ]
+}

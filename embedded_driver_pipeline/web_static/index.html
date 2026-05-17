@@ -160,6 +160,7 @@
                 <button id="progressBoardPreflightBtn" type="button">开发板预检</button>
                 <button id="openChatDialogBtn" type="button">需求对话</button>
                 <button id="openGenerateConsoleBtn" type="button">工程生成</button>
+                <button id="openRepairDialogBtn" type="button">调试修复</button>
               </div>
               <div class="project-next-action">
                 <div>
@@ -253,6 +254,72 @@
       </div>
     </div>
 
+    <!-- 硬件解析人工核查弹窗 -->
+    <div id="hardwareVerifyDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box hardware-verify-dialog">
+        <div class="delete-confirm-head">
+          <span class="hardware-verify-badge">人工核查</span>
+          <h2 id="hardwareVerifyTitle">确认硬件解析结果</h2>
+        </div>
+        <div class="hardware-verify-alert">
+          进入下一步前，请人工核查原理图和解析产物，确认引脚、外设连接、电平极性、电源/复位/调试串口等信息与真实硬件一致。
+        </div>
+        <p id="hardwareVerifyMessage" class="delete-project-message">请检查以下文件，确认无误后输入 yes。</p>
+        <div class="hardware-verify-body">
+          <section>
+            <h3>需要核查的文件</h3>
+            <ul id="hardwareVerifyArtifactList" class="hardware-artifact-list"></ul>
+          </section>
+          <section>
+            <h3>文件预览</h3>
+            <pre id="hardwareVerifyPreview" class="hardware-artifact-preview">点击左侧“预览”查看内容。</pre>
+          </section>
+        </div>
+        <p class="delete-project-hint">请输入 <strong>yes</strong> 确认。确认后如果重新上传资料、修改目标芯片或重新解析硬件，核查状态会自动失效。</p>
+        <input id="hardwareVerifyInput" type="text" placeholder="输入 yes 确认" autocomplete="off" />
+        <div class="dialog-actions">
+          <button id="hardwareVerifyCancel" class="text-btn">取消</button>
+          <button id="hardwareVerifyOk" class="primary-btn" disabled>确认并进入下一步</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 手册解析进度弹窗 -->
+    <div id="manualParseProgressDialog" class="dialog-overlay" hidden>
+      <div class="dialog-box manual-parse-dialog">
+        <div class="manual-parse-head">
+          <div>
+            <h2>手册解析进度</h2>
+            <span id="manualParseTitle" class="cache-stats">-</span>
+          </div>
+          <div class="dialog-actions">
+            <button id="closeManualParseProgressBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <div class="manual-parse-summary">
+          <div>
+            <strong id="manualParsePercent">-</strong>
+            <span>完成度</span>
+          </div>
+          <div>
+            <strong id="manualParseCurrent">等待页数</strong>
+            <span>页面进度</span>
+          </div>
+          <div>
+            <strong id="manualParseStatus">idle</strong>
+            <span>当前状态</span>
+          </div>
+        </div>
+        <div class="manual-parse-progress-track">
+          <div id="manualParseProgressBar" class="manual-parse-progress-bar"></div>
+        </div>
+        <p id="manualParseMessage" class="manual-parse-message">等待解析开始</p>
+        <p class="manual-parse-hint">关闭这个窗口不会停止解析；解析中可在手册列表点击“进度”重新打开。</p>
+        <div id="manualParseDetail" class="manual-parse-detail"></div>
+        <pre id="manualParseLog" class="manual-parse-log"></pre>
+      </div>
+    </div>
+
     <!-- 生成工程窗口 -->
     <div id="generateConsoleDialog" class="dialog-overlay parse-console-overlay" hidden>
       <div class="dialog-box parse-console-box generate-console-box">
@@ -293,6 +360,56 @@
         <div class="chat-compose chat-dialog-compose">
           <textarea id="chatInput" rows="3" placeholder="描述你的嵌入式项目需求..."></textarea>
           <button id="sendChatBtn">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 调试修复窗口 -->
+    <div id="repairDialog" class="dialog-overlay parse-console-overlay chat-dialog-overlay" hidden>
+      <div class="dialog-box parse-console-box repair-dialog-box">
+        <div class="parse-console-head">
+          <div>
+            <h2>调试修复窗口</h2>
+            <span id="repairDialogStatus" class="cache-stats">ready</span>
+          </div>
+          <div class="parse-console-actions">
+            <button id="closeRepairDialogBtn" type="button" class="text-btn">关闭</button>
+          </div>
+        </div>
+        <div class="repair-dialog-grid">
+          <section class="repair-chat-pane">
+            <div class="generate-files-head">
+              <span>问题描述与修复记录</span>
+              <span id="repairChatCount" class="generate-log-count">0 条</span>
+            </div>
+            <div id="repairDialogLog" class="chat-log chat-dialog-log"></div>
+            <div class="chat-compose chat-dialog-compose">
+              <textarea id="repairInput" rows="4" placeholder="可以只描述现象，例如：烧录后串口没有输出、ESP8266 一直连不上、按键没反应。OpenCode 会读取串口框、报告和工程状态后自己定位并做最小修复。"></textarea>
+              <button id="sendRepairBtn">开始修复</button>
+            </div>
+          </section>
+          <section class="repair-serial-pane">
+            <div class="generate-files-head">
+              <span>串口输出</span>
+              <span id="repairSerialStatus" class="generate-log-count">未读取</span>
+            </div>
+            <textarea id="repairSerialOutput" class="repair-serial-output" spellcheck="false" placeholder="点击读取串口，或把串口工具里的输出粘贴到这里。发送修复时，这里的内容会进入 OpenCode 修复上下文。"></textarea>
+            <div class="repair-serial-actions">
+              <label>
+                <span>采集秒数</span>
+                <input id="repairSerialSeconds" type="number" min="0.5" max="30" step="0.5" value="5">
+              </label>
+              <button id="captureRepairSerialBtn" type="button">读取串口</button>
+              <button id="clearRepairSerialBtn" type="button" class="text-btn">清空</button>
+            </div>
+          </section>
+          <section class="repair-event-pane">
+            <div class="generate-files-head">
+              <span>调试修复事件日志</span>
+              <span id="repairEventCount" class="generate-log-count">0 行</span>
+            </div>
+            <pre id="repairEventLog" class="generate-event-log" tabindex="0" aria-label="调试修复事件日志">暂无事件日志。</pre>
+          </section>
         </div>
       </div>
     </div>

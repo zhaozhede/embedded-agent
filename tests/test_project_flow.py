@@ -2,6 +2,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+from embedded_driver_pipeline.config import ProjectConfig
+from embedded_driver_pipeline.pipeline import _runtime_required_events
 from embedded_driver_pipeline.project_flow import initialize_project_template, parse_project_documents, reset_generated_project_to_template
 from embedded_driver_pipeline.project_workspace import create_project, read_metadata, save_upload, update_metadata
 from embedded_driver_pipeline.output_layout import hardware_knowledge_path, pin_map_path
@@ -9,6 +11,20 @@ from tests.test_generator import _fake_f103_sdk_and_catalog
 
 
 class ProjectFlowTest(unittest.TestCase):
+    def test_runtime_required_events_always_include_state(self):
+        with TemporaryDirectory() as tmp:
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=Path(tmp) / "sdk",
+                output_dir=Path(tmp) / "out",
+            )
+
+            self.assertEqual(_runtime_required_events(config), ("[BOOT]", "[INIT]", "[STATE]"))
+
     def test_text_only_parse_does_not_require_kimi_visual_pages(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp) / "user_file"

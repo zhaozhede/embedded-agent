@@ -28,7 +28,11 @@ class Chunker:
                     "section_title": section_title,
                     "chunk_type": "text",
                     "text": text,
-                    "metadata": {},
+                    "metadata": {
+                        "source": block.get("source", "text_layer"),
+                        "needs_page_ocr": bool(page.get("needs_page_ocr")),
+                        "page_ocr_status": (page.get("page_ocr_result") or {}).get("status", ""),
+                    },
                 })
 
             # Chunk figures

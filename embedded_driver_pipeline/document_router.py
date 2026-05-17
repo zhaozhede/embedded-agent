@@ -14,7 +14,7 @@ from .json_tools import dumps_pretty
 TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 PDF_SUFFIX = ".pdf"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 CHUNK_CHARS = 1800
 CHUNK_OVERLAP = 180
 MAX_CHUNKS_PER_DOC = 80
@@ -371,10 +371,12 @@ def _vision_record(project_root: Path, image_path: Path, source: str, page: int 
 
 
 def _module_knowledge_markdown(index: dict[str, Any]) -> str:
+    selected_chunks, excluded = _module_knowledge_chunks(index)
     lines = [
         "# 模块知识",
         "",
-        "由本地文本抽取生成。DeepSeek 在代码生成前会读取这些文本块；默认请用中文回答，技术标识符保持原样。",
+        "由本地文本抽取生成，只保留业务/模块资料。原理图硬件事实使用 output/analysis，已选手册正文使用 manual_search。",
+        "DeepSeek/OpenCode 在代码生成前可读取这些文本块；默认请用中文回答，技术标识符保持原样。",
         "",
         "## 文档路由",
         "",
@@ -385,8 +387,17 @@ def _module_knowledge_markdown(index: dict[str, Any]) -> str:
     ]
     for doc in index.get("documents", []):
         lines.append(f"- {doc['path']}: {doc['route']}, text_chunks={doc['text_chunks']}, vision_pages={doc['vision_pages']}")
+    lines.extend(["", "## 已排除", ""])
+    if excluded:
+        for item in excluded:
+            lines.append(f"- {item['path']}: {item['reason']}")
+    else:
+        lines.append("- 无")
     lines.extend(["", "## 文本块", ""])
-    for chunk in index.get("chunks", []):
+    if not selected_chunks:
+        lines.append("暂无业务/模块文本资料。")
+        lines.append("")
+    for chunk in selected_chunks:
         page = f" 第 {chunk['page']} 页" if chunk.get("page") else ""
         lines.extend([f"### {chunk['path']}{page}", "", chunk["text"], ""])
     lines.extend(["## Kimi 视觉页", ""])
@@ -394,6 +405,33 @@ def _module_knowledge_markdown(index: dict[str, Any]) -> str:
         lines.append(f"- {page['source_path']} 页={page.get('page') or '-'} -> {page['image_path']} ({page['reason']})")
     lines.append("")
     return "\n".join(lines)
+
+
+def _module_knowledge_chunks(index: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    docs = {str(doc.get("path") or ""): doc for doc in index.get("documents", [])}
+    selected: list[dict[str, Any]] = []
+    excluded_by_path: dict[str, str] = {}
+    for chunk in index.get("chunks", []):
+        path = str(chunk.get("path") or "")
+        doc = docs.get(path, {})
+        reason = _module_knowledge_exclude_reason(path, doc)
+        if reason:
+            excluded_by_path[path] = reason
+            continue
+        selected.append(chunk)
+    excluded = [{"path": path, "reason": reason} for path, reason in sorted(excluded_by_path.items())]
+    return selected, excluded
+
+
+def _module_knowledge_exclude_reason(path: str, doc: dict[str, Any]) -> str:
+    route = str(doc.get("route") or "")
+    if path == "derived/selected_manuals.md":
+        return "已选手册只保留索引；正文应通过 manual_search 检索，避免把长手册目录混入工程生成上下文。"
+    if path.startswith("derived/"):
+        return "派生文件不再回灌到模块知识，避免上下文循环。"
+    if "visual_kimi" in route or int(doc.get("vision_pages") or 0) > 0:
+        return "该文档包含原理图/视觉页，硬件事实应以 Kimi 解析后的 output/analysis 为准。"
+    return ""
 
 
 def _pdf_route_name(chunks: list[dict[str, Any]], vision: list[dict[str, Any]]) -> str:

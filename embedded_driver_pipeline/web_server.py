@@ -29,12 +29,17 @@ from .project_flow import (
     parse_project_documents_stream,
     reset_generated_project_to_template,
 )
+from .project_repair import capture_repair_serial, repair_project
 from .project_workspace import (
+    confirm_hardware_verification,
     create_project,
     delete_project,
+    generated_stm32_cleanup_status,
+    hardware_verification_status,
     list_project_files,
     list_projects,
     read_chat,
+    read_repair_chat,
     read_metadata,
     refresh_project_context,
     rollback_generated_stm32_project,
@@ -47,6 +52,7 @@ from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, sear
 
 
 STATIC_DIR = Path(__file__).resolve().parent / "web_static"
+PROJECT_REPORT_NAMES = ("build", "static_quality", "flash", "serial_debug", "runtime_log_gate", "verify")
 
 
 def run_web_server(
@@ -183,10 +189,12 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: object) -> None:
         if self.path.startswith("/api/board-live-status"):
             return
+        if re.match(r"^/api/manuals/[^/]+/progress(?:\?|$)", self.path):
+            return
         print(f"[web] {self.address_string()} {format % args}")
 
     def _state(self) -> dict[str, object]:
-        reports = {name: _read_report(self.output_dir, name) for name in ("build", "flash", "verify")}
+        reports = {name: _read_report(self.output_dir, name) for name in PROJECT_REPORT_NAMES}
         summary_path = self.output_dir / "pipeline_summary.json"
         config = _read_json(self.config_path) if self.config_path.exists() else {}
         catalog = _catalog_dict(self.catalog_path)
@@ -211,8 +219,13 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             self._json(self._project_state(workspace))
         elif action == "files":
             self._json({"files": list_project_files(workspace)})
+        elif action == "artifact":
+            query = parse_qs(urlparse(self.path).query)
+            self._project_artifact(workspace, query.get("path", [""])[0])
         elif action == "chat":
             self._json({"messages": read_chat(workspace, limit=100)})
+        elif action == "repair-chat":
+            self._json({"messages": read_repair_chat(workspace, limit=100)})
         elif action == "context":
             self._json(refresh_project_context(workspace))
         else:
@@ -255,6 +268,10 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             refresh_project_context(workspace)
             self._json({"metadata": metadata, "state": self._project_state(workspace)})
         elif action == "chat":
+            blocked = self._hardware_verification_block(workspace)
+            if blocked:
+                self._json(blocked, status=409)
+                return
             payload = self._read_json_body()
             message = str(payload.get("message", "")).strip()
             if not message:
@@ -264,6 +281,10 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             result = chat_with_project(workspace, message, manual_root=self.manual_root)
             self._json({**result, "state": self._project_state(workspace)})
         elif action == "chat-stream":
+            blocked = self._hardware_verification_block(workspace)
+            if blocked:
+                self._json(blocked, status=409)
+                return
             payload = self._read_json_body()
             message = str(payload.get("message", "")).strip()
             if not message:
@@ -277,14 +298,53 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         elif action == "parse-stream":
             self._project_parse_stream(workspace)
         elif action == "generate":
+            blocked = self._hardware_verification_block(workspace)
+            if blocked:
+                self._json(blocked, status=409)
+                return
             self._sync_project_manual_selection(workspace)
             result = generate_project(workspace, self.catalog_path)
             self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "generate-stream":
+            blocked = self._hardware_verification_block(workspace)
+            if blocked:
+                self._json(blocked, status=409)
+                return
             self._sync_project_manual_selection(workspace)
             self._project_generate_stream(workspace)
+        elif action == "repair-chat":
+            payload = self._read_json_body()
+            message = str(payload.get("message", "")).strip()
+            if not message:
+                self._json({"error": "message is required"}, status=400)
+                return
+            self._sync_project_manual_selection(workspace)
+            result = repair_project(workspace, self.catalog_path, message, manual_serial_log=str(payload.get("serial_log", "")))
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "repair-stream":
+            payload = self._read_json_body()
+            message = str(payload.get("message", "")).strip()
+            if not message:
+                self._json({"error": "message is required"}, status=400)
+                return
+            self._sync_project_manual_selection(workspace)
+            self._project_repair_stream(workspace, message, str(payload.get("serial_log", "")))
+        elif action == "repair-serial":
+            payload = self._read_json_body()
+            capture_seconds_raw = payload.get("capture_seconds")
+            capture_seconds = float(capture_seconds_raw) if capture_seconds_raw not in (None, "") else None
+            result = capture_repair_serial(workspace, self.catalog_path, capture_seconds=capture_seconds)
+            self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "board-preflight":
+            blocked = self._hardware_verification_block(workspace)
+            if blocked:
+                self._json(blocked, status=409)
+                return
             result = run_board_preflight(workspace, self.catalog_path)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "hardware-verification":
+            payload = self._read_json_body()
+            result = confirm_hardware_verification(workspace, str(payload.get("confirm", "")))
             self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "generated-project":
             payload = self._read_json_body()
@@ -345,7 +405,18 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 if progress_path.exists():
                     self._json(json.loads(progress_path.read_text(encoding="utf-8")))
                 else:
-                    self._json({"status": "idle", "total_pages": 0, "parsed_pages": 0})
+                    report = manual.get("parse_report") or {}
+                    self._json({
+                        "status": manual.get("status", "idle"),
+                        "phase": "idle",
+                        "total_pages": report.get("total_pages", 0),
+                        "parsed_pages": report.get("parsed_pages", 0),
+                        "low_quality_pages": report.get("low_quality_pages", []),
+                        "image_pages": report.get("image_pages", report.get("low_quality_pages", [])),
+                        "page_ocr_pages": report.get("page_ocr_pages", []),
+                        "page_ocr_skipped_pages": report.get("page_ocr_skipped_pages", []),
+                        "warnings": report.get("warnings", []),
+                    })
                 return
         self._json({"error": "not found"}, status=404)
 
@@ -440,6 +511,43 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         finally:
             stop_heartbeat.set()
 
+    def _project_repair_stream(self, workspace, message: str, manual_serial_log: str = "") -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Accel-Buffering", "no")
+        self.end_headers()
+
+        def send_event(event: str, payload: dict[str, object]) -> None:
+            data = json.dumps(payload, ensure_ascii=False)
+            self.wfile.write(f"event: {event}\n".encode("utf-8"))
+            self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
+            self.wfile.flush()
+
+        import threading
+        stop_heartbeat = threading.Event()
+
+        def _heartbeat() -> None:
+            while not stop_heartbeat.is_set():
+                stop_heartbeat.wait(10)
+                if not stop_heartbeat.is_set():
+                    try:
+                        send_event("heartbeat", {"ts": time.time()})
+                    except Exception:
+                        break
+
+        heartbeat_thread = threading.Thread(target=_heartbeat, daemon=True)
+        heartbeat_thread.start()
+
+        try:
+            send_event("repair_stream_start", {"project": workspace.name, "ts": time.time()})
+            result = repair_project(workspace, self.catalog_path, message, manual_serial_log=manual_serial_log, on_event=send_event)
+            send_event("done", {"result": result, "state": self._project_state(workspace)})
+        except Exception as exc:
+            send_event("error", {"error": str(exc), "state": self._project_state(workspace)})
+        finally:
+            stop_heartbeat.set()
+
     def _project_generate_stream(self, workspace) -> None:
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -500,17 +608,22 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
     def _project_state(self, workspace) -> dict[str, object]:
         summary_path = workspace.output_dir / "pipeline_summary.json"
         summary = _read_json(summary_path) if summary_path.exists() else None
-        reports = {name: _read_report(workspace.output_dir, name) for name in ("build", "flash", "verify")}
+        reports = {name: _read_report(workspace.output_dir, name) for name in PROJECT_REPORT_NAMES}
         context = refresh_project_context(workspace)
         metadata = read_metadata(workspace)
         generated_project_dir = metadata.get("generated_project_dir")
         if not generated_project_dir and summary:
             generated_project_dir = summary.get("generated_project_dir")
+        if not generated_project_dir:
+            stm32_project_dir = workspace.output_dir / "stm32_project"
+            if stm32_project_dir.exists():
+                generated_project_dir = str(stm32_project_dir)
         return {
             "metadata": metadata,
             "files": list_project_files(workspace),
             "selected_manuals": selected_manuals_for_project(workspace, self.manual_root),
             "chat": read_chat(workspace, limit=100),
+            "repair_chat": read_repair_chat(workspace, limit=100),
             "context": {
                 "digest": context.get("digest"),
                 "generated_at": context.get("generated_at"),
@@ -520,6 +633,8 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             },
             "reports": reports,
             "board_preflight": read_board_preflight_report(workspace),
+            "hardware_verification": hardware_verification_status(workspace),
+            "generated_cleanup": generated_stm32_cleanup_status(workspace),
             "requirements": requirements_summary_status(workspace),
             "summary": summary,
             "output_dir": str(workspace.output_dir),
@@ -553,6 +668,30 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         text = target.read_text(encoding="utf-8", errors="replace")
         self._json({"path": str(target.relative_to(self.repo_root)), "content": text[:200_000]})
 
+    def _project_artifact(self, workspace, relative: str) -> None:
+        if not relative:
+            self._json({"error": "missing path"}, status=400)
+            return
+        target = (workspace.root / unquote(relative)).resolve()
+        if not _within(target, workspace.root) or not target.exists() or not target.is_file():
+            self._json({"error": "artifact not found"}, status=404)
+            return
+        if target.stat().st_size > 2_000_000:
+            self._json({"error": "artifact too large to preview"}, status=413)
+            return
+        text = target.read_text(encoding="utf-8", errors="replace")
+        self._json({"path": target.relative_to(workspace.root).as_posix(), "content": text[:200_000]})
+
+    def _hardware_verification_block(self, workspace) -> dict[str, object] | None:
+        status = hardware_verification_status(workspace)
+        if not status["ready"] or status["verified"]:
+            return None
+        return {
+            "error": "进入下一步前需要人工核查硬件解析结果",
+            "hardware_verification_required": True,
+            "hardware_verification": status,
+        }
+
     def _json(self, data: object, status: int = 200) -> None:
         body = dumps_pretty(data).encode("utf-8")
         self.send_response(status)
@@ -585,7 +724,14 @@ def _catalog_dict(path: Path) -> dict[str, object]:
 
 
 def _read_report(output_dir: Path, name: str) -> dict[str, object] | None:
-    allowed = {"build": "build_report.json", "flash": "flash_report.json", "verify": "verify_report.json"}
+    allowed = {
+        "build": "build_report.json",
+        "static_quality": "static_quality_report.json",
+        "flash": "flash_report.json",
+        "serial_debug": "serial_debug_report.json",
+        "runtime_log_gate": "runtime_log_gate_report.json",
+        "verify": "verify_report.json",
+    }
     if name not in allowed:
         return None
     path = first_existing_path(latest_report_path(output_dir, name), output_dir / allowed[name])

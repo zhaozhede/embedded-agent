@@ -1,3 +1,5 @@
+import json
+
 from app.parser.text_extractor import TextExtractor
 from app.parser.pipeline import ParsePipeline
 
@@ -83,3 +85,72 @@ def test_page_header_footer_cleanup_is_reported_without_warning():
 
     assert report["status"] == "parsed"
     assert report["cleanup"]["removed_repeated_marginalia_lines"] == 4
+
+
+def test_page_ocr_cleanup_drops_manual_headers_and_page_numbers():
+    raw = "\n".join(
+        [
+            "ESP8266WIFI 模块",
+            "超低功耗的UART-WiFi 模块SOC 模组",
+            "www.vollgo.com",
+            "22",
+            "3.4.7 配置为服务器：",
+            "",
+            "如何使用 AT 指令与服务器交互",
+            "服务器地址 iot.ai-thinker.com:5001",
+        ]
+    )
+
+    cleaned = ParsePipeline._clean_page_ocr_text(raw)
+
+    assert "ESP8266WIFI 模块" not in cleaned
+    assert "www.vollgo.com" not in cleaned
+    assert "\n22\n" not in f"\n{cleaned}\n"
+    assert "3.4.7 配置为服务器：" in cleaned
+    assert "iot.ai-thinker.com:5001" in cleaned
+
+
+def test_existing_page_ocr_result_retries_failed_cache(tmp_path):
+    page_json = tmp_path / "page_022.json"
+    page_json.write_text(
+        json.dumps(
+            {
+                "page": 22,
+                "page_ocr_result": {
+                    "status": "vision_failed",
+                    "error": "Unterminated string starting at: line 3 column 20 (char 43)",
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    pipeline = object.__new__(ParsePipeline)
+    pipeline.provider = type("Provider", (), {"PAGE_OCR_PROMPT_VERSION": "page-ocr-v1.1"})()
+
+    assert pipeline._existing_page_ocr_result(page_json) == {}
+
+
+def test_existing_page_ocr_result_reuses_current_parsed_cache(tmp_path):
+    page_json = tmp_path / "page_023.json"
+    page_json.write_text(
+        json.dumps(
+            {
+                "page": 23,
+                "page_ocr_result": {
+                    "status": "parsed",
+                    "prompt_version": "page-ocr-v1.1",
+                    "text_markdown": "AT+CIPSERVER=<mode>[,<port>]",
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    pipeline = object.__new__(ParsePipeline)
+    pipeline.provider = type("Provider", (), {"PAGE_OCR_PROMPT_VERSION": "page-ocr-v1.1"})()
+
+    result = pipeline._existing_page_ocr_result(page_json)
+
+    assert result["status"] == "parsed"
+    assert "AT+CIPSERVER" in result["text_markdown"]

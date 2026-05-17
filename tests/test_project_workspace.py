@@ -7,13 +7,18 @@ from unittest.mock import patch
 
 from embedded_driver_pipeline.project_workspace import (
     append_chat,
+    append_repair_chat,
+    confirm_hardware_verification,
     create_project,
     delete_generated_project_outputs,
+    generated_stm32_cleanup_status,
+    hardware_verification_status,
     list_project_files,
     module_documents,
     hardware_facts,
     parsed_artifact_context,
     read_metadata,
+    read_repair_chat,
     refresh_project_context,
     rollback_generated_stm32_project,
     save_upload,
@@ -50,6 +55,18 @@ class ProjectWorkspaceTest(unittest.TestCase):
             context_after = refresh_project_context(workspace)
             self.assertEqual(context_before["digest"], context_after["digest"])
 
+            append_repair_chat(workspace, "user", "串口没有 [STATE]")
+            self.assertEqual(read_repair_chat(workspace)[-1]["content"], "串口没有 [STATE]")
+            self.assertNotIn("repair_chat.jsonl", [item["path"] for item in list_project_files(workspace)])
+
+    def test_create_project_rejects_existing_non_empty_directory(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            create_project(root, "demo")
+
+            with self.assertRaises(FileExistsError):
+                create_project(root, "demo")
+
     def test_project_config_uses_project_docs_and_output(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp) / "user_file"
@@ -73,6 +90,10 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertIn("module_knowledge.md", text)
             self.assertTrue(any(path.name == "selected_manuals.md" for path in module_documents(workspace)))
             self.assertTrue(any(path.name == "module_knowledge.md" for path in module_documents(workspace)))
+            module_knowledge = workspace.root / "derived" / "module_knowledge.md"
+            module_knowledge_text = module_knowledge.read_text(encoding="utf-8")
+            self.assertIn("I2C", module_knowledge_text)
+            self.assertNotIn("默认波特率是9600", module_knowledge_text)
             self.assertIn(str(workspace.output_dir), text)
             self.assertIn('"kimi_image_input_mode": "base64"', text)
             self.assertFalse(config["models"]["kimi_thinking_enabled"])
@@ -107,12 +128,34 @@ class ProjectWorkspaceTest(unittest.TestCase):
             parsed_text = "\n".join(item["text"] for item in parsed_artifact_context(workspace))
             self.assertIn("USART3_TX", parsed_text)
 
+    def test_hardware_verification_requires_human_confirmation_and_invalidates_on_upload_change(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "verify_hw")
+            save_upload(workspace, "schematic.txt", b"USART2 PA2 PA3")
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("USART2 PA2 PA3", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text('{"pins":[{"pin":"PA2"}]}', encoding="utf-8")
+
+            before = hardware_verification_status(workspace)
+            self.assertTrue(before["ready"])
+            self.assertFalse(before["verified"])
+
+            confirmed = confirm_hardware_verification(workspace, "yes")
+            self.assertTrue(confirmed["verified"])
+
+            save_upload(workspace, "extra_note.txt", b"new board evidence")
+            after = hardware_verification_status(workspace)
+            self.assertTrue(after["ready"])
+            self.assertFalse(after["verified"])
+
     def test_delete_generated_outputs_keeps_uploads_and_kimi_artifacts(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp) / "user_file"
             workspace = create_project(root, "generated")
             save_upload(workspace, "schematic.png", b"png")
             append_chat(workspace, "user", "blink led")
+            append_repair_chat(workspace, "user", "build failed")
             (workspace.root / "requirements.md").write_text("blink led", encoding="utf-8")
             (workspace.root / "project_config.json").write_text("{}", encoding="utf-8")
             (workspace.root / "logs").mkdir()
@@ -135,6 +178,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
 
             self.assertIn("output/stm32_project/", result["removed"])
             self.assertFalse(workspace.chat_path.exists())
+            self.assertFalse(workspace.repair_chat_path.exists())
             self.assertFalse((workspace.root / "requirements.md").exists())
             self.assertFalse(model_output_path(workspace.output_dir, "deepseek_response_round_0.md").exists())
             self.assertTrue((workspace.root / "uploads" / "schematic.png").exists())
@@ -148,6 +192,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
             root = Path(tmp) / "user_file"
             workspace = create_project(root, "rollback")
             append_chat(workspace, "user", "blink led")
+            append_repair_chat(workspace, "user", "serial log missing")
             (workspace.root / "requirements.md").write_text("blink led", encoding="utf-8")
             (workspace.root / "project_config.json").write_text("{}", encoding="utf-8")
             hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
@@ -161,6 +206,8 @@ class ProjectWorkspaceTest(unittest.TestCase):
             model_output_path(workspace.output_dir, "deepseek_plan_round_0.md").parent.mkdir(parents=True, exist_ok=True)
             model_output_path(workspace.output_dir, "deepseek_plan_round_0.md").write_text("plan", encoding="utf-8")
             model_output_path(workspace.output_dir, "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
+            (workspace.output_dir / "sdk").mkdir(exist_ok=True)
+            (workspace.output_dir / "sdk" / "sdk_api_index.json").write_text("{}", encoding="utf-8")
             (workspace.output_dir / "repair_context_round_0.json").write_text("{}", encoding="utf-8")
             (workspace.output_dir / "pipeline_summary.json").write_text("{}", encoding="utf-8")
             (workspace.output_dir / "build_report.json").write_text("{}", encoding="utf-8")
@@ -175,9 +222,12 @@ class ProjectWorkspaceTest(unittest.TestCase):
 
             self.assertIn("output/stm32_project/", result["removed"])
             self.assertIn("output/model_outputs/", result["removed"])
+            self.assertIn("output/sdk/", result["removed"])
             self.assertFalse(project_dir.exists())
+            self.assertFalse((workspace.output_dir / "sdk").exists())
             self.assertFalse((workspace.output_dir / "pipeline_summary.json").exists())
             self.assertTrue(workspace.chat_path.exists())
+            self.assertFalse(workspace.repair_chat_path.exists())
             self.assertTrue((workspace.root / "requirements.md").exists())
             self.assertTrue((workspace.root / "project_config.json").exists())
             self.assertTrue(hardware_knowledge_path(workspace.output_dir).exists())
@@ -185,6 +235,31 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertTrue(board_preflight_report_path(workspace.output_dir).exists())
             self.assertNotIn("generated_project_dir", read_metadata(workspace))
             self.assertEqual(read_metadata(workspace)["status"], "stm32_project_removed")
+
+    def test_generated_cleanup_available_without_stm32_project_dir(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "partial-generation")
+            board_preflight_report_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            board_preflight_report_path(workspace.output_dir).write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "sdk").mkdir(exist_ok=True)
+            (workspace.output_dir / "sdk" / "sdk_manifest.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "reports" / "validation_report.json").write_text("{}", encoding="utf-8")
+            (workspace.output_dir / "repair").mkdir(exist_ok=True)
+
+            status = generated_stm32_cleanup_status(workspace)
+
+            self.assertTrue(status["available"])
+            self.assertIn("output/sdk/", status["paths"])
+            self.assertIn("output/reports/validation_report.json", status["paths"])
+            self.assertNotIn("output/reports/board_preflight_report.json", status["paths"])
+
+            result = rollback_generated_stm32_project(workspace)
+
+            self.assertIn("output/sdk/", result["removed"])
+            self.assertIn("output/reports/validation_report.json", result["removed"])
+            self.assertTrue(board_preflight_report_path(workspace.output_dir).exists())
+            self.assertFalse(generated_stm32_cleanup_status(workspace)["available"])
 
     def test_hardware_facts_extract_relevant_pin_roles(self):
         with TemporaryDirectory() as tmp:

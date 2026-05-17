@@ -13,7 +13,14 @@ from app.utils.hashing import sha256_file
 from app.utils.paths import ensure_doc_dirs, get_outputs_dir, get_source_pdf
 
 
-def parse_pdf(input_pdf: Path, out_dir: Path, force: bool, use_vision: bool, markdown_mode: str) -> dict[str, object]:
+def parse_pdf(
+    input_pdf: Path,
+    out_dir: Path,
+    force: bool,
+    use_vision: bool,
+    markdown_mode: str,
+    ocr_pages: set[int] | None = None,
+) -> dict[str, object]:
     if not input_pdf.exists():
         raise FileNotFoundError(input_pdf)
     if input_pdf.suffix.lower() != ".pdf":
@@ -46,7 +53,7 @@ def parse_pdf(input_pdf: Path, out_dir: Path, force: bool, use_vision: bool, mar
 
     pipeline = ParsePipeline(doc_id)
     pipeline.md_writer = MarkdownWriter(markdown_mode)
-    result = pipeline.run(force=force, use_vision=use_vision)
+    result = pipeline.run(force=force, use_vision=use_vision, ocr_pages=ocr_pages)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     outputs_dir = get_outputs_dir(doc_id)
@@ -80,6 +87,11 @@ def main() -> int:
     parse_cmd.add_argument("--out-dir", required=True, help="directory for copied outputs")
     parse_cmd.add_argument("--force", action="store_true")
     parse_cmd.add_argument("--no-vision", action="store_true")
+    parse_cmd.add_argument(
+        "--ocr-pages",
+        default="",
+        help="逗号分隔的 1-based 页码；用于 manual_search 发现残缺页后的按需 OCR 修复",
+    )
     parse_cmd.add_argument("--markdown-mode", default="hybrid", choices=("semantic", "faithful", "hybrid"))
     args = parser.parse_args()
 
@@ -90,9 +102,20 @@ def main() -> int:
             force=args.force,
             use_vision=not args.no_vision,
             markdown_mode=args.markdown_mode,
+            ocr_pages=_parse_pages(args.ocr_pages),
         )
         return 0
     return 1
+
+
+def _parse_pages(raw: str) -> set[int]:
+    pages: set[int] = set()
+    for part in str(raw or "").split(","):
+        item = part.strip()
+        if not item:
+            continue
+        pages.add(int(item))
+    return pages
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ OPENCODE_CONTEXT_DIR = ".embedded_agent_codegen"
 OPENCODE_EVENT_LOG_DIR = "opencode_events"
 _SKIP_FINGERPRINT_DIRS = {".git", "build", "ThirdParty", OPENCODE_CONTEXT_DIR, ".opencode", "__pycache__"}
 _CONTROL_FILES = {"AGENTS.md", "opencode.json"}
+_WAIT_NOTICE_INTERVAL_SECONDS = 15.0
 
 
 @dataclass(frozen=True)
@@ -270,6 +271,7 @@ class OpenCodeBackend:
         started = time.time()
         last_output_at = started
         last_meaningful_output_at = started
+        last_wait_notice_at = started
         effective_idle_timeout_seconds = max(self.config.idle_timeout_seconds * 4, 600)
         open_streams = {"stdout", "stderr"}
         emitted_file_changes: set[str] = set()
@@ -277,7 +279,7 @@ class OpenCodeBackend:
         with event_log_path.open("w", encoding="utf-8") as log_handle:
             while open_streams:
                 now = time.time()
-                last_file_poll = _maybe_emit_live_file_changes(
+                last_file_poll, live_file_changed = _maybe_emit_live_file_changes(
                     project_dir,
                     baseline_fingerprints,
                     emitted_file_changes,
@@ -288,6 +290,30 @@ class OpenCodeBackend:
                     batch,
                     on_event,
                 )
+                if live_file_changed:
+                    last_output_at = now
+                    last_meaningful_output_at = now
+                    last_wait_notice_at = now
+                if (
+                    on_event
+                    and self.config.idle_timeout_seconds > 0
+                    and now - last_output_at >= _WAIT_NOTICE_INTERVAL_SECONDS
+                    and now - last_wait_notice_at >= _WAIT_NOTICE_INTERVAL_SECONDS
+                ):
+                    waited = int(now - last_output_at)
+                    remaining = max(0, int(self.config.idle_timeout_seconds - waited))
+                    on_event(
+                        "opencode_event",
+                        {
+                            **base,
+                            "kind": "process",
+                            "raw_type": "wait",
+                            "label": "OpenCode 暂无新输出",
+                            "summary": f"已等待 {waited}s，剩余约 {remaining}s 后触发静默保护。",
+                            "detail": f"事件日志：{event_log_path}",
+                        },
+                    )
+                    last_wait_notice_at = now
                 if now - started > self.config.timeout_seconds:
                     _stop_process(process, threads)
                     timeout_payload = {
@@ -296,6 +322,7 @@ class OpenCodeBackend:
                         "timeout_seconds": self.config.timeout_seconds,
                         "stderr_tail": "\n".join(stderr_lines[-160:])[-12000:],
                         "non_json_lines": non_json_lines[-80:],
+                        "event_tail": [_compact_event(event) for event in raw_events[-8:]],
                     }
                     event_log_path.with_suffix(".timeout.json").write_text(dumps_pretty(timeout_payload), encoding="utf-8")
                     if on_event:
@@ -320,6 +347,7 @@ class OpenCodeBackend:
                         "note": "OpenCode stdout/stderr 完全静默超过限制时间。",
                         "stderr_tail": "\n".join(stderr_lines[-160:])[-12000:],
                         "non_json_lines": non_json_lines[-80:],
+                        "event_tail": [_compact_event(event) for event in raw_events[-8:]],
                     }
                     event_log_path.with_suffix(".idle_timeout.json").write_text(dumps_pretty(timeout_payload), encoding="utf-8")
                     if on_event:
@@ -350,6 +378,7 @@ class OpenCodeBackend:
                         "note": "持续收到 step/reasoning 心跳，但长时间没有工具调用、可见输出或 stderr 等有效进展。",
                         "stderr_tail": "\n".join(stderr_lines[-160:])[-12000:],
                         "non_json_lines": non_json_lines[-80:],
+                        "event_tail": [_compact_event(event) for event in raw_events[-8:]],
                     }
                     event_log_path.with_suffix(".effective_idle_timeout.json").write_text(
                         dumps_pretty(timeout_payload), encoding="utf-8"
@@ -474,6 +503,7 @@ def _agents_md() -> str:
 - `.embedded_agent_codegen/context/pin_map.json`
 - `.embedded_agent_codegen/context/sdk_manifest.json`
 - `.embedded_agent_codegen/context/sdk_relevant_api.md`
+- `.embedded_agent_codegen/context/stm32_development_guide.md`
 - `.embedded_agent_codegen/context/module_docs/`
 
 边界与验收：
@@ -484,6 +514,7 @@ def _agents_md() -> str:
 - 先读任务、需求文档和相关工程文件；具体生成哪些业务代码、哪些文件、每个文件职责，必须来自 `requirements.md` 中的“结构化需求摘要”和“生成文件树”，不要因为开发板存在某个外设就自动生成无关功能。
 - 任务提示只描述通用工作方式；具体硬件、具体需求和具体文件规划都必须从上下文文件读取，不要从提示词或历史项目反推。
 - `requirements.md` 是需求主入口；除非摘要缺失或冲突，不要读取完整需求对话日志。
+- `stm32_development_guide.md` 只提供通用 STM32 工程方法和常见坑排查；不得覆盖 `requirements.md`、`pin_map.json`、`hardware_knowledge.md` 的具体项目事实。
 - 通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；`driver_api` 只做对外入口和业务编排。
 - 独立功能模块默认采用一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；模块名来自需求摘要和生成文件树。
 - 新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。
@@ -493,6 +524,9 @@ def _agents_md() -> str:
 - 调试串口日志必须能被烧录后打开串口的流水线捕获；启动日志容易错过时，应在主循环早期周期性重复输出运行摘要。
 - 可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志中输出 `[FAIL]` 或 fail 字样。
 - 为了提高模型缓存命中率，不要把上下文文件全文复制到最终回答；按需读取、按需修改。
+- 调试修复任务是实际执行任务，不是问答咨询；如果定位到软件问题，必须在同一轮继续调用 edit/patch 修改文件并运行构建验证，不能只输出分析后停住。
+- 调试修复优先读取 `repair_context.json`、`project_state.json` 和 focus_files 中的少数相关文件；同一文件不要反复读取，除非验证失败后确实需要二次确认。
+- 如果 `repair_context.json` 的 latest_reports 中已有 static_quality findings，先按 finding 的 path/line/kind 做定点修复；根因假设保持简短，不要重复长篇推理。
 """
 
 
@@ -1041,12 +1075,12 @@ def _maybe_emit_live_file_changes(
     title: str,
     batch: str | None,
     on_event: Callable[[str, dict[str, Any]], None] | None,
-) -> float:
+) -> tuple[float, bool]:
     if not on_event:
-        return last_poll
+        return last_poll, False
     now = time.time()
     if last_poll and now - last_poll < 1.0:
-        return last_poll
+        return last_poll, False
     current = _project_fingerprints(project_dir)
     changed = _changed_keys(baseline, current)
     fresh = [path for path in changed if path not in emitted]
@@ -1064,7 +1098,7 @@ def _maybe_emit_live_file_changes(
                 "count": len(fresh),
             },
         )
-    return now
+    return now, bool(fresh)
 
 
 def _project_fingerprints(project_dir: Path) -> dict[str, dict[str, Any]]:
