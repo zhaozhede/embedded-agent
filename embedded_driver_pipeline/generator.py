@@ -36,6 +36,7 @@ MAX_TOOL_RESULT_CHARS = 24_000
 SKIP_TREE_DIRS = {".git", "build", "ThirdParty", "__pycache__"}
 GENERATION_CONTRACT_PATH = Path(__file__).with_name("contracts") / "generation_contract.json"
 STM32_DEVELOPMENT_GUIDE_PATH = Path(__file__).with_name("knowledge") / "stm32_development_guide.md"
+CODEGEN_SKILLS_DIR = Path(__file__).with_name("codegen_skills")
 
 STM32F1_HAL_SOURCE_ENTRIES = (
     "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c",
@@ -142,6 +143,65 @@ def _stm32_development_guide_context(limit: int = 32_000) -> str:
     return _read_limited(STM32_DEVELOPMENT_GUIDE_PATH, limit)
 
 
+@lru_cache(maxsize=1)
+def _codegen_skill_manifest() -> dict[str, Any]:
+    manifest_path = CODEGEN_SKILLS_DIR / "manifest.json"
+    if not manifest_path.exists():
+        return {"layers": []}
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    layers = data.get("layers")
+    if not isinstance(layers, list):
+        raise ValueError("codegen skills manifest must contain a layers list")
+    return data
+
+
+def _selected_codegen_skill_layers(config: ProjectConfig) -> list[dict[str, Any]]:
+    selected_ids = {"embedded_c", "arm_cortex_m_cmsis"}
+    target_text = f"{config.target_vendor} {config.target_chip}".lower()
+    if "stm32" in target_text or "stmicroelectronics" in target_text:
+        selected_ids.add("stm32_hal_ll_cube")
+    layers: list[dict[str, Any]] = []
+    for layer in _codegen_skill_manifest().get("layers", []):
+        if not isinstance(layer, dict) or layer.get("id") not in selected_ids:
+            continue
+        rel_path = layer.get("path")
+        if not isinstance(rel_path, str):
+            continue
+        skill_path = CODEGEN_SKILLS_DIR / rel_path
+        if not skill_path.exists() or not skill_path.is_file():
+            continue
+        entry = dict(layer)
+        entry["source_path"] = skill_path
+        layers.append(entry)
+    return layers
+
+
+def _codegen_skills_index(config: ProjectConfig, entries: list[dict[str, str]]) -> str:
+    lines = [
+        "# 代码生成安全技能索引",
+        "",
+        "这些技能是代码质量、安全和平台约束，不是业务需求来源。",
+        "业务功能、文件树、引脚和外设事实仍以 requirements.md、pin_map.json、hardware_knowledge.md 和手册资料为准。",
+        "",
+        f"目标厂商：{config.target_vendor or 'unknown'}",
+        f"目标芯片：{config.target_chip or 'unknown'}",
+        "",
+        "按顺序读取并遵守：",
+    ]
+    for entry in entries:
+        lines.append(f"- {entry['title']}：`{entry['context_path']}`")
+    lines.extend(
+        [
+            "",
+            "冲突处理：",
+            "- 代码安全规则与项目事实冲突时，先保持项目事实，再用最小修改满足安全规则。",
+            "- 代码安全规则与需求冲突时，先标注冲突，不要自行扩展业务功能。",
+            "- 需要 HAL/CMSIS 接口细节时，按需读取 ThirdParty/STM32Cube 的相关单个文件。",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
 def _agent_context_contract() -> str:
     return """
 # embedded-agent 上下文契约
@@ -161,6 +221,7 @@ embedded-agent 提供的资料：
 - `module_docs/`：手册解析、OCR、检索缓存和用户上传资料。
 - `sdk_relevant_api.md`：本地 SDK 的相关 API 摘要。
 - `stm32_development_guide.md`：通用 STM32 工程经验，不能覆盖项目事实。
+- `codegen_skills/`：分层代码生成安全规则，约束 C 代码、ARM Cortex-M/CMSIS 和目标芯片 SDK 用法。
 
 禁止事项：
 - 不要把本任务提示当成业务需求来源。
@@ -899,6 +960,7 @@ def _prepare_opencode_context(
 
     def write(name: str, text: str) -> None:
         path = context_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
         _write_text_if_changed(path, text)
         written.append(path.relative_to(project_dir).as_posix())
 
@@ -928,6 +990,20 @@ def _prepare_opencode_context(
     write("sdk_manifest.json", _read_limited(sdk_manifest_path, 80_000))
     write("sdk_relevant_api.md", _build_relevant_sdk_context(pin_map_path, sdk_api_index_path))
     write("stm32_development_guide.md", _stm32_development_guide_context(80_000))
+    codegen_skill_entries: list[dict[str, str]] = []
+    for layer in _selected_codegen_skill_layers(config):
+        skill_id = str(layer["id"])
+        title = str(layer.get("title") or skill_id)
+        context_name = f"codegen_skills/{skill_id}.md"
+        write(context_name, _read_limited(layer["source_path"], 80_000))
+        codegen_skill_entries.append(
+            {
+                "id": skill_id,
+                "title": title,
+                "context_path": f".embedded_agent_codegen/context/{context_name}",
+            }
+        )
+    write("codegen_skills/index.md", _codegen_skills_index(config, codegen_skill_entries))
     if repair_context_path:
         write("repair_context.json", _read_limited(repair_context_path, 80_000))
 
@@ -956,8 +1032,10 @@ def _prepare_opencode_context(
             "pin_map": ".embedded_agent_codegen/context/pin_map.json",
             "sdk_relevant_api": ".embedded_agent_codegen/context/sdk_relevant_api.md",
             "stm32_development_guide": ".embedded_agent_codegen/context/stm32_development_guide.md",
+            "codegen_skills": ".embedded_agent_codegen/context/codegen_skills/index.md",
             "module_docs": ".embedded_agent_codegen/context/module_docs/",
         },
+        "codegen_skills": codegen_skill_entries,
         "module_docs": module_paths,
         "cache_note": "任务提示只引用固定 task.md；具体需求、硬件和项目元数据都在固定上下文文件中，由 OpenCode 按需读取，以提高缓存命中率。",
     }
@@ -1037,6 +1115,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 - 完整硬件证据：`.embedded_agent_codegen/context/pin_map.json`、`.embedded_agent_codegen/context/hardware_knowledge.md`
 - SDK 摘要：`.embedded_agent_codegen/context/sdk_relevant_api.md`
 - 通用 STM32 开发指南：`.embedded_agent_codegen/context/stm32_development_guide.md`
+- 代码生成安全技能：`.embedded_agent_codegen/context/codegen_skills/index.md`
 - 其他模块资料：`.embedded_agent_codegen/context/module_docs/`
 
 缓存要求：
@@ -1044,6 +1123,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 - `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
 - 只读取当前模块确实要修改/验证的项目文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；需要确认 HAL/CMSIS 接口时允许按需读取 `ThirdParty/STM32Cube`，但禁止修改；不要读取 `build/` 或无关模块源码。
 - `stm32_development_guide.md` 只提供通用 STM32 工程经验；不得覆盖 `requirements.md`、`pin_map.json` 和 `hardware_knowledge.md` 中的具体项目事实。
+- `codegen_skills/index.md` 是质量和平台安全约束；不得把它当作业务功能来源。
 - `requirements.md` 的“结构化需求摘要”和“生成文件树”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
@@ -1130,10 +1210,11 @@ def _opencode_repair_or_single_task(
 - `.embedded_agent_codegen/context/repair_context.json`
 - `.embedded_agent_codegen/state/project_state.json`
 - `.embedded_agent_codegen/context/agent_context_contract.md`
+- `.embedded_agent_codegen/context/codegen_skills/index.md`
 - `.embedded_agent_codegen/context/requirements.md`
 - repair_context 的 `focus_files` 中与本次现象直接相关的少数文件
 
-只有在确认硬件事实、引脚、SDK 接口或通用工程方法时，才继续读取 `pin_map.json`、`hardware_knowledge.md`、`sdk_relevant_api.md`、`stm32_development_guide.md` 或 `ThirdParty/STM32Cube` 里的相关单个文件。
+只有在确认硬件事实、引脚、SDK 接口或通用工程方法时，才继续读取 `pin_map.json`、`hardware_knowledge.md`、`sdk_relevant_api.md`、`stm32_development_guide.md`、`codegen_skills/` 下的具体规则或 `ThirdParty/STM32Cube` 里的相关单个文件。
 """.strip()
         execution_contract = f"""
 修复轮执行闭环：
@@ -1157,6 +1238,7 @@ def _opencode_repair_or_single_task(
 - `.embedded_agent_codegen/context/pin_map.json` 和 `.embedded_agent_codegen/context/hardware_knowledge.md`
 - `.embedded_agent_codegen/context/sdk_relevant_api.md`
 - `.embedded_agent_codegen/context/stm32_development_guide.md`
+- `.embedded_agent_codegen/context/codegen_skills/index.md`
 - 模块资料目录：`.embedded_agent_codegen/context/module_docs/`
 """.strip()
         execution_contract = ""
@@ -1180,6 +1262,7 @@ def _opencode_repair_or_single_task(
 工作要求：
 - 使用 OpenCode 工具读取当前工程和上下文包，按 OpenCode 自己的 agent 流程自主规划并完成必要文件修改。
 - embedded-agent 当前只提供项目信息，不再拆分代码生成步骤；不要把本任务提示当作业务需求来源。
+- 代码生成安全技能只约束实现质量和平台边界，不能替代 `requirements.md` 的业务功能规划。
 - 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
 - {work_scope}
@@ -1204,6 +1287,7 @@ def _opencode_full_project_module_plan(config: ProjectConfig, hardware_knowledge
         "- OpenCode 是完整工程代码生成主体：请读取 `.embedded_agent_codegen/context/manifest.json`，再按其中固定上下文路径完成工程。",
         "- `requirements.md` 是业务需求和生成文件树的主入口；具体文件、模块、接口和验收标准必须来自该文件。",
         "- `pin_map.json`、`hardware_knowledge.md`、`manual_chunks/module_docs` 和 `sdk_relevant_api.md` 只提供事实证据；不要因为硬件存在某外设就生成未被需求要求的功能。",
+        "- `codegen_skills/index.md` 提供通用嵌入式 C、ARM Cortex-M/CMSIS 和目标芯片 SDK 的安全约束；这些约束只限制实现质量，不新增业务功能。",
         "- 可以自主规划读取、编辑、构建、修复流程，但最终必须在当前 `stm32_project` 中产出可构建工程。",
         "- Makefile 至少保留 help、clean、build、flash、reset、verify 目标；具体实现可由 OpenCode 根据本地模板和 SDK 调整。",
         "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误；发布时可通过 DEBUG=0 关闭日志。",

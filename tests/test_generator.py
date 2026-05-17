@@ -674,11 +674,19 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             guide_path = result.project_dir / ".embedded_agent_codegen" / "context" / "stm32_development_guide.md"
             self.assertTrue(guide_path.exists())
             self.assertIn("STM32 通用开发指南", guide_path.read_text(encoding="utf-8"))
+            skill_dir = result.project_dir / ".embedded_agent_codegen" / "context" / "codegen_skills"
+            self.assertTrue((skill_dir / "index.md").exists())
+            self.assertTrue((skill_dir / "embedded_c.md").exists())
+            self.assertTrue((skill_dir / "arm_cortex_m_cmsis.md").exists())
+            self.assertTrue((skill_dir / "stm32_hal_ll_cube.md").exists())
+            self.assertIn("代码生成安全技能索引", (skill_dir / "index.md").read_text(encoding="utf-8"))
             self.assertTrue((root / "out" / "agent_context" / "agent_context_contract.md").exists())
             self.assertTrue((root / "out" / "agent_context" / "README.md").exists())
+            self.assertTrue((root / "out" / "agent_context" / "codegen_skills" / "embedded_c.md").exists())
             manifest = (result.project_dir / ".embedded_agent_codegen" / "context" / "manifest.json").read_text(encoding="utf-8")
             self.assertIn("stm32_development_guide", manifest)
             self.assertIn("agent_context_contract", manifest)
+            self.assertIn("codegen_skills", manifest)
             self.assertTrue(model_output_path(root / "out", "opencode_response_round_0.md").exists())
             self.assertIn("OpenCode 开源智能体工程生成记录", result.response_path.read_text(encoding="utf-8"))
 

@@ -505,6 +505,7 @@ def _agents_md() -> str:
 - `.embedded_agent_codegen/context/sdk_manifest.json`
 - `.embedded_agent_codegen/context/sdk_relevant_api.md`
 - `.embedded_agent_codegen/context/stm32_development_guide.md`
+- `.embedded_agent_codegen/context/codegen_skills/index.md`
 - `.embedded_agent_codegen/context/module_docs/`
 
 边界与验收：
@@ -517,6 +518,7 @@ def _agents_md() -> str:
 - 任务提示只描述通用工作方式；具体硬件、具体需求和具体文件规划都必须从上下文文件读取，不要从提示词或历史项目反推。
 - `requirements.md` 是需求主入口；除非摘要缺失或冲突，不要读取完整需求对话日志。
 - `stm32_development_guide.md` 只提供通用 STM32 工程方法和常见坑排查；不得覆盖 `requirements.md`、`pin_map.json`、`hardware_knowledge.md` 的具体项目事实。
+- `codegen_skills/index.md` 提供通用嵌入式 C、ARM Cortex-M/CMSIS 和目标芯片 SDK 的代码安全约束；它只限制实现质量，不新增业务功能。
 - 通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；`driver_api` 只做对外入口和业务编排。
 - 独立功能模块默认采用一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；模块名来自需求摘要和生成文件树。
 - 新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。

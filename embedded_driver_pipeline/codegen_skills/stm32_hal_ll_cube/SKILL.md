@@ -1,0 +1,34 @@
+---
+name: stm32-hal-ll-cube-safety
+description: STM32 HAL/LL/Cube 工程代码生成规则，适用于基于 STM32Cube HAL/LL、CMSIS 和 Makefile 的 STM32 项目。
+---
+
+# STM32 HAL/LL/Cube 规则
+
+本层建立在通用嵌入式 C 和 ARM Cortex-M/CMSIS 规则之上。具体 STM32 系列、引脚、外设和业务功能必须来自项目上下文文件。
+
+## 权威依据
+
+- STM32Cube MCU/MPU packages 官方入口: https://www.st.com/en/embedded-software/stm32cube-mcu-mpu-packages.html
+- ST STM32Cube HAL/LL 官方文档入口: https://dev.st.com/stm32cube-docs/
+- STM32Cube HAL/LL 驱动文档示例入口: https://dev.st.com/stm32cube-docs/stm32c5xx-hal-drivers/2.0.0/en/docs/overview/ll_drivers.html
+
+## 生成规则
+
+- 不修改 `ThirdParty/STM32Cube`。需要确认接口时只读相关 HAL/LL/CMSIS 头文件、源文件或示例。
+- `stm32xxxx_hal_conf.h` 必须启用实际用到的 HAL 模块；Makefile 必须编译对应 HAL 源文件和项目新增源文件。
+- 初始化顺序保持清晰：`HAL_Init`、系统时钟、GPIO、DMA、外设、业务模块。依赖波特率、tick 或 DMA 的模块必须在依赖项之后初始化。
+- `Src/main.c` 保持短小，只做系统初始化、`Driver_Init`、主循环调度和错误出口；业务和外设封装放在 `Src/modules/` 或项目约定目录。
+- 全局 HAL handle、DMA handle、环形缓冲和回调共享状态必须归属清楚，不能在多个源文件中重复定义。
+- IRQ handler 必须调用对应 `HAL_xxx_IRQHandler` 或明确使用 LL 清标志；HAL callback 保持短小，只投递事件或搬运字节。
+- 串口调试和业务串口要分离。若共用物理串口，必须在需求文档中明确，且日志不能破坏业务协议。
+- 使用 `HAL_GetTick` 实现非阻塞超时，禁止在 ISR、回调、协议解析和主循环关键路径中长时间 `HAL_Delay`。
+- Debug 日志必须受 `DEBUG`、`APP_DEBUG` 或同类宏控制，发布关闭日志时不能删除代码、不能影响状态机和通信时序。
+- 生成工程完成前必须运行构建命令；构建失败必须按错误文件和行号最小修改，不能重写全工程。
+
+## 审查清单
+
+- HAL 模块宏、源文件、头文件 include path 和 Makefile 是否一致。
+- GPIO alternate function、时钟使能、NVIC 使能和 IRQ handler 是否成套出现。
+- 新增 `Src/modules/*.c` 是否已加入构建。
+- Debug 关闭后是否还有必要的错误返回和状态处理。

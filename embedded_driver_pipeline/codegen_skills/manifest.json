@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "description": "Layered code generation safety skills for embedded firmware agents.",
+  "layers": [
+    {
+      "id": "embedded_c",
+      "title": "通用嵌入式 C 规则",
+      "path": "embedded_c/SKILL.md",
+      "applies_to": ["all"]
+    },
+    {
+      "id": "arm_cortex_m_cmsis",
+      "title": "ARM Cortex-M/CMSIS 规则",
+      "path": "arm_cortex_m_cmsis/SKILL.md",
+      "depends_on": ["embedded_c"],
+      "applies_to": ["arm-cortex-m", "cmsis"]
+    },
+    {
+      "id": "stm32_hal_ll_cube",
+      "title": "STM32 HAL/LL/Cube 规则",
+      "path": "stm32_hal_ll_cube/SKILL.md",
+      "depends_on": ["embedded_c", "arm_cortex_m_cmsis"],
+      "applies_to": ["stm32", "stmicroelectronics"]
+    }
+  ]
+}
