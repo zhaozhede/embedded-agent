@@ -1,12 +1,18 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import time
 from pathlib import Path
 
-from .config import ProjectConfig
+from .config import CommandConfig, ProjectConfig, SerialDebugConfig
+from .json_tools import dumps_pretty
+from .manual_library import search_manual_chunks, search_project_manuals
 from .pipeline import run_pipeline
 from .port_guard import release_owned_web_port
+from .project_workspace import workspace_for
+from .runner import capture_serial_debug, capture_serial_debug_after_reset, run_make_target
 from .sdk_indexer import index_sdk
 from .sdk_downloader import fix_st_sdk_submodules, has_failures, run_stm32_sdk_download, summarize_results
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
@@ -61,6 +67,31 @@ def main(argv: list[str] | None = None) -> int:
     web_parser.add_argument("--output-dir", default="out/demo-stm32-driver")
     web_parser.add_argument("--user-file-root", default="user_file")
     web_parser.add_argument("--manual-root", default="manual_library")
+
+    tool_parser = subparsers.add_parser("opencode-tool", help="tool backend used by OpenCode embedded-agent plugin")
+    tool_subparsers = tool_parser.add_subparsers(dest="tool_command", required=True)
+
+    manual_search = tool_subparsers.add_parser("manual-search", help="search selected or explicit parsed manuals")
+    manual_search.add_argument("--cwd", default=".", help="current OpenCode project directory")
+    manual_search.add_argument("--manual-root", default="manual_library")
+    manual_search.add_argument("--query", required=True)
+    manual_search.add_argument("--limit", type=int, default=6)
+    manual_search.add_argument("--max-chars", type=int, default=12000)
+    manual_search.add_argument("--manual-id", action="append", default=[])
+
+    build_tool = tool_subparsers.add_parser("build", help="run project build command and return JSON report")
+    build_tool.add_argument("--cwd", default=".")
+    build_tool.add_argument("--command", dest="build_command", default="make build")
+    build_tool.add_argument("--timeout", type=int, default=300)
+
+    serial_tool = tool_subparsers.add_parser("serial-capture", help="capture serial output for OpenCode")
+    serial_tool.add_argument("--cwd", default=".")
+    serial_tool.add_argument("--port", default="auto")
+    serial_tool.add_argument("--baud", type=int, default=115200)
+    serial_tool.add_argument("--seconds", type=float, default=5.0)
+    serial_tool.add_argument("--max-bytes", type=int, default=20000)
+    serial_tool.add_argument("--reset-command", default="")
+    serial_tool.add_argument("--reset-timeout", type=int, default=30)
 
     args = parser.parse_args(argv)
     try:
@@ -138,7 +169,112 @@ def main(argv: list[str] | None = None) -> int:
                 manual_root=Path(args.manual_root),
             )
             return 0
+        if args.command == "opencode-tool":
+            return _run_opencode_tool(args)
     except Exception as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 1
+
+
+def _run_opencode_tool(args: argparse.Namespace) -> int:
+    if args.tool_command == "manual-search":
+        cwd = Path(args.cwd).resolve()
+        manual_root = Path(args.manual_root).resolve()
+        manual_ids = [str(item).strip() for item in args.manual_id if str(item).strip()]
+        workspace = _infer_workspace_from_cwd(cwd)
+        if manual_ids:
+            results = search_manual_chunks(
+                manual_root,
+                manual_ids,
+                args.query,
+                limit=max(1, args.limit),
+                max_chars=max(1000, args.max_chars),
+            )
+        elif workspace:
+            results = search_project_manuals(
+                workspace,
+                manual_root,
+                args.query,
+                limit=max(1, args.limit),
+                max_chars=max(1000, args.max_chars),
+            )
+        else:
+            results = []
+        print(
+            dumps_pretty(
+                {
+                    "tool": "manual-search",
+                    "status": "ok",
+                    "cwd": str(cwd),
+                    "workspace": str(workspace.root) if workspace else "",
+                    "query": args.query,
+                    "count": len(results),
+                    "results": results,
+                }
+            )
+        )
+        return 0
+
+    if args.tool_command == "build":
+        cwd = Path(args.cwd).resolve()
+        report_path = _opencode_tool_report_path(cwd, "build")
+        report = run_make_target(
+            "opencode_build",
+            CommandConfig(args.build_command, timeout_seconds=max(1, args.timeout)),
+            cwd,
+            report_path,
+        )
+        payload = _read_json(report.path)
+        print(dumps_pretty({"tool": "build", "report": str(report.path), **payload}))
+        return 0 if report.status == "passed" else 2
+
+    if args.tool_command == "serial-capture":
+        cwd = Path(args.cwd).resolve()
+        report_path = _opencode_tool_report_path(cwd, "serial_capture")
+        config = SerialDebugConfig(
+            enabled=True,
+            port=args.port,
+            baud=args.baud,
+            capture_seconds=max(0.1, args.seconds),
+            max_bytes=max(1, args.max_bytes),
+        )
+        reset_command = (
+            CommandConfig(args.reset_command, timeout_seconds=max(1, args.reset_timeout))
+            if str(args.reset_command or "").strip()
+            else None
+        )
+        report = (
+            capture_serial_debug_after_reset(config, cwd, report_path, reset_command=reset_command)
+            if reset_command
+            else capture_serial_debug(config, cwd, report_path)
+        )
+        payload = _read_json(report.path)
+        print(dumps_pretty({"tool": "serial-capture", "report": str(report.path), **payload}))
+        return 0 if report.status in {"captured", "no_data", "missing"} else 2
+
+    raise ValueError(f"unknown opencode tool command: {args.tool_command}")
+
+
+def _opencode_tool_report_path(cwd: Path, name: str) -> Path:
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    return cwd / ".embedded_agent_tools" / "reports" / f"{name}_{stamp}.json"
+
+
+def _read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"status": "failed", "error": str(exc), "path": str(path)}
+
+
+def _infer_workspace_from_cwd(cwd: Path):
+    current = cwd.resolve()
+    for path in (current, *current.parents):
+        if path.name == "output" and path.parent.name:
+            user_file_root = path.parent.parent
+            if user_file_root.name == "user_file":
+                return workspace_for(user_file_root, path.parent.name)
+        if (path / "project.json").exists() and (path / "output").exists():
+            return workspace_for(path.parent, path.name)
+    return None
