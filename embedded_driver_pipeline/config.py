@@ -39,13 +39,17 @@ class ModelConfig:
     deepseek_stream: bool = True
 
 
+def _default_opencode_command() -> str:
+    return str((Path(__file__).resolve().parent.parent / "scripts" / "run_opencode_source_bridge.sh").resolve())
+
+
 @dataclass(frozen=True)
 class CodeAgentConfig:
-    backend: str = "deepseek"
-    command: str = "opencode"
+    backend: str = "opencode"
+    command: str = field(default_factory=_default_opencode_command)
     model: str = "deepseek/deepseek-v4-pro"
     agent: str = "embedded-stm32"
-    variant: str = "runtime-repair"
+    variant: str = "agent"
     timeout_seconds: int = 1200
     idle_timeout_seconds: int = 180
     dangerously_skip_permissions: bool = True
@@ -141,11 +145,11 @@ class ProjectConfig:
                 deepseek_stream=bool(models.get("deepseek_stream", True)),
             ),
             code_agent=CodeAgentConfig(
-                backend=str(code_agent.get("backend", "deepseek")),
-                command=str(code_agent.get("command", "opencode")),
+                backend=str(code_agent.get("backend", "opencode")),
+                command=str(code_agent.get("command", _default_opencode_command())),
                 model=str(code_agent.get("model", "deepseek/deepseek-v4-pro")),
                 agent=str(code_agent.get("agent", "embedded-stm32")),
-                variant=str(code_agent.get("variant", "")),
+                variant=str(code_agent.get("variant", "agent")),
                 timeout_seconds=int(code_agent.get("timeout_seconds", 1200)),
                 idle_timeout_seconds=int(code_agent.get("idle_timeout_seconds", 180)),
                 dangerously_skip_permissions=bool(code_agent.get("dangerously_skip_permissions", True)),

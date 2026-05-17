@@ -373,6 +373,7 @@ int main(void) { return 0; }
                 output_dir=root / "out",
                 st_catalog_path=catalog_path,
                 module_docs=(root / "requirements.md",),
+                code_agent=CodeAgentConfig(backend="deepseek"),
             )
             config.module_docs[0].write_text("按键控制 LED。", encoding="utf-8")
             payloads = []
@@ -542,6 +543,7 @@ int main(void) { return 0; }
                 sdk_path=sdk,
                 output_dir=root / "out",
                 st_catalog_path=catalog_path,
+                code_agent=CodeAgentConfig(backend="deepseek"),
             )
             patch_text = """diff --git a/Inc/board_config.h b/Inc/board_config.h
 --- a/Inc/board_config.h
@@ -672,12 +674,15 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             guide_path = result.project_dir / ".embedded_agent_codegen" / "context" / "stm32_development_guide.md"
             self.assertTrue(guide_path.exists())
             self.assertIn("STM32 通用开发指南", guide_path.read_text(encoding="utf-8"))
+            self.assertTrue((root / "out" / "agent_context" / "agent_context_contract.md").exists())
+            self.assertTrue((root / "out" / "agent_context" / "README.md").exists())
             manifest = (result.project_dir / ".embedded_agent_codegen" / "context" / "manifest.json").read_text(encoding="utf-8")
             self.assertIn("stm32_development_guide", manifest)
+            self.assertIn("agent_context_contract", manifest)
             self.assertTrue(model_output_path(root / "out", "opencode_response_round_0.md").exists())
-            self.assertIn("OpenCode 完整工程生成记录", result.response_path.read_text(encoding="utf-8"))
+            self.assertIn("OpenCode 开源智能体工程生成记录", result.response_path.read_text(encoding="utf-8"))
 
-    def test_opencode_uses_module_milestones_by_default(self):
+    def test_opencode_uses_single_agent_by_default_and_milestones_only_when_requested(self):
         config = ProjectConfig(
             project_name="demo",
             schematic_files=(),
@@ -689,7 +694,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
             code_agent=CodeAgentConfig(backend="opencode"),
         )
 
-        self.assertTrue(_opencode_use_module_milestones(config))
+        self.assertFalse(_opencode_use_module_milestones(config))
         self.assertFalse(
             _opencode_use_module_milestones(
                 ProjectConfig(
@@ -701,6 +706,20 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
                     sdk_path=Path("/tmp/sdk"),
                     output_dir=Path("/tmp/out"),
                     code_agent=CodeAgentConfig(backend="opencode", variant="single"),
+                )
+            )
+        )
+        self.assertTrue(
+            _opencode_use_module_milestones(
+                ProjectConfig(
+                    project_name="demo",
+                    schematic_files=(),
+                    target_vendor="STMicroelectronics",
+                    target_chip="STM32F103C8T6",
+                    target_package="LQFP48",
+                    sdk_path=Path("/tmp/sdk"),
+                    output_dir=Path("/tmp/out"),
+                    code_agent=CodeAgentConfig(backend="opencode", variant="milestone"),
                 )
             )
         )
@@ -823,6 +842,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
                 sdk_path=sdk,
                 output_dir=root / "out",
                 st_catalog_path=catalog_path,
+                code_agent=CodeAgentConfig(backend="deepseek"),
                 module_milestone_debug=True,
             )
             responses = [

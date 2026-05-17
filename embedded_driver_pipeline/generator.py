@@ -142,6 +142,33 @@ def _stm32_development_guide_context(limit: int = 32_000) -> str:
     return _read_limited(STM32_DEVELOPMENT_GUIDE_PATH, limit)
 
 
+def _agent_context_contract() -> str:
+    return """
+# embedded-agent 上下文契约
+
+embedded-agent 在代码生成阶段只负责提供项目信息，不再充当代码生成智能体。
+
+OpenCode 的职责：
+- 自主读取上下文、规划文件、修改代码、运行构建、根据报告修复。
+- 以 `requirements.md` 为业务需求主入口，按其中的结构化需求摘要、生成文件树、接口规划和验收标准实现工程。
+- 以 `pin_map.json`、`hardware_knowledge.md`、手册资料和 SDK 摘要作为事实证据；发现冲突时优先标注并最小化修改范围。
+- 按需读取 `ThirdParty/STM32Cube` 确认 HAL/CMSIS 接口，但禁止修改厂商 SDK。
+
+embedded-agent 提供的资料：
+- `project_metadata.json`：项目名、芯片、构建/烧录/复位/验证命令。
+- `requirements.md`：需求对话整理后的可执行需求和文件规划。
+- `hardware_summary.json`、`pin_map.json`、`hardware_knowledge.md`：原理图和人工确认后的硬件事实。
+- `module_docs/`：手册解析、OCR、检索缓存和用户上传资料。
+- `sdk_relevant_api.md`：本地 SDK 的相关 API 摘要。
+- `stm32_development_guide.md`：通用 STM32 工程经验，不能覆盖项目事实。
+
+禁止事项：
+- 不要把本任务提示当成业务需求来源。
+- 不要根据历史项目、板卡型号或硬件存在性自动补业务功能。
+- 不要重写 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 或 `.embedded_agent_codegen/`。
+""".strip()
+
+
 @lru_cache(maxsize=1)
 def _generation_contract() -> dict[str, Any]:
     data = json.loads(GENERATION_CONTRACT_PATH.read_text(encoding="utf-8"))
@@ -365,23 +392,16 @@ def _generate_project_with_opencode(
     on_event: Callable[[str, dict[str, Any]], None] | None,
 ) -> tuple[str, list[Path], list[dict[str, Any]]]:
     backend = OpenCodeBackend(config.code_agent)
-    if round_index == 0 and repair_context_path is None and _opencode_use_module_milestones(config):
-        return _generate_initial_project_with_opencode(
-            backend,
-            config,
-            work_dir,
-            project_dir,
-            hardware_knowledge_path,
-            pin_map_path,
-            sdk_manifest_path,
-            sdk_api_index_path,
-            input_files,
-            round_index,
-            on_event,
-        )
-
     title = "OpenCode 编译修复" if repair_context_path else "OpenCode 完整工程生成"
     phase = "opencode_repair" if repair_context_path else "opencode_single"
+    _write_opencode_project_state(
+        project_dir,
+        config,
+        (),
+        [],
+        current_batch=None,
+        records=[],
+    )
     task = _opencode_repair_or_single_task(
         config,
         project_dir,
@@ -413,21 +433,27 @@ def _generate_project_with_opencode(
         on_event,
     )
     _append_write_records(work_dir, round_index=round_index, phase=phase, batch=None, records=result.write_records)
+    _write_opencode_project_state(
+        project_dir,
+        config,
+        (),
+        [],
+        current_batch=None,
+        records=result.write_records,
+    )
     content = result.content
     if round_index == 0 and repair_context_path is None:
-        content = "# OpenCode 完整工程生成记录\n\n" + (content or "OpenCode 未输出文本摘要；请查看事件日志。")
+        content = "# OpenCode 开源智能体工程生成记录\n\n" + (content or "OpenCode 未输出文本摘要；请查看事件日志。")
     return content, result.written, result.write_records
 
 
 def _opencode_use_module_milestones(config: ProjectConfig) -> bool:
     variant = str(config.code_agent.variant or "").strip().lower()
     tokens = {token for token in re.split(r"[\s,;+]+", variant) if token}
-    single_variants = {"single", "full", "full_project", "full-project", "monolithic", "none", "off", "disabled"}
+    single_variants = {"", "agent", "single", "full", "full_project", "full-project", "monolithic", "none", "off", "disabled"}
     if variant in single_variants or tokens.intersection(single_variants):
         return False
     milestone_variants = {"milestone", "milestones", "module", "module_milestone", "module-milestone"}
-    if not tokens or tokens == {"runtime-repair"} or tokens == {"runtime_repair"}:
-        return True
     return bool(tokens.intersection(milestone_variants))
 
 
@@ -679,12 +705,12 @@ def _write_opencode_project_state(
     completed_names = {str(module.get("name") or "") for module in completed_modules}
     payload = {
         "project": config.project_name,
-        "purpose": "给 OpenCode 后续模块读取的轻量状态摘要，避免每个模块重新扫描全工程。",
+        "purpose": "给 OpenCode 后续生成/修复读取的轻量工程状态摘要，避免重复扫描全工程。",
         "read_strategy": [
             "先读当前 task.md 和本 project_state.json。",
-            "若文件摘要已经在 source_files/recent_writes 中，只有当前模块要修改或验证该文件时才再次 read。",
+            "若文件摘要已经在 source_files/recent_writes 中，只有准备修改、验证或排错该文件时才再次 read。",
             "允许按需读取 ThirdParty/STM32Cube 的头文件、源码或示例来确认 HAL/CMSIS 接口；禁止修改 ThirdParty。",
-            "不要读取 build、无关模块源码或刚刚写过但不需要继续修改的文件。",
+            "不要读取 build、无关源码或刚刚写过但不需要继续修改的文件。",
         ],
         "completed_modules": completed_modules,
         "current_module": _opencode_batch_state(current_batch) if current_batch else None,
@@ -792,6 +818,7 @@ def _run_opencode_generation_task(
         sdk_api_index_path,
         repair_context_path,
     )
+    agent_context_files = _publish_agent_context_package(project_dir, work_dir, context_files)
     task_path = project_dir / OPENCODE_CONTEXT_DIR / "context" / "task.md"
     _write_text_if_changed(task_path, task_text)
     if on_event:
@@ -805,6 +832,8 @@ def _run_opencode_generation_task(
                 "batch_total": batch_total,
                 "task": str(task_path.relative_to(project_dir)),
                 "context_files": context_files,
+                "agent_context_dir": str((work_dir / "agent_context").resolve()),
+                "agent_context_files": agent_context_files,
                 "cache_strategy": "固定提示词 + 固定上下文路径；大文件由 OpenCode read/grep/list 工具按需读取",
             },
         )
@@ -823,6 +852,35 @@ def _run_opencode_generation_task(
         batch=batch,
         on_event=on_event,
     )
+
+
+def _publish_agent_context_package(project_dir: Path, work_dir: Path, context_files: list[str]) -> list[str]:
+    """Expose the OpenCode context outside stm32_project for UI/user inspection."""
+
+    package_dir = work_dir / "agent_context"
+    package_dir.mkdir(parents=True, exist_ok=True)
+    exported: list[str] = []
+    prefix = f"{OPENCODE_CONTEXT_DIR}/context/"
+    for relative in context_files:
+        if not relative.startswith(prefix):
+            continue
+        source = project_dir / relative
+        if not source.is_file():
+            continue
+        target = package_dir / relative[len(prefix):]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        text = source.read_text(encoding="utf-8", errors="ignore")
+        _write_text_if_changed(target, text)
+        exported.append(target.relative_to(work_dir).as_posix())
+    readme = package_dir / "README.md"
+    _write_text_if_changed(
+        readme,
+        "# OpenCode Agent Context\n\n"
+        "此目录由 embedded-agent 生成，用于给开源代码生成 agent 提供项目信息。\n"
+        "代码生成、修改、构建和调试修复由 OpenCode 在 `stm32_project` 中完成。\n",
+    )
+    exported.append(readme.relative_to(work_dir).as_posix())
+    return exported
 
 
 def _prepare_opencode_context(
@@ -863,6 +921,7 @@ def _prepare_opencode_context(
     requirements_text = _primary_requirements_text(config.module_docs)
     if requirements_text:
         write("requirements.md", requirements_text)
+    write("agent_context_contract.md", _agent_context_contract())
     write("hardware_summary.json", dumps_pretty(_hardware_summary_from_pin_map(pin_map_path)))
     write("hardware_knowledge.md", _read_limited(hardware_knowledge_path, 180_000))
     write("pin_map.json", _read_limited(pin_map_path, 80_000))
@@ -890,6 +949,7 @@ def _prepare_opencode_context(
         "context_files": written,
         "primary_inputs": {
             "project_metadata": ".embedded_agent_codegen/context/project_metadata.json",
+            "agent_context_contract": ".embedded_agent_codegen/context/agent_context_contract.md",
             "requirements": ".embedded_agent_codegen/context/requirements.md",
             "hardware_summary": ".embedded_agent_codegen/context/hardware_summary.json",
             "hardware_knowledge": ".embedded_agent_codegen/context/hardware_knowledge.md",
@@ -1069,6 +1129,7 @@ def _opencode_repair_or_single_task(
         initial_reads = """
 - `.embedded_agent_codegen/context/repair_context.json`
 - `.embedded_agent_codegen/state/project_state.json`
+- `.embedded_agent_codegen/context/agent_context_contract.md`
 - `.embedded_agent_codegen/context/requirements.md`
 - repair_context 的 `focus_files` 中与本次现象直接相关的少数文件
 
@@ -1089,6 +1150,7 @@ def _opencode_repair_or_single_task(
     else:
         initial_reads = """
 - `.embedded_agent_codegen/context/manifest.json`
+- `.embedded_agent_codegen/context/agent_context_contract.md`
 - `.embedded_agent_codegen/context/project_metadata.json`
 - `.embedded_agent_codegen/context/requirements.md`
 - `.embedded_agent_codegen/context/hardware_summary.json`
@@ -1116,7 +1178,8 @@ def _opencode_repair_or_single_task(
 {module_plan}
 
 工作要求：
-- 使用 OpenCode 工具读取当前工程，按任务自主规划并完成必要文件修改。
+- 使用 OpenCode 工具读取当前工程和上下文包，按 OpenCode 自己的 agent 流程自主规划并完成必要文件修改。
+- embedded-agent 当前只提供项目信息，不再拆分代码生成步骤；不要把本任务提示当作业务需求来源。
 - 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 - 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
 - {work_scope}
@@ -1136,17 +1199,15 @@ def _opencode_repair_or_single_task(
 
 
 def _opencode_full_project_module_plan(config: ProjectConfig, hardware_knowledge_path: Path, pin_map_path: Path) -> str:
-    milestones = _module_milestones_for_project(config, hardware_knowledge_path, pin_map_path)
     lines = [
-        "- 基于现有模板增量修改，优先完成 `requirements.md` 中结构化需求摘要和生成文件树规划的真实业务功能。",
-        "- 具体项目名称、芯片、封装、硬件连接和用户需求必须从 `.embedded_agent_codegen/context/` 下的上下文文件读取。",
-        "- Makefile 保留 help、clean、build、flash、verify 目标。",
-        "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误。",
-        "- 建议按下面通用里程碑在一次会话内完成：",
+        "- embedded-agent 只提供项目上下文，不再拆分代码生成里程碑，不再替 OpenCode 决定业务模块。",
+        "- OpenCode 是完整工程代码生成主体：请读取 `.embedded_agent_codegen/context/manifest.json`，再按其中固定上下文路径完成工程。",
+        "- `requirements.md` 是业务需求和生成文件树的主入口；具体文件、模块、接口和验收标准必须来自该文件。",
+        "- `pin_map.json`、`hardware_knowledge.md`、`manual_chunks/module_docs` 和 `sdk_relevant_api.md` 只提供事实证据；不要因为硬件存在某外设就生成未被需求要求的功能。",
+        "- 可以自主规划读取、编辑、构建、修复流程，但最终必须在当前 `stm32_project` 中产出可构建工程。",
+        "- Makefile 至少保留 help、clean、build、flash、reset、verify 目标；具体实现可由 OpenCode 根据本地模板和 SDK 调整。",
+        "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误；发布时可通过 DEBUG=0 关闭日志。",
     ]
-    for index, batch in enumerate(milestones, start=1):
-        logs = f"；日志：{', '.join(batch.required_logs)}" if batch.required_logs else ""
-        lines.append(f"  {index}. {batch.title}：{batch.instruction}{logs}")
     return "\n".join(lines)
 
 
