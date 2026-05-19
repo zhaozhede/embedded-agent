@@ -170,7 +170,7 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("思维链", system_prompt)
         self.assertIn("避免输出", system_prompt)
         self.assertIn("The user wants", system_prompt)
-        self.assertIn("点击页面操作区的“生成工程”按钮", system_prompt)
+        self.assertIn("按页面下一步打开代码智能体", system_prompt)
         self.assertIn("不要告诉用户在聊天框输入“生成工程”", system_prompt)
         self.assertIn("不要把 IMU 协议表中的地址或寄存器事实套用到 OLED", system_prompt)
         self.assertIn("不要用控制器手册的通用规格覆盖用户给出的模块规格", system_prompt)

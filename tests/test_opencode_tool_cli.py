@@ -16,10 +16,10 @@ class OpenCodeToolCliTest(unittest.TestCase):
     def test_build_tool_runs_command_and_writes_report(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "Makefile").write_text("build:\n\t@echo build-ok\n", encoding="utf-8")
+            (root / "Makefile").write_text("all:\n\t@echo build-ok\n", encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
-                code = main(["opencode-tool", "build", "--cwd", str(root), "--command", "make build"])
+                code = main(["opencode-tool", "build", "--cwd", str(root)])
 
             self.assertEqual(code, 0)
             payload = json.loads(stdout.getvalue())

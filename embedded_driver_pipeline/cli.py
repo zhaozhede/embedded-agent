@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     build_tool = tool_subparsers.add_parser("build", help="run project build command and return JSON report")
     build_tool.add_argument("--cwd", default=".")
-    build_tool.add_argument("--command", dest="build_command", default="make build")
+    build_tool.add_argument("--command", dest="build_command", default="make all")
     build_tool.add_argument("--timeout", type=int, default=300)
 
     quality_tool = tool_subparsers.add_parser("quality-gates", help="run embedded-agent source/resource/power/rtos gates")

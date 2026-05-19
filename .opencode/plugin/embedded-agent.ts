@@ -122,7 +122,7 @@ export const EmbeddedAgentPlugin: Plugin = async () => {
         description:
           "运行嵌入式工程构建命令，并返回结构化构建报告。修改 STM32 固件文件后必须使用该工具验证。",
         args: {
-          command: tool.schema.string().describe("在工程目录中执行的构建命令。").default("make build"),
+          command: tool.schema.string().describe("在工程目录中执行的构建命令。CubeMX Makefile 默认使用 make all。").default("make all"),
           timeout_seconds: tool.schema.number().describe("构建超时时间，单位秒。").default(300),
         },
         async execute(args, ctx) {

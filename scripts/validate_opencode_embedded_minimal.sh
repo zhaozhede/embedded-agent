@@ -36,14 +36,14 @@ cleanup() {
 trap cleanup EXIT
 
 cat > "$tmpdir/Makefile" <<'MAKEFILE'
-build:
+all:
 	@echo embedded-opencode-build-ok
 MAKEFILE
 
 echo "[最小验证] 测试 OpenCode 工具后端：embedded_build_project"
 "$PYTHON" -m embedded_driver_pipeline opencode-tool build \
   --cwd "$tmpdir" \
-  --command "make build" \
+  --command "make all" \
   --timeout 20
 
 echo "[最小验证] 测试 OpenCode 工具后端：embedded_manual_search"

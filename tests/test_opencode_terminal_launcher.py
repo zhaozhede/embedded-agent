@@ -117,12 +117,13 @@ class OpenCodeTerminalLauncherTest(unittest.TestCase):
             self.assertIn("--", command)
             popen.assert_called_once()
 
-    def test_frontend_contains_open_opencode_button_and_binding(self):
+    def test_frontend_contains_guided_code_agent_action(self):
         app_js = Path("embedded_driver_pipeline/web_static/app.js").read_text(encoding="utf-8")
         index_html = Path("embedded_driver_pipeline/web_static/index.html").read_text(encoding="utf-8")
 
-        self.assertIn("openOpencodeTerminalBtn", index_html)
-        self.assertIn("openOpencodeTerminalBtn", app_js)
+        self.assertIn("projectPrimaryActionBtn", index_html)
+        self.assertIn("runProjectWorkflowAction", app_js)
+        self.assertIn("open_code_agent", app_js)
         self.assertIn("opencode-terminal", app_js)
 
 

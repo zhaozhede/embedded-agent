@@ -55,6 +55,7 @@ from .project_workspace import (
     update_metadata,
     workspace_for,
 )
+from .project_workflow import project_workflow_state
 from .output_layout import first_existing_path, latest_report_path
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, search_chips
 
@@ -652,26 +653,42 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             stm32_project_dir = workspace.output_dir / "stm32_project"
             if stm32_project_dir.exists():
                 generated_project_dir = str(stm32_project_dir)
+        files = list_project_files(workspace)
+        selected_manuals = selected_manuals_for_project(workspace, self.manual_root)
+        hardware_verification = hardware_verification_status(workspace)
+        requirements = requirements_summary_status(workspace)
+        project_base = context.get("project_base", {})
+        context_summary = {
+            "digest": context.get("digest"),
+            "generated_at": context.get("generated_at"),
+            "file_count": len(context.get("files", [])),
+            "document_index": context.get("document_index", {}),
+            "parsed_artifacts": context.get("parsed_artifacts", []),
+            "platform": context.get("platform", {}),
+        }
+        workflow = project_workflow_state(
+            metadata=metadata,
+            files=files,
+            context=context_summary,
+            hardware_verification=hardware_verification,
+            requirements=requirements,
+            project_base=project_base,
+            generated_project_dir=generated_project_dir,
+        )
         return {
             "metadata": metadata,
-            "files": list_project_files(workspace),
-            "selected_manuals": selected_manuals_for_project(workspace, self.manual_root),
+            "files": files,
+            "selected_manuals": selected_manuals,
             "chat": read_chat(workspace, limit=100),
             "repair_chat": read_repair_chat(workspace, limit=100),
-            "context": {
-                "digest": context.get("digest"),
-                "generated_at": context.get("generated_at"),
-                "file_count": len(context.get("files", [])),
-                "document_index": context.get("document_index", {}),
-                "parsed_artifacts": context.get("parsed_artifacts", []),
-                "platform": context.get("platform", {}),
-            },
+            "context": context_summary,
             "reports": reports,
             "board_preflight": read_board_preflight_report(workspace),
-            "hardware_verification": hardware_verification_status(workspace),
+            "hardware_verification": hardware_verification,
             "generated_cleanup": generated_stm32_cleanup_status(workspace),
-            "requirements": requirements_summary_status(workspace),
-            "project_base": context.get("project_base", {}),
+            "requirements": requirements,
+            "project_base": project_base,
+            "workflow": workflow,
             "summary": summary,
             "output_dir": str(workspace.output_dir),
             "generated_project_dir": generated_project_dir,

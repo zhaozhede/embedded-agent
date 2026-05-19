@@ -2894,50 +2894,55 @@ pre {
 }
 
 .project-maintenance-actions {
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--section-head-bg);
+}
+
+.project-maintenance-actions summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.project-maintenance-actions > div {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 6px;
-  flex: 0 0 auto;
+  margin-top: 8px;
 }
 
-.project-workflow-actions {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.project-workflow-actions button {
-  min-width: 0;
-  min-height: 34px;
-  padding: 0 10px;
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-.project-workflow-actions .workflow-btn {
+.workflow-btn {
   background: var(--section-head-bg);
   color: var(--text);
 }
 
-.project-workflow-actions .workflow-btn:hover {
+.workflow-btn:hover {
   border-color: var(--accent-border);
   background: var(--accent-softer);
   filter: none;
 }
 
-.project-workflow-actions .workflow-btn.primary {
+.workflow-btn.primary {
+  min-width: 132px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
   background: var(--primary-bg);
   border-color: var(--primary-border);
   color: var(--primary-text);
 }
 
-.project-workflow-actions .workflow-btn.primary:hover {
+.workflow-btn.primary:hover {
   background: var(--primary-hover-bg);
   border-color: var(--primary-hover-border);
 }
 
-.project-workflow-actions .workflow-btn.secondary {
+.workflow-btn.secondary {
   color: var(--accent);
 }
 
@@ -3480,10 +3485,6 @@ pre {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .project-workflow-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .project-base-body {
     grid-template-columns: 1fr;
   }
@@ -3492,10 +3493,6 @@ pre {
   .project-next-action {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .project-maintenance-actions {
-    justify-content: flex-start;
   }
 
   .status-history-head {
@@ -3513,10 +3510,6 @@ pre {
   }
 
   .home-flow-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .project-workflow-actions {
     grid-template-columns: 1fr;
   }
 

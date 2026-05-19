@@ -2388,7 +2388,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "build_project",
-                "description": "在本地嵌入式工程目录执行配置中的 make build，返回精简编译/链接输出。",
+                "description": "在本地嵌入式工程目录执行配置中的构建命令，CubeMX Makefile 默认使用 make all，返回精简编译/链接输出。",
                 "strict": True,
                 "parameters": {
                     "type": "object",

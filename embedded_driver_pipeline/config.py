@@ -78,7 +78,7 @@ class ProjectConfig:
     flash_recipe: str = ""
     reset_recipe: str = ""
     verify_recipe: str = ""
-    make_build: CommandConfig = field(default_factory=lambda: CommandConfig("make build"))
+    make_build: CommandConfig = field(default_factory=lambda: CommandConfig("make all"))
     make_reset: CommandConfig = field(default_factory=lambda: CommandConfig("make reset"))
     make_flash: CommandConfig = field(default_factory=lambda: CommandConfig("make flash"))
     make_verify: CommandConfig = field(default_factory=lambda: CommandConfig("make verify"))
@@ -135,7 +135,7 @@ class ProjectConfig:
             flash_recipe=str(data.get("flash", {}).get("command", "")),
             reset_recipe=str(data.get("reset", {}).get("command", "")),
             verify_recipe=str(data.get("verify", {}).get("command", "")),
-            make_build=_command_config(data.get("make_build", {"command": "make build"})),
+            make_build=_command_config(data.get("make_build", {"command": "make all"})),
             make_reset=_command_config(data.get("make_reset", {"command": "make reset"})),
             make_flash=_command_config(data.get("make_flash", {"command": "make flash"})),
             make_verify=_command_config(data.get("make_verify", {"command": "make verify"})),

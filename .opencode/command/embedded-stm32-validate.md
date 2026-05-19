@@ -9,7 +9,7 @@
 2. 实现协议细节、AT 指令、外设行为或模块规则前，先使用 `embedded_manual_search` 检索手册。
 3. 只修改项目自己的固件文件，例如 `Inc/`、`Src/`、`Makefile` 和项目文档。不要修改 `ThirdParty/STM32Cube`。
 4. 新增和修改的源码注释使用中文；延时、超时和周期任务使用定时器 tick 或 TIM 状态机，不新增主循环阻塞式 `HAL_Delay`。
-5. 修改源码后，运行 `embedded_build_project`。
+5. 修改源码后，运行 `embedded_build_project`；CubeMX Makefile 默认使用 `make all`。
 6. 构建通过后运行 `embedded_quality_gates`，检查危险 C 用法、Makefile 源文件覆盖、资源预算、低功耗和 RTOS 基础规则。
 7. 如果需要验证板上行为，使用正确波特率和可选复位命令运行 `embedded_serial_capture`。
 8. 总结修改文件、构建结果、质量检查结果、串口结果和仍需人工核查的硬件项。

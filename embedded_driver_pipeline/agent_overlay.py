@@ -204,6 +204,64 @@ C_INCLUDES += \\
 -IInc/ea_modules \\
 -IInc/modules
 C_DEFS += -DBOARD_ENABLE_DEBUG_LOG=$(DEBUG) -DBOARD_ENABLE_STATE_LOG=$(DEBUG)
+
+EMBEDDED_AGENT_FLASH_CMD ?=
+EMBEDDED_AGENT_MONITOR_CMD ?=
+EMBEDDED_AGENT_VERIFY_CMD ?=
+
+.PHONY: help ea-help build flash monitor serial verify doctor size
+
+help: ea-help
+
+ea-help:
+	@echo "embedded-agent 常用命令："
+	@echo "  make all      编译 CubeMX 工程，生成 elf/bin/hex 等固件产物。"
+	@echo "  make build    兼容别名，实际依赖 make all，避免 CubeMX build 目录目标误判。"
+	@echo "  make size     显示当前固件的段大小和总大小。"
+	@echo "  make flash    按 EMBEDDED_AGENT_FLASH_CMD 烧录固件；未配置时给出提示。"
+	@echo "  make monitor  按 EMBEDDED_AGENT_MONITOR_CMD 打开串口日志；未配置时给出提示。"
+	@echo "  make serial   monitor 的别名。"
+	@echo "  make verify   按 EMBEDDED_AGENT_VERIFY_CMD 执行板上验证；未配置时给出提示。"
+	@echo "  make doctor   检查常见编译、烧录和调试工具是否在 PATH 中。"
+
+build: all
+
+size: $(BUILD_DIR)/$(TARGET).elf
+	$(SZ) $<
+
+flash:
+	@if [ -n "$(EMBEDDED_AGENT_FLASH_CMD)" ]; then \
+		$(EMBEDDED_AGENT_FLASH_CMD); \
+	else \
+		echo "未配置 EMBEDDED_AGENT_FLASH_CMD，无法自动烧录。"; \
+		echo "示例：make flash EMBEDDED_AGENT_FLASH_CMD='st-flash write build/$(TARGET).bin 0x08000000'"; \
+		exit 2; \
+	fi
+
+monitor serial:
+	@if [ -n "$(EMBEDDED_AGENT_MONITOR_CMD)" ]; then \
+		$(EMBEDDED_AGENT_MONITOR_CMD); \
+	else \
+		echo "未配置 EMBEDDED_AGENT_MONITOR_CMD，无法自动打开串口。"; \
+		echo "示例：make monitor EMBEDDED_AGENT_MONITOR_CMD='python3 -m serial.tools.miniterm /dev/ttyUSB0 115200'"; \
+		exit 2; \
+	fi
+
+verify:
+	@if [ -n "$(EMBEDDED_AGENT_VERIFY_CMD)" ]; then \
+		$(EMBEDDED_AGENT_VERIFY_CMD); \
+	else \
+		echo "未配置 EMBEDDED_AGENT_VERIFY_CMD，无法执行板上验证。"; \
+		echo "可以先运行 make all，再按实际烧录器执行 make flash。"; \
+		exit 2; \
+	fi
+
+doctor:
+	@echo "工具检查："
+	@command -v $(CC) >/dev/null 2>&1 && echo "  编译器: $(CC) 可用" || echo "  编译器: $(CC) 未找到"
+	@command -v openocd >/dev/null 2>&1 && echo "  OpenOCD: 可用" || echo "  OpenOCD: 未找到"
+	@command -v st-flash >/dev/null 2>&1 && echo "  st-flash: 可用" || echo "  st-flash: 未找到"
+	@command -v pyocd >/dev/null 2>&1 && echo "  pyOCD: 可用" || echo "  pyOCD: 未找到"
 # embedded-agent overlay end
 """
 

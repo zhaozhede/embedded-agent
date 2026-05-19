@@ -17,9 +17,12 @@ description: 生成 STM32 HAL/LL/Cube 固件，保持 Cube 厂商代码只读，
 - 业务模块放在项目自有文件中：内置模板使用 `Inc/modules/<module>.h` 和 `Src/modules/<module>.c`；CubeMX 基座使用 `Core/Inc/ea_modules/<module>.h` 和 `Core/Src/ea_modules/<module>.c`。
 - 全局 HAL 句柄、DMA 句柄、环形缓冲区和回调共享状态必须只有一个源文件拥有。
 - 中断处理函数应调用匹配的 `HAL_xxx_IRQHandler`，或明确使用 LL 标志位处理。HAL 回调必须短小。
+- 使用 `HAL_UARTEx_ReceiveToIdle_DMA` 或空闲中断接收时，必须成套确认 GPIO 复用、DMA 初始化、DMA IRQ/NVIC、USART IRQ/NVIC、`HAL_UART_IRQHandler`、`HAL_UARTEx_RxEventCallback` 和重新 arm 接收。IRQ handler 不得手动调用业务解析 callback，避免同一帧被处理两次。
 - 延时、超时和周期任务必须使用 SysTick 定时器 tick、`HAL_GetTick` 差值或必要的 TIM 状态机。避免在主循环路径中使用 `HAL_Delay`，禁止在 ISR、回调和协议解析中使用阻塞延时。
+- 需要断连缓存业务数据时，优先使用长度受控的整帧 FIFO/队列；字节环形缓冲只能作为接收缓存，不应直接承担待发送帧队列。
+- 已存在的 `board_config.h` 中 Wi-Fi、服务器、串口波特率、设备地址等部署参数视为用户当前配置；除非需求文档明确要求，不要用默认值覆盖。
 - 源码注释、接口说明和 README 必须使用中文，说明时钟、GPIO alternate function、NVIC、DMA、状态机和错误处理的关键依据。
 - 调试 UART 和业务 UART 不能互相污染。如果必须共用，需求文档必须明确说明。
-- 修改 STM32 源码或 Makefile 后，必须运行构建验证。
+- 修改 STM32 源码或 Makefile 后，必须运行构建验证；CubeMX Makefile 默认使用 `make all`。
 
 主要参考：ST STM32Cube MCU 软件包和 STM32Cube HAL/LL 驱动文档。

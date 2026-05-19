@@ -143,24 +143,20 @@
                 <div id="projectProgressBar" class="project-progress-bar"></div>
               </div>
               <div id="projectProgressSteps" class="project-progress-steps"></div>
-              <div class="project-workflow-actions">
-                <button id="focusUploadBtn" type="button" class="workflow-btn secondary">上传资料</button>
-                <button id="focusCubeMXUploadBtn" type="button" class="workflow-btn secondary">CubeMX 工程</button>
-                <button id="openHardwarePrepBtn" type="button" class="workflow-btn">解析资料</button>
-                <button id="verifyHardwareBtn" type="button" class="workflow-btn">人工核查</button>
-                <button id="openChatDialogBtn" type="button" class="workflow-btn">需求对话</button>
-                <button id="openOpencodeTerminalBtn" type="button" class="workflow-btn primary">打开代码智能体</button>
-              </div>
               <div class="project-next-action">
                 <div>
                   <strong>下一步</strong>
                   <span id="projectNextActionText">打开项目或创建项目</span>
                 </div>
-                <div class="project-maintenance-actions">
+                <button id="projectPrimaryActionBtn" type="button" class="workflow-btn primary">开始</button>
+              </div>
+              <details class="project-maintenance-actions">
+                <summary>恢复与维护</summary>
+                <div>
                   <button id="rollbackGeneratedProjectBtn" type="button" class="text-btn danger-text">回退生成工程</button>
                   <button id="deleteGeneratedProjectBtn" type="button" class="text-btn danger-text">删除并恢复模板</button>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
           <div id="cubemxBasePanel" class="panel project-base-panel">

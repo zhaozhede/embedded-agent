@@ -962,6 +962,13 @@ function renderProjectProgress(projectState = state.projectState) {
   props("projectProgressDetail", "textContent", model.detail);
   props("projectProgressStep", "textContent", model.stepText);
   props("projectNextActionText", "textContent", model.nextAction);
+  const primaryAction = $("projectPrimaryActionBtn");
+  if (primaryAction) {
+    primaryAction.textContent = model.action?.label || "开始";
+    primaryAction.dataset.workflowAction = model.action?.id || "";
+    primaryAction.disabled = !model.action?.enabled || !projectState;
+    primaryAction.title = model.action?.detail || "";
+  }
 
   const track = $("projectProgressBar")?.parentElement;
   if (track) track.setAttribute("aria-valuenow", String(model.percent));
@@ -983,7 +990,6 @@ function renderProjectProgress(projectState = state.projectState) {
 
   const canResetTemplate = Boolean(projectState && (projectState.metadata || {}).target_chip);
   const hasStm32Project = projectHasStm32Project(projectState);
-  const canOpenCodeAgent = projectCanOpenCodeAgent(projectState);
   const hasGeneratedCleanup = Boolean(projectState?.generated_cleanup?.available);
   const hasGeneratedRun = Boolean(projectState && (
     hasGeneratedCleanup ||
@@ -995,17 +1001,29 @@ function renderProjectProgress(projectState = state.projectState) {
   if (rollbackBtn) rollbackBtn.disabled = !hasGeneratedRun;
   const deleteBtn = $("deleteGeneratedProjectBtn");
   if (deleteBtn) deleteBtn.disabled = !canResetTemplate;
-  const parseBtn = $("openHardwarePrepBtn");
-  if (parseBtn) parseBtn.disabled = !canResetTemplate;
-  const verifyBtn = $("verifyHardwareBtn");
-  if (verifyBtn) verifyBtn.disabled = !projectHasHardwareArtifacts(projectState);
-  const chatBtn = $("openChatDialogBtn");
-  if (chatBtn) chatBtn.disabled = !projectHasHardwareArtifacts(projectState);
-  const openOpencodeBtn = $("openOpencodeTerminalBtn");
-  if (openOpencodeBtn) openOpencodeBtn.disabled = !canOpenCodeAgent;
 }
 
 function projectProgressModel(projectState) {
+  if (projectState?.workflow) {
+    const workflow = projectState.workflow;
+    const action = workflow.next_action || {};
+    return {
+      steps: workflow.steps || progressStepSkeleton(),
+      percent: Number(workflow.percent || 0),
+      title: workflow.title || "当前流程",
+      detail: workflow.detail || "",
+      nextAction: action.detail || workflow.detail || "",
+      stepText: workflow.step_text || `0/${(workflow.steps || []).length || 8}`,
+      barKind: workflow.bar_kind || "current",
+      action: {
+        id: action.id || "",
+        label: action.label || "开始",
+        detail: action.detail || "",
+        enabled: action.enabled !== false,
+      },
+    };
+  }
+
   if (!projectState) {
     const steps = progressStepSkeleton();
     return {
@@ -1016,6 +1034,7 @@ function projectProgressModel(projectState) {
       nextAction: "打开已有项目或创建新项目",
       stepText: `0/${steps.length}`,
       barKind: "current",
+      action: { id: "", label: "开始", detail: "", enabled: false },
     };
   }
 
@@ -1115,6 +1134,7 @@ function projectProgressModel(projectState) {
     }),
     stepText: `${Math.min(completeCount + 1, steps.length)}/${steps.length}`,
     barKind,
+    action: { id: fallbackProjectActionId({ targetChip, hasInputDocs, hardwareReady, hardwareVerified, requirementsReady, codeAgentReady, cubemxBaseReady }), label: "继续下一步", detail: "", enabled: true },
   };
 }
 
@@ -1136,13 +1156,6 @@ function projectHasInputDocs(projectState) {
 function projectHasStm32Project(projectState) {
   if (!projectState) return false;
   return Boolean(projectState.generated_project_dir || projectState.metadata?.generated_project_dir || projectState.metadata?.template_status === "ready");
-}
-
-function projectCanOpenCodeAgent(projectState) {
-  if (!projectState) return false;
-  if (projectHasStm32Project(projectState)) return true;
-  const projectBase = projectBaseForState(projectState);
-  return projectBase.type === "cubemx_project" && projectBase.usable_as_base !== false;
 }
 
 function projectHasHardwareArtifacts(projectState) {
@@ -1180,6 +1193,53 @@ function nextProjectAction(model) {
   if (!model.projectDirReady && model.cubemxBaseReady) return "点击“打开代码智能体”会先恢复上传的 CubeMX 工程基座，再进入工程目录。";
   if (!model.projectDirReady) return "保存项目配置以准备 output/stm32_project 工程目录。";
   return "点击“打开代码智能体”，进入工程目录继续开发。";
+}
+
+function fallbackProjectActionId(model) {
+  if (!model.targetChip) return "project_config";
+  if (!model.cubemxBaseReady && !model.hasInputDocs) return "upload_cubemx";
+  if (!model.hasInputDocs) return "upload_materials";
+  if (!model.hardwareReady) return "parse_documents";
+  if (!model.hardwareVerified) return "verify_hardware";
+  if (!model.requirementsReady) return "requirements_chat";
+  return "open_code_agent";
+}
+
+async function runProjectWorkflowAction() {
+  const button = $("projectPrimaryActionBtn");
+  const actionId = button?.dataset.workflowAction || "";
+  if (!actionId) return;
+  if (button) button.disabled = true;
+  try {
+    switch (actionId) {
+      case "project_config":
+        $("projectChipInput")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(() => $("projectChipInput")?.focus(), 250);
+        break;
+      case "upload_cubemx":
+        focusCubeMXUpload();
+        break;
+      case "upload_materials":
+        focusProjectUpload();
+        break;
+      case "parse_documents":
+        await parseProject();
+        break;
+      case "verify_hardware":
+        await requestHardwareVerification();
+        break;
+      case "requirements_chat":
+        await openChatDialogWithHardwareGate();
+        break;
+      case "open_code_agent":
+        await openOpencodeTerminal();
+        break;
+      default:
+        setProjectWorkStatus("未知流程动作", actionId, "warning");
+    }
+  } finally {
+    renderProjectProgress(state.projectState);
+  }
 }
 
 function resetParseConsole(options = {}) {
@@ -4981,7 +5041,7 @@ async function generateProject() {
         } else if (event.type === "build_start") {
           setProjectWorkStatus("正在编译生成工程", `round ${data.round}: ${data.command || ""}`, "running");
           appendGenerateLog(`[build_start] round ${data.round} · ${data.command || ""}\n`);
-          appendGenerateTerminal(`\n$ ${data.command || "make build"}\n# cwd: ${data.cwd || "-"}\n`);
+          appendGenerateTerminal(`\n$ ${data.command || "make all"}\n# cwd: ${data.cwd || "-"}\n`);
         } else if (event.type === "build_done") {
           const ok = data.status === "passed";
           setProjectWorkStatus(ok ? "构建通过" : "构建失败，准备自动修复", `round ${data.round} · errors ${data.errors || 0}`, ok ? "done" : "warning");
@@ -5121,20 +5181,15 @@ function bindEvents() {
   safeBind("manualUploadForm", "submit", (e) => uploadManuals(e));
   bind($("saveProjectManualsBtn"), "click", saveProjectManuals);
   bind($("sendChatBtn"), "click", sendChat);
-  bind($("openChatDialogBtn"), "click", openChatDialogWithHardwareGate);
   bind($("closeChatDialogBtn"), "click", closeChatDialog);
   bind($("parseProjectBtn"), "click", parseProject);
-  bind($("focusUploadBtn"), "click", focusProjectUpload);
-  bind($("focusCubeMXUploadBtn"), "click", focusCubeMXUpload);
-  bind($("verifyHardwareBtn"), "click", requestHardwareVerification);
-  bind($("openHardwarePrepBtn"), "click", openParseConsole);
+  bind($("projectPrimaryActionBtn"), "click", runProjectWorkflowAction);
   bind($("closeParseConsoleBtn"), "click", closeParseConsole);
   bind($("openParsePromptBtn"), "click", () => openPromptViewer("资料解析提示", parseConsoleState.prompt));
   bind($("boardPreflightBtn"), "click", boardPreflight);
   bind($("progressBoardPreflightBtn"), "click", boardPreflight);
   bind($("hardwareStatusHistoryBtn"), "click", openProjectWorkStatusHistory);
   bind($("openGenerateConsoleBtn"), "click", openGenerateConsole);
-  bind($("openOpencodeTerminalBtn"), "click", openOpencodeTerminal);
   bind($("closeGenerateConsoleBtn"), "click", closeGenerateConsole);
   bind($("openGeneratePromptBtn"), "click", () => openPromptViewer("工程生成必要提示", generateConsoleState.prompt));
   bind($("openGenerateLogBtn"), "click", () => openPromptViewer("工程生成事件日志", generateConsoleState.log));
