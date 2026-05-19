@@ -1,19 +1,20 @@
 ---
 name: embedded-c
-description: Generate MCU firmware in conservative embedded C, with bounded memory, explicit error paths, and no placeholder implementation.
+description: 生成保守可靠的 MCU 嵌入式 C 固件，要求内存边界明确、错误路径清楚，禁止占位实现和假成功路径。
 ---
 
-# Embedded C Safety Rules
+# 嵌入式 C 安全规则
 
-Use this skill whenever editing MCU C firmware.
+编辑 MCU C 固件时使用这个技能。
 
-- Treat `requirements.md` as the business source of truth. This skill constrains implementation quality only.
-- Use fixed-width integer types from `stdint.h` for protocol fields, registers, counters with defined width, and persistent data.
-- Avoid dynamic allocation, recursion, unbounded string functions, variable-length arrays, and long blocking loops unless the requirement explicitly demands them.
-- Every public function must have defined input range, return status, and failure path.
-- Every buffer write must carry or prove capacity. Protocol parsers must handle short, long, malformed, timeout, and recovery cases.
-- ISR-shared data must use `volatile` for visibility and a critical section or atomic protocol for multi-byte consistency.
-- Do not leave TODO, stub, placeholder, empty functions, or fake success paths.
-- Debug code must be controlled by a macro such as `DEBUG` or `APP_DEBUG`, and disabling logs must not change firmware behavior.
+- 把 `requirements.md` 作为业务需求事实来源。本技能只约束实现质量，不替代项目需求。
+- 协议字段、寄存器字段、固定宽度计数器和持久化数据必须使用 `stdint.h` 中的固定宽度整数类型。
+- 除非需求明确要求，否则避免动态内存分配、递归、无边界字符串函数、变长数组和长时间阻塞循环。
+- 每个对外函数都必须有明确的输入范围、返回状态和失败处理路径。
+- 每次写缓冲区都必须携带容量或能证明容量安全。协议解析器必须处理短包、超长包、畸形包、超时和恢复流程。
+- 中断上下文共享的数据必须使用 `volatile` 保证可见性；多字节一致性需要临界区或原子协议保护。
+- 不要留下 `TODO`、桩函数、占位函数、空函数或假成功路径。
+- 新增和修改的源码注释必须使用中文，重点解释状态机、边界检查、错误恢复和关键时序。
+- 调试代码必须由 `DEBUG`、`APP_DEBUG` 这类宏控制；关闭日志不能改变固件业务行为。
 
-Primary references: ISO C, MISRA C guidance, SEI CERT C Coding Standard.
+主要参考：ISO C、MISRA C 指南、SEI CERT C 编码标准。

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "description": "STM32 RTOS 工程结构化约束。rtos_profile.enabled=false 时按裸机工程处理。",
+  "fields": {
+    "enabled": {
+      "type": "boolean",
+      "required": true
+    },
+    "rtos": {
+      "type": "string",
+      "enum": ["none", "freertos", "cmsis_os2"],
+      "required": true
+    },
+    "static_allocation_required": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "dynamic_allocation_allowed": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "tick_rate_hz_max": {
+      "type": "integer",
+      "required": true,
+      "default": 1000
+    },
+    "tickless_idle_required_for_low_power": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "scheduler_owns_systick": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "hal_timebase": {
+      "type": "string",
+      "enum": ["systick", "tim6", "tim7", "custom"],
+      "required": true,
+      "default": "tim6"
+    },
+    "hal_delay_after_scheduler": {
+      "type": "string",
+      "enum": ["forbidden", "allowed_only_if_wrapped", "allowed"],
+      "required": true,
+      "default": "forbidden"
+    },
+    "isr_api_rule": {
+      "type": "string",
+      "enum": ["only_from_isr_variants"],
+      "required": true
+    },
+    "peripheral_ownership": {
+      "type": "string",
+      "enum": ["single_owner_task", "mutex_allowed", "baremetal_only"],
+      "required": true,
+      "default": "single_owner_task"
+    },
+    "watchdog_supervisor_task": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "stack_high_watermark_report": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "config_assert_required": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "stack_overflow_hook_required": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    },
+    "malloc_failed_hook_required": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    }
+  }
+}

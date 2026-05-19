@@ -14,13 +14,23 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable
 
+from .agent_overlay import apply_agent_overlay, agent_overlay_manifest_path, snapshot_agent_overlay
 from .board_preflight import read_board_live_status
 from .config import ProjectConfig
+from .cubemx_project import cubemx_ioc_summary_path, cubemx_project_manifest_path, project_base_path
 from .experience import record_experience
 from .json_tools import dumps_pretty
 from .llm import OpenAICompatibleClient
+from .mcu_capability import platform_context
 from .opencode_backend import OPENCODE_CONTEXT_DIR, OpenCodeBackend, OpenCodeRunResult
 from .output_layout import model_calls_path, model_output_path, model_write_events_path
+from .platform_rules import (
+    iter_context_contract_paths,
+    platform_contract_path,
+    platform_development_guide_path,
+    platform_display_name,
+    selected_codegen_skill_layers,
+)
 from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
 from .runner import capture_serial_debug, run_make_target, run_runtime_log_gate, run_static_quality_gate
 
@@ -34,10 +44,6 @@ MAX_GENERATION_TOOL_CALLS_PER_ROUND = 6
 MAX_MODULE_MILESTONE_REPAIR_ROUNDS = 3
 MAX_TOOL_RESULT_CHARS = 24_000
 SKIP_TREE_DIRS = {".git", "build", "ThirdParty", "__pycache__"}
-GENERATION_CONTRACT_PATH = Path(__file__).with_name("contracts") / "generation_contract.json"
-STM32_DEVELOPMENT_GUIDE_PATH = Path(__file__).with_name("knowledge") / "stm32_development_guide.md"
-CODEGEN_SKILLS_DIR = Path(__file__).with_name("codegen_skills")
-
 STM32F1_HAL_SOURCE_ENTRIES = (
     "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c",
     "$(SDK_BASE)/Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_adc.c",
@@ -130,50 +136,22 @@ def _module_milestones_for_project(
     hardware_knowledge_path: Path,
     pin_map_path: Path,
 ) -> tuple[GenerationBatch, ...]:
-    return _generation_milestones()
+    return _generation_milestones(config)
 
 
-def _debug_logging_contract() -> str:
-    return "串口调试代码契约：\n" + _contract_bullets("debug_logging_contract")
+def _debug_logging_contract(config: ProjectConfig | None = None) -> str:
+    return "串口调试代码契约：\n" + _contract_bullets("debug_logging_contract", config)
 
 
-def _stm32_development_guide_context(limit: int = 32_000) -> str:
-    if not STM32_DEVELOPMENT_GUIDE_PATH.exists():
-        return "（未找到 STM32 通用开发指南）"
-    return _read_limited(STM32_DEVELOPMENT_GUIDE_PATH, limit)
-
-
-@lru_cache(maxsize=1)
-def _codegen_skill_manifest() -> dict[str, Any]:
-    manifest_path = CODEGEN_SKILLS_DIR / "manifest.json"
-    if not manifest_path.exists():
-        return {"layers": []}
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    layers = data.get("layers")
-    if not isinstance(layers, list):
-        raise ValueError("codegen skills manifest must contain a layers list")
-    return data
+def _platform_development_guide_context(config: ProjectConfig, limit: int = 32_000) -> str:
+    path = platform_development_guide_path(config.target_vendor, config.target_chip)
+    if not path.exists():
+        return f"（未找到 {platform_display_name(config.target_vendor, config.target_chip)} 开发指南）"
+    return _read_limited(path, limit)
 
 
 def _selected_codegen_skill_layers(config: ProjectConfig) -> list[dict[str, Any]]:
-    selected_ids = {"embedded_c", "arm_cortex_m_cmsis"}
-    target_text = f"{config.target_vendor} {config.target_chip}".lower()
-    if "stm32" in target_text or "stmicroelectronics" in target_text:
-        selected_ids.add("stm32_hal_ll_cube")
-    layers: list[dict[str, Any]] = []
-    for layer in _codegen_skill_manifest().get("layers", []):
-        if not isinstance(layer, dict) or layer.get("id") not in selected_ids:
-            continue
-        rel_path = layer.get("path")
-        if not isinstance(rel_path, str):
-            continue
-        skill_path = CODEGEN_SKILLS_DIR / rel_path
-        if not skill_path.exists() or not skill_path.is_file():
-            continue
-        entry = dict(layer)
-        entry["source_path"] = skill_path
-        layers.append(entry)
-    return layers
+    return selected_codegen_skill_layers(config.target_vendor, config.target_chip)
 
 
 def _codegen_skills_index(config: ProjectConfig, entries: list[dict[str, str]]) -> str:
@@ -182,6 +160,7 @@ def _codegen_skills_index(config: ProjectConfig, entries: list[dict[str, str]]) 
         "",
         "这些技能是代码质量、安全和平台约束，不是业务需求来源。",
         "业务功能、文件树、引脚和外设事实仍以 requirements.md、pin_map.json、hardware_knowledge.md 和手册资料为准。",
+        "低功耗、资源占用和 RTOS 目标必须以 power_profile.json、resource_budget.json、rtos_profile.json 为准；未启用的目标不要自行引入。",
         "",
         f"目标厂商：{config.target_vendor or 'unknown'}",
         f"目标芯片：{config.target_chip or 'unknown'}",
@@ -196,7 +175,7 @@ def _codegen_skills_index(config: ProjectConfig, entries: list[dict[str, str]]) 
             "冲突处理：",
             "- 代码安全规则与项目事实冲突时，先保持项目事实，再用最小修改满足安全规则。",
             "- 代码安全规则与需求冲突时，先标注冲突，不要自行扩展业务功能。",
-            "- 需要 HAL/CMSIS 接口细节时，按需读取 ThirdParty/STM32Cube 的相关单个文件。",
+            "- 需要 HAL/CMSIS/厂商 SDK 接口细节时，按需读取 ThirdParty 下的相关单个文件。",
         ]
     )
     return "\n".join(lines) + "\n"
@@ -208,31 +187,43 @@ def _agent_context_contract() -> str:
 
 embedded-agent 在代码生成阶段只负责提供项目信息，不再充当代码生成智能体。
 
-OpenCode 的职责：
+代码智能体的职责：
 - 自主读取上下文、规划文件、修改代码、运行构建、根据报告修复。
 - 以 `requirements.md` 为业务需求主入口，按其中的结构化需求摘要、生成文件树、接口规划和验收标准实现工程。
-- 以 `pin_map.json`、`hardware_knowledge.md`、手册资料和 SDK 摘要作为事实证据；发现冲突时优先标注并最小化修改范围。
-- 按需读取 `ThirdParty/STM32Cube` 确认 HAL/CMSIS 接口，但禁止修改厂商 SDK。
+- 以 `board_profile.json`、`pin_map.json`、`hardware_knowledge.md`、手册资料和 SDK 摘要作为事实证据；发现冲突时优先标注并最小化修改范围。
+- 按需读取 `ThirdParty` 确认 HAL/CMSIS/厂商 SDK 接口，但禁止修改厂商 SDK。
 
 embedded-agent 提供的资料：
 - `project_metadata.json`：项目名、芯片、构建/烧录/复位/验证命令。
 - `requirements.md`：需求对话整理后的可执行需求和文件规划。
+- `board_profile.json`：板级事实摘要，包含 MCU 系列、时钟/下载/调试待确认项、外设和模板兼容信息。
 - `hardware_summary.json`、`pin_map.json`、`hardware_knowledge.md`：原理图和人工确认后的硬件事实。
+- `mcu_capability.json`：当前 MCU 系列能力描述和模板匹配状态。
 - `module_docs/`：手册解析、OCR、检索缓存和用户上传资料。
 - `sdk_relevant_api.md`：本地 SDK 的相关 API 摘要。
-- `stm32_development_guide.md`：通用 STM32 工程经验，不能覆盖项目事实。
-- `codegen_skills/`：分层代码生成安全规则，约束 C 代码、ARM Cortex-M/CMSIS 和目标芯片 SDK 用法。
+- `platform_development_guide.md`：当前平台工程经验，不能覆盖项目事实。
+- `codegen_skills/`：分层代码生成安全规则，约束 C 代码、CPU 架构和目标芯片 SDK 用法。
+- `power_profile.json`、`resource_budget.json`、`rtos_profile.json`：低功耗、资源占用和 RTOS 的结构化约束；没有启用对应 profile 时不得声称已满足对应目标。
+- `project_base.json`：工程基座来源。`type=cubemx_project` 时必须基于用户上传的 CubeMX Makefile/CMake 工程增量开发，不使用内置模板重建初始化代码。
+- `cubemx_project_manifest.json`、`cubemx_ioc_summary.json`：CubeMX 工程文件清单和 `.ioc` 摘要；用于判断 main、HAL init、时钟、外设和构建入口的位置。
+- `contracts/`：profile、需求、生成、验收的契约定义，用来约束输出格式和 gate。
 
 禁止事项：
 - 不要把本任务提示当成业务需求来源。
 - 不要根据历史项目、板卡型号或硬件存在性自动补业务功能。
-- 不要重写 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 或 `.embedded_agent_codegen/`。
+- 不要重写 `ThirdParty` 下的厂商 SDK、`AGENTS.md`、`opencode.json` 或 `.embedded_agent_codegen/`。
 """.strip()
 
 
-@lru_cache(maxsize=1)
-def _generation_contract() -> dict[str, Any]:
-    data = json.loads(GENERATION_CONTRACT_PATH.read_text(encoding="utf-8"))
+def _generation_contract(config: ProjectConfig | None = None) -> dict[str, Any]:
+    vendor = config.target_vendor if config else ""
+    chip = config.target_chip if config else ""
+    return _generation_contract_cached(vendor, chip)
+
+
+@lru_cache(maxsize=16)
+def _generation_contract_cached(vendor: str, chip: str) -> dict[str, Any]:
+    data = json.loads(platform_contract_path("generation_contract.json", vendor, chip).read_text(encoding="utf-8"))
     _validate_generation_contract(data)
     return data
 
@@ -266,9 +257,9 @@ def _validate_generation_contract(data: dict[str, Any]) -> None:
             raise ValueError(f"generation contract milestone #{index} required_logs must be string list")
 
 
-def _generation_milestones() -> tuple[GenerationBatch, ...]:
+def _generation_milestones(config: ProjectConfig | None = None) -> tuple[GenerationBatch, ...]:
     milestones: list[GenerationBatch] = []
-    for item in _generation_contract()["milestones"]:
+    for item in _generation_contract(config)["milestones"]:
         milestones.append(
             GenerationBatch(
                 name=str(item["name"]),
@@ -282,8 +273,36 @@ def _generation_milestones() -> tuple[GenerationBatch, ...]:
     return tuple(milestones)
 
 
-def _contract_bullets(key: str) -> str:
-    return "\n".join(f"- {item}" for item in _generation_contract().get(key, []))
+def _contract_bullets(key: str, config: ProjectConfig | None = None) -> str:
+    return "\n".join(f"- {item}" for item in _generation_contract(config).get(key, []))
+
+
+def _json_contract_bullets(filename: str, key: str, config: ProjectConfig | None = None) -> str:
+    data = _json_contract(filename, config.target_vendor if config else "", config.target_chip if config else "")
+    return "\n".join(f"- {item}" for item in data.get(key, []))
+
+
+@lru_cache(maxsize=16)
+def _json_contract(filename: str, vendor: str = "", chip: str = "") -> dict[str, Any]:
+    path = platform_contract_path(filename, vendor, chip)
+    if not path.exists():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except json.JSONDecodeError:
+        return {}
+
+
+def _cubemx_overlay_instruction(config: ProjectConfig) -> str:
+    if _uses_cubemx_project_base(config):
+        return (
+            "- 当前 `project_base.type=cubemx_project`，必须把上传工程视为初始化基座；"
+            "具体写入边界来自 `.embedded_agent_codegen/context/contracts/cubemx_overlay_contract.json`。\n"
+            "- CubeMX overlay 关键约束：\n"
+            f"{_json_contract_bullets('cubemx_overlay_contract.json', 'prompt_rules', config)}"
+        )
+    return "- 当前未启用 CubeMX 工程基座；按当前平台 generation/requirements 契约和内置模板兜底结构工作。"
 
 
 def generate_driver_project(
@@ -304,18 +323,22 @@ def generate_driver_project(
     if round_index == 0 and project_dir.exists() and not config.reuse_generated_project:
         shutil.rmtree(project_dir)
     project_dir.mkdir(parents=True, exist_ok=True)
-    template_written = apply_project_template(config, project_dir) if round_index == 0 else []
+    template_written = apply_project_base(config, project_dir) if round_index == 0 else []
     if on_event and template_written:
+        base_type = _project_base_type(config)
         on_event(
-            "template_applied",
+            "project_base_applied" if base_type == "cubemx_project" else "template_applied",
             {
                 "round": round_index,
-                "template": _template_name_for_config(config),
+                "template": _template_name_for_config(config) if base_type != "cubemx_project" else "CubeMX 工程基座",
+                "base_type": base_type,
+                "toolchain": config.project_base.get("toolchain", "") if isinstance(config.project_base, dict) else "",
                 "count": len(template_written),
                 "files": [str(path.relative_to(project_dir)) for path in template_written[:80]],
             },
         )
-    materialize_stm32_sdk(config, project_dir)
+    if not _uses_cubemx_project_base(config):
+        materialize_stm32_sdk(config, project_dir)
 
     input_files = [hardware_knowledge_path, pin_map_path, sdk_manifest_path, sdk_api_index_path]
     input_files.extend(config.module_docs)
@@ -417,10 +440,23 @@ def generate_driver_project(
     files_written.extend(model_written)
     if model_written:
         mark_project_template_modified(project_dir, round_index=round_index, files=model_written)
+        if _uses_cubemx_project_base(config):
+            overlay_snapshot = snapshot_agent_overlay(config.output_dir, project_dir)
+            if on_event:
+                on_event(
+                    "agent_overlay_snapshotted",
+                    {
+                        "round": round_index,
+                        "status": overlay_snapshot.get("status"),
+                        "count": overlay_snapshot.get("file_count", 0),
+                        "path": overlay_snapshot.get("path", ""),
+                    },
+                )
     if not model_written:
         (project_dir / "MODEL_RESPONSE.md").write_text(response_text, encoding="utf-8")
-    files_written.extend(materialize_stm32_sdk(config, project_dir))
-    files_written.extend(postprocess_generated_project(project_dir))
+    if not _uses_cubemx_project_base(config):
+        files_written.extend(materialize_stm32_sdk(config, project_dir))
+        files_written.extend(postprocess_generated_project(project_dir))
     if on_event:
         on_event(
             "files_written",
@@ -900,7 +936,7 @@ def _run_opencode_generation_task(
         )
     prompt = (
         "请读取 `.embedded_agent_codegen/context/task.md`，"
-        "再按 `AGENTS.md` 的 STM32 工程约束完成当前任务。"
+        "再按 `AGENTS.md` 的嵌入式工程约束完成当前任务。"
         "不要在最终回答中粘贴完整文件；完成后用中文简要说明修改和验证结果。"
     )
     return backend.run_task(
@@ -976,6 +1012,7 @@ def _prepare_opencode_context(
                 "reset_command": config.make_reset.command,
                 "flash_command": config.make_flash.command,
                 "verify_command": config.make_verify.command,
+                "quality_gates_command": "PYTHONPATH=$EMBEDDED_AGENT_ROOT python3 -m embedded_driver_pipeline opencode-tool quality-gates --cwd .",
                 "note": "具体项目元数据在本文件中维护；任务提示不内嵌具体硬件事实。",
             }
         ),
@@ -984,12 +1021,60 @@ def _prepare_opencode_context(
     if requirements_text:
         write("requirements.md", requirements_text)
     write("agent_context_contract.md", _agent_context_contract())
+    board_profile_file = pin_map_path.parent / "board_profile.json"
+    if board_profile_file.exists():
+        write("board_profile.json", _read_limited(board_profile_file, 120_000))
+    else:
+        write(
+            "board_profile.json",
+            dumps_pretty(
+                {
+                    "version": 1,
+                    "available": False,
+                    "note": "未找到 board_profile.json；代码智能体必须回退读取 pin_map.json 和 hardware_knowledge.md，并要求人工确认时钟、下载方式和日志串口。",
+                    "target": {
+                        "vendor": config.target_vendor,
+                        "chip": config.target_chip,
+                        "package": config.target_package,
+                    },
+                }
+            ),
+        )
+    write("mcu_capability.json", dumps_pretty(platform_context(config.target_vendor, config.target_chip)))
     write("hardware_summary.json", dumps_pretty(_hardware_summary_from_pin_map(pin_map_path)))
     write("hardware_knowledge.md", _read_limited(hardware_knowledge_path, 180_000))
     write("pin_map.json", _read_limited(pin_map_path, 80_000))
     write("sdk_manifest.json", _read_limited(sdk_manifest_path, 80_000))
     write("sdk_relevant_api.md", _build_relevant_sdk_context(pin_map_path, sdk_api_index_path))
-    write("stm32_development_guide.md", _stm32_development_guide_context(80_000))
+    platform_guide = _platform_development_guide_context(config, 80_000)
+    write("platform_development_guide.md", platform_guide)
+    if platform_display_name(config.target_vendor, config.target_chip) == "STM32":
+        write("stm32_development_guide.md", platform_guide)
+    cubemx_manifest_file = cubemx_project_manifest_path(config.output_dir)
+    cubemx_ioc_file = cubemx_ioc_summary_path(config.output_dir)
+    project_base_file = project_base_path(config.output_dir)
+    overlay_manifest_file = agent_overlay_manifest_path(config.output_dir)
+    if project_base_file.exists():
+        write("project_base.json", _read_limited(project_base_file, 80_000))
+    else:
+        write("project_base.json", dumps_pretty(config.project_base))
+    if cubemx_manifest_file.exists():
+        write("cubemx_project_manifest.json", _read_limited(cubemx_manifest_file, 160_000))
+    else:
+        write("cubemx_project_manifest.json", dumps_pretty({"available": False, "reason": "未上传 CubeMX 工程基座"}))
+    if cubemx_ioc_file.exists():
+        write("cubemx_ioc_summary.json", _read_limited(cubemx_ioc_file, 120_000))
+    else:
+        write("cubemx_ioc_summary.json", dumps_pretty({"available": False, "reason": "未上传 CubeMX .ioc"}))
+    if overlay_manifest_file.exists():
+        write("agent_overlay_manifest.json", _read_limited(overlay_manifest_file, 80_000))
+    else:
+        write("agent_overlay_manifest.json", dumps_pretty({"available": False, "reason": "尚未生成 embedded-agent overlay"}))
+    write("power_profile.json", dumps_pretty(config.power_profile))
+    write("resource_budget.json", dumps_pretty(config.resource_budget))
+    write("rtos_profile.json", dumps_pretty(config.rtos_profile))
+    for contract_name, contract_path in iter_context_contract_paths(config.target_vendor, config.target_chip):
+        write(f"contracts/{contract_name}", _read_limited(contract_path, 80_000))
     codegen_skill_entries: list[dict[str, str]] = []
     for layer in _selected_codegen_skill_layers(config):
         skill_id = str(layer["id"])
@@ -1021,20 +1106,34 @@ def _prepare_opencode_context(
     if state_path.exists():
         written.append(state_path.relative_to(project_dir).as_posix())
 
+    primary_inputs = {
+        "project_metadata": ".embedded_agent_codegen/context/project_metadata.json",
+        "agent_context_contract": ".embedded_agent_codegen/context/agent_context_contract.md",
+        "requirements": ".embedded_agent_codegen/context/requirements.md",
+        "board_profile": ".embedded_agent_codegen/context/board_profile.json",
+        "mcu_capability": ".embedded_agent_codegen/context/mcu_capability.json",
+        "hardware_summary": ".embedded_agent_codegen/context/hardware_summary.json",
+        "hardware_knowledge": ".embedded_agent_codegen/context/hardware_knowledge.md",
+        "pin_map": ".embedded_agent_codegen/context/pin_map.json",
+        "sdk_relevant_api": ".embedded_agent_codegen/context/sdk_relevant_api.md",
+        "platform_development_guide": ".embedded_agent_codegen/context/platform_development_guide.md",
+        "project_base": ".embedded_agent_codegen/context/project_base.json",
+        "cubemx_project_manifest": ".embedded_agent_codegen/context/cubemx_project_manifest.json",
+        "cubemx_ioc_summary": ".embedded_agent_codegen/context/cubemx_ioc_summary.json",
+        "agent_overlay_manifest": ".embedded_agent_codegen/context/agent_overlay_manifest.json",
+        "power_profile": ".embedded_agent_codegen/context/power_profile.json",
+        "resource_budget": ".embedded_agent_codegen/context/resource_budget.json",
+        "rtos_profile": ".embedded_agent_codegen/context/rtos_profile.json",
+        "contracts": ".embedded_agent_codegen/context/contracts/",
+        "codegen_skills": ".embedded_agent_codegen/context/codegen_skills/index.md",
+        "module_docs": ".embedded_agent_codegen/context/module_docs/",
+    }
+    if platform_display_name(config.target_vendor, config.target_chip) == "STM32":
+        primary_inputs["stm32_development_guide"] = ".embedded_agent_codegen/context/stm32_development_guide.md"
+
     manifest = {
         "context_files": written,
-        "primary_inputs": {
-            "project_metadata": ".embedded_agent_codegen/context/project_metadata.json",
-            "agent_context_contract": ".embedded_agent_codegen/context/agent_context_contract.md",
-            "requirements": ".embedded_agent_codegen/context/requirements.md",
-            "hardware_summary": ".embedded_agent_codegen/context/hardware_summary.json",
-            "hardware_knowledge": ".embedded_agent_codegen/context/hardware_knowledge.md",
-            "pin_map": ".embedded_agent_codegen/context/pin_map.json",
-            "sdk_relevant_api": ".embedded_agent_codegen/context/sdk_relevant_api.md",
-            "stm32_development_guide": ".embedded_agent_codegen/context/stm32_development_guide.md",
-            "codegen_skills": ".embedded_agent_codegen/context/codegen_skills/index.md",
-            "module_docs": ".embedded_agent_codegen/context/module_docs/",
-        },
+        "primary_inputs": primary_inputs,
         "codegen_skills": codegen_skill_entries,
         "module_docs": module_paths,
         "cache_note": "任务提示只引用固定 task.md；具体需求、硬件和项目元数据都在固定上下文文件中，由 OpenCode 按需读取，以提高缓存命中率。",
@@ -1103,7 +1202,7 @@ def _compact_context_records(value: Any, limit: int) -> list[dict[str, Any]]:
 
 def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: GenerationBatch, batch_index: int, batch_total: int) -> str:
     return f"""
-# OpenCode STM32 模块任务
+# OpenCode 嵌入式模块任务
 
 阶段：初始工程生成，第 {batch_index}/{batch_total} 个模块
 本地工程目录：{project_dir}
@@ -1114,16 +1213,23 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 - 通用硬件事实摘要：`.embedded_agent_codegen/context/hardware_summary.json`
 - 完整硬件证据：`.embedded_agent_codegen/context/pin_map.json`、`.embedded_agent_codegen/context/hardware_knowledge.md`
 - SDK 摘要：`.embedded_agent_codegen/context/sdk_relevant_api.md`
-- 通用 STM32 开发指南：`.embedded_agent_codegen/context/stm32_development_guide.md`
+- 平台开发指南：`.embedded_agent_codegen/context/platform_development_guide.md`
 - 代码生成安全技能：`.embedded_agent_codegen/context/codegen_skills/index.md`
+- 工程基座：`.embedded_agent_codegen/context/project_base.json`
+- CubeMX 工程清单：`.embedded_agent_codegen/context/cubemx_project_manifest.json`、`.embedded_agent_codegen/context/cubemx_ioc_summary.json`
+- embedded-agent overlay：`.embedded_agent_codegen/context/agent_overlay_manifest.json`
+- 低功耗/资源/RTOS 约束：`.embedded_agent_codegen/context/power_profile.json`、`.embedded_agent_codegen/context/resource_budget.json`、`.embedded_agent_codegen/context/rtos_profile.json`
+- 契约定义：`.embedded_agent_codegen/context/contracts/`
 - 其他模块资料：`.embedded_agent_codegen/context/module_docs/`
 
 缓存要求：
 - 先读取本文件、`.embedded_agent_codegen/context/manifest.json` 和 `.embedded_agent_codegen/state/project_state.json`。
 - `project_state.json` 是上个模块后的轻量工程摘要；如果其中已有文件摘要或最近写入记录，不要为了熟悉工程重复读取。
-- 只读取当前模块确实要修改/验证的项目文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；需要确认 HAL/CMSIS 接口时允许按需读取 `ThirdParty/STM32Cube`，但禁止修改；不要读取 `build/` 或无关模块源码。
-- `stm32_development_guide.md` 只提供通用 STM32 工程经验；不得覆盖 `requirements.md`、`pin_map.json` 和 `hardware_knowledge.md` 中的具体项目事实。
+- 只读取当前模块确实要修改/验证的项目文件，以及必要的硬件知识、pin_map、SDK 摘要和模块资料；需要确认 HAL/CMSIS/厂商 SDK 接口时允许按需读取 `ThirdParty` 下的相关单个文件，但禁止修改；不要读取 `build/` 或无关模块源码。
+- `platform_development_guide.md` 只提供当前平台工程经验；不得覆盖 `requirements.md`、`pin_map.json` 和 `hardware_knowledge.md` 中的具体项目事实。
 - `codegen_skills/index.md` 是质量和平台安全约束；不得把它当作业务功能来源。
+- `power_profile/resource_budget/rtos_profile` 只约束工程属性；未启用低功耗或 RTOS 时不要自行引入相关复杂度。
+{_cubemx_overlay_instruction(config)}
 - `requirements.md` 的“结构化需求摘要”和“生成文件树”是需求主入口；除非摘要缺失或明确冲突，不要读取或复述完整 `chat_history.jsonl`。
 - 优先使用 OpenCode 的 read/grep/glob/list/edit/bash 工具小步修改，以保持高缓存命中率。
 
@@ -1136,7 +1242,7 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 {batch.instruction}
 
 通用代码结构要求：
-{_contract_bullets("opencode_module_structure_rules")}
+{_contract_bullets("opencode_module_structure_rules", config)}
 
 本模块串口验收日志：
 {_milestone_log_contract(batch)}
@@ -1144,8 +1250,11 @@ def _opencode_module_task(config: ProjectConfig, project_dir: Path, batch: Gener
 统一构建命令：
 {config.make_build.command}
 
+质量检查：
+- 构建通过后尽量运行 `embedded_quality_gates`，至少覆盖危险 C 用法、Makefile 源文件、资源预算、低功耗和 RTOS 基础规则。
+
 硬性要求：
-{_contract_bullets("opencode_module_hard_requirements")}
+{_contract_bullets("opencode_module_hard_requirements", config)}
 """.strip()
 
 
@@ -1161,13 +1270,13 @@ def _opencode_module_repair_task(
     max_attempts: int,
 ) -> str:
     return f"""
-# OpenCode STM32 模块修复任务
+# OpenCode 嵌入式模块修复任务
 
 阶段：模块里程碑修复，第 {batch_index}/{batch_total} 个模块，修复 {attempt}/{max_attempts}
 本地工程目录：{project_dir}
 
 具体项目元数据、需求、生成文件树和硬件事实均在 `.embedded_agent_codegen/context/` 下，先读 manifest 和 repair_context，再按需读取具体文件。
-通用 STM32 开发指南在 `.embedded_agent_codegen/context/stm32_development_guide.md`，只用于工程方法和常见坑排查，不得覆盖项目事实。
+平台开发指南在 `.embedded_agent_codegen/context/platform_development_guide.md`，只用于工程方法和常见坑排查，不得覆盖项目事实。
 
 当前模块：{batch.title}
 模块标识：{batch.name}
@@ -1184,13 +1293,14 @@ def _opencode_module_repair_task(
 1. 读取 `.embedded_agent_codegen/context/repair_context.json`、`.embedded_agent_codegen/state/project_state.json` 和 `.embedded_agent_codegen/context/requirements.md`；
 2. 先根据 repair_context 中的 reports/focus_files/read_strategy 和 project_state 的文件摘要判断问题位置；
 3. 读取策略：
-{_contract_bullets("opencode_repair_strategy")}
+{_contract_bullets("opencode_repair_strategy", config)}
 4. 只做阻塞问题需要的最小修改；
 5. 运行 `{config.make_build.command}`；
+5.1 构建通过后尽量运行 `embedded_quality_gates` 或 `PYTHONPATH=$EMBEDDED_AGENT_ROOT python3 -m embedded_driver_pipeline opencode-tool quality-gates --cwd .`；
 6. 如果本模块要求串口日志，保证真实执行路径会输出要求日志；
 7. 不能进入后续模块，不能用总结代替代码修改。
 
-严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+严禁修改 `ThirdParty` 下的厂商 SDK、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
 """.strip()
 
 
@@ -1212,9 +1322,13 @@ def _opencode_repair_or_single_task(
 - `.embedded_agent_codegen/context/agent_context_contract.md`
 - `.embedded_agent_codegen/context/codegen_skills/index.md`
 - `.embedded_agent_codegen/context/requirements.md`
+- `.embedded_agent_codegen/context/project_base.json`
+- `.embedded_agent_codegen/context/power_profile.json`
+- `.embedded_agent_codegen/context/resource_budget.json`
+- `.embedded_agent_codegen/context/rtos_profile.json`
 - repair_context 的 `focus_files` 中与本次现象直接相关的少数文件
 
-只有在确认硬件事实、引脚、SDK 接口或通用工程方法时，才继续读取 `pin_map.json`、`hardware_knowledge.md`、`sdk_relevant_api.md`、`stm32_development_guide.md`、`codegen_skills/` 下的具体规则或 `ThirdParty/STM32Cube` 里的相关单个文件。
+只有在确认硬件事实、引脚、SDK 接口、低功耗/RTOS/资源规则或通用工程方法时，才继续读取 `pin_map.json`、`hardware_knowledge.md`、`sdk_relevant_api.md`、`platform_development_guide.md`、`contracts/`、`codegen_skills/` 下的具体规则或厂商 SDK 里的相关单个文件。
 """.strip()
         execution_contract = f"""
 修复轮执行闭环：
@@ -1226,7 +1340,7 @@ def _opencode_repair_or_single_task(
 - 修改后必须运行 `{config.make_build.command}`；构建失败则继续小范围修复一次。
 
 通用串口/协议类故障规则：
-{_contract_bullets("serial_protocol_repair_contract")}
+{_contract_bullets("serial_protocol_repair_contract", config)}
 """.strip()
     else:
         initial_reads = """
@@ -1234,11 +1348,18 @@ def _opencode_repair_or_single_task(
 - `.embedded_agent_codegen/context/agent_context_contract.md`
 - `.embedded_agent_codegen/context/project_metadata.json`
 - `.embedded_agent_codegen/context/requirements.md`
+- `.embedded_agent_codegen/context/project_base.json`
 - `.embedded_agent_codegen/context/hardware_summary.json`
 - `.embedded_agent_codegen/context/pin_map.json` 和 `.embedded_agent_codegen/context/hardware_knowledge.md`
 - `.embedded_agent_codegen/context/sdk_relevant_api.md`
-- `.embedded_agent_codegen/context/stm32_development_guide.md`
+- `.embedded_agent_codegen/context/platform_development_guide.md`
 - `.embedded_agent_codegen/context/codegen_skills/index.md`
+- `.embedded_agent_codegen/context/power_profile.json`
+- `.embedded_agent_codegen/context/resource_budget.json`
+- `.embedded_agent_codegen/context/rtos_profile.json`
+- 如果 `project_base.type=cubemx_project`，继续读取 `.embedded_agent_codegen/context/cubemx_project_manifest.json` 和 `.embedded_agent_codegen/context/cubemx_ioc_summary.json`
+- 如果 `project_base.type=cubemx_project`，继续读取 `.embedded_agent_codegen/context/agent_overlay_manifest.json`，已有 overlay 文件优先复用，不要重写无关模块。
+- `.embedded_agent_codegen/context/contracts/validation_contract.json`
 - 模块资料目录：`.embedded_agent_codegen/context/module_docs/`
 """.strip()
         execution_contract = ""
@@ -1246,10 +1367,10 @@ def _opencode_repair_or_single_task(
     work_scope = (
         "修复轮只解决 repair context 中的阻塞问题，不要重写整个工程。"
         if repair_context_path
-        else "本轮要一次性完成完整 STM32 工程代码；不要只给计划，也不要把功能留到后续模块。"
+        else "本轮要一次性完成完整嵌入式工程代码；不要只给计划，也不要把功能留到后续模块。"
     )
     return f"""
-# OpenCode STM32 {phase}
+# OpenCode 嵌入式 {phase}
 
 本地工程目录：{project_dir}
 
@@ -1262,15 +1383,24 @@ def _opencode_repair_or_single_task(
 工作要求：
 - 使用 OpenCode 工具读取当前工程和上下文包，按 OpenCode 自己的 agent 流程自主规划并完成必要文件修改。
 - embedded-agent 当前只提供项目信息，不再拆分代码生成步骤；不要把本任务提示当作业务需求来源。
+- 必须先判断 `project_base.json`：
+  - `type=template`：以 embedded-agent 内置模板为基座生成完整工程。
+  - `type=cubemx_project`：以用户上传的 CubeMX Makefile/CMake 工程为基座做增量开发，不重新生成 CubeMX 初始化代码。
+{_cubemx_overlay_instruction(config)}
 - 代码生成安全技能只约束实现质量和平台边界，不能替代 `requirements.md` 的业务功能规划。
-- 只能修改项目特有文件；禁止修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+- 低功耗、低资源占用、RTOS 目标必须由对应 profile 启用；未启用时不要主动引入 Stop/Standby/FreeRTOS/CMSIS-RTOS2 等复杂度。
+- 只能修改项目特有文件；禁止修改 `ThirdParty` 下的厂商 SDK、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+- CubeMX 基座模式下只按 cubemx_overlay_contract.json 维护 overlay；如果必须突破契约边界，先说明触发原因并保持最小 diff。
+- 新增和修改的源码注释、接口说明和 README 说明必须使用中文；代码标识符、路径、宏名、寄存器名保持原样。
+- 延时、超时和周期任务必须优先使用定时器 tick 或 TIM 状态机实现，禁止在主循环、协议解析、回调和 ISR 中新增阻塞式 `HAL_Delay` 或忙等延时。
 - 必须运行 `{config.make_build.command}`，目标是 0 warning / 0 error。
+- 构建通过后尽量运行 `embedded_quality_gates`；如果该 OpenCode 工具不可用，可在工程目录执行 `PYTHONPATH=$EMBEDDED_AGENT_ROOT python3 -m embedded_driver_pipeline opencode-tool quality-gates --cwd .` 或 `$EMBEDDED_AGENT_ROOT/scripts/check_*.py` 中的对应脚本。
 - {work_scope}
 - 修复轮按“现象驱动自动诊断”工作：用户可能只描述板上现象，不会指出具体根因；必须先读取 repair_context 中的 user_observation、manual_serial_log、latest_reports、project_state，再自行定位问题范围。
 - 开始修改前先给出根因假设和待读文件清单；如果信息不足，优先读取 focus_files、报告指向文件和必要 SDK 接口文件。
 - 如果 repair_context.latest_reports 包含 static_quality findings，先处理这些确定缺陷；不要重新展开长篇推理。
 - 修复轮读取策略：
-{_contract_bullets("opencode_repair_strategy")}
+{_contract_bullets("opencode_repair_strategy", config)}
 {execution_contract}
 - 如果真实串口/烧录环境暂时没有输出，不要无限等待；优先保证工程可编译并在代码中保留清晰调试日志。
 - 最终回答只用中文摘要和验证结果。
@@ -1285,10 +1415,16 @@ def _opencode_full_project_module_plan(config: ProjectConfig, hardware_knowledge
     lines = [
         "- embedded-agent 只提供项目上下文，不再拆分代码生成里程碑，不再替 OpenCode 决定业务模块。",
         "- OpenCode 是完整工程代码生成主体：请读取 `.embedded_agent_codegen/context/manifest.json`，再按其中固定上下文路径完成工程。",
+        "- 先读取 `project_base.json`：如果 `type=cubemx_project`，当前目录已经由用户上传的 CubeMX Makefile/CMake 工程复制而来，必须在现有工程上增量开发；如果 `type=template`，才按 embedded-agent 模板工程生成。",
+        "- CubeMX 基座模式下，`cubemx_project_manifest.json` 和 `cubemx_ioc_summary.json` 是已有工程结构和配置摘要；不要把内置模板结构强行套到上传工程上。",
+        "- CubeMX 基座模式下，必须读取 `.embedded_agent_codegen/context/contracts/cubemx_overlay_contract.json`，按其中 overlay 路径和写入边界维护 AI 生成层。",
         "- `requirements.md` 是业务需求和生成文件树的主入口；具体文件、模块、接口和验收标准必须来自该文件。",
         "- `pin_map.json`、`hardware_knowledge.md`、`manual_chunks/module_docs` 和 `sdk_relevant_api.md` 只提供事实证据；不要因为硬件存在某外设就生成未被需求要求的功能。",
-        "- `codegen_skills/index.md` 提供通用嵌入式 C、ARM Cortex-M/CMSIS 和目标芯片 SDK 的安全约束；这些约束只限制实现质量，不新增业务功能。",
-        "- 可以自主规划读取、编辑、构建、修复流程，但最终必须在当前 `stm32_project` 中产出可构建工程。",
+        "- `codegen_skills/index.md` 提供通用嵌入式 C、CPU 架构和目标芯片 SDK 的安全约束；这些约束只限制实现质量，不新增业务功能。",
+        "- `power_profile.json`、`resource_budget.json`、`rtos_profile.json` 决定是否启用低功耗、资源预算和 RTOS 约束；未启用时不要自行加入复杂框架。",
+        "- 如果 `power_profile.power_goal=normal`，不要宣称低功耗达标；如果 `rtos_profile.enabled=false`，不要自行引入 FreeRTOS 或 CMSIS-RTOS2。",
+        "- 可以自主规划读取、编辑、构建、修复流程，但最终必须在当前工程目录中产出可构建工程。",
+        "- CubeMX 基座模式下的构建接入方式以 cubemx_overlay_contract.json 为准。",
         "- Makefile 至少保留 help、clean、build、flash、reset、verify 目标；具体实现可由 OpenCode 根据本地模板和 SDK 调整。",
         "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误；发布时可通过 DEBUG=0 关闭日志。",
     ]
@@ -2168,7 +2304,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "project_tree",
-                "description": "查看当前 STM32 工程的文件树。默认隐藏 ThirdParty、build、.git 等目录。",
+                "description": "查看当前嵌入式工程的文件树。默认隐藏 ThirdParty、build、.git 等目录。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2184,7 +2320,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "read_file",
-                "description": "读取当前 STM32 工程内文件。允许按需读取 ThirdParty/STM32Cube 的 HAL/CMSIS 头文件、源码和示例以确认接口，但不能越过工程目录；修改 ThirdParty 仍被禁止。",
+                "description": "读取当前嵌入式工程内文件。允许按需读取 ThirdParty 下的厂商 SDK 头文件、源码和示例以确认接口，但不能越过工程目录；修改 ThirdParty 仍被禁止。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2201,7 +2337,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "search_code",
-                "description": "在当前 STM32 工程中搜索代码或文本。默认跳过 ThirdParty、build、.git；如果 file_glob 指向 ThirdParty/**，则只在匹配的 SDK 文件中按需搜索。",
+                "description": "在当前嵌入式工程中搜索代码或文本。默认跳过 ThirdParty、build、.git；如果 file_glob 指向 ThirdParty/**，则只在匹配的 SDK 文件中按需搜索。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2236,7 +2372,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "apply_patch",
-                "description": "对当前 STM32 工程应用统一 diff patch。用于小范围修改或新建项目特有文件；禁止修改 ThirdParty 厂商 SDK。",
+                "description": "对当前嵌入式工程应用统一 diff patch。用于小范围修改或新建项目特有文件；禁止修改 ThirdParty 厂商 SDK。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2252,7 +2388,7 @@ def _generation_tools() -> list[dict[str, Any]]:
             "type": "function",
             "function": {
                 "name": "build_project",
-                "description": "在本地 STM32 工程目录执行配置中的 make build，返回精简编译/链接输出。",
+                "description": "在本地嵌入式工程目录执行配置中的 make build，返回精简编译/链接输出。",
                 "strict": True,
                 "parameters": {
                     "type": "object",
@@ -2686,6 +2822,52 @@ def generated_project_dir(work_dir: Path) -> Path:
     return work_dir / "stm32_project"
 
 
+def apply_project_base(config: ProjectConfig, project_dir: Path) -> list[Path]:
+    if _uses_cubemx_project_base(config):
+        return apply_cubemx_project_base(config, project_dir)
+    return apply_project_template(config, project_dir)
+
+
+def apply_cubemx_project_base(config: ProjectConfig, project_dir: Path) -> list[Path]:
+    project_base = config.project_base if isinstance(config.project_base, dict) else {}
+    source_dir = Path(str(project_base.get("project_root") or project_base.get("path") or ""))
+    if not source_dir.is_absolute():
+        source_dir = (config.output_dir / source_dir).resolve()
+    if not source_dir.exists() or not source_dir.is_dir():
+        raise FileNotFoundError(f"CubeMX 工程基座不存在：{source_dir}")
+    existing_marker = read_project_template_marker(project_dir)
+    if existing_marker and existing_marker.get("model_modified"):
+        return []
+    if project_dir.exists() and any(project_dir.iterdir()):
+        shutil.rmtree(project_dir)
+    project_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for source in sorted(source_dir.rglob("*")):
+        if not source.is_file() or any(part in {".git", "build", "Debug", "Release", "__pycache__"} for part in source.relative_to(source_dir).parts):
+            continue
+        relative = source.relative_to(source_dir)
+        target = project_dir / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        written.append(target)
+    overlay_written, overlay_result = apply_agent_overlay(config.output_dir, project_dir)
+    written.extend(overlay_written)
+    marker = {
+        "source": "cubemx_project",
+        "template": "CubeMX 工程基座",
+        "target_chip": config.target_chip,
+        "target_package": config.target_package,
+        "toolchain": project_base.get("toolchain", "unknown"),
+        "project_base": project_base,
+        "agent_overlay": overlay_result,
+        "model_modified": False,
+    }
+    marker_path = project_dir / TEMPLATE_MARKER
+    marker_path.write_text(json.dumps(marker, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    written.append(marker_path)
+    return written
+
+
 def apply_project_template(config: ProjectConfig, project_dir: Path) -> list[Path]:
     template_name = _template_name_for_config(config)
     if not template_name:
@@ -2700,7 +2882,7 @@ def apply_project_template(config: ProjectConfig, project_dir: Path) -> list[Pat
     for source in sorted(template_dir.rglob("*")):
         if not source.is_file():
             continue
-        relative = source.relative_to(template_dir)
+        relative = _template_relative_target(source.relative_to(template_dir), context)
         target = project_dir / relative
         text = source.read_text(encoding="utf-8")
         rendered = _render_template_text(text, context)
@@ -2731,8 +2913,29 @@ def apply_project_template(config: ProjectConfig, project_dir: Path) -> list[Pat
     return written
 
 
+def _template_relative_target(relative: Path, context: dict[str, str]) -> Path:
+    if relative.name == "stm32_family_hal_conf.h.tmpl":
+        relative = relative.with_name(context["HAL_CONF_FILE"])
+    rendered = Path(_render_template_text(relative.as_posix(), context))
+    if rendered.is_absolute() or ".." in rendered.parts:
+        raise ValueError(f"模板目标路径不安全: {relative}")
+    return rendered
+
+
 def project_template_name(config: ProjectConfig) -> str:
+    if _uses_cubemx_project_base(config):
+        return "cubemx_project"
     return _template_name_for_config(config)
+
+
+def _project_base_type(config: ProjectConfig) -> str:
+    project_base = config.project_base if isinstance(config.project_base, dict) else {}
+    return str(project_base.get("type") or "template")
+
+
+def _uses_cubemx_project_base(config: ProjectConfig) -> bool:
+    project_base = config.project_base if isinstance(config.project_base, dict) else {}
+    return str(project_base.get("type") or "") == "cubemx_project" and bool(project_base.get("project_root") or project_base.get("path"))
 
 
 def read_project_template_marker(project_dir: Path) -> dict[str, Any]:
@@ -2747,7 +2950,7 @@ def read_project_template_marker(project_dir: Path) -> dict[str, Any]:
 
 def is_template_only_project(project_dir: Path) -> bool:
     marker = read_project_template_marker(project_dir)
-    return marker.get("source") == "local_template" and not marker.get("model_modified")
+    return marker.get("source") in {"local_template", "cubemx_project"} and not marker.get("model_modified")
 
 
 def mark_project_template_modified(project_dir: Path, *, round_index: int, files: list[Path]) -> None:
@@ -2768,9 +2971,16 @@ def _template_name_for_config(config: ProjectConfig) -> str:
     if "st" not in config.target_vendor.lower():
         return ""
     family = _resolved_stm32_family(config)
-    if family == "F1":
-        return "f1_gcc_make"
-    return ""
+    template_name = {
+        "F1": "f1_gcc_make",
+        "F4": "f4_gcc_make",
+        "G0": "g0_gcc_make",
+        "H7": "h7_gcc_make",
+        "L4": "l4_gcc_make",
+    }.get(family, "")
+    if template_name:
+        return template_name
+    return "generic_gcc_make" if family else ""
 
 
 def _template_context(config: ProjectConfig) -> dict[str, str]:
@@ -2779,7 +2989,8 @@ def _template_context(config: ProjectConfig) -> dict[str, str]:
     family = resolved.get("family") or _resolved_stm32_family(config) or "F1"
     device_define = str(resolved.get("define_symbol") or _fallback_stm32_define(config.target_chip, family))
     family_token = f"STM32{family}xx"
-    flash_kb, ram_kb = _stm32_memory_sizes_kb(config.target_chip, family)
+    family_token_lower = family_token.lower()
+    memory = _stm32_memory_layout(config.target_chip, family, str(resolved.get("linker_path") or ""))
     startup_src = _startup_source_for_template(config, str(resolved.get("startup_path") or ""), family_token)
     flash_command = config.flash_recipe or 'echo "未配置烧录命令"'
     reset_command = config.reset_recipe or f'openocd -f interface/stlink.cfg -f target/{_openocd_target_for_family(family)} -c "init; reset run; shutdown"'
@@ -2789,13 +3000,21 @@ def _template_context(config: ProjectConfig) -> dict[str, str]:
         "TARGET_CHIP": config.target_chip,
         "TARGET_PACKAGE": config.target_package,
         "DEVICE_DEFINE": device_define,
+        "FAMILY": family,
         "CMSIS_DEVICE_DIR": family_token,
+        "FAMILY_TOKEN": family_token,
+        "FAMILY_TOKEN_LOWER": family_token_lower,
         "HAL_DRIVER_DIR": f"STM32{family}xx_HAL_Driver",
+        "HAL_HEADER": f"{family_token_lower}_hal.h",
+        "HAL_CONF_FILE": f"{family_token_lower}_hal_conf.h",
         "SYSTEM_SOURCE": f"$(SDK_BASE)/Drivers/CMSIS/Device/ST/{family_token}/Source/Templates/system_stm32{family.lower()}xx.c",
         "STARTUP_SOURCE": startup_src,
         "LD_SCRIPT": "Linker/memory.ld",
-        "FLASH_KB": str(flash_kb),
-        "RAM_KB": str(ram_kb),
+        "CPU_FLAGS": _cpu_flags_for_family(family),
+        "FLASH_ORIGIN": memory["flash_origin"],
+        "RAM_ORIGIN": memory["ram_origin"],
+        "FLASH_KB": str(memory["flash_kb"]),
+        "RAM_KB": str(memory["ram_kb"]),
         "FLASH_COMMAND": flash_command,
         "RESET_COMMAND": reset_command,
         "VERIFY_COMMAND": verify_command,
@@ -2860,7 +3079,71 @@ def _fallback_stm32_define(target_chip: str, family: str) -> str:
         memory_code = _stm32_memory_code(normalized)
         density = "B" if memory_code in {"8", "B"} else memory_code or "B"
         return f"STM32F103x{density}"
+    orderable = re.match(r"^(STM32[A-Z][0-9]{3})([A-Z])([0-9A-Z])([A-Z])([0-9X])$", normalized)
+    if orderable:
+        line = orderable.group(1)
+        memory_code = orderable.group(3)
+        if family in {"F0", "F2", "F3", "F4"}:
+            return f"{line}x{memory_code}"
+        if family in {"G0", "G4", "H7", "L0", "L1", "L4", "L5", "U5", "WB"}:
+            return f"{line}xx"
     return normalized
+
+
+def _stm32_memory_layout(target_chip: str, family: str, linker_path: str = "") -> dict[str, int | str]:
+    flash_kb, ram_kb = _stm32_memory_sizes_kb(target_chip, family)
+    layout: dict[str, int | str] = {
+        "flash_origin": "0x08000000",
+        "ram_origin": "0x20000000",
+        "flash_kb": flash_kb,
+        "ram_kb": ram_kb,
+    }
+    path = Path(linker_path) if linker_path else None
+    if not path or not path.exists():
+        return layout
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    flash = _parse_linker_memory_region(text, ("FLASH", "ROM"))
+    ram = _parse_linker_memory_region(text, ("RAM", "DTCMRAM", "RAM_D1", "SRAM", "SRAM1", "RAM_D2", "RAM_D3", "SRAM2"))
+    if flash:
+        layout["flash_origin"] = flash["origin"]
+        layout["flash_kb"] = flash["length_kb"]
+    if ram:
+        layout["ram_origin"] = ram["origin"]
+        layout["ram_kb"] = ram["length_kb"]
+    return layout
+
+
+def _parse_linker_memory_region(text: str, preferred_names: tuple[str, ...]) -> dict[str, int | str] | None:
+    name_rank = {name.upper(): index for index, name in enumerate(preferred_names)}
+    regions: list[tuple[int, dict[str, int | str]]] = []
+    pattern = re.compile(
+        r"^\s*([A-Za-z0-9_]+)\s*\([^)]*\)\s*:\s*ORIGIN\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*,\s*LENGTH\s*=\s*(\d+)\s*([KkMm]?)",
+        flags=re.MULTILINE,
+    )
+    for match in pattern.finditer(text):
+        name = match.group(1).upper()
+        if name not in name_rank:
+            continue
+        regions.append(
+            (
+                name_rank[name],
+                {
+                    "origin": match.group(2),
+                    "length_kb": _memory_length_to_kb(int(match.group(3)), match.group(4)),
+                },
+            )
+        )
+    if not regions:
+        return None
+    regions.sort(key=lambda item: item[0])
+    return regions[0][1]
+
+
+def _memory_length_to_kb(value: int, unit: str) -> int:
+    unit = unit.upper()
+    if unit == "M":
+        return value * 1024
+    return value
 
 
 def _stm32_memory_sizes_kb(target_chip: str, family: str) -> tuple[int, int]:
@@ -2868,6 +3151,14 @@ def _stm32_memory_sizes_kb(target_chip: str, family: str) -> tuple[int, int]:
     flash_kb = STM32_FLASH_KB_BY_CODE.get(memory_code, 64)
     if family == "F1":
         ram_kb = STM32F1_RAM_KB_BY_FLASH_CODE.get(memory_code, 20)
+    elif family == "F4":
+        ram_kb = 64 if flash_kb <= 256 else 128
+    elif family == "G0":
+        ram_kb = 32 if flash_kb <= 128 else 36
+    elif family == "H7":
+        ram_kb = 128
+    elif family == "L4":
+        ram_kb = 96 if flash_kb <= 512 else 128
     else:
         ram_kb = 20
     return flash_kb, ram_kb
@@ -2884,6 +3175,25 @@ def _make_identifier(value: str) -> str:
     identifier = re.sub(r"[^A-Za-z0-9_]+", "_", value.strip())
     identifier = identifier.strip("_")
     return identifier or "stm32_app"
+
+
+def _cpu_flags_for_family(family: str) -> str:
+    mapping = {
+        "F0": "-mcpu=cortex-m0 -mthumb",
+        "G0": "-mcpu=cortex-m0plus -mthumb",
+        "L0": "-mcpu=cortex-m0plus -mthumb",
+        "F1": "-mcpu=cortex-m3 -mthumb",
+        "L1": "-mcpu=cortex-m3 -mthumb",
+        "F3": "-mcpu=cortex-m4 -mthumb",
+        "F4": "-mcpu=cortex-m4 -mthumb",
+        "G4": "-mcpu=cortex-m4 -mthumb",
+        "L4": "-mcpu=cortex-m4 -mthumb",
+        "L5": "-mcpu=cortex-m33 -mthumb",
+        "U5": "-mcpu=cortex-m33 -mthumb",
+        "F7": "-mcpu=cortex-m7 -mthumb",
+        "H7": "-mcpu=cortex-m7 -mthumb",
+    }
+    return mapping.get(family.upper(), "-mcpu=cortex-m3 -mthumb")
 
 
 def _openocd_target_for_family(family: str) -> str:
@@ -3400,8 +3710,8 @@ SDK 清单：
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-通用 STM32 开发指南：
-{_stm32_development_guide_context(24_000)}
+平台开发指南：
+{_platform_development_guide_context(config, 24_000)}
 
 项目需求和模块资料：
 {_module_docs_context(config.module_docs)}
@@ -3409,7 +3719,7 @@ SDK 清单：
 当前模板工程快照：
 {_project_snapshot(project_dir, 36_000)}
 
-{_debug_logging_contract()}
+{_debug_logging_contract(config)}
 
 请先输出一个简洁、可审查的中文工程生成计划，不要输出任何 file block，不要输出完整代码。
 计划必须包含：
@@ -3466,8 +3776,8 @@ SDK 清单：
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-通用 STM32 开发指南：
-{_stm32_development_guide_context(24_000)}
+平台开发指南：
+{_platform_development_guide_context(config, 24_000)}
 
 项目需求和模块资料：
 {_module_docs_context(config.module_docs)}
@@ -3475,7 +3785,7 @@ SDK 清单：
 当前模板工程快照：
 {_project_snapshot(project_dir, 36_000)}
 
-{_debug_logging_contract()}
+{_debug_logging_contract(config)}
 
 请审查上面的计划是否可以作为后续分批代码生成契约。
 只输出中文审查结论，不输出代码，不输出 file block。
@@ -3528,13 +3838,13 @@ def _deepseek_batch_payload(
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-通用 STM32 开发指南：
-{_stm32_development_guide_context(24_000)}
+平台开发指南：
+{_platform_development_guide_context(config, 24_000)}
 
 项目需求和模块资料：
 {_module_docs_context(config.module_docs)}
 
-{_debug_logging_contract()}
+{_debug_logging_contract(config)}
 """.strip()
     batch_task = f"""
 本轮是模块里程碑生成的第 {batch_index}/{batch_total} 个模块：{batch.title}
@@ -3778,8 +4088,8 @@ SDK 清单：
 下面的 SDK 路径相对于 ThirdParty/STM32Cube，用于说明如何 include 或编译已复制的本地厂商文件。
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-通用 STM32 开发指南：
-{_stm32_development_guide_context(24_000)}
+平台开发指南：
+{_platform_development_guide_context(config, 24_000)}
 
 项目需求和模块资料。请把这部分视为最主要的产品需求：
 {_module_docs_context(config.module_docs)}
@@ -3790,23 +4100,24 @@ Makefile 的 flash 目标中期望使用的烧录命令：
 Makefile 的 verify 目标中期望使用的验证命令：
 {config.verify_recipe or "echo configure verify.command in project config"}
 
-{_debug_logging_contract()}
+{_debug_logging_contract(config)}
 
 {mode_text}
 
-请根据上述需求增量维护这个可独立构建的 STM32 工程。
+请根据上述需求增量维护这个可独立构建的嵌入式工程。
 你可以调用本地工具查看工程文件、搜索代码、检索资料、应用 patch、编译工程、采集真实串口日志。
 默认必须先查看相关文件，再用 apply_patch 做最小改动；不要一次性输出完整工程。
 
 Makefile 必须提供 help、clean、build、flash、verify 目标。
 build 目标必须能编译生成工程，并且最终达到 0 warning。
-必须使用 ThirdParty/STM32Cube 下已经复制好的本地 STM32Cube HAL/CMSIS 文件。
-不要重新生成或改写 ST 厂商 HAL/CMSIS 文件；不要为了风格原因重写模板基座；只修改确实需要变化的项目特有文件，例如应用代码、板级胶水代码和模块驱动。
+必须使用 ThirdParty 下已经复制好的本地厂商 SDK 文件。
+不要重新生成或改写厂商 SDK 文件；不要为了风格原因重写模板基座；只修改确实需要变化的项目特有文件，例如应用代码、板级胶水代码和模块驱动。
 按小里程碑实现：先保证最小板级基础工程可编译，再把每个用户要求的模块放在清晰的 C API 后面。
-代码注释、驱动接口文档、README 和说明性文本都必须使用中文；代码标识符、路径、宏名、寄存器名等技术标识符保持原样。
+代码注释、驱动接口文档、README 和说明性文本都必须使用中文；代码标识符、路径、宏名、寄存器名等技术标识符保持原样。注释要解释外设初始化、状态机、协议解析、错误处理和关键时序，不要写空泛注释。
+业务延时、超时和周期任务必须使用定时器 tick、HAL_GetTick 差值或必要的 TIM 状态机实现；除 HAL 内部初始化依赖外，不要在主循环、协议解析、回调和 ISR 中新增阻塞式 HAL_Delay 或忙等延时。
 优先实现用户明确要求的应用行为。除非用户需求明确要求，否则不要添加无关外设初始化、演示例程或冒烟测试功能。
-只能使用 pin_map 和项目需求中给出的引脚分配，不要套用常见 STM32F103 开发板默认引脚。
-对于 STM32 HAL 工程，必须包含完整的 Inc/stm32f1xx_hal_conf.h，并避免 Makefile 目标名冲突，例如不要让构建命令目标和构建目录使用同一个目标名。
+只能使用 pin_map 和项目需求中给出的引脚分配，不要套用常见开发板默认引脚。
+对于 STM32 HAL 工程，必须包含完整 HAL conf，并避免 Makefile 目标名冲突，例如不要让构建命令目标和构建目录使用同一个目标名。
 默认使用中文思考和回答；除代码、路径、宏名、JSON 字段名等必要技术标识符外，所有自然语言必须为中文。
 {CHINESE_VISIBLE_REASONING_RULE}
 """.strip()
@@ -3820,9 +4131,9 @@ build 目标必须能编译生成工程，并且最终达到 0 warning。
                     "除代码、路径、宏名、寄存器名、JSON 字段名等技术标识符外，所有自然语言必须为中文。"
                     f"{CHINESE_VISIBLE_REASONING_RULE}"
                     "请根据原理图知识和 SDK 证据生成可维护的 C/C++ 驱动代码，优先使用官方 HAL、LL 或 SDK API。"
-                    "必须使用已复制到本地的 STM32Cube HAL/CMSIS 文件，绝不要改写厂商 SDK 文件。"
+                    "必须使用已复制到本地的厂商 SDK 文件，绝不要改写厂商 SDK 文件。"
                     "只修改与本地 SDK 和本地模板基座不同的项目特有文件。"
-                    "你正在增量维护一个本地 STM32 工程：检查当前文件和构建错误，"
+                    "你正在增量维护一个本地嵌入式工程：检查当前文件和构建错误，"
                     "优先通过本地工具读取文件并调用 apply_patch 做最小修改。"
                 ),
             },
@@ -3875,10 +4186,10 @@ def _deepseek_repair_payload(
 相关 SDK API 子集：
 {_build_relevant_sdk_context(pin_map_path, sdk_api_index_path)}
 
-通用 STM32 开发指南：
-{_stm32_development_guide_context(18_000)}
+平台开发指南：
+{_platform_development_guide_context(config, 18_000)}
 
-{_debug_logging_contract()}
+{_debug_logging_contract(config)}
 
     请按下面方式工作：
     1. 先基于修复上下文、focus_files 和当前相关文件快照判断；

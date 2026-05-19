@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -11,7 +12,7 @@ from .json_tools import dumps_pretty
 from .manual_library import search_manual_chunks, search_project_manuals
 from .pipeline import run_pipeline
 from .port_guard import release_owned_web_port
-from .project_workspace import workspace_for
+from .project_workspace import hardware_facts, refresh_project_context, workspace_for
 from .runner import capture_serial_debug, capture_serial_debug_after_reset, run_make_target
 from .sdk_indexer import index_sdk
 from .sdk_downloader import fix_st_sdk_submodules, has_failures, run_stm32_sdk_download, summarize_results
@@ -79,10 +80,18 @@ def main(argv: list[str] | None = None) -> int:
     manual_search.add_argument("--max-chars", type=int, default=12000)
     manual_search.add_argument("--manual-id", action="append", default=[])
 
+    context_tool = tool_subparsers.add_parser("project-context", help="return current embedded-agent project context")
+    context_tool.add_argument("--cwd", default=".", help="current OpenCode project directory")
+    context_tool.add_argument("--max-chars", type=int, default=32000)
+
     build_tool = tool_subparsers.add_parser("build", help="run project build command and return JSON report")
     build_tool.add_argument("--cwd", default=".")
     build_tool.add_argument("--command", dest="build_command", default="make build")
     build_tool.add_argument("--timeout", type=int, default=300)
+
+    quality_tool = tool_subparsers.add_parser("quality-gates", help="run embedded-agent source/resource/power/rtos gates")
+    quality_tool.add_argument("--cwd", default=".")
+    quality_tool.add_argument("--timeout", type=int, default=120)
 
     serial_tool = tool_subparsers.add_parser("serial-capture", help="capture serial output for OpenCode")
     serial_tool.add_argument("--cwd", default=".")
@@ -178,6 +187,41 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run_opencode_tool(args: argparse.Namespace) -> int:
+    if args.tool_command == "project-context":
+        cwd = Path(args.cwd).resolve()
+        workspace = _infer_workspace_from_cwd(cwd)
+        if not workspace:
+            print(dumps_pretty({"tool": "project-context", "status": "missing_workspace", "cwd": str(cwd)}))
+            return 2
+        context = refresh_project_context(workspace)
+        facts = hardware_facts(workspace)
+        payload = {
+            "tool": "project-context",
+            "status": "ok",
+            "cwd": str(cwd),
+            "workspace": str(workspace.root),
+            "context_digest": context.get("digest"),
+            "context_generated_at": context.get("generated_at"),
+            "platform": context.get("platform", {}),
+            "project_base": context.get("project_base", {}),
+            "cubemx_ioc_summary": context.get("cubemx_ioc_summary", {}),
+            "parsed_artifacts": context.get("parsed_artifacts", []),
+            "hardware_facts": facts,
+            "recommended_files": [
+                "requirements.md",
+                "output/analysis/board_profile.json",
+                "output/analysis/pin_map.json",
+                "output/analysis/hardware_knowledge.md",
+                "derived/selected_manuals.md",
+                "project_context.json",
+            ],
+        }
+        text = dumps_pretty(payload)
+        if len(text) > max(1000, args.max_chars):
+            text = text[: max(1000, args.max_chars)] + "\n...[embedded-agent project-context truncated]...\n"
+        print(text)
+        return 0
+
     if args.tool_command == "manual-search":
         cwd = Path(args.cwd).resolve()
         manual_root = Path(args.manual_root).resolve()
@@ -229,6 +273,12 @@ def _run_opencode_tool(args: argparse.Namespace) -> int:
         print(dumps_pretty({"tool": "build", "report": str(report.path), **payload}))
         return 0 if report.status == "passed" else 2
 
+    if args.tool_command == "quality-gates":
+        cwd = Path(args.cwd).resolve()
+        payload = _run_quality_gates(cwd, max(1, args.timeout))
+        print(dumps_pretty(payload))
+        return 0 if payload["status"] == "passed" else 2
+
     if args.tool_command == "serial-capture":
         cwd = Path(args.cwd).resolve()
         report_path = _opencode_tool_report_path(cwd, "serial_capture")
@@ -259,6 +309,68 @@ def _run_opencode_tool(args: argparse.Namespace) -> int:
 def _opencode_tool_report_path(cwd: Path, name: str) -> Path:
     stamp = time.strftime("%Y%m%d_%H%M%S")
     return cwd / ".embedded_agent_tools" / "reports" / f"{name}_{stamp}.json"
+
+
+def _run_quality_gates(cwd: Path, timeout_seconds: int) -> dict:
+    repo_root = Path(__file__).resolve().parent.parent
+    reports_dir = cwd / ".embedded_agent_tools" / "reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    gates = [
+        ("source", "check_forbidden_patterns.py"),
+        ("makefile", "check_makefile_sources.py"),
+        ("resource", "check_resource_budget.py"),
+        ("low_power", "check_low_power_rules.py"),
+        ("rtos", "check_rtos_rules.py"),
+    ]
+    marker = _read_json(cwd / ".embedded_template.json")
+    if marker.get("source") == "cubemx_project" or list(cwd.glob("*.ioc")):
+        gates.insert(0, ("cubemx", "check_cubemx_project.py"))
+    results = []
+    for name, script_name in gates:
+        out_path = reports_dir / f"{name}_gate_{stamp}.json"
+        script_path = repo_root / "scripts" / script_name
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(script_path), str(cwd), "--out", str(out_path)],
+                cwd=repo_root,
+                text=True,
+                capture_output=True,
+                timeout=timeout_seconds,
+                check=False,
+            )
+            report = _read_json(out_path)
+            results.append(
+                {
+                    "name": name,
+                    "script": script_name,
+                    "status": "passed" if proc.returncode == 0 else "failed",
+                    "exit_code": proc.returncode,
+                    "report": str(out_path),
+                    "summary": report,
+                    "stderr": proc.stderr.strip()[:4000],
+                }
+            )
+        except subprocess.TimeoutExpired as exc:
+            results.append(
+                {
+                    "name": name,
+                    "script": script_name,
+                    "status": "failed",
+                    "exit_code": None,
+                    "report": str(out_path),
+                    "summary": {"ok": False, "error": f"gate timeout after {timeout_seconds}s"},
+                    "stderr": str(exc)[:4000],
+                }
+            )
+    status = "passed" if all(item["status"] == "passed" for item in results) else "failed"
+    return {
+        "tool": "quality-gates",
+        "status": status,
+        "cwd": str(cwd),
+        "reports_dir": str(reports_dir),
+        "gates": results,
+    }
 
 
 def _read_json(path: Path) -> dict:

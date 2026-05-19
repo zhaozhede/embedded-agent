@@ -12,9 +12,13 @@ void Driver_Init(void)
 
 void Driver_Tick(void)
 {
+    /*
+     * 周期调度入口由 main.c 的 SysTick 差值定时调用。
+     * 业务模块应在这里推进状态机，禁止使用长时间阻塞延时。
+     */
 }
 
 const char *Driver_Describe(void)
 {
-    return "STM32F1 minimal template base";
+    return "{{FAMILY_TOKEN}} minimal template base";
 }

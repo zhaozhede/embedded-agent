@@ -5,6 +5,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .codegen_profiles import (
+    default_power_profile,
+    default_project_base,
+    default_resource_budget,
+    default_rtos_profile,
+    merged_profile,
+)
+
 
 @dataclass(frozen=True)
 class CommandConfig:
@@ -77,6 +85,10 @@ class ProjectConfig:
     serial_debug: SerialDebugConfig = field(default_factory=SerialDebugConfig)
     models: ModelConfig = field(default_factory=ModelConfig)
     code_agent: CodeAgentConfig = field(default_factory=CodeAgentConfig)
+    project_base: dict[str, Any] = field(default_factory=default_project_base)
+    power_profile: dict[str, Any] = field(default_factory=default_power_profile)
+    resource_budget: dict[str, Any] = field(default_factory=default_resource_budget)
+    rtos_profile: dict[str, Any] = field(default_factory=default_rtos_profile)
     pdf_dpi: int = 220
     max_repair_rounds: int = 2
     module_milestone_debug: bool = False
@@ -154,6 +166,10 @@ class ProjectConfig:
                 idle_timeout_seconds=int(code_agent.get("idle_timeout_seconds", 180)),
                 dangerously_skip_permissions=bool(code_agent.get("dangerously_skip_permissions", True)),
             ),
+            project_base=merged_profile(data.get("project_base"), default_project_base()),
+            power_profile=merged_profile(data.get("power_profile"), default_power_profile()),
+            resource_budget=merged_profile(data.get("resource_budget"), default_resource_budget()),
+            rtos_profile=merged_profile(data.get("rtos_profile"), default_rtos_profile()),
             pdf_dpi=int(data.get("pdf_dpi", 220)),
             max_repair_rounds=int(data.get("max_repair_rounds", 2)),
             module_milestone_debug=bool(data.get("module_milestone_debug", False)),

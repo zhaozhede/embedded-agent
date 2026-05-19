@@ -1,5 +1,8 @@
 import json
 import os
+import io
+import tarfile
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -8,6 +11,7 @@ from unittest.mock import patch
 from embedded_driver_pipeline.project_workspace import (
     append_chat,
     append_repair_chat,
+    code_agent_session_state_path,
     confirm_hardware_verification,
     create_project,
     delete_generated_project_outputs,
@@ -21,11 +25,13 @@ from embedded_driver_pipeline.project_workspace import (
     read_repair_chat,
     refresh_project_context,
     rollback_generated_stm32_project,
+    save_cubemx_project_upload,
     save_upload,
     vision_documents,
     write_project_config,
 )
 from embedded_driver_pipeline.output_layout import (
+    board_profile_path,
     board_preflight_report_path,
     hardware_knowledge_path,
     model_output_path,
@@ -33,6 +39,7 @@ from embedded_driver_pipeline.output_layout import (
     raw_schematic_pages_path,
     schematic_pages_dir,
 )
+from tests.test_document_router import _write_minimal_protocol_xlsx
 
 
 class ProjectWorkspaceTest(unittest.TestCase):
@@ -101,6 +108,11 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual(config["models"]["deepseek_max_tokens"], 32000)
             self.assertEqual(config["serial_debug"]["port"], "auto")
             self.assertEqual(config["serial_debug"]["baud"], 115200)
+            self.assertEqual(config["power_profile"]["power_goal"], "normal")
+            self.assertEqual(config["resource_budget"]["heap_max_bytes"], 0)
+            self.assertFalse(config["resource_budget"]["malloc_allowed"])
+            self.assertFalse(config["rtos_profile"]["enabled"])
+            self.assertEqual(config["rtos_profile"]["rtos"], "none")
             self.assertFalse(config["module_milestone_debug"])
             self.assertEqual(config["code_agent"]["backend"], "opencode")
             self.assertIn("run_opencode_source_bridge.sh", config["code_agent"]["command"])
@@ -108,6 +120,151 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertEqual(config["code_agent"]["agent"], "embedded-stm32")
             self.assertEqual(config["code_agent"]["variant"], "agent")
             self.assertEqual(config["code_agent"]["idle_timeout_seconds"], 180)
+
+    def test_cubemx_upload_sets_project_base_and_keeps_context_small(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "cubemx")
+            (workspace.output_dir / "stm32_project").mkdir(parents=True)
+            (workspace.output_dir / "stm32_project" / "Makefile").write_text("old\n", encoding="utf-8")
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, "w") as zf:
+                zf.writestr(
+                    "Demo/Demo.ioc",
+                    "\n".join(
+                        [
+                            "Mcu.Name=STM32F103C8Tx",
+                            "Mcu.IP0=USART2",
+                            "ProjectManager.TargetToolchain=Makefile",
+                            "PA2.Mode=Asynchronous",
+                            "PA2.Signal=USART2_TX",
+                            "PA3.Mode=Asynchronous",
+                            "PA3.Signal=USART2_RX",
+                            "USART2.IPParameters=VirtualMode",
+                            "USART2.VirtualMode=VM_ASYNC",
+                            "Dma.Request0=USART2_TX",
+                            "Dma.USART2_TX.0.Instance=DMA1_Channel7",
+                            "Dma.USART2_TX.0.Direction=DMA_MEMORY_TO_PERIPH",
+                            "NVIC.USART2_IRQn=true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true",
+                        ]
+                    )
+                    + "\n",
+                )
+                zf.writestr("Demo/Makefile", "build:\n\t@echo ok\n")
+                zf.writestr("Demo/Core/Inc/main.h", "#pragma once\n")
+                zf.writestr("Demo/Core/Src/main.c", "int main(void){return 0;}\n")
+                zf.writestr(
+                    "Demo/Core/Src/usart.c",
+                    "UART_HandleTypeDef huart2;\n"
+                    "void MX_USART2_UART_Init(void) {\n"
+                    "  huart2.Instance = USART2;\n"
+                    "  huart2.Init.BaudRate = 115200;\n"
+                    "  huart2.Init.WordLength = UART_WORDLENGTH_8B;\n"
+                    "}\n",
+                )
+                zf.writestr("Demo/Core/Inc/stm32f1xx_hal_conf.h", "#pragma once\n")
+                zf.writestr("Demo/STM32F103C8TX_FLASH.ld", "MEMORY {}\n")
+                zf.writestr("Demo/startup_stm32f103xb.s", "startup\n")
+
+            result = save_cubemx_project_upload(workspace, [("demo.zip", archive.getvalue())])
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("hardware", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text("{}", encoding="utf-8")
+            raw_schematic_pages_path(workspace.output_dir).write_text("[]", encoding="utf-8")
+            config_path = write_project_config(workspace, Path(tmp) / "stm32_catalog.json")
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(result["status"], "ready")
+            self.assertFalse((workspace.output_dir / "stm32_project").exists())
+            self.assertEqual(read_metadata(workspace)["project_base"]["type"], "cubemx_project")
+            self.assertEqual(config["project_base"]["type"], "cubemx_project")
+            self.assertEqual(config["project_base"]["toolchain"], "makefile")
+            self.assertTrue((workspace.output_dir / "base_project" / "cubemx" / "Makefile").exists())
+            self.assertTrue((workspace.output_dir / "base_project" / "cubemx_project_manifest.json").exists())
+            self.assertFalse(any(str(item["path"]).startswith("uploads/cubemx_project/") for item in list_project_files(workspace)))
+            self.assertTrue(result["ioc_summary"]["available"])
+            self.assertIn("USART2", [item["name"] for item in result["ioc_summary"]["peripherals"]])
+            self.assertIn("PA2=USART2_TX", " ".join(result["ioc_summary"]["summary_lines"]))
+            self.assertIn("BaudRate=115200", " ".join(result["ioc_summary"]["summary_lines"]))
+            context = refresh_project_context(workspace)
+            self.assertTrue(context["cubemx_ioc_summary"]["available"])
+            self.assertIn("DMA1_Channel7", " ".join(context["cubemx_ioc_summary"]["summary_lines"]))
+            self.assertIn("BaudRate=115200", " ".join(context["cubemx_ioc_summary"]["summary_lines"]))
+
+    def test_cubemx_upload_accepts_tar_gz_archive(self):
+        def add_text(archive: tarfile.TarFile, name: str, text: str) -> None:
+            data = text.encode("utf-8")
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "cubemx_tgz")
+            archive = io.BytesIO()
+            with tarfile.open(fileobj=archive, mode="w:gz") as tf:
+                add_text(tf, "Demo/Demo.ioc", "Mcu.Name=STM32F103C8Tx\nProjectManager.TargetToolchain=Makefile\n")
+                add_text(tf, "Demo/Makefile", "build:\n\t@echo ok\n")
+                add_text(tf, "Demo/Core/Inc/main.h", "#pragma once\n")
+                add_text(tf, "Demo/Core/Src/main.c", "int main(void){return 0;}\n")
+                add_text(tf, "Demo/Core/Inc/stm32f1xx_hal_conf.h", "#pragma once\n")
+                add_text(tf, "Demo/STM32F103C8TX_FLASH.ld", "MEMORY {}\n")
+                add_text(tf, "Demo/startup_stm32f103xb.s", "startup\n")
+
+            result = save_cubemx_project_upload(workspace, [("demo.tar.gz", archive.getvalue())])
+
+            self.assertEqual(result["status"], "ready")
+            self.assertEqual(result["project_base"]["type"], "cubemx_project")
+            self.assertEqual(result["project_base"]["toolchain"], "makefile")
+            self.assertTrue((workspace.output_dir / "base_project" / "cubemx" / "Makefile").exists())
+            self.assertIn("uploads/cubemx_project/demo.tar.gz", result["extracted_archives"])
+
+    def test_invalid_cubemx_upload_does_not_replace_existing_base_or_project(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "cubemx_invalid")
+            valid = io.BytesIO()
+            with zipfile.ZipFile(valid, "w") as zf:
+                zf.writestr("Demo/Demo.ioc", "Mcu.Name=STM32F103C8Tx\nProjectManager.TargetToolchain=Makefile\n")
+                zf.writestr("Demo/Makefile", "build:\n\t@echo old\n")
+                zf.writestr("Demo/Core/Inc/main.h", "#pragma once\n")
+                zf.writestr("Demo/Core/Src/main.c", "int main(void){return 0;}\n")
+                zf.writestr("Demo/Core/Inc/stm32f1xx_hal_conf.h", "#pragma once\n")
+            save_cubemx_project_upload(workspace, [("valid.zip", valid.getvalue())])
+            project_dir = workspace.output_dir / "stm32_project"
+            project_dir.mkdir(parents=True)
+            (project_dir / "Makefile").write_text("current project\n", encoding="utf-8")
+
+            invalid = io.BytesIO()
+            with zipfile.ZipFile(invalid, "w") as zf:
+                zf.writestr("notes/readme.txt", "not a CubeMX project\n")
+            result = save_cubemx_project_upload(workspace, [("invalid.zip", invalid.getvalue())])
+            metadata = read_metadata(workspace)
+
+            self.assertEqual(result["status"], "incomplete")
+            self.assertFalse(result["replaced_existing_base"])
+            self.assertTrue(result["blockers"])
+            self.assertEqual(metadata["project_base"]["type"], "cubemx_project")
+            self.assertEqual(metadata["status"], "cubemx_project_rejected")
+            self.assertTrue((project_dir / "Makefile").exists())
+            self.assertIn("current project", (project_dir / "Makefile").read_text(encoding="utf-8"))
+            self.assertIn("old", (workspace.output_dir / "base_project" / "cubemx" / "Makefile").read_text(encoding="utf-8"))
+            self.assertFalse((workspace.root / "uploads" / "cubemx_project" / "invalid.zip").exists())
+
+    def test_invalid_first_cubemx_upload_returns_actionable_blockers(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "cubemx_bad_first")
+            result = save_cubemx_project_upload(workspace, [("readme.txt", b"not a generated CubeMX project")])
+            metadata = read_metadata(workspace)
+
+            self.assertEqual(result["status"], "incomplete")
+            self.assertFalse(result["replaced_existing_base"])
+            self.assertEqual(result["project_base"]["type"], "template")
+            self.assertEqual(metadata["status"], "cubemx_project_rejected")
+            self.assertIn("CubeMX 工程", "; ".join(result["blockers"]))
+            self.assertFalse((workspace.output_dir / "base_project" / "cubemx").exists())
+            self.assertFalse((workspace.output_dir / "stm32_project").exists())
 
     def test_context_includes_kimi_parsed_artifacts(self):
         with TemporaryDirectory() as tmp:
@@ -124,9 +281,18 @@ class ProjectWorkspaceTest(unittest.TestCase):
             after = refresh_project_context(workspace)
 
             self.assertNotEqual(before["digest"], after["digest"])
-            self.assertEqual([item["path"] for item in after["parsed_artifacts"]], ["output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json"])
+            self.assertEqual(
+                [item["path"] for item in after["parsed_artifacts"]],
+                [
+                    "output/analysis/hardware_knowledge.md",
+                    "output/analysis/pin_map.json",
+                    "output/analysis/board_profile.json",
+                ],
+            )
+            self.assertTrue(board_profile_path(workspace.output_dir).exists())
             parsed_text = "\n".join(item["text"] for item in parsed_artifact_context(workspace))
             self.assertIn("USART3_TX", parsed_text)
+            self.assertIn("board_profile", parsed_text)
 
     def test_hardware_verification_requires_human_confirmation_and_invalidates_on_upload_change(self):
         with TemporaryDirectory() as tmp:
@@ -140,6 +306,7 @@ class ProjectWorkspaceTest(unittest.TestCase):
             before = hardware_verification_status(workspace)
             self.assertTrue(before["ready"])
             self.assertFalse(before["verified"])
+            self.assertIn("output/analysis/board_profile.json", [item["path"] for item in before["artifacts"]])
 
             confirmed = confirm_hardware_verification(workspace, "yes")
             self.assertTrue(confirmed["verified"])
@@ -148,6 +315,27 @@ class ProjectWorkspaceTest(unittest.TestCase):
             after = hardware_verification_status(workspace)
             self.assertTrue(after["ready"])
             self.assertFalse(after["verified"])
+
+    def test_hardware_verification_lists_protocol_spreadsheet_outputs(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "protocol_review")
+            spreadsheet = Path(tmp) / "protocol.xlsx"
+            _write_minimal_protocol_xlsx(spreadsheet)
+            save_upload(workspace, "protocol.xlsx", spreadsheet.read_bytes())
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("hardware", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text('{"pins":[]}', encoding="utf-8")
+            raw_schematic_pages_path(workspace.output_dir).write_text("[]", encoding="utf-8")
+            board_profile_path(workspace.output_dir).write_text("{}", encoding="utf-8")
+
+            status = hardware_verification_status(workspace)
+            paths = [item["path"] for item in status["artifacts"]]
+
+            self.assertTrue(status["ready"])
+            self.assertIn("derived/module_knowledge.md", paths)
+            self.assertTrue(any(path.endswith(".protocol.md") for path in paths))
+            self.assertTrue(any(path.endswith(".protocol.json") for path in paths))
 
     def test_delete_generated_outputs_keeps_uploads_and_kimi_artifacts(self):
         with TemporaryDirectory() as tmp:
@@ -163,11 +351,15 @@ class ProjectWorkspaceTest(unittest.TestCase):
             hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
             hardware_knowledge_path(workspace.output_dir).write_text("hardware", encoding="utf-8")
             pin_map_path(workspace.output_dir).write_text('{"pins":[]}', encoding="utf-8")
+            board_profile_path(workspace.output_dir).write_text('{"source_digest":"manual"}', encoding="utf-8")
             raw_schematic_pages_path(workspace.output_dir).write_text("[]", encoding="utf-8")
             schematic_pages_dir(workspace.output_dir).mkdir(parents=True)
             (schematic_pages_dir(workspace.output_dir) / "p1.png").write_bytes(b"png")
             (workspace.output_dir / "stm32_project").mkdir()
             (workspace.output_dir / "stm32_project" / "Makefile").write_text("all:", encoding="utf-8")
+            state_path = code_agent_session_state_path(workspace)
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            state_path.write_text('{"session_id":"old"}', encoding="utf-8")
             model_output_path(workspace.output_dir, "deepseek_response_round_0.md").parent.mkdir(parents=True, exist_ok=True)
             model_output_path(workspace.output_dir, "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
             (workspace.output_dir / "repair_context_round_0.json").write_text("{}", encoding="utf-8")
@@ -184,8 +376,12 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertTrue((workspace.root / "uploads" / "schematic.png").exists())
             self.assertTrue(hardware_knowledge_path(workspace.output_dir).exists())
             self.assertTrue(pin_map_path(workspace.output_dir).exists())
+            self.assertTrue(board_profile_path(workspace.output_dir).exists())
             self.assertTrue(raw_schematic_pages_path(workspace.output_dir).exists())
             self.assertTrue((schematic_pages_dir(workspace.output_dir) / "p1.png").exists())
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertTrue(state["cleared"])
+            self.assertEqual(state["session_id"], "")
 
     def test_rollback_generated_stm32_project_keeps_requirements_and_chat(self):
         with TemporaryDirectory() as tmp:
@@ -203,6 +399,9 @@ class ProjectWorkspaceTest(unittest.TestCase):
             project_dir = workspace.output_dir / "stm32_project"
             project_dir.mkdir()
             (project_dir / "Makefile").write_text("all:", encoding="utf-8")
+            state_path = code_agent_session_state_path(workspace)
+            state_path.parent.mkdir(parents=True, exist_ok=True)
+            state_path.write_text('{"session_id":"old"}', encoding="utf-8")
             model_output_path(workspace.output_dir, "deepseek_plan_round_0.md").parent.mkdir(parents=True, exist_ok=True)
             model_output_path(workspace.output_dir, "deepseek_plan_round_0.md").write_text("plan", encoding="utf-8")
             model_output_path(workspace.output_dir, "deepseek_response_round_0.md").write_text("code", encoding="utf-8")
@@ -235,6 +434,9 @@ class ProjectWorkspaceTest(unittest.TestCase):
             self.assertTrue(board_preflight_report_path(workspace.output_dir).exists())
             self.assertNotIn("generated_project_dir", read_metadata(workspace))
             self.assertEqual(read_metadata(workspace)["status"], "stm32_project_removed")
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertTrue(state["cleared"])
+            self.assertEqual(state["session_id"], "")
 
     def test_generated_cleanup_available_without_stm32_project_dir(self):
         with TemporaryDirectory() as tmp:

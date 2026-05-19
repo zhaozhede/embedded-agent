@@ -6,8 +6,8 @@ _Min_Stack_Size = 0x400;
 
 MEMORY
 {
-  RAM (xrw)  : ORIGIN = 0x20000000, LENGTH = {{RAM_KB}}K
-  FLASH (rx) : ORIGIN = 0x08000000, LENGTH = {{FLASH_KB}}K
+  RAM (xrw)  : ORIGIN = {{RAM_ORIGIN}}, LENGTH = {{RAM_KB}}K
+  FLASH (rx) : ORIGIN = {{FLASH_ORIGIN}}, LENGTH = {{FLASH_KB}}K
 }
 
 SECTIONS

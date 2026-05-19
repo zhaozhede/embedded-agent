@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,9 +14,11 @@ from embedded_driver_pipeline.generator import (
     _opencode_module_task,
     _opencode_repair_or_single_task,
     _opencode_use_module_milestones,
+    _prepare_opencode_context,
     _tool_apply_patch,
     _tool_read_file,
     _tool_search_code,
+    apply_project_base,
     apply_project_template,
     generate_driver_project,
     generated_project_dir,
@@ -24,6 +27,7 @@ from embedded_driver_pipeline.generator import (
     materialize_stm32_sdk,
     parse_and_write_file_blocks,
     postprocess_generated_project,
+    project_template_name,
     read_project_template_marker,
 )
 from embedded_driver_pipeline.llm import ChatResponse
@@ -203,6 +207,49 @@ int main(void) { return 0; }
     def test_generated_project_dir_is_stable(self):
         self.assertEqual(generated_project_dir(Path("/tmp/work")).name, "stm32_project")
 
+    def test_opencode_context_includes_profile_contracts_and_skills(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            project = root / "stm32_project"
+            project.mkdir()
+            requirements = root / "requirements.md"
+            requirements.write_text("# 需求\n生成 UART 工程\n", encoding="utf-8")
+            hardware = root / "hardware_knowledge.md"
+            hardware.write_text("USART1 PA9 PA10\n", encoding="utf-8")
+            pin_map = root / "pin_map.json"
+            pin_map.write_text('{"peripherals":[{"name":"USART1","type":"uart"}],"pins":[]}', encoding="utf-8")
+            sdk_manifest = root / "sdk_manifest.json"
+            sdk_manifest.write_text('{"files":[]}', encoding="utf-8")
+            sdk_index = root / "sdk_api_index.json"
+            sdk_index.write_text('{"headers":[],"sources":[],"functions":[],"macros":[],"examples":[],"build_files":[]}', encoding="utf-8")
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root / "sdk",
+                output_dir=root / "out",
+                module_docs=(requirements,),
+            )
+
+            written = _prepare_opencode_context(config, project, hardware, pin_map, sdk_manifest, sdk_index, None)
+
+            context = project / ".embedded_agent_codegen" / "context"
+            manifest = json.loads((context / "manifest.json").read_text(encoding="utf-8"))
+            self.assertIn(".embedded_agent_codegen/context/power_profile.json", manifest["primary_inputs"]["power_profile"])
+            self.assertTrue((context / "resource_budget.json").exists())
+            self.assertTrue((context / "rtos_profile.json").exists())
+            self.assertTrue((context / "project_base.json").exists())
+            self.assertTrue((context / "cubemx_project_manifest.json").exists())
+            self.assertTrue((context / "cubemx_ioc_summary.json").exists())
+            self.assertTrue((context / "contracts" / "validation_contract.json").exists())
+            skill_ids = {entry["id"] for entry in manifest["codegen_skills"]}
+            self.assertIn("stm32_low_power", skill_ids)
+            self.assertIn("stm32_resource_budget", skill_ids)
+            self.assertIn("stm32_rtos", skill_ids)
+            self.assertIn(".embedded_agent_codegen/context/contracts/power_contract.json", written)
+
     def test_apply_stm32f1_template_uses_concrete_memory_size(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -238,6 +285,106 @@ int main(void) { return 0; }
             marker = read_project_template_marker(project)
             self.assertEqual(marker["template"], "f1_gcc_make")
             self.assertFalse(marker["model_modified"])
+
+    def test_apply_cubemx_project_base_copies_uploaded_project(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            base = root / "base_project" / "cubemx"
+            (base / "Core" / "Inc").mkdir(parents=True)
+            (base / "Core" / "Src").mkdir(parents=True)
+            (base / "Makefile").write_text("build:\n\t@echo cubemx\n", encoding="utf-8")
+            (base / "Core" / "Inc" / "main.h").write_text("#pragma once\n", encoding="utf-8")
+            (base / "Core" / "Src" / "main.c").write_text("int main(void){return 0;}\n", encoding="utf-8")
+            project = root / "stm32_project"
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root / "sdk",
+                output_dir=root,
+                project_base={
+                    "type": "cubemx_project",
+                    "project_root": str(base),
+                    "path": str(base),
+                    "toolchain": "makefile",
+                },
+            )
+
+            written = apply_project_base(config, project)
+
+            self.assertTrue(written)
+            self.assertTrue((project / "Makefile").exists())
+            self.assertTrue((project / "Core" / "Src" / "main.c").exists())
+            marker = read_project_template_marker(project)
+            self.assertEqual(marker["source"], "cubemx_project")
+            self.assertTrue(is_template_only_project(project))
+
+    def test_stm32_template_selection_covers_supported_families(self):
+        cases = (
+            ("STM32F103C8T6", "f1_gcc_make", "STM32F103xB", "-mcpu=cortex-m3 -mthumb", "Inc/stm32f1xx_hal_conf.h"),
+            ("STM32F072RBT6", "generic_gcc_make", "STM32F072xB", "-mcpu=cortex-m0 -mthumb", "Inc/stm32f0xx_hal_conf.h"),
+            ("STM32F401CCU6", "f4_gcc_make", "STM32F401xC", "-mcpu=cortex-m4 -mthumb", "Inc/stm32f4xx_hal_conf.h"),
+            ("STM32G071RBT6", "g0_gcc_make", "STM32G071xx", "-mcpu=cortex-m0plus -mthumb", "Inc/stm32g0xx_hal_conf.h"),
+            ("STM32H743ZIT6", "h7_gcc_make", "STM32H743xx", "-mcpu=cortex-m7 -mthumb", "Inc/stm32h7xx_hal_conf.h"),
+            ("STM32L476RGT6", "l4_gcc_make", "STM32L476xx", "-mcpu=cortex-m4 -mthumb", "Inc/stm32l4xx_hal_conf.h"),
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            empty_sdk_root = root / "empty_sdks"
+            empty_chip_root = root / "empty_chip_data"
+            empty_sdk_root.mkdir()
+            empty_chip_root.mkdir()
+            catalog_path = root / "empty_catalog.json"
+            build_st_catalog(empty_sdk_root, empty_chip_root).write(catalog_path)
+            for chip, template_name, define_symbol, cpu_flags, hal_conf in cases:
+                project = root / chip
+                project.mkdir()
+                config = ProjectConfig(
+                    project_name=f"demo {chip}",
+                    schematic_files=(),
+                    target_vendor="STMicroelectronics",
+                    target_chip=chip,
+                    target_package="LQFP",
+                    sdk_path=root / "missing_sdk",
+                    output_dir=root / "out",
+                    st_catalog_path=catalog_path,
+                )
+
+                self.assertEqual(project_template_name(config), template_name)
+                written = apply_project_template(config, project)
+
+                self.assertTrue(written)
+                makefile = (project / "Makefile").read_text(encoding="utf-8")
+                main_c = (project / "Src" / "main.c").read_text(encoding="utf-8")
+                main_h = (project / "Inc" / "main.h").read_text(encoding="utf-8")
+                hal_conf_text = (project / hal_conf).read_text(encoding="utf-8")
+                memory = (project / "Linker" / "memory.ld").read_text(encoding="utf-8")
+                self.assertIn(f"DEVICE_DEFINE = {define_symbol}", makefile)
+                self.assertIn(f"CPU_FLAGS = {cpu_flags}", makefile)
+                self.assertIn("DEBUG ?= 1", makefile)
+                self.assertIn("-DBOARD_ENABLE_DEBUG_LOG=$(DEBUG)", makefile)
+                self.assertIn("Src/debug_log.c", makefile)
+                self.assertIn("HAL_SRC = $(wildcard $(SDK_BASE)/Drivers/", makefile)
+                self.assertIn("make build   编译工程，生成 build/firmware.elf 和 build/firmware.bin", makefile)
+                self.assertIn("make flash   先确保固件已编译，再执行 FLASH_COMMAND", makefile)
+                self.assertIn("make verify  执行 VERIFY_COMMAND", makefile)
+                self.assertIn("HAL_GetTick", main_c)
+                self.assertIn("BOARD_DRIVER_TICK_PERIOD_MS", main_c)
+                self.assertIn("不使用 HAL_Delay 阻塞主循环", main_c)
+                self.assertNotIn("HAL_Delay(100U)", main_c)
+                self.assertIn(hal_conf.split("/")[-1].replace("_conf.h", ".h"), main_h)
+                self.assertTrue((project / hal_conf).exists())
+                self.assertTrue((project / "Inc" / "debug_log.h").exists())
+                self.assertTrue((project / "Src" / "debug_log.c").exists())
+                board_config = (project / "Inc" / "board_config.h").read_text(encoding="utf-8")
+                self.assertIn("BOARD_ENABLE_DEBUG_LOG DEBUG", board_config)
+                self.assertIn("BOARD_DRIVER_TICK_PERIOD_MS", board_config)
+                self.assertIn(hal_conf.split("/")[-1].replace("_conf.h", "_def.h"), hal_conf_text)
+                self.assertIn("FLASH (rx) : ORIGIN = 0x08000000", memory)
+                self.assertNotIn("{{", makefile + main_h + hal_conf_text + memory)
+                self.assertTrue(is_template_only_project(project))
 
     def test_template_marker_tracks_model_modification(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -551,7 +698,7 @@ int main(void) { return 0; }
 @@ -7,7 +7,7 @@
  #define BOARD_TARGET_PACKAGE "LQFP48"
 
- /* 默认模板不假设任何板载 LED 或调试串口；这些值由原理图解析后再增量开启。 */
+ /* 默认模板不假设任何板载 LED；原理图确认后再把该开关置为 1。 */
 -#define BOARD_HAS_STATUS_LED 0
 +#define BOARD_HAS_STATUS_LED 1
  #define BOARD_STATUS_LED_GPIO_PORT GPIOC
@@ -755,7 +902,7 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
         self.assertIn(".embedded_agent_codegen/state/project_state.json", task)
         self.assertIn(".embedded_agent_codegen/context/project_metadata.json", task)
         self.assertIn(".embedded_agent_codegen/context/requirements.md", task)
-        self.assertIn(".embedded_agent_codegen/context/stm32_development_guide.md", task)
+        self.assertIn(".embedded_agent_codegen/context/platform_development_guide.md", task)
         self.assertIn("不得覆盖 `requirements.md`", task)
         self.assertIn("流水线会在所有模块结束后统一运行构建命令", task)
         self.assertIn("Inc/modules/<module>.h", task)
@@ -764,6 +911,8 @@ echo '{"type":"text","part":{"text":"OpenCode 完成当前模块"}}'
         self.assertIn("生成文件树", task)
         self.assertIn("具体生成哪些业务模块、文件名和接口，必须来自", task)
         self.assertIn("需求相关 `[STATE]`", task)
+        self.assertIn("中文注释", task)
+        self.assertIn("HAL_Delay", task)
         self.assertNotIn("必须运行构建命令", task)
         self.assertNotIn("STM32F103C8T6", task)
 

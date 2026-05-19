@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from .json_tools import dumps_pretty
+from .protocol_spreadsheet import SPREADSHEET_SUFFIXES, parse_protocol_spreadsheet_to_dir
 
 
 TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".md", ".txt", ".json", ".yaml", ".yml", ".ini", ".cfg", ".ld", ".s", ".S"}
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
 PDF_SUFFIX = ".pdf"
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 6
 CHUNK_CHARS = 1800
 CHUNK_OVERLAP = 180
 MAX_CHUNKS_PER_DOC = 80
@@ -121,9 +122,18 @@ def summarize_document_index(index: dict[str, Any]) -> dict[str, Any]:
                 "text_chunks": item.get("text_chunks", 0),
                 "vision_pages": item.get("vision_pages", 0),
                 "notes": item.get("notes", []),
+                "parsed_outputs": item.get("parsed_outputs", {}),
+                "sheet_count": item.get("sheet_count", 0),
+                "color_count": item.get("color_count", 0),
+                "protocol_highlights": item.get("protocol_highlights", []),
             }
             for item in index.get("documents", [])
         ],
+        "protocol_highlights": [
+            {"path": doc.get("path"), **highlight}
+            for doc in index.get("documents", [])
+            for highlight in (doc.get("protocol_highlights") or [])[:20]
+        ][:80],
         "document_index_path": index.get("document_index_path"),
         "module_knowledge_path": index.get("module_knowledge_path"),
     }
@@ -203,8 +213,52 @@ def _route_file(
     if suffix == PDF_SUFFIX:
         return _route_pdf(project_root, path, item, vision_dir, doc)
 
+    if suffix in SPREADSHEET_SUFFIXES:
+        return _route_spreadsheet(project_root, path, item, doc)
+
     doc["notes"].append("不支持的文件类型")
     return doc, [], [], warnings
+
+
+def _route_spreadsheet(
+    project_root: Path,
+    path: Path,
+    item: dict[str, Any],
+    doc: dict[str, Any],
+) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+    rel = item["path"]
+    output_dir = project_root / "derived" / "protocol_spreadsheets" / _safe_id(rel)
+    warnings: list[str] = []
+    try:
+        result = parse_protocol_spreadsheet_to_dir(path, output_dir)
+    except Exception as exc:
+        doc["notes"].append(f"Excel 协议解析失败：{exc}")
+        doc.update({"route": "spreadsheet_parse_failed"})
+        return doc, [], [], warnings
+
+    chunks = _chunk_text(rel, result.markdown, page=None)
+    try:
+        markdown_rel = result.markdown_path.relative_to(project_root).as_posix()
+        manifest_rel = result.manifest_path.relative_to(project_root).as_posix()
+    except ValueError:
+        markdown_rel = str(result.markdown_path)
+        manifest_rel = str(result.manifest_path)
+    doc.update(
+        {
+            "route": "spreadsheet_protocol",
+            "text_chars": len(result.markdown),
+            "text_chunks": len(chunks),
+            "vision_pages": 0,
+            "parsed_outputs": {
+                "markdown": markdown_rel,
+                "manifest": manifest_rel,
+            },
+            "sheet_count": len(result.manifest.get("sheets", [])),
+            "color_count": len(result.manifest.get("color_legend", [])),
+            "protocol_highlights": result.manifest.get("protocol_highlights", [])[:80],
+        }
+    )
+    return doc, chunks[:MAX_CHUNKS_PER_DOC], [], warnings
 
 
 def _route_pdf(
@@ -471,6 +525,25 @@ def _query_tokens(query: str) -> set[str]:
             "烧录",
             "电压",
             "电流",
+            "协议",
+            "通信协议",
+            "表格",
+            "帧头",
+            "帧格式",
+            "帧长度",
+            "包头",
+            "功能字",
+            "数据字段",
+            "校验",
+            "校验位",
+            "小端",
+            "大端",
+            "加速度",
+            "角速度",
+            "角度",
+            "输出频率",
+            "频率",
+            "原始数据",
         )
         if term in query
     )

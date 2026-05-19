@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "stm32_f1_gcc_make",
+      "status": "ready",
+      "families": ["stm32f1"],
+      "path": "stm32/f1_gcc_make",
+      "toolchain": "gcc-make",
+      "project_dir": "output/stm32_project",
+      "notes": [
+        "当前已验证的最小模板。",
+        "链接脚本和启动文件仍需按具体芯片容量解析。"
+      ]
+    },
+    {
+      "id": "stm32_f4_gcc_make",
+      "status": "ready",
+      "families": ["stm32f4"],
+      "path": "stm32/f4_gcc_make",
+      "toolchain": "gcc-make",
+      "project_dir": "output/stm32_project",
+      "notes": [
+        "已提供 GCC Make 最小 HAL 模板。",
+        "时钟树、FPU ABI 和外设初始化仍需根据具体芯片与原理图确认。"
+      ]
+    },
+    {
+      "id": "stm32_g0_gcc_make",
+      "status": "ready",
+      "families": ["stm32g0"],
+      "path": "stm32/g0_gcc_make",
+      "toolchain": "gcc-make",
+      "project_dir": "output/stm32_project",
+      "notes": [
+        "已提供 GCC Make 最小 HAL 模板。",
+        "低功耗、时钟源和下载接口必须由 board_profile.json 或人工核查确认。"
+      ]
+    },
+    {
+      "id": "stm32_h7_gcc_make",
+      "status": "ready",
+      "families": ["stm32h7"],
+      "path": "stm32/h7_gcc_make",
+      "toolchain": "gcc-make",
+      "project_dir": "output/stm32_project",
+      "notes": [
+        "已提供 GCC Make 最小 HAL 模板。",
+        "H7 的 DCache/ICache、MPU、TCM/AXI SRAM 和 DMA 缓冲区策略必须在需求和板级上下文中明确。"
+      ]
+    },
+    {
+      "id": "stm32_l4_gcc_make",
+      "status": "ready",
+      "families": ["stm32l4"],
+      "path": "stm32/l4_gcc_make",
+      "toolchain": "gcc-make",
+      "project_dir": "output/stm32_project",
+      "notes": [
+        "已提供 GCC Make 最小 HAL 模板。",
+        "低功耗模式、LSE/RTC 和唤醒源必须按项目资料补齐。"
+      ]
+    },
+    {
+      "id": "stm32_generic_gcc_make",
+      "status": "ready",
+      "families": ["stm32*"],
+      "path": "stm32/generic_gcc_make",
+      "toolchain": "gcc-make",
+      "project_dir": "output/stm32_project",
+      "notes": [
+        "通用 STM32 HAL/GCC Make 兜底模板，用于没有单独模板目录的 STM32 系列。",
+        "必须结合 mcu_capability.json、board_profile.json、芯片手册和实际 SDK 校正时钟、内存布局、启动文件、链接脚本、Cache/DMA 和低功耗细节。"
+      ]
+    }
+  ]
+}

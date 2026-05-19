@@ -3,6 +3,11 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+/*
+ * newlib nano 需要这些最小系统调用桩函数才能完成裸机构建。
+ * 模板默认不把 stdout 绑定到 UART；调试输出统一走 debug_log 模块。
+ */
+
 int _close(int file)
 {
     (void)file;

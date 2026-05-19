@@ -10,7 +10,9 @@ from .config import ModelConfig
 from .document_router import select_relevant_chunks
 from .llm import OpenAICompatibleClient
 from .manual_library import search_project_manuals, selected_manual_catalog_for_project
+from .platform_rules import platform_contract_path, platform_display_name
 from .prompt_language import CHINESE_VISIBLE_REASONING_RULE
+from .cubemx_project import project_base_for_output
 from .project_workspace import (
     ProjectWorkspace,
     append_chat,
@@ -20,10 +22,10 @@ from .project_workspace import (
     refresh_project_context,
 )
 
-MAX_MANUAL_TOOL_ROUNDS = 6
+MAX_LOCAL_TOOL_ROUNDS = 6
+MAX_MANUAL_TOOL_ROUNDS = MAX_LOCAL_TOOL_ROUNDS
 REQUIREMENTS_SUMMARY_START = "<embedded-agent-requirements-summary>"
 REQUIREMENTS_SUMMARY_END = "</embedded-agent-requirements-summary>"
-REQUIREMENTS_CONTRACT_PATH = Path(__file__).with_name("contracts") / "requirements_contract.json"
 
 
 def chat_with_project(
@@ -35,9 +37,16 @@ def chat_with_project(
 ) -> dict[str, Any]:
     models = models or ModelConfig()
     context = refresh_project_context(workspace)
+    project_base = project_base_for_output(workspace.output_dir)
     parsed_hardware = parsed_artifact_context(workspace)
     facts = hardware_facts(workspace)
-    retrieved_chunks = select_relevant_chunks(workspace.root, _retrieval_query(user_message, facts))
+    retrieval_query = _retrieval_query(user_message, facts)
+    if _document_index_has_protocol_data(context):
+        retrieval_query += (
+            "\n通信协议 Excel 表格 帧头 帧格式 包头 长度 功能字 数据字段 校验 校验位 "
+            "波特率 输出频率 默认返回频率 加速度 角速度 角度 IMU I2C 地址 OLED 分辨率"
+        )
+    retrieved_chunks = select_relevant_chunks(workspace.root, retrieval_query)
     manual_catalog = selected_manual_catalog_for_project(workspace, manual_root) if manual_root else []
     retrieved_manual_chunks = (
         search_project_manuals(workspace, manual_root, _retrieval_query(user_message, facts), limit=4, max_chars=10_000)
@@ -63,6 +72,7 @@ def chat_with_project(
         facts,
         history,
         user_message,
+        project_base,
     )
     append_chat(workspace, "user", user_message)
     payload = {
@@ -74,14 +84,17 @@ def chat_with_project(
         "stream": models.deepseek_stream,
         "stream_options": {"include_usage": True} if models.deepseek_stream else None,
     }
-    if manual_root and manual_catalog:
-        payload["tools"] = _manual_search_tools()
+    project_docs_available = _project_docs_available(context)
+    manuals_available = bool(manual_root and manual_catalog)
+    local_tools = _local_search_tools(project_docs_available=project_docs_available, manuals_available=manuals_available)
+    if local_tools:
+        payload["tools"] = local_tools
         payload["tool_choice"] = "auto"
     response = client.chat_completions(payload, input_files=[workspace.context_path], on_stream_delta=on_stream_delta)
     tool_results: list[dict[str, Any]] = []
-    if manual_root and manual_catalog:
+    if local_tools:
         tool_rounds = 0
-        while _tool_calls(response.raw) and tool_rounds < MAX_MANUAL_TOOL_ROUNDS:
+        while _tool_calls(response.raw) and tool_rounds < MAX_LOCAL_TOOL_ROUNDS:
             tool_rounds += 1
             messages = _messages_with_tool_results(
                 messages,
@@ -113,9 +126,9 @@ def chat_with_project(
                 {
                     "role": "user",
                     "content": (
-                        "manual_search 本地工具调用轮数已达系统上限。"
-                        "请基于已返回的手册片段给出当前可确认结论；"
-                        "如果仍缺少依据，请明确列出缺少哪条手册证据，不要继续调用工具。"
+                        "本地检索工具调用轮数已达系统上限。"
+                        "请基于已返回的项目资料和手册片段给出当前可确认结论；"
+                        "如果仍缺少依据，请明确列出缺少哪条证据，不要继续调用工具。"
                     ),
                 }
             )
@@ -129,7 +142,7 @@ def chat_with_project(
                 on_stream_delta(
                     {
                         "content": (
-                            f"\n\n> [本地工具 manual_search] 已达到 {MAX_MANUAL_TOOL_ROUNDS} 轮调用上限，"
+                            f"\n\n> [本地检索工具] 已达到 {MAX_LOCAL_TOOL_ROUNDS} 轮调用上限，"
                             "停止继续检索并要求模型基于已有片段总结。\n\n"
                         )
                     }
@@ -160,6 +173,7 @@ def chat_with_project(
             for chunk in retrieved_manual_chunks
         ],
         "manual_tool_results": tool_results,
+        "local_tool_results": tool_results,
         "parsed_artifacts": [
             {key: value for key, value in item.items() if key != "text"}
             for item in parsed_hardware
@@ -187,8 +201,11 @@ def _messages(
     facts: dict[str, Any],
     history: list[dict[str, Any]],
     user_message: str,
+    project_base: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     latest_summary = _latest_requirements_summary(history)
+    project_base = project_base or {"type": "template", "toolchain": "template"}
+    vendor, chip = _target_from_context(context, facts)
     stable_context = {
         "project_name": project_name,
         "context_digest": context.get("digest"),
@@ -205,21 +222,46 @@ def _messages(
         ],
         "hardware_facts_available": bool(facts),
         "latest_requirements_summary_available": bool(latest_summary),
+        "project_base": project_base,
+        "cubemx_ioc_summary": context.get("cubemx_ioc_summary", {"available": False}),
+        "project_protocol_highlights": context.get("document_index", {}).get("protocol_highlights", []),
     }
-    requirements_contract_prompt = _requirements_contract_prompt()
+    requirements_contract_prompt = _requirements_contract_prompt(vendor, chip)
+    cubemx_overlay_contract_prompt = _cubemx_overlay_contract_prompt(vendor, chip)
+    platform_name = platform_display_name(vendor, chip)
+    project_base_prompt = (
+        "如果稳定项目上下文中的 project_base.type=cubemx_project，需求摘要必须按 CubeMX 工程基座 + embedded-agent overlay 规划："
+        "说明已有工程基座只做保留和最小接入，具体 overlay 路径、写入边界和禁止事项必须遵守 cubemx_overlay_contract。"
+        f"cubemx_overlay_contract:\n{cubemx_overlay_contract_prompt}\n"
+        if str(project_base.get("type") or "") == "cubemx_project"
+        else "当前未检测到 CubeMX 工程基座；需求摘要按内置模板兜底规划，但应提示用户实际开发推荐上传 CubeMX Makefile/CMake 工程。\n"
+    )
     messages: list[dict[str, str]] = [
         {
             "role": "system",
             "content": (
-                "你是嵌入式 STM32 需求澄清与工程规划助手。"
+                f"你是嵌入式需求澄清与工程规划助手，当前平台层级为 {platform_name}。"
                 "你必须优先依据项目目录中的原理图、手册、BOM、已解析硬件证据和用户消息。"
                 "如果历史 assistant 回复、常见开发板默认值、或你的先验知识与 pin_map/hardware_facts 冲突，必须以 pin_map/hardware_facts 为准。"
-                "不要把通用 STM32F103/BluePill 默认引脚当成本项目事实。"
+                "不要把任何常见开发板默认引脚当成本项目事实。"
+                "如果回答涉及用户上传的 Excel/表格通信协议、模块资料、项目说明文档，必须优先使用本轮已检索项目资料；"
+                "稳定项目上下文中的 project_protocol_highlights 是当前项目上传 Excel/表格解析出的协议事实，"
+                "可以直接用于需求摘要；如果其中已经包含帧头、校验、频率、数据字段、颜色语义，就不要再把这些列为待确认。"
+                "协议、寄存器地址、从机地址、波特率等事实必须限定在对应模块内使用；不要把 IMU 协议表中的地址或寄存器事实套用到 OLED、ESP8266 等其他模块。"
+                "如果片段不足且 project_doc_search 工具可用，先调用 project_doc_search 检索当前项目上传资料和派生解析结果。"
+                "不要把 Excel/项目资料说成“手册检索未命中”；manual_search 只用于已选 PDF/手册库正文。"
                 "如果回答涉及已选模块手册里的默认值、AT 命令、波特率、电源/复位/引脚约束，必须优先依据已检索手册片段；"
                 "如果片段不足且 manual_search 工具可用，先调用 manual_search 检索手册正文，不要用常见值猜测。"
+                "区分控制器芯片手册和具体模块资料；不要用控制器手册的通用规格覆盖用户给出的模块规格、原理图模块型号或项目资料。"
                 "没有手册证据时明确说明未在已选手册中定位到依据。"
-                "最终 STM32 工程必须直接复制并使用本地 STM32Cube HAL/CMSIS 文件，"
-                "DeepSeek 只负责生成与本地 SDK 有差异的项目文件、板级代码、应用代码和模块驱动。"
+                "如果稳定项目上下文中的 cubemx_ioc_summary 已列出某外设、引脚、DMA 或 NVIC 配置，必须把它当作已上传 CubeMX 工程事实；"
+                "不要再写“可能未配置”。只有当 CubeMX 摘要和原理图/需求冲突时，才作为风险要求人工确认。"
+                "如果用户已明确给出工程参数（例如 OLED 分辨率、环形缓冲区大小、服务器地址、端口、SSID、页面布局），且当前硬件事实或资料没有直接冲突，应写入已确认需求并注明资源影响，不要反复列为待确认。"
+                "默认推荐使用用户上传的 CubeMX Makefile/CMake 工程作为工程基座；未上传时才使用内置模板兜底。"
+                "最终工程必须直接复用本地工程基座和本地厂商 SDK，"
+                "需求对话只负责整理项目文件规划、板级代码、应用代码和模块驱动需求。"
+                f"{project_base_prompt}"
+                "如果 project_base.type=template，才按 embedded-agent 内置模板规划完整工程骨架。"
                 "当前对话阶段只做需求澄清、硬件事实解释、风险提醒和生成计划。"
                 "不要在需求对话里输出完整源码、完整 Makefile 或大量 file block；真正的代码生成必须等用户点击“生成工程”。"
                 "如果用户要求写代码，请先把它整理成明确需求和接口约束，并提示：确认无误后请点击页面操作区的“生成工程”按钮。"
@@ -352,6 +394,66 @@ def _query_terms_from_facts(facts: dict[str, Any], limit: int = 48) -> list[str]
     return terms
 
 
+def _project_docs_available(context: dict[str, Any]) -> bool:
+    index = context.get("document_index") if isinstance(context.get("document_index"), dict) else {}
+    routing = index.get("routing") if isinstance(index.get("routing"), dict) else {}
+    return int(routing.get("text_chunk_count") or 0) > 0
+
+
+def _document_index_has_protocol_data(context: dict[str, Any]) -> bool:
+    index = context.get("document_index") if isinstance(context.get("document_index"), dict) else {}
+    if index.get("protocol_highlights"):
+        return True
+    for doc in index.get("documents", []) if isinstance(index.get("documents"), list) else []:
+        if str(doc.get("route") or "") == "spreadsheet_protocol":
+            return True
+        if doc.get("protocol_highlights"):
+            return True
+    return False
+
+
+def _local_search_tools(project_docs_available: bool, manuals_available: bool) -> list[dict[str, Any]]:
+    tools: list[dict[str, Any]] = []
+    if project_docs_available:
+        tools.extend(_project_doc_search_tools())
+    if manuals_available:
+        tools.extend(_manual_search_tools())
+    return tools
+
+
+def _project_doc_search_tools() -> list[dict[str, Any]]:
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": "project_doc_search",
+                "description": (
+                    "检索当前项目上传资料和本地派生解析结果。适用于 Excel 通信协议、表格字段、帧头、校验、"
+                    "数据字段、输出频率、项目说明、模块资料等问题。"
+                ),
+                "strict": True,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "中文或英文检索词，包含协议名、字段名、器件名、接口名、帧头、校验、频率等关键词。",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "description": "返回片段数量，通常 3-8。",
+                            "minimum": 1,
+                            "maximum": 8,
+                        },
+                    },
+                    "required": ["query", "limit"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+    ]
+
+
 def _manual_search_tools() -> list[dict[str, Any]]:
     return [
         {
@@ -394,8 +496,8 @@ def _tool_calls(raw: dict[str, Any]) -> list[dict[str, Any]]:
 def _messages_with_tool_results(
     messages: list[dict[str, Any]],
     raw: dict[str, Any],
-    workspace: ProjectWorkspace,
-    manual_root: Path,
+    workspace: ProjectWorkspace | None,
+    manual_root: Path | None,
     tool_calls: list[dict[str, Any]],
     tool_results: list[dict[str, Any]],
     on_stream_delta: Callable[[dict[str, Any]], None] | None,
@@ -414,8 +516,8 @@ def _messages_with_tool_results(
     for call in tool_calls[:4]:
         function = call.get("function") or {}
         name = str(function.get("name") or "")
-        tool_call_id = str(call.get("id") or f"manual-search-{len(tool_results)}")
-        if name != "manual_search":
+        tool_call_id = str(call.get("id") or f"local-search-{len(tool_results)}")
+        if name not in {"manual_search", "project_doc_search"}:
             content = _stable_json({"error": f"未知工具: {name}"})
             next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": content})
             continue
@@ -423,18 +525,31 @@ def _messages_with_tool_results(
         query = str(args.get("query") or "").strip()
         limit = int(args.get("limit") or 5)
         limit = max(1, min(limit, 8))
-        chunks = search_project_manuals(workspace, manual_root, query, limit=limit, max_chars=18_000)
-        result = {"tool": "manual_search", "query": query, "limit": limit, "chunks": chunks}
+        if name == "manual_search":
+            chunks = (
+                search_project_manuals(workspace, manual_root, query, limit=limit, max_chars=18_000)
+                if workspace is not None and manual_root is not None
+                else []
+            )
+            result = {"tool": "manual_search", "query": query, "limit": limit, "chunks": chunks}
+            event_content = (
+                f"\n\n> [本地工具 manual_search] 在本机已选手册库中检索：{query or '-'}；"
+                f"返回 {len(chunks)} 条手册片段。\n\n"
+            )
+        else:
+            chunks = (
+                select_relevant_chunks(workspace.root, query, limit=limit, max_chars=18_000)
+                if workspace is not None
+                else []
+            )
+            result = {"tool": "project_doc_search", "query": query, "limit": limit, "chunks": chunks}
+            event_content = (
+                f"\n\n> [本地工具 project_doc_search] 在当前项目上传资料和解析结果中检索：{query or '-'}；"
+                f"返回 {len(chunks)} 条项目资料片段。\n\n"
+            )
         tool_results.append({key: value for key, value in result.items() if key != "chunks"} | {"chunk_count": len(chunks)})
         if on_stream_delta:
-            on_stream_delta(
-                {
-                    "content": (
-                        f"\n\n> [本地工具 manual_search] 在本机已选手册库中检索：{query or '-'}；"
-                        f"返回 {len(chunks)} 条手册片段。\n\n"
-                    )
-                }
-            )
+            on_stream_delta({"content": event_content})
         next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": _stable_json(result)})
     return next_messages
 
@@ -459,9 +574,22 @@ def _stable_json(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, sort_keys=True, indent=2)
 
 
+def _target_from_context(context: dict[str, Any], facts: dict[str, Any] | None = None) -> tuple[str, str]:
+    facts = facts or {}
+    fact_target = facts.get("target") if isinstance(facts.get("target"), dict) else {}
+    platform = context.get("platform") if isinstance(context.get("platform"), dict) else {}
+    capability = platform.get("mcu_capability") if isinstance(platform.get("mcu_capability"), dict) else {}
+    vendor = str(fact_target.get("vendor") or capability.get("vendor") or "")
+    chip = str(fact_target.get("chip") or capability.get("chip_pattern") or "")
+    return vendor, chip
+
+
 def write_requirements_log(workspace: ProjectWorkspace) -> None:
     history = read_chat(workspace, limit=200)
     facts = hardware_facts(workspace)
+    project_base = project_base_for_output(workspace.output_dir)
+    context = refresh_project_context(workspace)
+    vendor, chip = _target_from_context(context, facts)
     summary = _latest_requirements_summary(history)
     lines = [
         f"# 项目需求：{workspace.name}",
@@ -471,9 +599,9 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
     ]
     if summary:
         lines.extend(["## 结构化需求摘要", "", summary, ""])
-        missing_support_files = _requirements_missing_generic_support_files(summary)
+        missing_support_files = _requirements_missing_generic_support_files(summary, project_base, vendor, chip)
         if missing_support_files:
-            contract = _requirements_contract()
+            contract = _requirements_contract(vendor, chip)
             lines.extend(
                 [
                     f"## {contract['support_plan_section_title']}",
@@ -488,7 +616,7 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
                     "",
                 ]
             )
-        status = _requirements_summary_status_from_text(summary)
+        status = _requirements_summary_status_from_text(summary, vendor, chip)
         if not status["ready"]:
             lines.extend(
                 [
@@ -505,7 +633,7 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
             [
                 "## 结构化需求摘要",
                 "",
-                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、生成文件树、模块职责与接口和验收标准；生成文件树应包含 main、driver_api 和 Inc/modules/、Src/modules/ 模块目录。",
+                "尚未由需求对话形成可执行结构化摘要。请继续进行需求对话，并让 DeepSeek 明确总结项目目标、功能需求、硬件约束、生成文件树、模块职责与接口和验收标准；内置模板生成文件树应包含 main、driver_api 和 Inc/modules/、Src/modules/ 模块目录；CubeMX 基座生成文件树应包含 Core/Inc/ea_modules/、Core/Src/ea_modules/ overlay 模块目录。",
                 "",
             ]
         )
@@ -522,6 +650,17 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
         )
     lines.extend(
         [
+            "## 工程基座",
+            "",
+            f"- 类型：`{project_base.get('type', 'template')}`",
+            f"- 工具链：`{project_base.get('toolchain', '-')}`",
+            f"- 说明：{project_base.get('note', '-')}",
+            "- 如果类型为 `cubemx_project`，代码生成阶段必须基于用户上传的 CubeMX Makefile/CMake 工程增量修改，不使用 embedded-agent 内置模板重建初始化代码。",
+            "",
+        ]
+    )
+    lines.extend(
+        [
             "## 原始需求对话来源",
             "",
             "- `chat_history.jsonl` 保存完整需求对话，用于人工追溯。",
@@ -534,12 +673,15 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
 
 def requirements_summary_status(workspace: ProjectWorkspace) -> dict[str, Any]:
     summary = _latest_requirements_summary(read_chat(workspace, limit=200))
-    return _requirements_summary_status_from_text(summary)
+    facts = hardware_facts(workspace)
+    context = refresh_project_context(workspace)
+    vendor, chip = _target_from_context(context, facts)
+    return _requirements_summary_status_from_text(summary, vendor, chip)
 
 
-def _requirements_summary_status_from_text(summary: str) -> dict[str, Any]:
+def _requirements_summary_status_from_text(summary: str, vendor: str = "", chip: str = "") -> dict[str, Any]:
     missing: list[str] = []
-    contract = _requirements_contract()
+    contract = _requirements_contract(vendor, chip)
     text = summary.strip()
     if not text:
         missing.append("缺少结构化需求摘要")
@@ -550,32 +692,43 @@ def _requirements_summary_status_from_text(summary: str) -> dict[str, Any]:
         file_tree_text = _requirements_file_tree_section(text)
         file_paths = _extract_requirements_file_tree_paths(file_tree_text or text)
         for group in contract["required_file_groups"]:
-            terms = tuple(str(path) for path in group["paths"])
-            if not all(_requirements_file_tree_has(file_paths, term) for term in terms):
+            path_sets = [tuple(str(path) for path in group["paths"])]
+            for alternative in group.get("alternative_path_sets", []):
+                if isinstance(alternative, list):
+                    path_sets.append(tuple(str(path) for path in alternative))
+            if not any(all(_requirements_file_tree_has(file_paths, term) for term in terms) for terms in path_sets):
                 missing.append(str(group["message"]))
     if text and "验收" not in text:
         missing.append("缺少验收标准：需要说明构建、运行日志、功能验证或人工检查标准")
     return {"ready": not missing, "missing": missing}
 
 
-def _requirements_missing_generic_support_files(summary: str) -> set[str]:
-    contract = _requirements_contract()
+def _requirements_missing_generic_support_files(
+    summary: str,
+    project_base: dict[str, Any] | None = None,
+    vendor: str = "",
+    chip: str = "",
+) -> set[str]:
+    contract = _requirements_contract(vendor, chip)
     text = str(summary or "")
     lowered = text.lower()
     file_tree_text = _requirements_file_tree_section(text)
     paths = _extract_requirements_file_tree_paths(file_tree_text or text)
     missing: set[str] = set()
+    is_cubemx_base = str((project_base or {}).get("type") or "template") == "cubemx_project"
     for item in contract["generic_support_files"]:
         path = str(item["path"])
+        if path == "embedded_agent.mk" and not is_cubemx_base:
+            continue
         normalized = _normalize_requirements_path(path)
         if normalized not in lowered and not _requirements_file_tree_has(paths, normalized):
             missing.add(path)
     return missing
 
 
-@lru_cache(maxsize=1)
-def _requirements_contract() -> dict[str, Any]:
-    data = json.loads(REQUIREMENTS_CONTRACT_PATH.read_text(encoding="utf-8"))
+@lru_cache(maxsize=16)
+def _requirements_contract(vendor: str = "", chip: str = "") -> dict[str, Any]:
+    data = json.loads(platform_contract_path("requirements_contract.json", vendor, chip).read_text(encoding="utf-8"))
     _validate_requirements_contract(data)
     return data
 
@@ -597,22 +750,47 @@ def _validate_requirements_contract(data: dict[str, Any]) -> None:
             raise ValueError(f"requirements contract key must be a list: {key}")
 
 
-def _requirements_contract_prompt() -> str:
-    contract = _requirements_contract()
+def _requirements_contract_prompt(vendor: str = "", chip: str = "") -> str:
+    contract = _requirements_contract(vendor, chip)
     sections = "、".join(str(item) for item in contract["summary_required_sections"])
     lines = [f"摘要块中必须包含：{sections}。"]
     lines.extend(str(item) for item in contract["file_tree_prompt"])
     return "".join(lines)
 
 
+@lru_cache(maxsize=16)
+def _cubemx_overlay_contract_prompt(vendor: str = "", chip: str = "") -> str:
+    path = platform_contract_path("cubemx_overlay_contract.json", vendor, chip)
+    if not path.exists():
+        return "（未找到 cubemx_overlay_contract.json）"
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return "（cubemx_overlay_contract.json 解析失败）"
+    lines = [str(contract.get("purpose") or "CubeMX overlay 规则：")]
+    for key in ("project_layers", "overlay_paths", "prompt_rules", "wrong_upload_rules"):
+        values = contract.get(key, [])
+        if values:
+            lines.append(f"{key}:")
+            lines.extend(f"- {item}" for item in values)
+    return "\n".join(lines)
+
+
 def _requirements_file_tree_section(text: str) -> str:
-    match = re.search(r"(?:^|\n)#{1,6}\s*生成文件树\b", text)
-    if not match:
-        match = re.search(r"生成文件树", text)
+    heading_match = re.search(r"(?m)^(#{1,6})\s*生成文件树", text)
+    if heading_match:
+        level = len(heading_match.group(1))
+        section = text[heading_match.start():]
+        next_heading = re.search(rf"(?m)^#{{1,{level}}}\s+(?!生成文件树)", section[1:])
+        if next_heading:
+            return section[: next_heading.start() + 1]
+        return section
+
+    match = re.search(r"生成文件树", text)
     if not match:
         return ""
     section = text[match.start():]
-    next_heading = re.search(r"\n#{1,6}\s+(?!生成文件树\b)", section[1:])
+    next_heading = re.search(r"\n#{1,6}\s+(?!生成文件树)", section[1:])
     if next_heading:
         return section[: next_heading.start() + 1]
     return section
@@ -620,7 +798,7 @@ def _requirements_file_tree_section(text: str) -> str:
 
 def _extract_requirements_file_tree_paths(text: str) -> set[str]:
     paths: set[str] = set()
-    current_dir = ""
+    dir_stack: list[str] = []
     full_path_pattern = re.compile(r"\b(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+(?:\.[A-Za-z0-9_+-]+)?/?\b")
 
     for raw_line in text.splitlines():
@@ -630,31 +808,49 @@ def _extract_requirements_file_tree_paths(text: str) -> set[str]:
 
         for match in full_path_pattern.finditer(line):
             paths.add(_normalize_requirements_path(match.group(0)))
+        for match in re.finditer(r"\b([A-Za-z0-9_.-]+)\.h/c\b", line, re.IGNORECASE):
+            stem = _normalize_requirements_path(match.group(1))
+            paths.add(f"{stem}.h")
+            paths.add(f"{stem}.c")
 
         token = _requirements_tree_token(line)
         if not token:
             continue
         normalized_token = _normalize_requirements_path(token)
+        depth = _requirements_tree_depth(raw_line)
+        if depth <= 0 and "/" in normalized_token:
+            parent = ""
+        else:
+            parent = dir_stack[depth - 1] if depth > 0 and len(dir_stack) >= depth else ""
         if normalized_token.endswith("/"):
-            if "/" in normalized_token.strip("/"):
+            if "/" in normalized_token.strip("/") or not parent:
                 current_dir = normalized_token.rstrip("/")
-                paths.add(normalized_token)
-            elif normalized_token in {"inc/", "src/"}:
-                current_dir = normalized_token.rstrip("/")
-                paths.add(normalized_token)
-            elif current_dir:
-                current_dir = f"{current_dir}/{normalized_token.strip('/')}"
-                paths.add(current_dir + "/")
+            else:
+                current_dir = f"{parent}/{normalized_token.strip('/')}"
+            paths.add(current_dir + "/")
+            if len(dir_stack) <= depth:
+                dir_stack.extend([""] * (depth + 1 - len(dir_stack)))
+            dir_stack[depth] = current_dir
+            del dir_stack[depth + 1 :]
             continue
         if "/" in normalized_token:
             paths.add(normalized_token)
             continue
-        if current_dir and re.search(r"\.(?:c|h|s|ld|mk|json|md|txt|cfg|ini|yaml|yml)$", normalized_token, re.IGNORECASE):
-            paths.add(f"{current_dir}/{normalized_token}")
-        elif current_dir and normalized_token.lower() == "makefile":
-            paths.add(f"{current_dir}/{normalized_token}")
+        if parent and re.search(r"\.(?:c|h|s|ld|mk|json|md|txt|cfg|ini|yaml|yml)$", normalized_token, re.IGNORECASE):
+            paths.add(f"{parent}/{normalized_token}")
+        elif parent and normalized_token.lower() == "makefile":
+            paths.add(f"{parent}/{normalized_token}")
 
     return {path for path in paths if path}
+
+
+def _requirements_tree_depth(raw_line: str) -> int:
+    line = raw_line.split("#", 1)[0].rstrip()
+    match = re.search(r"[├└╰╭]\s*[─━]+", line)
+    if not match:
+        return 0
+    prefix = line[: match.start()]
+    return prefix.count("│") + prefix.count("┃") + 1
 
 
 def _requirements_tree_token(line: str) -> str:
@@ -687,8 +883,23 @@ def _normalize_requirements_path(path: str) -> str:
 def _requirements_file_tree_has(paths: set[str], term: str) -> bool:
     normalized = _normalize_requirements_path(term)
     if normalized.endswith("/"):
+        name = normalized.strip("/")
+        if "/" not in name:
+            return any(path == normalized or path.startswith(normalized) or path.endswith("/" + normalized) for path in paths)
         return any(path == normalized or path.startswith(normalized) for path in paths)
-    return normalized in paths
+    if "/" not in normalized and "." not in normalized:
+        return any(
+            path == normalized
+            or path.rstrip("/").split("/")[-1] == normalized
+            or path.rstrip("/").split("/")[-1].startswith(normalized + ".")
+            for path in paths
+        )
+    if normalized in paths:
+        return True
+    basename = normalized.rsplit("/", 1)[-1]
+    if "." in basename and basename in paths:
+        return True
+    return bool("." in basename and any(path.endswith("/" + basename) for path in paths))
 
 
 def _latest_requirements_summary(history: list[dict[str, Any]]) -> str:

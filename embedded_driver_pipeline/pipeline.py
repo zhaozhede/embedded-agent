@@ -15,6 +15,7 @@ from .generator import (
     GeneratedProject,
     generate_driver_project,
     generated_project_dir,
+    _uses_cubemx_project_base,
     is_template_only_project,
     materialize_stm32_sdk,
     postprocess_generated_project,
@@ -590,8 +591,9 @@ def _generated_project(
             _emit(on_event, "reuse", {"kind": "template", "message": "模板基座已存在，继续让模型做增量修改"})
             return None
         print("[pipeline] reusing existing local STM32 project", flush=True)
-        materialize_stm32_sdk(config, project_dir)
-        postprocess_generated_project(project_dir)
+        if not _uses_cubemx_project_base(config):
+            materialize_stm32_sdk(config, project_dir)
+            postprocess_generated_project(project_dir)
         files = tuple(_iter_generated_project_files(project_dir))
         return GeneratedProject(
             project_dir=project_dir,

@@ -12,9 +12,12 @@
         "Src/debug_log.c",
         "Inc/driver_api.h",
         "Src/driver_api.c",
+        "Core/Inc/ea_bsp/<bsp>.h",
+        "Core/Src/ea_bsp/<bsp>.c",
+        "embedded_agent.mk",
         "Makefile"
       ],
-      "instruction": "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。",
+      "instruction": "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。CubeMX 基座模式下，AI 维护的 BSP 放入 `Core/Inc/ea_bsp/` 和 `Core/Src/ea_bsp/`，构建增量放入 `embedded_agent.mk`，不要直接维护 CubeMX Makefile 源文件清单。不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。",
       "required_logs": ["[BOOT]", "[INIT]", "[STATE]"],
       "requires_runtime_probe": true
     },
@@ -24,13 +27,18 @@
       "file_targets": [
         "Inc/modules/<module>.h",
         "Src/modules/<module>.c",
+        "Core/Inc/ea_modules/<module>.h",
+        "Core/Src/ea_modules/<module>.c",
         "Inc/board_config.h",
         "Inc/driver_api.h",
         "Src/driver_api.c",
         "Src/main.c",
+        "Core/Inc/driver_api.h",
+        "Core/Src/driver_api.c",
+        "embedded_agent.mk",
         "Makefile"
       ],
-      "instruction": "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。每个独立功能模块默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c` 文件，模块名由需求语义决定。新增模块源文件后必须确认 Makefile 已纳入 `Src/modules/*.c` 或显式列出新模块源文件。同时完成 `driver_api` 对外入口、业务状态机、错误处理和 `main` 主循环调度集成。不要根据开发板上存在的外设自动添加未被需求要求的功能。",
+      "instruction": "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。内置模板默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c`；CubeMX 基座默认使用一对 `Core/Inc/ea_modules/<module>.h` + `Core/Src/ea_modules/<module>.c`，模块名由需求语义决定。新增模块源文件后必须确认 `embedded_agent.mk` 或 Makefile 已纳入源文件；CubeMX 基座优先维护 `embedded_agent.mk`，不要直接重写 CubeMX Makefile。同时完成 `driver_api` 对外入口、业务状态机、错误处理和 `main` 主循环调度集成。不要根据开发板上存在的外设自动添加未被需求要求的功能。",
       "required_logs": ["[STATE]"],
       "requires_runtime_probe": true
     },
@@ -62,18 +70,22 @@
     "原始需求对话来源只用于追溯，不得覆盖 `requirements.md` 里的已确认结论。",
     "通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；缺失时先补齐结构，再实现功能。",
     "独立功能模块默认一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；`<module>` 使用英文小写、下划线命名，语义来自需求。",
-    "新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。",
+    "新增 `Src/modules/*.c` 或 `Core/Src/ea_modules/*.c` 后必须确认 Makefile 或 `embedded_agent.mk` 已纳入这些源文件，不能只创建文件但不参与构建。",
     "`Inc/board_config.h` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。",
     "`Inc/driver_api.h` + `Src/driver_api.c` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。",
-    "`Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。"
+    "`Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。",
+    "新增和修改的源码注释、接口说明、README 说明默认使用中文；代码标识符、路径、宏名、寄存器名保持原样。",
+    "业务延时、超时和周期任务默认使用 `HAL_GetTick()` 差值、SysTick 定时器 tick 或必要的 TIM 状态机；禁止在主循环、协议解析、回调和 ISR 中生成阻塞式 `HAL_Delay` 或忙等延时。"
   ],
   "opencode_module_hard_requirements": [
     "只能处理当前模块，禁止提前实现后续模块。",
     "严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。",
-    "新增 `.c` 文件时必须同步更新 `Makefile`。",
+    "新增 `.c` 文件时必须同步更新构建入口；CubeMX 基座模式下优先更新 `embedded_agent.mk`，不要直接维护 CubeMX Makefile 源文件清单。",
     "本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增 `.c` 文件、修改 `Makefile` 或需要确认语法时，才运行一次构建命令，禁止反复构建。",
     "调试运行摘要应在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。",
     "可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。",
+    "新增和修改的代码必须包含必要中文注释，说明外设初始化、状态机、协议解析、错误处理和关键时序；不要写空泛注释。",
+    "所有延时、超时和周期调度必须优先使用定时器 tick 非阻塞实现；除 HAL 初始化内部依赖外，不要在业务路径新增 `HAL_Delay`。",
     "最终回答只需中文摘要和验证结果，不要输出完整文件。"
   ],
   "opencode_repair_strategy": [

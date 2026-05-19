@@ -1,5 +1,5 @@
-#ifndef __STM32F1xx_HAL_CONF_H
-#define __STM32F1xx_HAL_CONF_H
+#ifndef __{{FAMILY_TOKEN}}_HAL_CONF_H
+#define __{{FAMILY_TOKEN}}_HAL_CONF_H
 
 #define HAL_MODULE_ENABLED
 #define HAL_ADC_MODULE_ENABLED
@@ -13,6 +13,7 @@
 #define HAL_SPI_MODULE_ENABLED
 #define HAL_TIM_MODULE_ENABLED
 #define HAL_UART_MODULE_ENABLED
+#define HAL_USART_MODULE_ENABLED
 
 #define HSE_VALUE               8000000U
 #define HSE_STARTUP_TIMEOUT     100U
@@ -32,40 +33,43 @@
 #define USE_HAL_USART_REGISTER_CALLBACKS  0U
 #define USE_SPI_CRC                       1U
 
-#include "stm32f1xx_hal_def.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_def.h"
 
 #ifdef HAL_RCC_MODULE_ENABLED
-#include "stm32f1xx_hal_rcc.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_rcc.h"
 #endif
 #ifdef HAL_GPIO_MODULE_ENABLED
-#include "stm32f1xx_hal_gpio.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_gpio.h"
 #endif
 #ifdef HAL_DMA_MODULE_ENABLED
-#include "stm32f1xx_hal_dma.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_dma.h"
 #endif
 #ifdef HAL_CORTEX_MODULE_ENABLED
-#include "stm32f1xx_hal_cortex.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_cortex.h"
 #endif
 #ifdef HAL_ADC_MODULE_ENABLED
-#include "stm32f1xx_hal_adc.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_adc.h"
 #endif
 #ifdef HAL_FLASH_MODULE_ENABLED
-#include "stm32f1xx_hal_flash.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_flash.h"
 #endif
 #ifdef HAL_I2C_MODULE_ENABLED
-#include "stm32f1xx_hal_i2c.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_i2c.h"
 #endif
 #ifdef HAL_PWR_MODULE_ENABLED
-#include "stm32f1xx_hal_pwr.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_pwr.h"
 #endif
 #ifdef HAL_SPI_MODULE_ENABLED
-#include "stm32f1xx_hal_spi.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_spi.h"
 #endif
 #ifdef HAL_TIM_MODULE_ENABLED
-#include "stm32f1xx_hal_tim.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_tim.h"
 #endif
 #ifdef HAL_UART_MODULE_ENABLED
-#include "stm32f1xx_hal_uart.h"
+#include "{{FAMILY_TOKEN_LOWER}}_hal_uart.h"
+#endif
+#ifdef HAL_USART_MODULE_ENABLED
+#include "{{FAMILY_TOKEN_LOWER}}_hal_usart.h"
 #endif
 
 #define assert_param(expr) ((void)0U)

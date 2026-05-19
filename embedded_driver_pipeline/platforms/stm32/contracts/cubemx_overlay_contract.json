@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "purpose": "CubeMX 工程基座模式下，隔离 CubeMX 生成层与 embedded-agent/AI 生成层，避免重新生成 CubeMX 工程时覆盖业务模块。",
+  "overlay_root": "output/agent_overlay",
+  "project_layers": [
+    "CubeMX 基座层：.ioc、Core/Src/main.c、Core/Inc/main.h、MX_*_Init、SystemClock_Config、Drivers、启动文件、链接脚本、Makefile/CMakeLists.txt。",
+    "embedded-agent overlay 层：AI 生成 BSP、业务模块、driver_api、debug_log、board_config、embedded_agent.mk。",
+    "实际工程层：output/stm32_project = CubeMX 基座 + overlay 覆盖 + 最小 USER CODE/构建接入。"
+  ],
+  "overlay_paths": [
+    "Core/Inc/ea_bsp/",
+    "Core/Src/ea_bsp/",
+    "Core/Inc/ea_modules/",
+    "Core/Src/ea_modules/",
+    "Core/Inc/driver_api.h",
+    "Core/Src/driver_api.c",
+    "Core/Inc/board_config.h",
+    "Core/Inc/debug_log.h",
+    "Core/Src/debug_log.c",
+    "embedded_agent.mk"
+  ],
+  "prompt_rules": [
+    "CubeMX 基座模式下，AI 代码层必须写入 embedded-agent overlay，不要把新 BSP 或业务模块散落到 CubeMX 生成文件里。",
+    "新增 BSP 默认放入 Core/Inc/ea_bsp/ 和 Core/Src/ea_bsp/。",
+    "新增业务模块默认放入 Core/Inc/ea_modules/ 和 Core/Src/ea_modules/。",
+    "统一入口默认放入 Core/Inc/driver_api.h 和 Core/Src/driver_api.c。",
+    "构建增量默认放入 embedded_agent.mk，主 Makefile 只保留 -include embedded_agent.mk 这类最小接入。",
+    "不要重写 .ioc、SystemClock_Config、MX_*_Init、启动文件、链接脚本、HAL conf、Drivers/ 或 CubeMX 生成区；除非构建或需求明确要求，且必须先说明原因并保持最小 diff。",
+    "main.c 只允许通过 USER CODE 区做最小接入：include driver_api.h、Driver_Init()、Driver_Tick()。",
+    "重新上传 CubeMX 工程时，系统会先快照 overlay，再重建 stm32_project 并覆盖回 overlay。"
+  ],
+  "wrong_upload_rules": [
+    "上传的 CubeMX 压缩包必须先在临时区解压和验证。",
+    "只有检测到 Makefile/CMakeLists.txt 且有 Core/Src 或 Src、Core/Inc 或 Inc 时，才允许替换当前 CubeMX 基座。",
+    "验证失败时不得删除当前 output/base_project/cubemx、output/stm32_project 或 output/agent_overlay；必须返回阻止原因，让用户重新上传。"
+  ]
+}

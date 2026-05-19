@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "description": "STM32 低功耗目标结构化约束。没有 power_profile 时，代码智能体不得声明工程满足低功耗目标。",
+  "required_when": [
+    "requirements.power_goal == low_power",
+    "requirements.power_goal == ultra_low_power",
+    "project_config.power_profile.power_goal == low_power",
+    "project_config.power_profile.power_goal == ultra_low_power"
+  ],
+  "fields": {
+    "power_goal": {
+      "type": "string",
+      "enum": ["normal", "low_power", "ultra_low_power"],
+      "required": true
+    },
+    "supply": {
+      "type": "string",
+      "enum": ["usb", "battery", "external_regulator", "unknown"],
+      "required": true
+    },
+    "target_current_run_ma": {
+      "type": ["number", "null"],
+      "required": false
+    },
+    "target_current_sleep_ua": {
+      "type": ["number", "null"],
+      "required": false
+    },
+    "default_run_clock_hz": {
+      "type": ["integer", "null"],
+      "required": false
+    },
+    "allowed_low_power_modes": {
+      "type": "array",
+      "items": {
+        "enum": ["sleep", "low_power_run", "low_power_sleep", "stop0", "stop1", "stop2", "standby", "shutdown"]
+      },
+      "required": true
+    },
+    "forbidden_low_power_modes": {
+      "type": "array",
+      "items": {
+        "enum": ["sleep", "low_power_run", "low_power_sleep", "stop0", "stop1", "stop2", "standby", "shutdown"]
+      },
+      "required": true
+    },
+    "wake_sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "required": true
+    },
+    "wake_latency_ms_max": {
+      "type": ["integer", "null"],
+      "required": false
+    },
+    "state_retention_required": {
+      "type": "boolean",
+      "required": true
+    },
+    "unused_gpio_policy": {
+      "type": "string",
+      "enum": ["analog_no_pull", "keep_board_default", "explicit_per_pin"],
+      "required": true
+    },
+    "debug_log_policy": {
+      "type": "string",
+      "enum": ["normal", "boot_only", "event_only", "disabled_in_release"],
+      "required": true
+    },
+    "clock_restore_required_after_stop": {
+      "type": "boolean",
+      "required": true
+    },
+    "measurement_required": {
+      "type": "boolean",
+      "required": true
+    },
+    "measurement_tool": {
+      "type": "string",
+      "enum": ["ammeter", "x_nucleo_lpm01a", "stm32cubemonpwr", "unknown"],
+      "required": false
+    }
+  }
+}

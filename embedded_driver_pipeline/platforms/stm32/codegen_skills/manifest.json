@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "description": "STM32-specific code generation safety skills.",
+  "layers": [
+    {
+      "id": "stm32_hal_ll_cube",
+      "title": "STM32 HAL/LL/Cube 规则",
+      "path": "stm32_hal_ll_cube.md",
+      "depends_on": ["embedded_c", "arm_cortex_m_cmsis"],
+      "applies_to": ["stm32", "stmicroelectronics"]
+    },
+    {
+      "id": "stm32_resource_budget",
+      "title": "STM32 资源占用规则",
+      "path": "stm32_resource_budget.md",
+      "depends_on": ["embedded_c", "stm32_hal_ll_cube"],
+      "applies_to": ["stm32", "stmicroelectronics"]
+    },
+    {
+      "id": "stm32_low_power",
+      "title": "STM32 低功耗工程规则",
+      "path": "stm32_low_power.md",
+      "depends_on": ["embedded_c", "arm_cortex_m_cmsis", "stm32_hal_ll_cube"],
+      "applies_to": ["stm32", "stmicroelectronics"]
+    },
+    {
+      "id": "stm32_rtos",
+      "title": "STM32 RTOS 工程规则",
+      "path": "stm32_rtos.md",
+      "depends_on": ["embedded_c", "arm_cortex_m_cmsis", "stm32_hal_ll_cube"],
+      "applies_to": ["stm32", "stmicroelectronics"]
+    }
+  ]
+}

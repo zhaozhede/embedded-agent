@@ -12,6 +12,12 @@ from typing import Any
 
 from .document_router import build_document_index, summarize_document_index
 from .json_tools import dumps_pretty
+from .board_profile import ensure_board_profile
+from .agent_overlay import snapshot_agent_overlay
+from .codegen_profiles import default_power_profile, default_project_base, default_resource_budget, default_rtos_profile
+from .cubemx_project import build_ioc_summary, compact_ioc_summary, project_base_for_output, save_cubemx_project_files
+from .mcu_capability import platform_context
+from .protocol_spreadsheet import SPREADSHEET_SUFFIXES
 from .output_layout import (
     ANALYSIS_DIR,
     LOGS_DIR,
@@ -19,6 +25,7 @@ from .output_layout import (
     REPAIR_DIR,
     REPORTS_DIR,
     SDK_DIR,
+    board_profile_path,
     existing_schematic_artifact_paths,
     first_existing_path,
     organize_output_tree,
@@ -39,12 +46,24 @@ CONTROL_FILES = {
     "project_config.json",
     "requirements.md",
 }
+CODE_AGENT_STATE_DIR = ".embedded_agent"
+CODE_AGENT_SESSION_STATE_FILE = "code_agent_session.json"
 PROJECT_DERIVED_INPUTS = {"derived/selected_manuals.md"}
-PARSED_ARTIFACTS = ("output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json")
-LEGACY_PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json")
-HARDWARE_VERIFICATION_REQUIRED = ("output/analysis/hardware_knowledge.md", "output/analysis/pin_map.json")
+PARSED_ARTIFACTS = (
+    "output/analysis/hardware_knowledge.md",
+    "output/analysis/pin_map.json",
+    "output/analysis/board_profile.json",
+)
+LEGACY_PARSED_ARTIFACTS = ("output/hardware_knowledge.md", "output/pin_map.json", "output/board_profile.json")
+HARDWARE_VERIFICATION_REQUIRED = (
+    "output/analysis/hardware_knowledge.md",
+    "output/analysis/pin_map.json",
+    "output/analysis/board_profile.json",
+)
 GENERATED_OUTPUT_KEEP = {
     ANALYSIS_DIR,
+    "base_project",
+    "agent_overlay",
 }
 GENERATED_STM32_ROLLBACK_DIRS = ("stm32_project", MODEL_OUTPUTS_DIR, REPAIR_DIR, SDK_DIR)
 GENERATED_STM32_ROLLBACK_FILES = (
@@ -110,6 +129,23 @@ def delete_project(root: Path, project_name: str) -> dict[str, Any]:
     return {"deleted": name}
 
 
+def code_agent_session_state_path(workspace: ProjectWorkspace) -> Path:
+    return workspace.root / CODE_AGENT_STATE_DIR / CODE_AGENT_SESSION_STATE_FILE
+
+
+def mark_code_agent_session_cleared(workspace: ProjectWorkspace, reason: str) -> Path:
+    path = code_agent_session_state_path(workspace)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "session_id": "",
+        "cleared": True,
+        "reason": reason,
+        "updated_at": _now(),
+    }
+    path.write_text(dumps_pretty(payload), encoding="utf-8")
+    return path
+
+
 def delete_generated_project_outputs(workspace: ProjectWorkspace) -> dict[str, Any]:
     if not workspace.root.exists():
         raise FileNotFoundError(f"project not found: {workspace.name}")
@@ -152,13 +188,18 @@ def delete_generated_project_outputs(workspace: ProjectWorkspace) -> dict[str, A
     metadata["status"] = "generated_cleared"
     metadata["updated_at"] = _now()
     workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    mark_code_agent_session_cleared(workspace, "generated_project_outputs_deleted")
     refresh_project_context(workspace)
     return {
         "removed": removed,
         "kept": [
             "uploads/",
+            "uploads/cubemx_project/",
+            "output/base_project/",
+            "output/agent_overlay/",
             "output/analysis/hardware_knowledge.md",
             "output/analysis/pin_map.json",
+            "output/analysis/board_profile.json",
             "output/analysis/raw_schematic_pages.json",
             "output/analysis/schematic_pages/",
         ],
@@ -192,6 +233,7 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
     metadata["status"] = "stm32_project_removed"
     metadata["updated_at"] = _now()
     workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    mark_code_agent_session_cleared(workspace, "generated_stm32_project_rolled_back")
     refresh_project_context(workspace)
     return {
         "removed": removed,
@@ -202,6 +244,7 @@ def rollback_generated_stm32_project(workspace: ProjectWorkspace) -> dict[str, A
             "uploads/",
             "output/analysis/hardware_knowledge.md",
             "output/analysis/pin_map.json",
+            "output/analysis/board_profile.json",
             "output/analysis/raw_schematic_pages.json",
             "output/analysis/schematic_pages/",
             "output/reports/board_preflight_report.json",
@@ -335,10 +378,21 @@ def update_metadata(workspace: ProjectWorkspace, updates: dict[str, Any]) -> dic
     metadata.update(updates)
     metadata["updated_at"] = _now()
     workspace.metadata_path.write_text(dumps_pretty(metadata), encoding="utf-8")
+    ensure_workspace_board_profile(workspace, metadata=metadata)
     return metadata
 
 
+def ensure_workspace_board_profile(workspace: ProjectWorkspace, metadata: dict[str, Any] | None = None) -> Path | None:
+    return ensure_board_profile(
+        project_name=workspace.name,
+        workspace_root=workspace.root,
+        output_dir=workspace.output_dir,
+        metadata=metadata if metadata is not None else read_metadata(workspace),
+    )
+
+
 def hardware_verification_status(workspace: ProjectWorkspace) -> dict[str, Any]:
+    ensure_workspace_board_profile(workspace)
     artifacts = hardware_verification_artifacts(workspace)
     artifact_paths = {item["path"] for item in artifacts}
     missing = [path for path in HARDWARE_VERIFICATION_REQUIRED if path not in artifact_paths]
@@ -382,16 +436,16 @@ def confirm_hardware_verification(workspace: ProjectWorkspace, confirm: str) -> 
 
 
 def hardware_verification_artifacts(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
+    ensure_workspace_board_profile(workspace)
     artifacts: list[dict[str, Any]] = []
-    for preferred, legacy in schematic_artifact_path_candidates(workspace.output_dir):
+    seen: set[str] = set()
+    for preferred_rel, legacy_rel in zip(PARSED_ARTIFACTS, LEGACY_PARSED_ARTIFACTS, strict=True):
+        preferred = workspace.root / preferred_rel
+        legacy = workspace.root / legacy_rel
         path = first_existing_path(preferred, legacy)
         if not path or not path.is_file():
             continue
-        rel = (
-            preferred.relative_to(workspace.root).as_posix()
-            if path == preferred
-            else path.relative_to(workspace.root).as_posix()
-        )
+        rel = preferred_rel if path == preferred else legacy_rel
         stat = path.stat()
         artifacts.append(
             {
@@ -401,9 +455,45 @@ def hardware_verification_artifacts(workspace: ProjectWorkspace) -> list[dict[st
                 "kind": file_kind(path),
                 "updated_at": int(stat.st_mtime),
                 "required": rel in HARDWARE_VERIFICATION_REQUIRED,
+                "note": "硬件解析产物",
             }
         )
+        seen.add(rel)
+    for rel, note in _review_artifact_paths(workspace):
+        if rel in seen:
+            continue
+        path = workspace.root / rel
+        if not path.is_file():
+            continue
+        stat = path.stat()
+        artifacts.append(
+            {
+                "path": rel,
+                "bytes": stat.st_size,
+                "sha256": sha256_file(path),
+                "kind": file_kind(path),
+                "updated_at": int(stat.st_mtime),
+                "required": False,
+                "note": note,
+            }
+        )
+        seen.add(rel)
     return artifacts
+
+
+def _review_artifact_paths(workspace: ProjectWorkspace) -> list[tuple[str, str]]:
+    result: list[tuple[str, str]] = []
+    index = build_document_index(workspace.root, list_project_files(workspace))
+    module_knowledge = workspace.root / str(index.get("module_knowledge_path", "derived/module_knowledge.md"))
+    if module_knowledge.exists():
+        result.append((module_knowledge.relative_to(workspace.root).as_posix(), "模块资料索引，包含 Excel 协议解析摘要"))
+    for doc in index.get("documents", []):
+        outputs = doc.get("parsed_outputs") if isinstance(doc.get("parsed_outputs"), dict) else {}
+        for key in ("markdown", "manifest"):
+            rel = str(outputs.get(key) or "")
+            if rel:
+                result.append((rel, "Excel 通信协议解析产物" if key == "markdown" else "Excel 通信协议结构化 JSON"))
+    return result
 
 
 def hardware_verification_digest(workspace: ProjectWorkspace, artifacts: list[dict[str, Any]] | None = None) -> str:
@@ -442,6 +532,30 @@ def save_upload(workspace: ProjectWorkspace, filename: str, data: bytes) -> Path
     return target
 
 
+def save_cubemx_project_upload(workspace: ProjectWorkspace, files: list[tuple[str, bytes]]) -> dict[str, Any]:
+    overlay_snapshot = snapshot_agent_overlay(workspace.output_dir, workspace.output_dir / "stm32_project")
+    result = save_cubemx_project_files(workspace.root, workspace.output_dir, files)
+    removed: list[str] = []
+    project_base = result.get("project_base") if isinstance(result.get("project_base"), dict) else default_project_base()
+    upload_ready = result.get("status") == "ready" and project_base.get("type") == "cubemx_project"
+    if upload_ready:
+        _remove_project_output_path(workspace, workspace.output_dir / "stm32_project", removed)
+        mark_code_agent_session_cleared(workspace, "cubemx_project_base_uploaded")
+    current_metadata = read_metadata(workspace)
+    metadata_updates = {
+        "status": "cubemx_project_uploaded" if upload_ready else "cubemx_project_rejected",
+        "project_base": project_base,
+        "template_status": "ready" if upload_ready else current_metadata.get("template_status", "skipped"),
+        "template_name": "CubeMX 工程基座" if upload_ready else current_metadata.get("template_name", ""),
+        "template_error": "; ".join(str(item) for item in result.get("blockers", [])),
+    }
+    if upload_ready:
+        metadata_updates["generated_project_dir"] = ""
+    update_metadata(workspace, metadata_updates)
+    refresh_project_context(workspace)
+    return {**result, "removed_generated_project": removed, "agent_overlay": overlay_snapshot}
+
+
 def list_project_files(workspace: ProjectWorkspace) -> list[dict[str, Any]]:
     files: list[dict[str, Any]] = []
     if not workspace.root.exists():
@@ -469,13 +583,16 @@ def _iter_workspace_input_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for current, dirnames, filenames in os.walk(root):
         rel_parts = Path(current).relative_to(root).parts
-        if rel_parts and rel_parts[0] in {"output", "logs", ".git", "__pycache__"}:
+        if rel_parts and rel_parts[0] in {"output", "logs", ".git", "__pycache__", CODE_AGENT_STATE_DIR}:
+            dirnames[:] = []
+            continue
+        if len(rel_parts) >= 2 and rel_parts[:2] == ("uploads", "cubemx_project"):
             dirnames[:] = []
             continue
         dirnames[:] = [
             name
             for name in dirnames
-            if name not in {"output", "logs", ".git", "__pycache__"}
+            if name not in {"output", "logs", ".git", "__pycache__", CODE_AGENT_STATE_DIR}
         ]
         current_path = Path(current)
         for filename in sorted(filenames):
@@ -485,10 +602,22 @@ def _iter_workspace_input_files(root: Path) -> list[Path]:
 
 def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
     organize_output_tree(workspace.output_dir)
+    metadata = read_metadata(workspace)
+    ensure_workspace_board_profile(workspace, metadata=metadata)
     files = list_project_files(workspace)
     document_index = build_document_index(workspace.root, files)
     parsed = parsed_artifacts(workspace, include_text=False)
-    digest_source = {"files": files, "document_index": document_index.get("digest"), "parsed_artifacts": parsed}
+    platform = platform_context(metadata.get("target_vendor") or "", metadata.get("target_chip") or "")
+    project_base = project_base_for_output(workspace.output_dir)
+    cubemx_ioc_summary = _load_cubemx_ioc_summary(project_base)
+    digest_source = {
+        "files": files,
+        "document_index": document_index.get("digest"),
+        "parsed_artifacts": parsed,
+        "platform": platform,
+        "project_base": project_base,
+        "cubemx_ioc_summary": cubemx_ioc_summary,
+    }
     digest = hashlib.sha256(json.dumps(digest_source, sort_keys=True).encode("utf-8")).hexdigest()
     existing = None
     if workspace.context_path.exists():
@@ -518,6 +647,9 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
         "snippets": snippets,
         "document_index": summarize_document_index(document_index),
         "parsed_artifacts": parsed_artifacts(workspace, include_text=True, text_limit=6000),
+        "platform": platform,
+        "project_base": project_base,
+        "cubemx_ioc_summary": cubemx_ioc_summary,
         "cache_note": (
             "这是用于 DeepSeek 上下文缓存的稳定项目前缀。"
             "模型默认用中文回答；技术标识符保持原样。"
@@ -526,6 +658,36 @@ def refresh_project_context(workspace: ProjectWorkspace) -> dict[str, Any]:
     }
     workspace.context_path.write_text(dumps_pretty(context), encoding="utf-8")
     return context
+
+
+def _load_cubemx_ioc_summary(project_base: dict[str, Any]) -> dict[str, Any]:
+    path_text = str(project_base.get("ioc_summary_path") or "")
+    if not path_text:
+        return {"available": False}
+    path = Path(path_text)
+    if not path.exists():
+        return {"available": False, "path": path_text, "missing": True}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {"available": False, "path": path_text, "parse_error": True}
+    needs_rebuild = (
+        bool(data.get("available"))
+        and (
+            int(data.get("schema_version") or 0) < 2
+            or "summary_lines" not in data
+            or "generated_init" not in data
+        )
+    )
+    if needs_rebuild:
+        project_root = Path(str(project_base.get("project_root") or project_base.get("path") or ""))
+        if project_root.exists():
+            data = build_ioc_summary(project_root)
+            try:
+                path.write_text(dumps_pretty(data), encoding="utf-8")
+            except OSError:
+                pass
+    return compact_ioc_summary(data)
 
 
 def append_chat(
@@ -667,6 +829,7 @@ def _parsed_artifact_paths(workspace: ProjectWorkspace) -> list[tuple[str, Path]
 
 
 def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
+    ensure_workspace_board_profile(workspace)
     path = first_existing_path(pin_map_path(workspace.output_dir), workspace.output_dir / "pin_map.json")
     if not path:
         return {}
@@ -687,9 +850,19 @@ def hardware_facts(workspace: ProjectWorkspace) -> dict[str, Any]:
     compact_led_circuits = _compact_records(led_circuits, 80)
     pin_roles = _pin_roles(compact_pins + compact_led_circuits + compact_circuits)
 
+    profile_path = first_existing_path(board_profile_path(workspace.output_dir), workspace.output_dir / "board_profile.json")
+    board_profile: dict[str, Any] = {}
+    if profile_path:
+        try:
+            board_profile = json.loads(profile_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            board_profile = {}
+
     return {
         "source": path.relative_to(workspace.root).as_posix(),
+        "board_profile_source": profile_path.relative_to(workspace.root).as_posix() if profile_path else "",
         "target": pin_map.get("target", {}),
+        "board_profile": board_profile,
         "authoritative": True,
         "rule": (
             "必须优先使用这些事实，而不是历史 assistant 猜测或常见 STM32 开发板默认值。"
@@ -772,6 +945,10 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             "idle_timeout_seconds": int(os.environ.get("OPENCODE_IDLE_TIMEOUT_SECONDS", "180")),
             "dangerously_skip_permissions": os.environ.get("OPENCODE_SKIP_PERMISSIONS", "1") not in {"0", "false", "False"},
         },
+        "project_base": project_base_for_output(workspace.output_dir),
+        "power_profile": default_power_profile(),
+        "resource_budget": default_resource_budget(),
+        "rtos_profile": default_rtos_profile(),
         "pdf_dpi": 150,
         "max_repair_rounds": 2,
         "module_milestone_debug": os.environ.get("EMBEDDED_MODULE_MILESTONE_DEBUG", "0") in {"1", "true", "True"},
@@ -796,6 +973,8 @@ def sha256_file(path: Path) -> str:
 
 def file_kind(path: Path) -> str:
     suffix = path.suffix.lower()
+    if suffix in SPREADSHEET_SUFFIXES:
+        return "spreadsheet_protocol"
     if suffix in VISUAL_SUFFIXES:
         return "visual_doc"
     if suffix in TEXT_SUFFIXES:

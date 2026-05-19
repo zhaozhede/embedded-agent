@@ -12,38 +12,64 @@
   ],
   "file_tree_prompt": [
     "生成文件树必须规划后续工程生成要新增或修改的文件路径、每个文件职责、主要公开接口。",
-    "生成文件树至少必须包含通用工程骨架：`Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`。",
+    "如果 `project_base.type=template`，生成文件树至少必须包含通用工程骨架：`Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`。",
+    "如果 `project_base.type=cubemx_project`，生成文件树必须先说明“基于 CubeMX 工程 + embedded-agent overlay 增量修改”；CubeMX 初始化文件只做最小接入，AI 生成 BSP 和业务模块默认放入 `Core/Inc/ea_bsp/`、`Core/Src/ea_bsp/`、`Core/Inc/ea_modules/`、`Core/Src/ea_modules/`。",
     "生成文件树还必须包含 embedded-agent 通用支撑文件：`Inc/board_config.h`、`Inc/debug_log.h`、`Src/debug_log.c`、`Makefile`。",
+    "CubeMX 基座模式下，通用支撑文件优先放在 `Core/Inc`、`Core/Src`；构建增量放入 `embedded_agent.mk`，主 Makefile/CMakeLists.txt 只保留必要 include 接入，不直接维护 AI 模块源文件清单。",
     "`board_config` 只放板级配置，`debug_log` 只放可被串口/日志验证捕获的调试输出，不承载业务逻辑。",
     "`main` 只做系统初始化和主循环调度；`driver_api` 只做 embedded-agent 统一入口、业务编排和模块调用。",
-    "具体功能模块必须放入模块目录，默认使用 `Inc/modules/<module>.h` + `Src/modules/<module>.c`。",
+    "具体功能模块必须放入模块目录；内置模板默认使用 `Inc/modules/<module>.h` + `Src/modules/<module>.c`，CubeMX 基座默认使用 `Core/Inc/ea_modules/<module>.h` + `Core/Src/ea_modules/<module>.c`。",
     "`<module>` 由需求语义决定，不能写死 ESP8266、按键、传感器等具体名称，除非用户需求或硬件事实已经确认。",
     "生成文件树还必须说明模块目录下每个模块文件的职责、主要接口和依赖硬件资源；Makefile 如需纳入新模块源文件也要列入修改计划。",
+    "需求摘要必须记录代码风格约束：新增和修改的源码注释、接口说明、README 说明默认使用中文，技术标识符保持原样。",
+    "需求摘要必须记录时间调度约束：业务延时、超时和周期任务默认使用定时器 tick 或 TIM 状态机，不规划主循环阻塞式 `HAL_Delay`。",
     "不能确定的文件或功能写“待确认”，不要为了补齐树形结构而猜测具体外设。"
   ],
   "required_file_groups": [
     {
       "id": "main_skeleton",
-      "message": "缺少 main 骨架：生成文件树必须包含 `Inc/main.h` 和 `Src/main.c`",
+      "message": "缺少 main 骨架：生成文件树必须包含 `Inc/main.h`/`Src/main.c` 或 CubeMX 等价路径 `Core/Inc/main.h`/`Core/Src/main.c`",
       "paths": [
         "Inc/main.h",
         "Src/main.c"
+      ],
+      "alternative_path_sets": [
+        [
+          "Core/Inc/main.h",
+          "Core/Src/main.c"
+        ]
       ]
     },
     {
       "id": "driver_api",
-      "message": "缺少 driver_api 统一入口：生成文件树必须包含 `Inc/driver_api.h` 和 `Src/driver_api.c`",
+      "message": "缺少 driver_api 统一入口：生成文件树必须包含 `Inc/driver_api.h`/`Src/driver_api.c` 或 CubeMX 等价路径 `Core/Inc/driver_api.h`/`Core/Src/driver_api.c`",
       "paths": [
         "Inc/driver_api.h",
         "Src/driver_api.c"
+      ],
+      "alternative_path_sets": [
+        [
+          "Core/Inc/driver_api.h",
+          "Core/Src/driver_api.c"
+        ]
       ]
     },
     {
       "id": "module_dirs",
-      "message": "缺少模块目录：具体功能模块必须规划到 `Inc/modules/` 和 `Src/modules/`",
+      "message": "缺少模块目录：具体功能模块必须规划到 `Inc/modules/`/`Src/modules/` 或 CubeMX overlay 路径 `Core/Inc/ea_modules/`/`Core/Src/ea_modules/`",
       "paths": [
         "Inc/modules/",
         "Src/modules/"
+      ],
+      "alternative_path_sets": [
+        [
+          "Core/Inc/ea_modules/",
+          "Core/Src/ea_modules/"
+        ],
+        [
+          "Core/Inc/modules/",
+          "Core/Src/modules/"
+        ]
       ]
     }
   ],
@@ -51,20 +77,24 @@
   "support_plan_intro": "以下文件属于生成流水线固定支撑文件；即使需求对话摘要未显式列入，工程生成也会按本节约束生成或维护，确保需求文档与实际工程文件一致。",
   "generic_support_files": [
     {
+      "path": "embedded_agent.mk",
+      "description": "CubeMX 基座模式下的构建增量文件：纳入 ea_bsp、ea_modules、driver_api、debug_log 等 AI 生成源文件，避免直接维护 CubeMX Makefile 源文件清单。"
+    },
+    {
       "path": "Inc/board_config.h",
-      "description": "embedded-agent 通用板级配置：芯片、引脚、极性、UART 实例、波特率、开关宏；业务逻辑不得放入此文件。"
+      "description": "embedded-agent 通用板级配置：内置模板路径为 `Inc/board_config.h`，CubeMX 基座路径为 `Core/Inc/board_config.h`；用于芯片、引脚、极性、UART 实例、波特率、开关宏，业务逻辑不得放入此文件。"
     },
     {
       "path": "Inc/debug_log.h",
-      "description": "调试日志接口声明；用于构建、烧录和串口验证阶段捕获 `[BOOT]`、`[INIT]`、`[STATE]` 等运行状态。"
+      "description": "调试日志接口声明；内置模板路径为 `Inc/debug_log.h`，CubeMX 基座路径为 `Core/Inc/debug_log.h`；用于构建、烧录和串口验证阶段捕获 `[BOOT]`、`[INIT]`、`[STATE]` 等运行状态。"
     },
     {
       "path": "Src/debug_log.c",
-      "description": "调试日志实现，默认走需求或硬件事实指定的调试串口/printf 通道。"
+      "description": "调试日志实现；内置模板路径为 `Src/debug_log.c`，CubeMX 基座路径为 `Core/Src/debug_log.c`；默认走需求或硬件事实指定的调试串口/printf 通道。"
     },
     {
       "path": "Makefile",
-      "description": "构建入口，必须纳入 `Src/modules/*.c`、`Src/debug_log.c` 和所有新增源文件。"
+      "description": "构建入口；内置模板直接维护 Makefile，CubeMX 基座优先通过 `embedded_agent.mk` 纳入 `Core/Src/ea_modules/*.c`、`Core/Src/debug_log.c` 和所有新增源文件。"
     }
   ]
 }

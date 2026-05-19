@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "milestones": [
+    {
+      "name": "board_support",
+      "title": "板级支撑与日志骨架",
+      "file_targets": [
+        "board_config",
+        "debug_log",
+        "driver_api",
+        "main",
+        "build_entry"
+      ],
+      "instruction": "读取需求文档中的生成文件树、硬件解析和平台资料，只建立可复用板级支撑、调试日志、统一入口和构建接入。不要在本阶段替用户决定具体业务功能模块。",
+      "required_logs": [
+        "[BOOT]",
+        "[INIT]",
+        "[STATE]"
+      ],
+      "requires_runtime_probe": true
+    },
+    {
+      "name": "requirements_modules",
+      "title": "需求功能模块与业务编排实现",
+      "file_targets": [
+        "modules/<module>",
+        "driver_api",
+        "main",
+        "build_entry"
+      ],
+      "instruction": "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。模块文件必须成对组织，模块名由需求语义决定。新增模块源文件后必须确认构建入口已纳入这些源文件。",
+      "required_logs": [
+        "[STATE]"
+      ],
+      "requires_runtime_probe": true
+    },
+    {
+      "name": "project_docs",
+      "title": "构建与说明",
+      "file_targets": [
+        "build_entry",
+        "README.md"
+      ],
+      "instruction": "更新构建入口和 README，只描述已经实现和已调试通过的模块、调试日志和使用方式。",
+      "required_logs": [],
+      "requires_runtime_probe": false
+    }
+  ],
+  "debug_logging_contract": [
+    "如果需求文档明确要求调试，或硬件事实中存在可用调试通道，生成代码中必须接入调试日志。",
+    "调试日志必须有编译期开关，默认调试期开启；关闭调试时不得要求用户删除代码。",
+    "状态日志建议独立受状态日志宏控制，默认跟随调试日志宏。",
+    "main 启动后必须输出短日志：`[BOOT]`、`[INIT]`、关键外设初始化结果、业务状态变化、错误码。",
+    "固件进入主循环前或刚进入主循环时必须立即输出一次 `[STATE]`，随后前 10 秒周期性重复输出运行摘要，避免串口采集窗口错过第一条状态日志。",
+    "日志格式必须稳定短行，推荐形如 `[BOOT] xxx`、`[INIT] driver ok`、`[STATE] mode=running`。",
+    "可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志里输出 `[FAIL]` 或 fail 字样。"
+  ],
+  "opencode_module_structure_rules": [
+    "具体生成哪些业务模块、文件名和接口，必须来自 `.embedded_agent_codegen/context/requirements.md` 中的结构化需求摘要和生成文件树，不得从本任务提示或硬件存在性反推业务功能。",
+    "原始需求对话来源只用于追溯，不得覆盖 `requirements.md` 里的已确认结论。",
+    "通用工程骨架至少包含主入口、统一驱动入口、板级配置、调试日志和构建入口；缺失时先补齐结构，再实现功能。",
+    "独立功能模块默认成对生成头文件和源文件；模块名使用英文小写、下划线命名，语义来自需求。",
+    "新增源文件后必须确认构建入口已纳入这些源文件，不能只创建文件但不参与构建。",
+    "`board_config` 只放板级引脚、极性、实例、波特率、开关宏等配置；业务逻辑不要塞进 board_config。",
+    "`driver_api` 只做对外入口和业务编排，调用各功能模块，不要成为所有代码的大杂烩。",
+    "`main` 保持短小，只做系统初始化和主循环/任务调度。",
+    "新增和修改的源码注释、接口说明、README 说明默认使用中文；代码标识符、路径、宏名、寄存器名保持原样。",
+    "业务延时、超时和周期任务默认使用非阻塞 tick 或目标平台定时器状态机；禁止在主循环、协议解析、回调和 ISR 中生成阻塞式延时或忙等延时。"
+  ],
+  "opencode_module_hard_requirements": [
+    "只能处理当前模块，禁止提前实现后续模块。",
+    "严禁修改厂商 SDK、AGENTS.md、opencode.json 和 `.embedded_agent_codegen/`。",
+    "新增源文件时必须同步更新构建入口。",
+    "本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增源文件、修改构建入口或需要确认语法时，才运行一次构建命令，禁止反复构建。",
+    "调试运行摘要应在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。",
+    "可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。",
+    "新增和修改的代码必须包含必要中文注释，说明外设初始化、状态机、协议解析、错误处理和关键时序；不要写空泛注释。",
+    "所有延时、超时和周期调度必须优先使用非阻塞 tick 或定时器状态机实现。",
+    "最终回答只需中文摘要和验证结果，不要输出完整文件。"
+  ],
+  "opencode_repair_strategy": [
+    "修复轮必须优先使用 repair_context 的 reports/focus_files/read_strategy 和 project_state 的 source_files/recent_writes。",
+    "修复轮不允许重写全工程，不允许修改无关模块，只能围绕本次失败现象做最小 diff。",
+    "开始修改前必须先说明根因假设，并列出准备读取的文件。",
+    "修复轮不是只做诊断总结；定位为软件问题后必须在同一轮继续调用 edit/patch 做最小修改并验证。",
+    "单次修复最多读取 8 个项目文件，优先读取 repair_context.focus_files；不要为了熟悉工程重复读取无关文件。",
+    "同一文件不得重复读取，除非修改后验证失败需要二次确认。",
+    "可以读取厂商 SDK 里的相关接口文件确认接口；不要把厂商 SDK 全量扫描进上下文。",
+    "不要重复读取已经在 project_state 中有摘要且与本次失败无关的文件。",
+    "必须给出验证步骤；能本地验证时调用 build_project。",
+    "不能确定是硬件问题还是软件问题时，先给硬件核查项，不直接乱改代码。"
+  ],
+  "serial_protocol_repair_contract": [
+    "如果日志或需求出现 UART/USART/串口、AT 命令、命令提示符、长度前缀 payload、TCP/UDP 收发等现象，优先检查协议解析是否按字节流状态机处理。",
+    "串口接收缓冲不得破坏性丢弃未完成帧；没有收到完整分隔符或完整长度前，不得把已 pop 的半包清空。",
+    "命令提示符类 token 必须单独识别，不能只依赖按行解析。",
+    "长度前缀数据帧必须按声明长度提取 payload，不能用 strlen 或换行来推断有效数据长度。",
+    "命令发送阶段和数据发送阶段必须分离；只有确认设备已进入数据接收阶段后才能发送 payload。",
+    "如果协议有 echo，应在初始化阶段关闭 echo，或在解析器中明确忽略 echo，避免把命令回显当作业务数据。"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "vendor": "STMicroelectronics",
+  "family": "stm32h7",
+  "chip_pattern": "STM32H7*",
+  "status": "descriptor_only",
+  "summary": "STM32H7 Cortex-M7/M4 高性能系列。当前提供兼容性描述，模板需要按具体芯片补齐。",
+  "core": {
+    "architecture": "ARM Cortex-M7/M4",
+    "cmsis_core": "core_cm7.h"
+  },
+  "hal": {
+    "family_define_prefix": "STM32H7",
+    "hal_conf": "stm32h7xx_hal_conf.h",
+    "main_hal_header": "stm32h7xx_hal.h",
+    "irq_file_hint": "stm32h7xx_it.c"
+  },
+  "clock_checks": [
+    "确认电源域、PLL、AXI/AHB/APB 分频和外设内核时钟。",
+    "确认缓存、MPU、DTCM/AXI SRAM 对 DMA 和外设缓冲的影响。"
+  ],
+  "debug_checks": [
+    "确认 SWD/JTAG、复位脚和日志串口。",
+    "确认是否需要 cache clean/invalidate 才能稳定使用 DMA。"
+  ],
+  "template_requirements": [
+    "启动文件、链接脚本和 HAL 源文件必须来自 STM32H7 Cube 包。",
+    "链接脚本必须明确内存区域，不能沿用 F1/F4 简化脚本。"
+  ],
+  "required_user_checks": [
+    "确认具体 H7 型号、内核组合、Flash/RAM 分布和外部时钟。",
+    "确认 DMA/缓存相关约束。"
+  ]
+}

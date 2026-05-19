@@ -1,6 +1,6 @@
 # {{PROJECT_NAME}}
 
-这是由嵌入式开发智能体复制出来的 STM32F1 最小模板基座。
+这是由嵌入式开发智能体复制出来的 {{FAMILY_TOKEN}} 最小模板基座。
 
 - 目标芯片：{{TARGET_CHIP}}
 - 封装：{{TARGET_PACKAGE}}

@@ -334,6 +334,9 @@ def _board_config_h() -> str:
 #define BOARD_ESP8266_RX_PORT GPIOA
 #define BOARD_ESP8266_RX_PIN GPIO_PIN_3
 
+/* 模拟工程同样使用定时器 tick 非阻塞调度。 */
+#define BOARD_DRIVER_TICK_PERIOD_MS 10U
+
 #endif
 """
 
@@ -403,6 +406,7 @@ const char *Driver_Describe(void)
 def _main_c() -> str:
     return """#include "stm32f1xx_hal.h"
 
+#include "board_config.h"
 #include "driver_api.h"
 
 static void SystemClock_Config(void);
@@ -410,13 +414,22 @@ static void Error_Handler(void);
 
 int main(void)
 {
+    /* 使用 SysTick 定时器 tick 做非阻塞调度，避免主循环阻塞。 */
     HAL_Init();
     SystemClock_Config();
     Driver_Init();
 
+    uint32_t last_driver_tick = HAL_GetTick();
+
     while (1) {
-        Driver_Tick();
-        HAL_Delay(100U);
+        uint32_t now = HAL_GetTick();
+
+        if ((uint32_t)(now - last_driver_tick) >= BOARD_DRIVER_TICK_PERIOD_MS) {
+            last_driver_tick = now;
+            Driver_Tick();
+        }
+
+        __WFI();
     }
 }
 

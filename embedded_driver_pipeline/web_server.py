@@ -33,9 +33,11 @@ from .project_flow import (
     parse_project_documents,
     parse_project_documents_stream,
     reset_generated_project_to_template,
+    restore_project_base,
 )
 from .project_repair import capture_repair_serial, repair_project
 from .project_workspace import (
+    code_agent_session_state_path,
     confirm_hardware_verification,
     create_project,
     delete_project,
@@ -48,6 +50,7 @@ from .project_workspace import (
     read_metadata,
     refresh_project_context,
     rollback_generated_stm32_project,
+    save_cubemx_project_upload,
     save_upload,
     update_metadata,
     workspace_for,
@@ -58,14 +61,6 @@ from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, sear
 
 STATIC_DIR = Path(__file__).resolve().parent / "web_static"
 PROJECT_REPORT_NAMES = ("build", "static_quality", "flash", "serial_debug", "runtime_log_gate", "verify")
-OPENCODE_TERMINAL_CANDIDATES = (
-    "x-terminal-emulator",
-    "gnome-terminal",
-    "kgx",
-    "konsole",
-    "xfce4-terminal",
-    "xterm",
-)
 
 
 def run_web_server(
@@ -260,6 +255,15 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 saved_path = save_upload(workspace, filename, data)
                 saved.append({"path": str(saved_path.relative_to(workspace.root)), "bytes": len(data)})
             self._json({"saved": saved, "state": self._project_state(workspace)})
+        elif action == "cubemx-project":
+            body = self._read_body_bytes()
+            files = _multipart_files(body, self.headers.get("Content-Type", ""))
+            if not files:
+                self._json({"error": "missing uploaded CubeMX project files"}, status=400)
+                return
+            result = save_cubemx_project_upload(workspace, files)
+            template_result = initialize_project_template(workspace, self.catalog_path) if result.get("project_base", {}).get("type") == "cubemx_project" else None
+            self._json({"result": result, "template": template_result, "state": self._project_state(workspace)})
         elif action == "metadata":
             payload = self._read_json_body()
             allowed = {key: payload[key] for key in ("target_vendor", "target_chip", "target_package") if key in payload}
@@ -357,10 +361,10 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "opencode-terminal":
             if not _is_local_client(self.client_address[0] if self.client_address else ""):
-                self._json({"error": "only local requests can open OpenCode terminal"}, status=403)
+                self._json({"error": "只能从本机打开代码智能体终端"}, status=403)
                 return
             try:
-                result = open_opencode_terminal(self.repo_root, workspace)
+                result = open_opencode_terminal(self.repo_root, workspace, self.catalog_path)
             except FileNotFoundError as exc:
                 self._json({"error": str(exc)}, status=409)
                 return
@@ -382,6 +386,13 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self._json({"error": "confirm must be yes"}, status=400)
                 return
             result = rollback_generated_stm32_project(workspace)
+            self._json({"result": result, "state": self._project_state(workspace)})
+        elif action == "project-base-restore":
+            payload = self._read_json_body()
+            if str(payload.get("confirm", "")).strip().lower() != "yes":
+                self._json({"error": "confirm must be yes"}, status=400)
+                return
+            result = restore_project_base(workspace, self.catalog_path)
             self._json({"result": result, "state": self._project_state(workspace)})
         elif action == "context":
             self._json(refresh_project_context(workspace))
@@ -653,12 +664,14 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 "file_count": len(context.get("files", [])),
                 "document_index": context.get("document_index", {}),
                 "parsed_artifacts": context.get("parsed_artifacts", []),
+                "platform": context.get("platform", {}),
             },
             "reports": reports,
             "board_preflight": read_board_preflight_report(workspace),
             "hardware_verification": hardware_verification_status(workspace),
             "generated_cleanup": generated_stm32_cleanup_status(workspace),
             "requirements": requirements_summary_status(workspace),
+            "project_base": context.get("project_base", {}),
             "summary": summary,
             "output_dir": str(workspace.output_dir),
             "generated_project_dir": generated_project_dir,
@@ -784,31 +797,51 @@ def prepare_opencode_terminal_launcher(repo_root: Path, workspace) -> dict[str, 
         raise FileNotFoundError("当前项目还没有 output/stm32_project，请先初始化模板或完成工程准备。")
     run_script = (repo_root / "scripts" / "run_opencode.sh").resolve()
     if not run_script.exists():
-        raise FileNotFoundError(f"未找到 OpenCode 启动脚本：{run_script}")
-    script_path = (workspace.root / "open_opencode.sh").resolve()
+        raise FileNotFoundError(f"未找到代码智能体启动脚本：{run_script}")
+    script_path = (workspace.root / "open_code_agent.sh").resolve()
     if not _within(script_path, workspace.root):
-        raise ValueError("OpenCode launcher path escapes project workspace")
-    script = _opencode_launcher_script(repo_root, project_dir)
+        raise ValueError("代码智能体启动脚本路径超出项目目录")
+    session_state_path = code_agent_session_state_path(workspace).resolve()
+    if not _within(session_state_path, workspace.root):
+        raise ValueError("代码智能体会话状态路径超出项目目录")
+    script = _opencode_launcher_script(repo_root, project_dir, session_state_path)
     script_path.write_text(script, encoding="utf-8")
     script_path.chmod(script_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     return {
         "script": str(script_path),
         "project_dir": str(project_dir),
         "repo_root": str(repo_root),
+        "session_state": str(session_state_path),
         "manual_command": f"bash {shlex.quote(str(script_path))}",
     }
 
 
-def open_opencode_terminal(repo_root: Path, workspace) -> dict[str, object]:
+def open_opencode_terminal(repo_root: Path, workspace, catalog_path: Path | None = None) -> dict[str, object]:
+    project_dir = (workspace.output_dir / "stm32_project").resolve()
+    initialized: dict[str, object] | None = None
+    if not project_dir.exists() and catalog_path is not None:
+        initialized = initialize_project_template(workspace, catalog_path)
+        if initialized.get("status") != "ready":
+            return {
+                "status": "manual",
+                "message": f"当前项目还没有 output/stm32_project，自动恢复工程基座失败：{initialized.get('reason') or initialized.get('template') or '未知原因'}。",
+                "template": initialized,
+            }
     launcher = prepare_opencode_terminal_launcher(repo_root, workspace)
-    terminal = _find_terminal()
+    if initialized:
+        launcher["initialized_project"] = initialized
+    terminal = _find_default_terminal()
     if not terminal:
         return {
             **launcher,
             "status": "manual",
-            "message": "未检测到可用图形终端，请在系统终端中手动执行 manual_command。",
+            "message": "未检测到系统默认图形终端 xdg-terminal-exec，请在系统终端中手动执行 manual_command。",
         }
-    command = _terminal_command(terminal, Path(str(launcher["script"])))
+    command = _default_terminal_command(
+        terminal,
+        Path(str(launcher["script"])),
+        Path(str(launcher["project_dir"])),
+    )
     env = os.environ.copy()
     env["EMBEDDED_AGENT_ROOT"] = str(launcher["repo_root"])
     try:
@@ -833,54 +866,170 @@ def open_opencode_terminal(repo_root: Path, workspace) -> dict[str, object]:
         "status": "opened",
         "terminal": terminal,
         "terminal_command": command,
-        "message": "OpenCode 终端已打开。",
+        "message": "代码智能体终端已打开。",
     }
 
 
-def _opencode_launcher_script(repo_root: Path, project_dir: Path) -> str:
+def _opencode_launcher_script(repo_root: Path, project_dir: Path, session_state_path: Path) -> str:
     return "\n".join(
         [
             "#!/usr/bin/env bash",
             "set -euo pipefail",
             f"PROJECT_DIR={shlex.quote(str(project_dir))}",
             f"EMBEDDED_AGENT_ROOT={shlex.quote(str(repo_root))}",
+            f"SESSION_STATE_FILE={shlex.quote(str(session_state_path))}",
             'cd "$PROJECT_DIR"',
             "export EMBEDDED_AGENT_ROOT",
+            'PYTHON="$EMBEDDED_AGENT_ROOT/.venv/bin/python"',
+            'if [[ ! -x "$PYTHON" ]]; then PYTHON="$(command -v python3 || true)"; fi',
+            'RUNNER="$EMBEDDED_AGENT_ROOT/scripts/run_opencode.sh"',
+            "",
+            "session_list_json() {",
+            '  "$RUNNER" session list --format json --max-count 200 2>/dev/null || true',
+            "}",
+            "",
+            "code_agent_pick_session() {",
+            '  [[ -n "$PYTHON" ]] || return 0',
+            '  local tmp; tmp="$(mktemp)"',
+            '  session_list_json > "$tmp"',
+            '  "$PYTHON" - "$PROJECT_DIR" "$SESSION_STATE_FILE" "$tmp" <<\'PY\'',
+            "import json, os, sys",
+            "project_dir = os.path.realpath(sys.argv[1])",
+            "state_file = sys.argv[2]",
+            "list_file = sys.argv[3]",
+            "try:",
+            "    sessions = json.loads(open(list_file, encoding='utf-8').read() or '[]')",
+            "except Exception:",
+            "    sessions = []",
+            "valid = [s for s in sessions if os.path.realpath(str(s.get('directory') or '')) == project_dir and s.get('id')]",
+            "state_exists = os.path.exists(state_file)",
+            "state = {}",
+            "if state_exists:",
+            "    try:",
+            "        state = json.loads(open(state_file, encoding='utf-8').read() or '{}')",
+            "    except Exception:",
+            "        state = {}",
+            "    if state.get('cleared') is True and not state.get('session_id'):",
+            "        print('')",
+            "        raise SystemExit(0)",
+            "    session_id = str(state.get('session_id') or '')",
+            "    if session_id and any(str(s.get('id')) == session_id for s in valid):",
+            "        print(session_id)",
+            "        raise SystemExit(0)",
+            "    if session_id:",
+            "        print('')",
+            "        raise SystemExit(0)",
+            "valid.sort(key=lambda s: int(s.get('updated') or s.get('created') or 0), reverse=True)",
+            "print(str(valid[0].get('id')) if valid else '')",
+            "PY",
+            '  rm -f "$tmp"',
+            "}",
+            "",
+            "code_agent_record_session() {",
+            '  [[ -n "$PYTHON" ]] || return 0',
+            '  local previous_id="${1:-}"',
+            '  local launch_ms="${2:-0}"',
+            '  local tmp; tmp="$(mktemp)"',
+            '  session_list_json > "$tmp"',
+            '  "$PYTHON" - "$PROJECT_DIR" "$SESSION_STATE_FILE" "$tmp" "$previous_id" "$launch_ms" <<\'PY\'',
+            "import json, os, sys, time",
+            "project_dir = os.path.realpath(sys.argv[1])",
+            "state_file = sys.argv[2]",
+            "list_file = sys.argv[3]",
+            "previous_id = sys.argv[4]",
+            "try:",
+            "    launch_ms = int(sys.argv[5])",
+            "except Exception:",
+            "    launch_ms = 0",
+            "state_cleared = False",
+            "try:",
+            "    state = json.loads(open(state_file, encoding='utf-8').read() or '{}') if os.path.exists(state_file) else {}",
+            "    state_cleared = state.get('cleared') is True and not state.get('session_id')",
+            "except Exception:",
+            "    state_cleared = False",
+            "try:",
+            "    sessions = json.loads(open(list_file, encoding='utf-8').read() or '[]')",
+            "except Exception:",
+            "    sessions = []",
+            "valid = [s for s in sessions if os.path.realpath(str(s.get('directory') or '')) == project_dir and s.get('id')]",
+            "valid.sort(key=lambda s: int(s.get('updated') or s.get('created') or 0), reverse=True)",
+            "recent = [s for s in valid if int(s.get('updated') or s.get('created') or 0) >= max(0, launch_ms - 1000)]",
+            "chosen = recent[0] if recent else None",
+            "if chosen is None and previous_id:",
+            "    chosen = next((s for s in valid if str(s.get('id')) == previous_id), None)",
+            "if chosen is None and not previous_id and valid and not state_cleared:",
+            "    chosen = valid[0]",
+            "os.makedirs(os.path.dirname(state_file), exist_ok=True)",
+            "if chosen:",
+            "    payload = {",
+            "        'session_id': str(chosen.get('id')),",
+            "        'directory': project_dir,",
+            "        'title': chosen.get('title') or '',",
+            "        'updated': chosen.get('updated'),",
+            "        'recorded_at': int(time.time() * 1000),",
+            "    }",
+            "else:",
+            "    payload = {",
+            "        'session_id': '',",
+            "        'cleared': True,",
+            "        'directory': project_dir,",
+            "        'reason': 'no_project_session_after_tui_exit',",
+            "        'recorded_at': int(time.time() * 1000),",
+            "    }",
+            "with open(state_file, 'w', encoding='utf-8') as f:",
+            "    json.dump(payload, f, ensure_ascii=False, indent=2, sort_keys=True)",
+            "    f.write('\\n')",
+            "PY",
+            '  rm -f "$tmp"',
+            "}",
+            "",
+            'if [[ -n "$PYTHON" ]]; then',
+            '  LAUNCH_STARTED_MS="$("$PYTHON" - <<\'PY\'',
+            "import time",
+            "print(int(time.time() * 1000))",
+            "PY",
+            ')"',
+            "else",
+            '  LAUNCH_STARTED_MS="0"',
+            "fi",
+            'AGENT_ARGS=("$@")',
+            'RESTORED_SESSION=""',
+            'if [[ "$#" -eq 0 ]]; then',
+            '  RESTORED_SESSION="$(code_agent_pick_session || true)"',
+            '  if [[ -n "$RESTORED_SESSION" ]]; then',
+            '    AGENT_ARGS=(--session "$RESTORED_SESSION")',
+            '    echo "[embedded-agent] 已恢复本工程上次代码智能体会话：$RESTORED_SESSION"',
+            "  else",
+            '    echo "[embedded-agent] 未找到可恢复会话，将打开新的工程会话。"',
+            "  fi",
+            "fi",
+            "",
             'echo "[embedded-agent] 工程目录：$PROJECT_DIR"',
-            'echo "[embedded-agent] OpenCode 插件根目录：$EMBEDDED_AGENT_ROOT"',
-            'echo "[embedded-agent] 启动 OpenCode，退出后将保留当前终端。"',
+            'echo "[embedded-agent] 工具根目录：$EMBEDDED_AGENT_ROOT"',
+            'echo "[embedded-agent] 会话状态：$SESSION_STATE_FILE"',
+            'echo "[embedded-agent] 启动代码智能体，退出后将保留当前终端。"',
             "set +e",
-            '"$EMBEDDED_AGENT_ROOT/scripts/run_opencode.sh" "$@"',
+            '"$RUNNER" "${AGENT_ARGS[@]}"',
             "status=$?",
             "set -e",
+            'code_agent_record_session "$RESTORED_SESSION" "$LAUNCH_STARTED_MS" || true',
             'echo ""',
-            'echo "[embedded-agent] OpenCode 已退出，状态码：$status"',
-            'echo "[embedded-agent] 可在此终端继续查看输出或重新执行 opencode。"',
+            'echo "[embedded-agent] 代码智能体已退出，状态码：$status"',
+            'echo "[embedded-agent] 可在此终端继续查看输出，或再次执行项目启动脚本。"',
             'exec "${SHELL:-/bin/bash}"',
             "",
         ]
     )
 
 
-def _find_terminal() -> str:
+def _find_default_terminal() -> str:
     if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return ""
-    for name in OPENCODE_TERMINAL_CANDIDATES:
-        path = shutil.which(name)
-        if path:
-            return path
-    return ""
+    return shutil.which("xdg-terminal-exec") or ""
 
 
-def _terminal_command(terminal: str, script_path: Path) -> list[str]:
-    name = Path(terminal).name
-    if name in {"gnome-terminal", "kgx"}:
-        return [terminal, "--", str(script_path)]
-    if name == "konsole":
-        return [terminal, "-e", str(script_path)]
-    if name == "xfce4-terminal":
-        return [terminal, "--command", str(script_path)]
-    return [terminal, "-e", str(script_path)]
+def _default_terminal_command(terminal: str, script_path: Path, project_dir: Path) -> list[str]:
+    return [terminal, f"--dir={project_dir}", "--hold", "--", str(script_path)]
 
 
 def _is_local_client(host: str) -> bool:

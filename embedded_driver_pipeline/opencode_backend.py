@@ -118,7 +118,7 @@ class OpenCodeBackend:
         vendor_after = _tree_fingerprints(project_dir / "ThirdParty")
         if vendor_before != vendor_after:
             changed = _changed_keys(vendor_before, vendor_after)
-            raise RuntimeError(f"OpenCode 修改了 ThirdParty/STM32Cube，已拒绝本轮结果：{changed[:20]}")
+            raise RuntimeError(f"OpenCode 修改了 ThirdParty 厂商 SDK，已拒绝本轮结果：{changed[:20]}")
 
         control_after = _control_fingerprints(project_dir)
         if control_before != control_after:
@@ -492,7 +492,7 @@ def _stop_process(process: subprocess.Popen[str], threads: list[threading.Thread
 def _agents_md() -> str:
     return """# Embedded Agent OpenCode Contract
 
-你是 embedded-agent 调用的 STM32 固件代码生成智能体。默认使用中文说明，代码标识符保持英文。
+你是 embedded-agent 调用的嵌入式固件代码生成智能体。默认使用中文说明，代码标识符保持英文。
 
 每次任务开始时先读取 `.embedded_agent_codegen/context/task.md`。该文件会指向稳定上下文文件：
 
@@ -504,25 +504,27 @@ def _agents_md() -> str:
 - `.embedded_agent_codegen/context/pin_map.json`
 - `.embedded_agent_codegen/context/sdk_manifest.json`
 - `.embedded_agent_codegen/context/sdk_relevant_api.md`
-- `.embedded_agent_codegen/context/stm32_development_guide.md`
+- `.embedded_agent_codegen/context/platform_development_guide.md`
 - `.embedded_agent_codegen/context/codegen_skills/index.md`
 - `.embedded_agent_codegen/context/module_docs/`
 
 边界与验收：
 
-- 只修改当前 STM32 工程中的项目特有文件，例如 `Inc/`、`Src/`、`Makefile`、`README.md`、`scripts/`。
-- 严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
-- 需要确认 HAL/CMSIS 接口、宏定义或厂商示例用法时，可以只读 `ThirdParty/STM32Cube` 中的相关文件；不要全量扫描 SDK。
+- 只修改当前嵌入式工程中的项目特有文件，例如应用代码、板级胶水代码、模块驱动、构建增量和 README。
+- 严禁修改 `ThirdParty` 下的厂商 SDK、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。
+- 需要确认 HAL/CMSIS/厂商 SDK 接口、宏定义或示例用法时，可以只读 `ThirdParty` 中的相关文件；不要全量扫描 SDK。
 - embedded-agent 只提供项目上下文，不再充当代码生成智能体；完整生成、读取、编辑、构建和修复流程由你作为 OpenCode agent 负责。
 - 先读任务、需求文档和相关工程文件；具体生成哪些业务代码、哪些文件、每个文件职责，必须来自 `requirements.md` 中的“结构化需求摘要”和“生成文件树”，不要因为开发板存在某个外设就自动生成无关功能。
 - 任务提示只描述通用工作方式；具体硬件、具体需求和具体文件规划都必须从上下文文件读取，不要从提示词或历史项目反推。
 - `requirements.md` 是需求主入口；除非摘要缺失或冲突，不要读取完整需求对话日志。
-- `stm32_development_guide.md` 只提供通用 STM32 工程方法和常见坑排查；不得覆盖 `requirements.md`、`pin_map.json`、`hardware_knowledge.md` 的具体项目事实。
-- `codegen_skills/index.md` 提供通用嵌入式 C、ARM Cortex-M/CMSIS 和目标芯片 SDK 的代码安全约束；它只限制实现质量，不新增业务功能。
-- 通用工程骨架至少包含 `Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`；`driver_api` 只做对外入口和业务编排。
-- 独立功能模块默认采用一对文件：`Inc/modules/<module>.h` + `Src/modules/<module>.c`；模块名来自需求摘要和生成文件树。
-- 新增 `Src/modules/*.c` 后必须确认 `Makefile` 已纳入这些源文件，不能只创建文件但不参与构建。
-- `Src/main.c` 保持短小，只做 HAL 初始化、时钟、Driver_Init、Driver_Tick/主循环。
+- `platform_development_guide.md` 只提供当前平台工程方法和常见坑排查；不得覆盖 `requirements.md`、`pin_map.json`、`hardware_knowledge.md` 的具体项目事实。
+- `codegen_skills/index.md` 提供通用嵌入式 C、CPU 架构和目标芯片 SDK 的代码安全约束；它只限制实现质量，不新增业务功能。
+- 默认推荐使用用户上传的 CubeMX Makefile/CMake 工程作为基座；未上传时才使用内置模板兜底。
+- 通用工程骨架、模块目录和构建接入必须以 `requirements.md` 和 `contracts/` 中的当前平台契约为准。
+- `driver_api` 只做对外入口和业务编排；`main` 保持短小，只做系统初始化和调度。
+- 新增源文件后必须确认构建入口已纳入这些源文件，不能只创建文件但不参与构建。
+- 新增和修改的源码注释、接口说明和 README 说明必须使用中文；代码标识符、路径、宏名、寄存器名保持原样。
+- 延时、超时和周期调度必须使用定时器 tick、`HAL_GetTick()` 差值或必要的 TIM 状态机；不要在业务路径新增阻塞式 `HAL_Delay` 或忙等延时。
 - 完整工程生成或修复任务完成前必须运行 `make build` 或任务文件中指定的构建命令；模块里程碑任务如果任务文件说明由流水线统一构建，则不要每个模块都重复完整构建。
 - 禁止留下 TODO、占位实现、空函数、仅 `(void)param` 的伪实现。
 - 调试串口日志必须能被烧录后打开串口的流水线捕获；启动日志容易错过时，应在主循环早期周期性重复输出运行摘要。
@@ -566,11 +568,11 @@ def _opencode_config(config: CodeAgentConfig) -> dict[str, Any]:
     }
     agent_config: dict[str, Any] = {
         "mode": "primary",
-        "description": "STM32 固件工程生成和小步修复。",
+        "description": "嵌入式固件工程生成和小步修复。",
         "steps": 80,
         "permission": permission,
         "prompt": (
-            "你是嵌入式 STM32 固件工程师。必须先读取 "
+            "你是嵌入式固件工程师。必须先读取 "
             "`.embedded_agent_codegen/context/task.md`，再按任务文件和 AGENTS.md 的约束修改工程。"
             "优先使用 OpenCode 工具完成真实文件修改和构建验证；上下文文件按需读取以提高缓存命中率。"
         ),

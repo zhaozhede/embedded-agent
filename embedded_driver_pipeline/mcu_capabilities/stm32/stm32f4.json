@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "vendor": "STMicroelectronics",
+  "family": "stm32f4",
+  "chip_pattern": "STM32F4*",
+  "status": "descriptor_only",
+  "summary": "STM32F4 Cortex-M4 系列。当前提供兼容性描述，模板需要按具体芯片补齐。",
+  "core": {
+    "architecture": "ARM Cortex-M4",
+    "cmsis_core": "core_cm4.h"
+  },
+  "hal": {
+    "family_define_prefix": "STM32F4",
+    "hal_conf": "stm32f4xx_hal_conf.h",
+    "main_hal_header": "stm32f4xx_hal.h",
+    "irq_file_hint": "stm32f4xx_it.c"
+  },
+  "clock_checks": [
+    "确认 HSE/HSI、PLL 输入、主频、APB1/APB2 分频，不要套用 F1 时钟初始化。",
+    "确认外设总线频率满足 UART/I2C/SPI/TIM 配置。"
+  ],
+  "debug_checks": [
+    "确认 SWD 引脚保留。",
+    "确认日志串口实例和引脚复用 AF 配置。"
+  ],
+  "template_requirements": [
+    "启动文件、链接脚本和 HAL 源文件必须来自 STM32F4 Cube 包。",
+    "GPIO 复用需要配置 Alternate Function。"
+  ],
+  "required_user_checks": [
+    "确认具体 F4 型号的 Flash/RAM、封装和外设复用。",
+    "确认是否存在外部晶振、调试接口和日志串口。"
+  ]
+}

@@ -17,6 +17,7 @@ required_files=(
   ".opencode/skills/embedded-c/SKILL.md"
   ".opencode/skills/arm-cortex-m-cmsis/SKILL.md"
   ".opencode/skills/stm32-hal-ll-cube/SKILL.md"
+  ".opencode/command/embedded-stm32-generate.md"
   ".opencode/command/embedded-stm32-validate.md"
 )
 
@@ -54,4 +55,4 @@ echo "[最小验证] 测试 OpenCode 工具后端：embedded_manual_search"
   --max-chars 2000
 
 echo "[最小验证] 通过：OpenCode 插件文件存在，Python 工具后端可执行。"
-echo "[最小验证] 下一步：在 OpenCode 中打开任意 STM32 工程，运行 /embedded-stm32-validate。"
+echo "[最小验证] 下一步：在代码智能体中打开任意 STM32 工程，运行 /embedded-stm32-generate 或 /embedded-stm32-validate。"

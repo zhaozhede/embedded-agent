@@ -11,6 +11,7 @@ const state = {
   projectDetailMode: localStorage.getItem("projectDetailMode") || "human",
   projectWorkStatusHistory: [],
   boardLiveStatus: null,
+  pendingProjectFiles: [],
 };
 
 const parseConsoleState = {
@@ -381,7 +382,7 @@ function showHardwareVerificationDialog(nextLabel = "下一步") {
     const verification = hardwareVerification();
     $("hardwareVerifyTitle").textContent = `确认硬件解析结果：${state.activeProject || "-"}`;
     $("hardwareVerifyMessage").textContent =
-      `即将进入「${nextLabel}」。请先核查 pin_map.json、hardware_knowledge.md 等解析产物与真实原理图一致。`;
+      `即将进入「${nextLabel}」。请先核查 board_profile.json、pin_map.json、hardware_knowledge.md 以及 Excel 协议解析产物与真实资料一致。`;
     $("hardwareVerifyInput").value = "";
     $("hardwareVerifyOk").disabled = true;
     props("hardwareVerifyPreview", "textContent", "点击左侧“预览”查看内容。");
@@ -401,14 +402,14 @@ function renderHardwareVerifyArtifactList(verification) {
     ...missing.map((path) => ({ path, missing: true, required: true, bytes: 0, sha256: "" })),
   ];
   if (!rows.length) {
-    root.innerHTML = `<li><div><strong>暂无硬件解析产物</strong><span>请先完成硬件准备。</span></div></li>`;
+    root.innerHTML = `<li><div><strong>暂无硬件解析产物</strong><span>请先完成资料解析。</span></div></li>`;
     return;
   }
   root.innerHTML = rows.map((item) => `
     <li>
       <div>
         <strong>${escapeHtml(item.path || "-")}</strong>
-        <span>${item.missing ? "缺失" : `${item.required ? "必核查" : "参考"} · ${escapeHtml(item.kind || "text")} · ${formatBytes(item.bytes)} · ${escapeHtml(String(item.sha256 || "").slice(0, 12))}`}</span>
+        <span>${item.missing ? "缺失" : `${item.required ? "必核查" : "参考"} · ${escapeHtml(item.note || item.kind || "text")} · ${formatBytes(item.bytes)} · ${escapeHtml(String(item.sha256 || "").slice(0, 12))}`}</span>
       </div>
       ${item.missing ? "" : `<button type="button" class="text-btn" data-hardware-preview="${escapeHtml(item.path)}">预览</button>`}
     </li>
@@ -512,7 +513,7 @@ function formatWriteModes(modes = {}) {
 
 function codeAgentLabel(backend) {
   const value = String(backend || "").toLowerCase();
-  if (value === "opencode" || value === "open_code") return "OpenCode";
+  if (value === "opencode" || value === "open_code") return "代码智能体";
   if (value === "deepseek") return "DeepSeek";
   if (value === "kimi") return "Kimi";
   return backend || "代码生成智能体";
@@ -597,6 +598,7 @@ function scheduleBoardLiveStatusRefresh(delay = boardLiveStatusInterval()) {
 }
 
 function startBoardLiveStatusPolling() {
+  if (!$("topbarFlashStatus") || !$("topbarSerialStatus")) return;
   if (boardLiveStatusPollingStarted) return;
   boardLiveStatusPollingStarted = true;
   refreshBoardLiveStatus();
@@ -980,7 +982,8 @@ function renderProjectProgress(projectState = state.projectState) {
   }
 
   const canResetTemplate = Boolean(projectState && (projectState.metadata || {}).target_chip);
-  const hasStm32Project = Boolean(projectState?.generated_project_dir || (projectState?.metadata || {}).generated_project_dir);
+  const hasStm32Project = projectHasStm32Project(projectState);
+  const canOpenCodeAgent = projectCanOpenCodeAgent(projectState);
   const hasGeneratedCleanup = Boolean(projectState?.generated_cleanup?.available);
   const hasGeneratedRun = Boolean(projectState && (
     hasGeneratedCleanup ||
@@ -992,12 +995,14 @@ function renderProjectProgress(projectState = state.projectState) {
   if (rollbackBtn) rollbackBtn.disabled = !hasGeneratedRun;
   const deleteBtn = $("deleteGeneratedProjectBtn");
   if (deleteBtn) deleteBtn.disabled = !canResetTemplate;
-  const preflightBtn = $("progressBoardPreflightBtn");
-  if (preflightBtn) preflightBtn.disabled = !canResetTemplate;
+  const parseBtn = $("openHardwarePrepBtn");
+  if (parseBtn) parseBtn.disabled = !canResetTemplate;
+  const verifyBtn = $("verifyHardwareBtn");
+  if (verifyBtn) verifyBtn.disabled = !projectHasHardwareArtifacts(projectState);
+  const chatBtn = $("openChatDialogBtn");
+  if (chatBtn) chatBtn.disabled = !projectHasHardwareArtifacts(projectState);
   const openOpencodeBtn = $("openOpencodeTerminalBtn");
-  if (openOpencodeBtn) openOpencodeBtn.disabled = !hasStm32Project;
-  const repairBtn = $("openRepairDialogBtn");
-  if (repairBtn) repairBtn.disabled = !hasStm32Project;
+  if (openOpencodeBtn) openOpencodeBtn.disabled = !canOpenCodeAgent;
 }
 
 function projectProgressModel(projectState) {
@@ -1015,35 +1020,46 @@ function projectProgressModel(projectState) {
   }
 
   const metadata = projectState.metadata || {};
+  const projectBase = projectState.project_base || projectState.context?.project_base || metadata.project_base || {};
   const requirements = projectState.requirements || {};
-  const preflight = projectState.board_preflight || null;
-  const summary = projectState.summary || null;
-  const summaryStatus = String(summary?.status || metadata.status || "");
-  const pipelineStatus = String(summary?.status || metadata.status || "");
   const targetChip = String(metadata.target_chip || "").trim();
   const templateStatus = String(metadata.template_status || "");
+  const cubemxBaseReady = projectBase.type === "cubemx_project";
+  const hasInputDocs = projectHasInputDocs(projectState);
   const hardwareReady = projectHasHardwareArtifacts(projectState);
   const verification = hardwareVerification(projectState);
   const hardwareVerified = hardwareReady && Boolean(verification.verified);
   const requirementsReady = Boolean(requirements.ready);
-  const preflightStatus = String(preflight?.status || "");
-  const preflightFailed = preflightStatus === "failed";
-  const preflightReady = hardwareVerified && Boolean(preflight) && !preflightFailed;
-  const generationStarted = Boolean(summary) || generationPipelineStatuses().has(pipelineStatus);
-  const generationFailed = ["build_failed", "flash_failed", "verify_failed"].includes(pipelineStatus);
-  const generationPassed = pipelineStatus === "passed";
-  const generationPartial = pipelineStatus === "build_passed";
+  const contextReady = Boolean(projectState.context?.digest || projectState.context?.generated_at);
+  const projectDirReady = projectHasStm32Project(projectState) || templateStatus === "ready" || cubemxBaseReady;
+  const codeAgentReady = projectDirReady && requirementsReady;
 
   const steps = [
     {
       label: "项目配置",
       status: !targetChip ? "current" : templateStatus === "failed" ? "failed" : "done",
-      detail: targetChip ? `${targetChip}${templateStatus ? ` · 模板 ${templateStatus}` : ""}` : "设置目标芯片",
+      detail: targetChip
+        ? `${targetChip}${cubemxBaseReady ? " · CubeMX 工程基座" : templateStatus ? ` · 模板 ${templateStatus}` : ""}`
+        : "设置目标芯片",
     },
     {
-      label: "硬件准备",
-      status: !targetChip || templateStatus === "failed" ? "pending" : hardwareReady ? "done" : "current",
-      detail: hardwareReady ? "硬件知识已生成" : "解析原理图/资料",
+      label: "工程基座",
+      status: !targetChip || templateStatus === "failed" ? "pending" : cubemxBaseReady ? "done" : templateStatus === "ready" ? "warning" : "current",
+      detail: cubemxBaseReady
+        ? "已使用上传的 CubeMX Makefile/CMake 工程"
+        : templateStatus === "ready"
+          ? "当前使用内置模板兜底；推荐上传 CubeMX 工程"
+          : "上传 CubeMX 工程压缩包，或保存项目配置使用内置模板兜底",
+    },
+    {
+      label: "资料上传",
+      status: !projectDirReady || templateStatus === "failed" ? "pending" : hasInputDocs ? "done" : "current",
+      detail: hasInputDocs ? `${projectState.files?.length || 0} 个项目文件 · ${metadata.manual_ids?.length || 0} 本手册` : "上传原理图、模块资料或选择手册",
+    },
+    {
+      label: "资料解析",
+      status: !hasInputDocs ? "pending" : hardwareReady ? "done" : "current",
+      detail: hardwareReady ? "硬件知识与引脚映射已生成" : "提取硬件知识和引脚映射",
     },
     {
       label: "硬件核查",
@@ -1051,24 +1067,19 @@ function projectProgressModel(projectState) {
       detail: hardwareVerified ? `已确认 ${verification.verified_at || ""}`.trim() : "人工核对解析产物与真实原理图",
     },
     {
-      label: "开发板预检",
-      status: !hardwareVerified ? "pending" : preflightFailed ? "failed" : preflightStatus === "warning" ? "warning" : preflightReady ? "done" : "current",
-      detail: preflight ? boardPreflightStatusLabel(preflightStatus) : "检查烧录和串口",
-    },
-    {
-      label: "需求文档",
-      status: !preflightReady ? "pending" : requirementsReady ? "done" : "current",
+      label: "需求对话",
+      status: !hardwareVerified ? "pending" : requirementsReady ? "done" : "current",
       detail: requirementsReady ? "结构化需求可用" : requirementsMissingText(requirements),
     },
     {
-      label: "工程生成",
-      status: !requirementsReady ? "pending" : generationStarted ? "done" : "current",
-      detail: generationStarted ? statusLabel(pipelineStatus || summaryStatus) : "等待 OpenCode 生成",
+      label: "上下文准备",
+      status: !requirementsReady ? "pending" : contextReady ? "done" : "current",
+      detail: contextReady ? "项目上下文已生成" : "整理给代码智能体读取的上下文文件",
     },
     {
-      label: "构建验证",
-      status: !generationStarted ? "pending" : generationPassed ? "done" : generationFailed ? "failed" : generationPartial ? "warning" : "current",
-      detail: generationPassed ? "全部通过" : generationFailed ? statusLabel(pipelineStatus) : generationPartial ? "构建通过，待完整验证" : "等待构建/烧录/串口验证",
+      label: "代码智能体",
+      status: !codeAgentReady ? "pending" : "current",
+      detail: codeAgentReady ? "打开终端并恢复本工程会话" : projectDirReady ? "等待需求文档" : "等待 STM32 工程目录",
     },
   ];
 
@@ -1086,36 +1097,52 @@ function projectProgressModel(projectState) {
   return {
     steps,
     percent,
-    title: progressTitleFor(current, generationPassed),
+    title: progressTitleFor(current, false),
     detail: current.detail || "",
     nextAction: nextProjectAction({
       targetChip,
       templateStatus,
+      hasInputDocs,
       hardwareReady,
       hardwareVerified,
       verification,
-      preflight,
-      preflightFailed,
-      preflightReady,
       requirements,
       requirementsReady,
-      generationStarted,
-      generationFailed,
-      generationPassed,
-      generationPartial,
-      pipelineStatus,
+      contextReady,
+      projectDirReady,
+      codeAgentReady,
+      cubemxBaseReady,
     }),
-    stepText: `${Math.min(completeCount + (generationPassed ? 0 : 1), steps.length)}/${steps.length}`,
+    stepText: `${Math.min(completeCount + 1, steps.length)}/${steps.length}`,
     barKind,
   };
 }
 
 function progressStepSkeleton() {
-  return ["项目配置", "硬件准备", "硬件核查", "开发板预检", "需求文档", "工程生成", "构建验证"].map((label) => ({
+  return ["项目配置", "工程基座", "资料上传", "资料解析", "硬件核查", "需求对话", "上下文准备", "代码智能体"].map((label) => ({
     label,
     status: "pending",
     detail: "等待开始",
   }));
+}
+
+function projectHasInputDocs(projectState) {
+  if (!projectState) return false;
+  const files = projectState.files || [];
+  const manuals = projectState.metadata?.manual_ids || [];
+  return files.length > 0 || manuals.length > 0;
+}
+
+function projectHasStm32Project(projectState) {
+  if (!projectState) return false;
+  return Boolean(projectState.generated_project_dir || projectState.metadata?.generated_project_dir || projectState.metadata?.template_status === "ready");
+}
+
+function projectCanOpenCodeAgent(projectState) {
+  if (!projectState) return false;
+  if (projectHasStm32Project(projectState)) return true;
+  const projectBase = projectBaseForState(projectState);
+  return projectBase.type === "cubemx_project" && projectBase.usable_as_base !== false;
 }
 
 function projectHasHardwareArtifacts(projectState) {
@@ -1135,7 +1162,7 @@ function generationPipelineStatuses() {
 }
 
 function progressTitleFor(current, finished) {
-  if (finished) return "工程已完成";
+  if (finished) return "资料准备完成";
   if (current?.status === "failed") return `${current.label}需要处理`;
   return `当前：${current?.label || "准备中"}`;
 }
@@ -1143,16 +1170,16 @@ function progressTitleFor(current, finished) {
 function nextProjectAction(model) {
   if (!model.targetChip) return "填写目标芯片和封装，然后点击“保存”。";
   if (model.templateStatus === "failed") return "检查目标芯片、本地 SDK 和模板配置，修复后重新保存项目配置。";
-  if (!model.hardwareReady) return "点击“硬件准备”，完成 Kimi 解析或文本资料整理。";
-  if (!model.hardwareVerified) return "进入下一步前需人工核查 pin_map.json、hardware_knowledge.md 等解析产物与真实原理图一致。";
-  if (model.preflightFailed) return "处理开发板预检阻止项，然后在“硬件准备”窗口重新预检。";
-  if (!model.preflightReady) return "在“硬件准备”窗口执行开发板预检。";
+  if (!model.cubemxBaseReady && !model.projectDirReady) return "推荐先上传 CubeMX Makefile/CMake 工程压缩包；没有 CubeMX 工程时可保存项目配置使用内置模板兜底。";
+  if (!model.cubemxBaseReady && model.projectDirReady && !model.hasInputDocs) return "当前使用内置模板兜底；实际开发前建议上传 CubeMX Makefile/CMake 工程压缩包，也可以继续上传资料。";
+  if (!model.hasInputDocs) return "上传原理图、模块资料，或在手册库中选择项目引用手册。";
+  if (!model.hardwareReady) return "点击“解析资料”，生成 pin_map.json 和 hardware_knowledge.md。";
+  if (!model.hardwareVerified) return "进入下一步前需人工核查 board_profile.json、pin_map.json、hardware_knowledge.md 等解析产物与真实原理图一致。";
   if (!model.requirementsReady) return `点击“需求对话”，补齐：${requirementsMissingText(model.requirements)}。`;
-  if (!model.generationStarted) return "打开“工程生成”窗口，点击“生成工程”。";
-  if (model.generationFailed) return "打开“工程生成”窗口查看事件日志，按失败报告继续修复或重新生成。";
-  if (model.generationPartial) return "构建已通过，继续完成烧录、串口日志和验证。";
-  if (model.generationPassed) return "流程已完成，可查看生成工程和事件日志。";
-  return "查看工程生成窗口，确认当前运行状态。";
+  if (!model.contextReady) return "保存需求后会自动刷新项目上下文；可查看项目详情确认上下文 digest。";
+  if (!model.projectDirReady && model.cubemxBaseReady) return "点击“打开代码智能体”会先恢复上传的 CubeMX 工程基座，再进入工程目录。";
+  if (!model.projectDirReady) return "保存项目配置以准备 output/stm32_project 工程目录。";
+  return "点击“打开代码智能体”，进入工程目录继续开发。";
 }
 
 function resetParseConsole(options = {}) {
@@ -1214,7 +1241,7 @@ function setParseConsoleStatus(status) {
 function appendParsePrompt(value) {
   parseConsoleState.prompt += value;
   saveParseConsoleState();
-  renderPromptViewerIfOpen("硬件准备必要提示", parseConsoleState.prompt);
+  renderPromptViewerIfOpen("资料解析提示", parseConsoleState.prompt);
 }
 
 function appendParseReasoning(value) {
@@ -1352,7 +1379,7 @@ function renderParseTimeline() {
   const root = $("parseConsoleTimeline");
   if (!root) return;
   if (!parseConsoleState.timeline.length) {
-    root.innerHTML = `<div class="generate-stream-empty">等待硬件准备输出...</div>`;
+    root.innerHTML = `<div class="generate-stream-empty">等待资料解析输出...</div>`;
     return;
   }
   syncParseTimelineSelection();
@@ -1395,7 +1422,7 @@ function parseLogTitle(value) {
   const match = text.match(/^\[([^\]]+)]\s*(.*)$/);
   const key = match ? match[1] : "";
   const labels = {
-    start: "硬件准备开始",
+    start: "资料解析开始",
     parse_start: "Kimi 解析开始",
     page_start: "读取原理图页面",
     stream_retry: "流式响应重试",
@@ -1410,7 +1437,7 @@ function parseLogTitle(value) {
     preflight_flash_methods: "烧录工具检查",
     preflight_error: "开发板预检失败",
   };
-  return labels[key] || "硬件准备事件";
+  return labels[key] || "资料解析事件";
 }
 
 function parseLogPreview(value) {
@@ -2462,10 +2489,10 @@ async function refresh() {
   state.catalog = catalog;
   state.manuals = manuals.manuals || [];
 
-  $("chipCount").textContent = catalog.summary?.chip_count ?? "-";
-  $("familyCount").textContent = catalog.summary?.family_count ?? "-";
-  $("pipelineStatus").textContent = state.projectState?.summary?.status || appState.summary?.status || "-";
-  $("targetChip").textContent = state.projectState?.metadata?.target_chip || appState.config?.target_chip || "-";
+  props("chipCount", "textContent", catalog.summary?.chip_count ?? "-");
+  props("familyCount", "textContent", catalog.summary?.family_count ?? "-");
+  props("pipelineStatus", "textContent", state.projectState?.summary?.status || appState.summary?.status || "-");
+  props("targetChip", "textContent", state.projectState?.metadata?.target_chip || appState.config?.target_chip || "-");
 
   renderFamilies(catalog);
   renderManualLibrary();
@@ -2475,6 +2502,7 @@ async function refresh() {
 
 function renderFamilies(catalog) {
   const select = $("familySelect");
+  if (!select) return;
   const current = select.value;
   const families = Object.keys(catalog.families || {}).sort();
   select.innerHTML = `<option value="">全部家族</option>` +
@@ -2483,12 +2511,13 @@ function renderFamilies(catalog) {
 }
 
 async function renderChips() {
+  const tbody = $("chipTable");
+  if (!tbody) return;
   const params = new URLSearchParams();
   if (state.query) params.set("query", state.query);
   if (state.family) params.set("family", state.family);
   params.set("limit", "300");
   const data = await getJson(`/api/chips?${params}`);
-  const tbody = $("chipTable");
   tbody.innerHTML = data.chips.map((chip) => `
     <tr>
       <td><strong>${escapeHtml(chip.chip_id)}</strong></td>
@@ -2545,6 +2574,7 @@ async function loadProjects(preferred = "") {
 
 function renderProjectList() {
   const root = $("projectList");
+  renderHomeProjectList();
   if (!root) return;
   if (!state.projects.length) {
     root.innerHTML = `<div class="empty">暂无项目，点击上方「新建项目」创建</div>`;
@@ -2572,13 +2602,44 @@ function renderProjectList() {
     card.addEventListener("click", () => openProject(card.dataset.project).catch(showError));
   });
   root.querySelectorAll("[data-delete-project]").forEach((btn) => {
-    btn.addEventListener("click", () => showDeleteProjectDialog(btn.dataset.deleteProject).catch(showError));
+    btn.addEventListener("click", () => showDeleteProjectDialog(btn.dataset.deleteProject));
+  });
+}
+
+function renderHomeProjectList() {
+  const root = $("homeProjectList");
+  if (!root) return;
+  if (!state.projects.length) {
+    root.innerHTML = `<div class="empty">暂无项目，先新建一个项目。</div>`;
+    return;
+  }
+  root.innerHTML = state.projects.slice(0, 6).map((project) => {
+    const name = project.project_name || "?";
+    const chip = project.target_chip || "未设置芯片";
+    const status = project.status || "-";
+    return `
+      <button class="home-project-row" type="button" data-home-project="${escapeHtml(name)}">
+        <strong>${escapeHtml(name)}</strong>
+        <span>${escapeHtml(chip)} · ${escapeHtml(status)}</span>
+      </button>
+    `;
+  }).join("");
+  root.querySelectorAll("[data-home-project]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      try {
+        switchPage("workspace");
+        await openProject(button.dataset.homeProject);
+      } catch (error) {
+        showError(error);
+      }
+    });
   });
 }
 
 async function openProject(name) {
   if (!name) return;
   state.activeProject = name;
+  clearProjectUploadFiles();
   loadProjectWorkStatusHistory(name);
   state.projectState = await getJson(`/api/projects/${encodeURIComponent(name)}/state`);
   restoreConsoleStates(name);
@@ -2595,6 +2656,7 @@ async function closeProject() {
   state.activeProject = "";
   state.projectState = null;
   state.projectWorkStatusHistory = [];
+  clearProjectUploadFiles();
   renderProjectWorkStatusHistory();
   renderProjectState(null);
   $("workspaceOpen").style.display = "none";
@@ -2611,6 +2673,7 @@ function renderProjectState(projectState) {
     props("repairDialogLog", "innerHTML", "");
     renderProjectDetails(null);
     renderProjectProgress(null);
+    renderProjectBaseStatus(null);
     renderRepairDialog();
     props("cacheStats", "textContent", "cache: -");
     props("projectManualSelector", "innerHTML", "");
@@ -2634,7 +2697,42 @@ function renderProjectState(projectState) {
   renderRepairChat(projectState.repair_chat || []);
   renderProjectDetails(projectState);
   renderProjectProgress(projectState);
+  renderProjectBaseStatus(projectState);
   renderRepairDialog();
+}
+
+function renderProjectBaseStatus(projectState = state.projectState) {
+  const status = $("cubemxBaseStatus");
+  const restoreBtn = $("restoreProjectBaseBtn");
+  if (!status && !restoreBtn) return;
+  if (!projectState) {
+    if (status) status.textContent = "未打开项目";
+    if (restoreBtn) restoreBtn.disabled = true;
+    return;
+  }
+  const metadata = projectState.metadata || {};
+  const projectBase = projectBaseForState(projectState);
+  const usesCubeMXBase = projectBase.type === "cubemx_project";
+  if (restoreBtn) {
+    restoreBtn.disabled = !(usesCubeMXBase || metadata.target_chip);
+    restoreBtn.textContent = usesCubeMXBase ? "恢复上传的 CubeMX 工程" : "恢复内置模板";
+  }
+  if (projectBase.type === "cubemx_project") {
+    const toolchain = projectBase.toolchain || "未知工具链";
+    const root = projectBase.project_root || projectBase.path || "";
+    if (status) status.textContent = `已使用 CubeMX 工程基座 · ${toolchain}${root ? ` · ${root}` : ""}`;
+    return;
+  }
+  if (metadata.template_status === "ready") {
+    if (status) status.textContent = `未上传 CubeMX 工程，当前使用内置模板兜底 · ${metadata.template_name || "已就绪"}`;
+    return;
+  }
+  if (status) status.textContent = "推荐上传 CubeMX 工程；未上传时使用内置模板兜底";
+}
+
+function projectBaseForState(projectState = state.projectState) {
+  const metadata = projectState?.metadata || {};
+  return projectState?.project_base || projectState?.context?.project_base || metadata.project_base || {};
 }
 
 function projectDetailPayload(projectState = state.projectState) {
@@ -2649,6 +2747,7 @@ function projectDetailPayload(projectState = state.projectState) {
     board_preflight: projectState.board_preflight || null,
     requirements: projectState.requirements || null,
     selected_manuals: projectState.selected_manuals || [],
+    project_base: projectState.project_base || projectState.context?.project_base || projectState.metadata?.project_base || null,
     generated_project_dir: projectState.generated_project_dir,
     output_dir: projectState.output_dir,
     files: projectState.files || [],
@@ -2686,12 +2785,16 @@ function setProjectDetailMode(mode) {
 function projectDetailHumanText(payload) {
   const metadata = payload.metadata || {};
   const context = payload.context || {};
+  const platform = context.platform || {};
+  const capability = platform.mcu_capability || {};
+  const template = platform.template || {};
   const routing = context.document_index?.routing || {};
   const reports = payload.reports || {};
   const preflight = payload.board_preflight || null;
   const verification = payload.hardware_verification || null;
   const requirements = payload.requirements || null;
   const selectedManuals = payload.selected_manuals || [];
+  const projectBase = payload.project_base || {};
   const files = payload.files || [];
   const parsedArtifacts = context.parsed_artifacts || [];
   const lines = [
@@ -2700,11 +2803,14 @@ function projectDetailHumanText(payload) {
     `目标芯片：${metadata.target_chip || "未设置"}`,
     `封装：${metadata.target_package || "未设置"}`,
     `厂商：${metadata.target_vendor || "未设置"}`,
+    `工程基座：${projectBase.type === "cubemx_project" ? "CubeMX 工程" : "内置模板"}${projectBase.toolchain ? ` · ${projectBase.toolchain}` : ""}`,
     `模板：${metadata.template_name || "未初始化"}${metadata.template_status ? ` · ${metadata.template_status}` : ""}`,
+    `MCU 能力：${capability.family || "-"} · ${capability.status || "-"}`,
+    `模板索引：${template.id || "-"} · ${template.status || "-"}`,
     "",
     "路径",
     `- 输出目录：${payload.output_dir || "-"}`,
-    `- 生成工程：${payload.generated_project_dir || "尚未生成"}`,
+    `- STM32 工程目录：${payload.generated_project_dir || "尚未准备"}`,
     "",
     "资料与解析",
     `- 项目文件：${files.length} 个`,
@@ -2734,9 +2840,13 @@ function projectDetailHumanText(payload) {
   if (requirements && !requirements.ready && requirements.missing?.length) {
     lines.push(`- 缺失：${requirements.missing.join("；")}`);
   }
-  lines.push("", "构建/烧录/验证");
-  lines.push(`- 开发板预检: ${preflight ? boardPreflightStatusLabel(preflight.status) : "未执行"}`);
+  lines.push("", "代码智能体准备");
+  lines.push(`- 工程目录：${payload.generated_project_dir || metadata.generated_project_dir || (metadata.template_status === "ready" ? "已准备" : "未准备")}`);
+  lines.push(`- 上下文：${context.digest ? "已生成" : "未生成"}${context.digest ? ` · ${context.digest}` : ""}`);
+  lines.push(`- 需求：${requirements?.ready ? "可用" : "未就绪"}`);
+  lines.push("", "历史报告（如有）");
   if (preflight) {
+    lines.push(`- 硬件检查记录：${boardPreflightStatusLabel(preflight.status)}`);
     lines.push(`  时间：${preflight.generated_at || "-"}`);
     lines.push(`  摘要：${preflight.summary || "-"}`);
     const methods = (preflight.flash_methods || []).map((item) => `${item.method}(${item.status})`).join("，");
@@ -3128,7 +3238,7 @@ function renderRepairChat(messages = state.projectState?.repair_chat || []) {
   const root = $("repairDialogLog");
   if (!root) return;
   if (!messages.length) {
-    root.innerHTML = `<div class="empty">暂无调试修复对话。描述板上现象后，OpenCode 会基于已有工程做增量修复。</div>`;
+    root.innerHTML = `<div class="empty">暂无调试修复对话。描述板上现象后，代码智能体会基于已有工程做增量修复。</div>`;
   } else {
     root.innerHTML = messages.map((message) => {
       const role = String(message.role || "assistant");
@@ -3196,14 +3306,14 @@ function repairEventLine(type, data = {}) {
   if (type === "repair_backend") return `[repair_backend] ${data.backend || "-"} · ${data.model || "-"} · ${data.command || "-"}\n`;
   if (type === "reuse") return `[reuse] ${data.kind || ""} · ${data.message || ""}\n`;
   if (type === "sdk_index_start") return `[sdk_index_start] ${data.sdk_path || ""} · ${data.reason || ""}\n`;
-  if (type === "opencode_context_ready") return `[opencode_context_ready] round ${data.round ?? "-"} · ${data.phase || ""} · ${data.task || ""}\n`;
+  if (type === "opencode_context_ready") return `[代码智能体上下文] round ${data.round ?? "-"} · ${data.phase || ""} · ${data.task || ""}\n`;
   if (type === "llm_request") return `[llm_request] round ${data.round ?? "-"} · ${data.phase || ""} · ${data.title || ""} · ${data.model || ""}\n`;
   if (type === "opencode_event") {
     const bits = [data.kind, data.raw_type, data.tool, data.status, data.summary || data.label].filter(Boolean).join(" · ");
-    return `[opencode_event] ${bits}\n`;
+    return `[代码智能体事件] ${bits}\n`;
   }
   if (type === "opencode_file_touched" || type === "opencode_files_changed") {
-    return `[${type}] ${data.count || 0} 个文件\n${(data.files || []).join("\n")}${data.files?.length ? "\n" : ""}`;
+    return `[代码智能体文件] ${data.count || 0} 个文件\n${(data.files || []).join("\n")}${data.files?.length ? "\n" : ""}`;
   }
   if (type === "local_tool_start") return `[tool_start] ${data.tool || ""} · ${JSON.stringify(data.args || {})}\n`;
   if (type === "local_tool_done") return `[tool_done] ${data.tool || ""} · ${data.elapsed_seconds || 0}s · ${JSON.stringify(data.result || {}).slice(0, 2000)}\n`;
@@ -3250,10 +3360,10 @@ async function sendRepair() {
           renderRepairDialog();
           setProjectWorkStatus("自动复位串口采集完成", repairDialogState.serialStatus, data.status === "captured" ? "done" : "warning");
         } else if (event.type === "repair_backend") {
-          setProjectWorkStatus("OpenCode 调试修复已启动", data.model || data.agent || "", "running");
+          setProjectWorkStatus("代码智能体调试修复已启动", data.model || data.agent || "", "running");
         } else if (event.type === "opencode_event") {
           if (data.kind === "tool") setProjectWorkStatus(`调试工具: ${data.tool || "-"}`, data.summary || data.status || "", "running");
-          if (data.kind === "reasoning") setProjectWorkStatus("OpenCode 正在分析修复", data.summary || "", "running");
+          if (data.kind === "reasoning") setProjectWorkStatus("代码智能体正在分析修复", data.summary || "", "running");
         } else if (event.type === "opencode_file_touched" || event.type === "opencode_files_changed") {
           setProjectWorkStatus("调试修复已修改文件", `${data.count || 0} 个文件`, "running");
         } else if (event.type === "repair_build_done") {
@@ -3573,12 +3683,15 @@ function configureGeneratedProjectDeleteDialog(options) {
 function showDeleteGeneratedProjectDialog() {
   const name = activeProjectName();
   if (!name) return;
+  const projectBase = projectBaseForState();
+  const usesCubeMXBase = projectBase.type === "cubemx_project";
+  const baseLabel = usesCubeMXBase ? "上传的 CubeMX 工程基座" : "标准 STM32 模板";
   configureGeneratedProjectDeleteDialog({
     mode: "reset-template",
-    title: `删除并恢复模板：${name}`,
-    message: `这会清空项目「${name}」的生成侧产物，然后重新恢复一份标准 STM32 模板基座。`,
-    alert: "输入 yes 后会立即删除红色清单中的内容，并尝试恢复标准模板。此操作不可撤销。",
-    confirmText: "删除并恢复标准模板",
+    title: `删除并恢复${baseLabel}：${name}`,
+    message: `这会清空项目「${name}」的生成侧产物，然后重新恢复一份${baseLabel}。`,
+    alert: `输入 yes 后会立即删除红色清单中的内容，并尝试恢复${baseLabel}。此操作不可撤销。`,
+    confirmText: `删除并恢复${usesCubeMXBase ? "CubeMX 基座" : "标准模板"}`,
     deleteItems: [
       { path: "chat_history.jsonl", note: "需求对话记录" },
       { path: "repair_chat.jsonl", note: "调试修复对话记录" },
@@ -3597,15 +3710,19 @@ function showDeleteGeneratedProjectDialog() {
       { path: "output/reports/serial_debug_report.json", note: "串口输出记录" },
       { path: "output/reports/runtime_log_gate_report.json", note: "运行日志验收报告" },
       { path: "output/reports/verify_report.json", note: "验证报告" },
-      { path: "output/reports/board_preflight_report.json", note: "开发板预检记录" },
+      { path: "output/reports/board_preflight_report.json", note: "历史硬件检查记录" },
       { path: "output/pipeline_summary.json", note: "流水线摘要" },
       { path: "output/其他非硬件解析产物", note: "除绿色清单外的 output 生成内容" },
     ],
     keepItems: [
       { path: "project.json", note: "项目基础信息" },
       { path: "uploads/", note: "上传的原理图/资料" },
+      ...(usesCubeMXBase ? [{ path: "uploads/cubemx_project/", note: "原始 CubeMX 工程压缩包" }] : []),
+      ...(usesCubeMXBase ? [{ path: "output/base_project/", note: "已验证的 CubeMX 工程基座" }] : []),
+      ...(usesCubeMXBase ? [{ path: "output/agent_overlay/", note: "AI 生成的 BSP、模块和 embedded_agent.mk" }] : []),
       { path: "output/analysis/hardware_knowledge.md", note: "Kimi 已解析硬件信息" },
       { path: "output/analysis/pin_map.json", note: "Kimi 已解析引脚映射" },
+      { path: "output/analysis/board_profile.json", note: "人工核查用板级描述" },
       { path: "output/analysis/raw_schematic_pages.json", note: "原理图解析原始结果" },
       { path: "output/analysis/schematic_pages/", note: "原理图页面图像" },
       { path: "derived/selected_manuals.md", note: "项目引用手册摘要" },
@@ -3617,6 +3734,7 @@ function showRollbackGeneratedProjectDialog() {
   const name = activeProjectName();
   if (!name) return;
   const cleanup = state.projectState?.generated_cleanup || {};
+  const usesCubeMXBase = projectBaseForState().type === "cubemx_project";
   configureGeneratedProjectDeleteDialog({
     mode: "rollback-stm32",
     title: `回退生成工程：${name}`,
@@ -3627,7 +3745,7 @@ function showRollbackGeneratedProjectDialog() {
       { path: "output/stm32_project/", note: "本次生成的 STM32 工程目录" },
       { path: "repair_chat.jsonl", note: "调试修复对话记录" },
       { path: "output/sdk/", note: "SDK 索引缓存，下次生成会自动重建" },
-      { path: "output/reports/", note: "工程生成报告目录（保留开发板预检）" },
+      { path: "output/reports/", note: "历史生成报告目录" },
       { path: "output/pipeline_summary.json", note: "流水线摘要" },
       { path: "output/reports/build_report.json", note: "构建报告" },
       { path: "output/reports/validation_report.json", note: "工程生成前置校验报告" },
@@ -3640,7 +3758,7 @@ function showRollbackGeneratedProjectDialog() {
       { path: "output/repair/", note: "自动修复上下文" },
       { path: "output/logs/git_events.jsonl", note: "工程 Git 事件" },
       { path: "output/logs/model_write_events.jsonl", note: "模型写入事件" },
-      { path: "output/logs/opencode_events/", note: "OpenCode 流式事件日志" },
+      { path: "output/logs/opencode_events/", note: "代码智能体流式事件日志" },
     ],
     keepItems: [
       { path: "chat_history.jsonl", note: "需求对话" },
@@ -3648,11 +3766,15 @@ function showRollbackGeneratedProjectDialog() {
       { path: "project_config.json", note: "工程生成配置" },
       { path: "project.json", note: "项目基础信息" },
       { path: "uploads/", note: "上传的原理图/资料" },
+      ...(usesCubeMXBase ? [{ path: "uploads/cubemx_project/", note: "原始 CubeMX 工程压缩包" }] : []),
+      ...(usesCubeMXBase ? [{ path: "output/base_project/", note: "已验证的 CubeMX 工程基座" }] : []),
+      ...(usesCubeMXBase ? [{ path: "output/agent_overlay/", note: "AI 生成的 BSP、模块和 embedded_agent.mk" }] : []),
       { path: "output/analysis/hardware_knowledge.md", note: "Kimi 已解析硬件信息" },
       { path: "output/analysis/pin_map.json", note: "Kimi 已解析引脚映射" },
+      { path: "output/analysis/board_profile.json", note: "人工核查用板级描述" },
       { path: "output/analysis/raw_schematic_pages.json", note: "原理图解析原始结果" },
       { path: "output/analysis/schematic_pages/", note: "原理图页面图像" },
-      { path: "output/reports/board_preflight_report.json", note: "开发板预检记录" },
+      { path: "output/reports/board_preflight_report.json", note: "历史硬件检查记录" },
     ],
   });
 }
@@ -3669,8 +3791,11 @@ async function confirmGeneratedProjectDeletion() {
 async function deleteGeneratedProject() {
   const name = activeProjectName();
   if (!name) return;
+  const projectBase = projectBaseForState();
+  const usesCubeMXBase = projectBase.type === "cubemx_project";
+  const baseLabel = usesCubeMXBase ? "上传的 CubeMX 工程基座" : "标准 STM32 模板基座";
   $("deleteGeneratedProjectDialog").setAttribute("hidden", "");
-  setProjectWorkStatus("重置生成工程中...", "删除旧生成产物，并恢复标准 STM32 模板基座", "running");
+  setProjectWorkStatus("重置生成工程中...", `删除旧生成产物，并恢复${baseLabel}`, "running");
   const data = await postJson(`/api/projects/${encodeURIComponent(name)}/generated-project`, { confirm: "yes" });
   state.projectState = data.state;
   renderProjectState(data.state);
@@ -3681,13 +3806,13 @@ async function deleteGeneratedProject() {
   const template = data.result?.template || {};
   if (template.status === "ready") {
     setProjectWorkStatus(
-      "已恢复标准模板",
-      `删除 ${cleared.removed?.length || 0} 项，模板 ${template.template || "-"} 已就绪`,
+      `已恢复${baseLabel}`,
+      `删除 ${cleared.removed?.length || 0} 项，${template.template || "-"} 已就绪`,
       "done"
     );
   } else {
     setProjectWorkStatus(
-      "旧生成内容已删除，模板未恢复",
+      "旧生成内容已删除，工程基座未恢复",
       template.reason || "请检查目标芯片和本地模板配置",
       "warning"
     );
@@ -3712,7 +3837,7 @@ async function rollbackGeneratedProject() {
 async function openOpencodeTerminal() {
   const name = activeProjectName();
   if (!name) return;
-  setProjectWorkStatus("正在打开 OpenCode...", "准备当前项目终端启动脚本", "running");
+  setProjectWorkStatus("正在打开代码智能体...", "准备当前项目终端启动脚本", "running");
   const data = await postJson(`/api/projects/${encodeURIComponent(name)}/opencode-terminal`, {});
   state.projectState = data.state || state.projectState;
   if (data.state) renderProjectState(data.state);
@@ -3731,11 +3856,11 @@ async function openOpencodeTerminal() {
     result.manual_command || "-",
   ].join("\n");
   if (status === "opened") {
-    setProjectWorkStatus("OpenCode 终端已打开", result.project_dir || "", "done");
+    setProjectWorkStatus("代码智能体终端已打开", result.project_dir || "", "done");
     return;
   }
-  setProjectWorkStatus("需要手动打开 OpenCode", result.message || "未能自动打开系统终端", "warning");
-  openPromptViewer("打开 OpenCode", manualText);
+  setProjectWorkStatus("需要手动打开代码智能体", result.message || "未能自动打开系统终端", "warning");
+  openPromptViewer("打开代码智能体", manualText);
 }
 
 async function boardPreflight() {
@@ -3819,21 +3944,100 @@ function showTemplateInitStatus(template, fallbackMessage) {
 async function uploadFiles(event) {
   event.preventDefault();
   const name = activeProjectName();
-  const input = $("fileInput");
-  if (!name || !input.files.length) return;
-  setProjectWorkStatus("上传项目文件中...", `${input.files.length} 个文件`, "running");
+  const files = state.pendingProjectFiles || [];
+  if (!name || !files.length) return;
+  setProjectWorkStatus("上传项目文件中...", `${files.length} 个文件`, "running");
   const form = new FormData();
-  for (const file of input.files) form.append("file", file, file.name);
+  for (const file of files) form.append("file", file, file.name);
   const res = await fetch(`/api/projects/${encodeURIComponent(name)}/files`, {
     method: "POST",
     body: form,
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
-  input.value = "";
+  clearProjectUploadFiles();
   state.projectState = data.state;
   renderProjectState(data.state);
   setProjectWorkStatus("项目文件已上传", `${data.saved?.length || 0} 个文件`, "done");
+}
+
+async function uploadCubeMXProject(event) {
+  event.preventDefault();
+  const name = activeProjectName();
+  const fileInput = $("cubemxFileInput");
+  const files = Array.from(fileInput?.files || []);
+  if (!name || !files.length) return;
+  if (files.length !== 1 || !isSupportedCubeMXArchiveName(files[0]?.name || "")) {
+    setProjectWorkStatus(
+      "请上传 CubeMX 工程压缩包",
+      "把 CubeMX 生成的整个 Makefile/CMake 工程文件夹压缩成 zip、tar、tgz、tar.gz、tar.xz 或 tar.bz2 后再上传。",
+      "warning"
+    );
+    return;
+  }
+  setProjectWorkStatus("上传 CubeMX 工程基座中...", `${files.length} 个文件`, "running");
+  const form = new FormData();
+  for (const file of files) {
+    form.append("file", file, file.name);
+  }
+  const res = await fetch(`/api/projects/${encodeURIComponent(name)}/cubemx-project`, {
+    method: "POST",
+    body: form,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
+  if (fileInput) fileInput.value = "";
+  renderCubeMXUploadSelection();
+  state.projectState = data.state;
+  renderProjectState(data.state);
+  const result = data.result || {};
+  const base = result.project_base || {};
+  if (result.status === "ready" && base.type === "cubemx_project") {
+    setProjectWorkStatus(
+      "CubeMX 工程基座已替换并就绪",
+      `${base.toolchain || "-"} · 当前 stm32_project 已重置为上传的工程基座`,
+      "done"
+    );
+  } else {
+    setProjectWorkStatus(
+      "CubeMX 工程未通过验证，未替换当前基座",
+      `${(result.blockers || []).join("；") || "请确认 CubeMX 已选择 Makefile 或 CMake 生成工程"}。当前工程和已验证基座已保留，请修正后重新上传压缩包。`,
+      "warning"
+    );
+  }
+}
+
+async function restoreProjectBase() {
+  const name = activeProjectName();
+  if (!name) return;
+  const projectBase = projectBaseForState();
+  const label = projectBase.type === "cubemx_project" ? "上传的 CubeMX 工程基座" : "内置模板";
+  const confirmed = await showConfirm(
+    `确定要恢复为${label}吗？\n\n会删除当前 output/stm32_project、生成报告、修复上下文和代码智能体会话，然后重新复制一份干净工程基座。需求对话、requirements.md、上传资料和硬件解析结果会保留。`
+  );
+  if (!confirmed) return;
+  setProjectWorkStatus("恢复工程基座中...", `正在恢复为${label}`, "running");
+  const data = await postJson(`/api/projects/${encodeURIComponent(name)}/project-base-restore`, { confirm: "yes" });
+  state.projectState = data.state;
+  renderProjectState(data.state);
+  clearProjectConsoleStorage(name, ["generate", "repair"]);
+  clearGenerateConsole();
+  resetRepairDialog({ persist: false });
+  const cleared = data.result?.cleared || {};
+  const template = data.result?.template || {};
+  if (template.status === "ready") {
+    setProjectWorkStatus(
+      `已恢复${label}`,
+      `删除 ${cleared.removed?.length || 0} 项，${template.template || label} 已就绪`,
+      "done"
+    );
+  } else {
+    setProjectWorkStatus(
+      "工程基座未恢复",
+      template.reason || "请检查 CubeMX 工程基座或目标芯片配置",
+      "warning"
+    );
+  }
 }
 
 async function uploadManuals(event) {
@@ -3849,10 +4053,174 @@ async function uploadManuals(event) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `${res.status} ${res.statusText}`);
   input.value = "";
+  renderUploadSelection("manualFileInput", "manualUploadSelection");
   state.manuals = data.manuals || [];
   renderManualLibrary();
   renderProjectManualSelector(state.projectState);
   setProjectWorkStatus("手册已上传", `${data.saved?.length || 0} 个文件`, "done");
+}
+
+function renderUploadSelection(inputId, outputId) {
+  const input = $(inputId);
+  const output = $(outputId);
+  if (!input || !output) return;
+  const files = Array.from(input.files || []);
+  if (!files.length) {
+    output.textContent = "未选择文件";
+    return;
+  }
+  const total = files.reduce((sum, file) => sum + Number(file.size || 0), 0);
+  const names = files.slice(0, 4).map((file) => file.name).join("，");
+  output.textContent = `${files.length} 个文件 · ${formatBytes(total)} · ${names}${files.length > 4 ? " ..." : ""}`;
+}
+
+function projectUploadFileKey(file) {
+  return `${file.name}::${file.size || 0}::${file.lastModified || 0}`;
+}
+
+function addProjectUploadFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const seen = new Set((state.pendingProjectFiles || []).map(projectUploadFileKey));
+  for (const file of files) {
+    const key = projectUploadFileKey(file);
+    if (seen.has(key)) continue;
+    state.pendingProjectFiles.push(file);
+    seen.add(key);
+  }
+  const input = $("fileInput");
+  if (input) input.value = "";
+  renderProjectUploadSelection();
+}
+
+function removeProjectUploadFile(index) {
+  if (!Number.isInteger(index) || index < 0) return;
+  state.pendingProjectFiles.splice(index, 1);
+  const input = $("fileInput");
+  if (input) input.value = "";
+  renderProjectUploadSelection();
+}
+
+function clearProjectUploadFiles() {
+  state.pendingProjectFiles = [];
+  const input = $("fileInput");
+  if (input) input.value = "";
+  renderProjectUploadSelection();
+}
+
+function renderProjectUploadSelection() {
+  const output = $("projectUploadSelection");
+  if (!output) return;
+  const files = state.pendingProjectFiles || [];
+  if (!files.length) {
+    output.textContent = "未选择文件";
+    return;
+  }
+  const total = files.reduce((sum, file) => sum + Number(file.size || 0), 0);
+  output.innerHTML = `
+    <div class="pending-upload-summary">${files.length} 个待上传文件 · ${formatBytes(total)}</div>
+    <div class="pending-upload-list">
+      ${files.map((file, index) => `
+        <div class="pending-upload-card" title="${escapeHtml(file.name)}">
+          <strong>${escapeHtml(file.name)}</strong>
+          <small>${formatBytes(file.size || 0)}</small>
+          <button
+            class="pending-upload-remove"
+            type="button"
+            data-remove-project-upload="${index}"
+            aria-label="移除 ${escapeHtml(file.name)}"
+          >×</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderCubeMXUploadSelection() {
+  const output = $("cubemxUploadSelection");
+  if (!output) return;
+  const files = Array.from($("cubemxFileInput")?.files || []);
+  if (!files.length) {
+    output.textContent = "未选择 CubeMX 工程压缩包";
+    return;
+  }
+  const total = files.reduce((sum, file) => sum + Number(file.size || 0), 0);
+  const names = files.slice(0, 4).map((file) => file.name).join("，");
+  output.textContent = `${files.length} 个压缩包 · ${formatBytes(total)} · ${names}${files.length > 4 ? " ..." : ""}`;
+}
+
+function isSupportedCubeMXArchiveName(name) {
+  const value = String(name || "").toLowerCase();
+  return [
+    ".zip",
+    ".tar",
+    ".tgz",
+    ".tar.gz",
+    ".tar.bz2",
+    ".tbz",
+    ".tbz2",
+    ".tar.xz",
+    ".txz",
+  ].some((suffix) => value.endsWith(suffix));
+}
+
+function bindUploadDropzone(dropzoneId, inputId, outputId) {
+  const dropzone = $(dropzoneId);
+  const input = $(inputId);
+  if (!dropzone || !input) return;
+  input.addEventListener("change", () => {
+    if (inputId === "fileInput") {
+      addProjectUploadFiles(input.files);
+      return;
+    }
+    renderUploadSelection(inputId, outputId);
+  });
+  for (const eventName of ["dragenter", "dragover"]) {
+    dropzone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropzone.classList.add("dragging");
+    });
+  }
+  for (const eventName of ["dragleave", "drop"]) {
+    dropzone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      dropzone.classList.remove("dragging");
+    });
+  }
+  dropzone.addEventListener("drop", (event) => {
+    if (event.dataTransfer?.files?.length) {
+      if (inputId === "fileInput") {
+        addProjectUploadFiles(event.dataTransfer.files);
+        return;
+      }
+      input.files = event.dataTransfer.files;
+      renderUploadSelection(inputId, outputId);
+    }
+  });
+}
+
+function focusProjectUpload() {
+  switchPage("workspace");
+  $("uploadForm")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => $("fileInput")?.focus(), 250);
+}
+
+function focusCubeMXUpload() {
+  switchPage("workspace");
+  $("cubemxBasePanel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => $("cubemxFileInput")?.focus(), 250);
+}
+
+async function requestHardwareVerification() {
+  if (!state.projectState) return;
+  if (!projectHasHardwareArtifacts(state.projectState)) {
+    setProjectWorkStatus("请先解析资料", "需要生成 pin_map.json 和 hardware_knowledge.md 后才能人工核查。", "warning");
+    openParseConsole();
+    return;
+  }
+  await showHardwareVerificationDialog("需求对话");
+  state.projectState = await getJson(`/api/projects/${encodeURIComponent(activeProjectName())}/state`);
+  renderProjectState(state.projectState);
 }
 
 function viewManual(manualId) {
@@ -4120,7 +4488,7 @@ async function sendChat() {
         assistant.finish();
         state.projectState = data.state;
         renderProjectState(data.state);
-        setProjectWorkStatus("需求已更新", "点击“生成工程”后才会把需求写入本地代码", "done");
+        setProjectWorkStatus("需求已更新", "需求文档和项目上下文已准备，可打开代码智能体继续开发。", "done");
         $("cacheStats").textContent =
           `cache: ${data.cache?.prompt_cache_hit_tokens ?? 0} / ${data.cache?.prompt_cache_miss_tokens ?? 0}`;
       } else if (event.type === "error") {
@@ -4148,9 +4516,9 @@ async function parseProject() {
   const name = activeProjectName();
   if (!name) return;
   $("parseProjectBtn").disabled = true;
-  setProjectWorkStatus("Kimi 解析已启动", "详情见硬件准备窗口", "running");
+  setProjectWorkStatus("资料解析已启动", "详情见资料解析窗口", "running");
   openParseConsole();
-  prepareParseConsoleForRun("新一轮硬件准备", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
+  prepareParseConsoleForRun("新一轮资料解析", `项目：${name}\n开始时间：${new Date().toLocaleString("zh-CN", { hour12: false })}`);
   setParseConsoleStatus("running");
   appendParseLog(`[start] 项目: ${name}\n`);
 
@@ -4190,6 +4558,28 @@ async function parseProject() {
             `image_ref: ${JSON.stringify(data.image_ref || {})}\n` +
             `messages:\n${JSON.stringify(data.messages || [], null, 2)}\n\n`
           );
+        } else if (event.type === "document_index") {
+          const routing = data.routing || {};
+          const documents = data.documents || [];
+          const summary = [
+            `文档数: ${routing.document_count ?? documents.length ?? 0}`,
+            `文本块: ${routing.text_chunk_count ?? 0}`,
+            `Kimi视觉页: ${routing.kimi_visual_page_count ?? 0}`,
+            data.module_knowledge_path ? `模块知识: ${data.module_knowledge_path}` : "",
+          ].filter(Boolean).join(" · ");
+          setProjectWorkStatus("资料索引已生成", summary, "running");
+          appendParseLog(`[document_index] ${summary}\n`);
+          for (const doc of documents) {
+            appendParseLog(
+              `  - ${doc.path || "-"} · ${doc.route || "-"} · ` +
+              `text_chunks=${doc.text_chunks ?? 0} · vision_pages=${doc.vision_pages ?? 0}` +
+              (doc.parsed_outputs?.markdown ? ` · ${doc.parsed_outputs.markdown}` : "") +
+              "\n"
+            );
+          }
+          appendParseTimeline("status", "资料索引", summary, {
+            preview: documents.map((doc) => `${doc.path || "-"} · ${doc.route || "-"}`).join("\n"),
+          });
         } else if (event.type === "reasoning") {
           const reasoning = data.reasoning_delta || "";
           const content = data.content_delta || "";
@@ -4220,7 +4610,17 @@ async function parseProject() {
           if (state.projectState) renderProjectState(state.projectState);
           appendParseLog("[done] 解析完成\n");
           setParseConsoleStatus("done");
-          setProjectWorkStatus("Kimi 解析完成", "已更新硬件知识和引脚映射；进入下一步前需要人工核查", "done");
+          setProjectWorkStatus("资料解析完成", "已更新硬件知识、引脚映射和模块资料索引；进入下一步前需要人工核查", "done");
+        } else if (event.type === "reuse") {
+          appendParseLog(`[reuse] ${data.message || "复用已有解析缓存"}\n`);
+          appendParseTimeline("status", "复用缓存", data.message || "复用已有解析缓存", {
+            preview: [
+              data.hardware_knowledge_path,
+              data.pin_map_path,
+              data.raw_pages_path,
+            ].filter(Boolean).join("\n"),
+          });
+          setProjectWorkStatus("复用原理图解析缓存", data.message || "已跳过 Kimi 视觉解析", "running");
         } else if (event.type === "error") {
           throw new Error(data.error || "parse stream failed");
         } else if (event.type === "heartbeat") {
@@ -4305,6 +4705,13 @@ async function generateProject() {
           appendGenerateLog(`[template_applied] ${data.template || ""} · ${data.count || 0} 个文件\n`);
           appendGenerateStatus("模板已应用", `模板：${data.template || "-"}\n文件数：${data.count || 0}`);
           if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
+        } else if (event.type === "project_base_applied") {
+          appendGenerateLog(`[project_base_applied] ${data.template || ""} · ${data.toolchain || "-"} · ${data.count || 0} 个文件\n`);
+          appendGenerateStatus(
+            "CubeMX 工程基座已应用",
+            `基座：${data.template || "-"}\n工具链：${data.toolchain || "-"}\n文件数：${data.count || 0}`
+          );
+          if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
         } else if (event.type === "generate_start") {
           setProjectWorkStatus("生成 STM32 工程中...", `${data.chip || "-"} · 准备流水线`, "running");
           appendGenerateLog(`[generate_start] 项目: ${data.project || name} · 芯片: ${data.chip || "-"}\n`);
@@ -4377,12 +4784,12 @@ async function generateProject() {
           if (data.file_targets?.length) appendGenerateLog(`目标文件:\n${data.file_targets.join("\n")}\n`);
           if (data.required_logs?.length) appendGenerateLog(`串口验收日志:\n${data.required_logs.join("\n")}\n`);
         } else if (event.type === "opencode_context_ready") {
-          setProjectWorkStatus("OpenCode 上下文已准备", `${data.phase || ""}${data.batch ? ` · ${data.batch}` : ""}`, "running");
+          setProjectWorkStatus("代码智能体上下文已准备", `${data.phase || ""}${data.batch ? ` · ${data.batch}` : ""}`, "running");
           appendGenerateLog(
-            `[opencode_context_ready] round ${data.round} · ${data.phase || ""} · ${data.batch || ""} · ${data.task || ""}\n`
+            `[代码智能体上下文] round ${data.round} · ${data.phase || ""} · ${data.batch || ""} · ${data.task || ""}\n`
           );
           appendGenerateStatus(
-            "OpenCode 上下文已准备",
+            "代码智能体上下文已准备",
             [
               `任务文件：${data.task || "-"}`,
               `缓存策略：${data.cache_strategy || "-"}`,
@@ -4422,7 +4829,7 @@ async function generateProject() {
           if (data.content_delta) appendGenerateContent(data.content_delta);
         } else if (event.type === "opencode_event") {
           appendGenerateLog(
-            `[opencode_${data.kind || "event"}] ${data.raw_type || ""} · ${data.summary || data.label || ""}\n`
+            `[代码智能体${data.kind || "事件"}] ${data.raw_type || ""} · ${data.summary || data.label || ""}\n`
           );
           appendGenerateOpenCodeEvent(data);
           if (data.kind === "tool" && data.status !== "cancelled") {
@@ -4433,7 +4840,7 @@ async function generateProject() {
             setProjectWorkStatus("正在分析", data.summary || "", "running");
           }
         } else if (event.type === "opencode_file_touched") {
-          appendGenerateLog(`[opencode_file_touched] ${data.count || 0} 个文件\n`);
+          appendGenerateLog(`[代码智能体文件写入] ${data.count || 0} 个文件\n`);
           if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
           setProjectWorkStatus("已写入文件", `${data.count || 0} 个文件`, "running");
           appendGenerateOpenCodeEvent({
@@ -4445,7 +4852,7 @@ async function generateProject() {
             detail: (data.files || []).join("\n"),
           });
         } else if (event.type === "opencode_files_changed") {
-          appendGenerateLog(`[opencode_files_changed] ${data.count || 0} 个文件\n`);
+          appendGenerateLog(`[代码智能体文件变更] ${data.count || 0} 个文件\n`);
           if (data.files?.length) appendGenerateLog(`${data.files.join("\n")}\n`);
           appendGenerateOpenCodeEvent({
             ...data,
@@ -4670,15 +5077,17 @@ async function generateProject() {
 }
 
 async function resolveChip() {
-  const value = $("resolveInput").value.trim();
+  const input = $("resolveInput");
+  if (!input) return;
+  const value = input.value.trim();
   if (!value) return;
   const data = await getJson(`/api/resolve-chip?chip=${encodeURIComponent(value)}`);
-  $("resolveOutput").textContent = JSON.stringify(data, null, 2);
+  props("resolveOutput", "textContent", JSON.stringify(data, null, 2));
 }
 
 async function loadArtifact(path) {
   const data = await getJson(`/api/artifact?path=${encodeURIComponent(path)}`);
-  $("artifactViewer").textContent = data.content;
+  props("artifactViewer", "textContent", data.content);
 }
 
 /* ── Event binding ─────────────────────── */
@@ -4688,22 +5097,39 @@ function bindEvents() {
   bindGenerateConsoleScrollEvents();
   bindChatScrollEvents();
   initGenerateConsoleSplitter();
+  bindUploadDropzone("projectUploadDropzone", "fileInput", "projectUploadSelection");
+  bindUploadDropzone("cubemxUploadDropzone", "cubemxFileInput", "cubemxUploadSelection");
+  $("cubemxFileInput")?.addEventListener("change", renderCubeMXUploadSelection);
+  bindUploadDropzone("manualUploadDropzone", "manualFileInput", "manualUploadSelection");
+  $("projectUploadSelection")?.addEventListener("click", (event) => {
+    const button = event.target?.closest?.("[data-remove-project-upload]");
+    if (!button) return;
+    removeProjectUploadFile(Number(button.dataset.removeProjectUpload));
+  });
   bind($("refreshBtn"), "click", refresh);
   bind($("themeToggle"), "click", toggleTheme);
+  bind($("homeNewProjectBtn"), "click", showNewProjectDialog);
+  bind($("homeOpenWorkspaceBtn"), "click", () => switchPage("workspace"));
+  bind($("homeOpenManualBtn"), "click", () => switchPage("manual"));
+  bind($("homeReloadProjectsBtn"), "click", () => loadProjects(state.activeProject));
   bind($("reloadProjectsBtn"), "click", () => loadProjects(state.activeProject));
   bind($("reloadManualsBtn"), "click", reloadManuals);
   bind($("closeManualParseProgressBtn"), "click", closeManualParseProgress);
   bind($("saveMetadataBtn"), "click", saveProjectMetadata);
   safeBind("uploadForm", "submit", (e) => uploadFiles(e));
+  safeBind("cubemxUploadForm", "submit", (e) => uploadCubeMXProject(e));
   safeBind("manualUploadForm", "submit", (e) => uploadManuals(e));
   bind($("saveProjectManualsBtn"), "click", saveProjectManuals);
   bind($("sendChatBtn"), "click", sendChat);
   bind($("openChatDialogBtn"), "click", openChatDialogWithHardwareGate);
   bind($("closeChatDialogBtn"), "click", closeChatDialog);
   bind($("parseProjectBtn"), "click", parseProject);
+  bind($("focusUploadBtn"), "click", focusProjectUpload);
+  bind($("focusCubeMXUploadBtn"), "click", focusCubeMXUpload);
+  bind($("verifyHardwareBtn"), "click", requestHardwareVerification);
   bind($("openHardwarePrepBtn"), "click", openParseConsole);
   bind($("closeParseConsoleBtn"), "click", closeParseConsole);
-  bind($("openParsePromptBtn"), "click", () => openPromptViewer("硬件准备必要提示", parseConsoleState.prompt));
+  bind($("openParsePromptBtn"), "click", () => openPromptViewer("资料解析提示", parseConsoleState.prompt));
   bind($("boardPreflightBtn"), "click", boardPreflight);
   bind($("progressBoardPreflightBtn"), "click", boardPreflight);
   bind($("hardwareStatusHistoryBtn"), "click", openProjectWorkStatusHistory);
@@ -4720,6 +5146,7 @@ function bindEvents() {
   bind($("clearRepairSerialBtn"), "click", clearRepairSerial);
   bind($("rollbackGeneratedProjectBtn"), "click", showRollbackGeneratedProjectDialog);
   bind($("deleteGeneratedProjectBtn"), "click", showDeleteGeneratedProjectDialog);
+  bind($("restoreProjectBaseBtn"), "click", restoreProjectBase);
   bind($("closeProjectBtn"), "click", closeProject);
   bind($("projectWorkStatusHistoryBtn"), "click", openProjectWorkStatusHistory);
   bind($("closeProjectWorkStatusHistoryBtn"), "click", closeProjectWorkStatusHistory);

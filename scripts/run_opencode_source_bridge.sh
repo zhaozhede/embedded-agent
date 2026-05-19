@@ -30,8 +30,9 @@ usage() {
   OPENCODE_SOURCE_SDK_BRIDGE=1  使用本项目的 SDK bridge；默认直接运行 OpenCode 源码 CLI
 
 要求：
-  - 已安装 bun，推荐放在项目本地 .tools/bun/bin/bun
-  - 已在 tools/opencode 执行 bun install
+  - 已执行 scripts/install_opencode_source_deps.sh
+  - bun 推荐放在项目本地 .tools/bun/bin/bun
+  - OpenCode 源码依赖安装在 tools/opencode/node_modules
 EOF
 }
 

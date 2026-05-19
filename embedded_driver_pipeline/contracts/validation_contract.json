@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "description": "STM32 工程生成验收 gate 列表。gate 失败时不得把工程标记为完全成功。",
+  "gates": {
+    "context_gate": true,
+    "build_gate": true,
+    "source_gate": true,
+    "makefile_gate": true,
+    "resource_gate": true,
+    "low_power_gate": true,
+    "rtos_gate": true,
+    "runtime_gate": true
+  },
+  "required_reports": [
+    "output/reports/build_report.json",
+    "output/reports/static_quality_report.json",
+    "output/reports/resource_budget_report.json"
+  ],
+  "required_for_low_power": [
+    "output/reports/low_power_rule_report.json",
+    "README.md low power measurement section"
+  ],
+  "required_for_rtos": [
+    "output/reports/rtos_rule_report.json",
+    "FreeRTOSConfig.h or CMSIS-RTOS2 config"
+  ]
+}

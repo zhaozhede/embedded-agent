@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "vendor": "STMicroelectronics",
+  "family": "stm32f1",
+  "chip_pattern": "STM32F1*",
+  "status": "supported_minimal",
+  "summary": "STM32F1 Cortex-M3 系列，当前仓库已有 GCC Makefile 最小模板验证路径。",
+  "core": {
+    "architecture": "ARM Cortex-M3",
+    "cmsis_core": "core_cm3.h"
+  },
+  "hal": {
+    "family_define_prefix": "STM32F1",
+    "hal_conf": "stm32f1xx_hal_conf.h",
+    "main_hal_header": "stm32f1xx_hal.h",
+    "irq_file_hint": "stm32f1xx_it.c"
+  },
+  "clock_checks": [
+    "确认板上是否有 HSE 晶振以及频率；没有证据时不要默认启用 HSE。",
+    "确认 SysTick、HAL_Delay 和串口波特率所依赖的时钟配置。"
+  ],
+  "debug_checks": [
+    "确认 SWD/JTAG 引脚未被业务功能占用。",
+    "确认用于日志的 USART 实例、TX/RX 引脚和波特率来自 board_profile.json 或需求文档。"
+  ],
+  "template_requirements": [
+    "启动文件必须匹配具体容量等级。",
+    "链接脚本 Flash/RAM 大小必须匹配具体型号。",
+    "Makefile 中 HAL 源文件、include 路径和 hal_conf 开关必须一致。"
+  ],
+  "required_user_checks": [
+    "人工核查 board_profile.json 中芯片型号、封装、时钟源、日志串口和外设引脚。",
+    "确认下载方式和复位方式适合当前板卡。"
+  ]
+}

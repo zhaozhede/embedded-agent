@@ -15,7 +15,7 @@ from embedded_driver_pipeline.project_chat import (
     _messages_with_tool_results,
     _retrieval_query,
 )
-from embedded_driver_pipeline.project_workspace import append_chat, create_project
+from embedded_driver_pipeline.project_workspace import append_chat, create_project, save_upload, update_metadata
 
 
 class ProjectChatTest(unittest.TestCase):
@@ -32,7 +32,7 @@ class ProjectChatTest(unittest.TestCase):
             [],
             [],
             [{"path": "output/pin_map.json", "sha256": "123", "text": '{"pin":"PB10","signal":"USART3_TX"}'}],
-            {},
+            {"target": {"vendor": "STMicroelectronics", "chip": "STM32F103C8T6"}},
             [],
             "前三个问题从原理图查询",
         )
@@ -96,7 +96,7 @@ class ProjectChatTest(unittest.TestCase):
                 }
             ],
             [],
-            {},
+            {"target": {"vendor": "STMicroelectronics", "chip": "STM32F103C8T6"}},
             [],
             "ESP8266 怎么初始化",
         )
@@ -104,6 +104,42 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("项目已选手册清单", joined)
         self.assertIn("manual_search", joined)
         self.assertIn("默认波特率是9600", joined)
+
+    def test_messages_include_cubemx_ioc_summary_as_stable_fact(self):
+        messages = _messages(
+            "demo",
+            {
+                "digest": "abc",
+                "files": [],
+                "document_index": {
+                    "protocol_highlights": [
+                        {
+                            "path": "uploads/protocol.xlsx",
+                            "sheet": "串口协议",
+                            "row": 3,
+                            "text": "数据帧基础格式：包头1，包头2，长度，功能字，数据，校验位；包头为0x7E 0x23；校验位为累加和低8位",
+                        }
+                    ]
+                },
+                "parsed_artifacts": [],
+                "cubemx_ioc_summary": {
+                    "available": True,
+                    "summary_lines": ["USART2；配置 VirtualMode=VM_ASYNC；引脚 PA2=USART2_TX, PA3=USART2_RX；NVIC 已启用"],
+                },
+            },
+            [],
+            [],
+            [],
+            [],
+            {"target": {"vendor": "STMicroelectronics", "chip": "STM32F103C8T6"}},
+            [],
+            "USART2 配置了吗",
+        )
+        joined = "\n".join(message["content"] for message in messages)
+        self.assertIn("cubemx_ioc_summary", joined)
+        self.assertIn("PA2=USART2_TX", joined)
+        self.assertIn("project_protocol_highlights", joined)
+        self.assertIn("0x7E 0x23", joined)
 
     def test_retrieval_query_adds_generic_terms_from_hardware_facts(self):
         query = _retrieval_query(
@@ -125,7 +161,7 @@ class ProjectChatTest(unittest.TestCase):
             [],
             [],
             [],
-            {},
+            {"target": {"vendor": "STMicroelectronics", "chip": "STM32F103C8T6"}},
             [],
             "整理需求",
         )
@@ -136,6 +172,9 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("The user wants", system_prompt)
         self.assertIn("点击页面操作区的“生成工程”按钮", system_prompt)
         self.assertIn("不要告诉用户在聊天框输入“生成工程”", system_prompt)
+        self.assertIn("不要把 IMU 协议表中的地址或寄存器事实套用到 OLED", system_prompt)
+        self.assertIn("不要用控制器手册的通用规格覆盖用户给出的模块规格", system_prompt)
+        self.assertIn("如果用户已明确给出工程参数", system_prompt)
         self.assertIn(REQUIREMENTS_SUMMARY_START, system_prompt)
         self.assertIn("结构化需求摘要块", system_prompt)
         self.assertIn("生成文件树", system_prompt)
@@ -268,6 +307,60 @@ class ProjectChatTest(unittest.TestCase):
         self.assertEqual(payloads[2]["messages"][-2]["reasoning_content"], "r2")
         self.assertTrue(any("本地工具 manual_search" in event.get("content", "") for event in events))
 
+    def test_chat_can_search_project_uploaded_docs_without_manual_library(self):
+        payloads = []
+
+        def raw_response(reasoning: str, content: str = "", tool_call_id: str | None = None, query: str = ""):
+            message = {"role": "assistant", "content": content, "reasoning_content": reasoning}
+            finish_reason = "stop"
+            if tool_call_id:
+                finish_reason = "tool_calls"
+                message["tool_calls"] = [
+                    {
+                        "id": tool_call_id,
+                        "type": "function",
+                        "function": {
+                            "name": "project_doc_search",
+                            "arguments": json.dumps({"query": query, "limit": 2}, ensure_ascii=False),
+                        },
+                    }
+                ]
+            return {
+                "choices": [{"index": 0, "message": message, "finish_reason": finish_reason}],
+                "usage": {},
+            }
+
+        responses = [
+            ChatResponse("deepseek-v4-pro", "", raw_response("r1", tool_call_id="call-1", query="IMU 帧头 校验 输出频率"), 0.1),
+            ChatResponse("deepseek-v4-pro", "协议已确认", raw_response("r2", content="协议已确认"), 0.1),
+        ]
+
+        class FakeClient:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def chat_completions(self, payload, input_files=None, on_stream_delta=None):
+                payloads.append(payload)
+                return responses.pop(0)
+
+        events = []
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            save_upload(workspace, "protocol.txt", "IMU 帧头 0x7E 0x23；校验位为逐字节累加；默认输出频率 25Hz。".encode("utf-8"))
+            with patch("embedded_driver_pipeline.project_chat.OpenAICompatibleClient", FakeClient):
+                result = chat_with_project(
+                    workspace,
+                    "IMU 协议帧格式是什么",
+                    on_stream_delta=lambda delta: events.append(delta),
+                )
+
+        self.assertEqual(result["reply"], "协议已确认")
+        self.assertEqual(len(payloads), 2)
+        tool_names = [tool["function"]["name"] for tool in payloads[0]["tools"]]
+        self.assertEqual(tool_names, ["project_doc_search"])
+        self.assertGreaterEqual(result["local_tool_results"][0]["chunk_count"], 1)
+        self.assertTrue(any("本地工具 project_doc_search" in event.get("content", "") for event in events))
+
     def test_requirements_log_uses_latest_deepseek_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = create_project(Path(tmp) / "user_file", "demo")
@@ -354,6 +447,7 @@ class ProjectChatTest(unittest.TestCase):
     def test_requirements_status_rejects_summary_without_file_tree(self):
         with tempfile.TemporaryDirectory() as tmp:
             workspace = create_project(Path(tmp) / "user_file", "demo")
+            update_metadata(workspace, {"target_vendor": "STMicroelectronics", "target_chip": "STM32F103C8T6"})
             append_chat(
                 workspace,
                 "assistant",
@@ -396,9 +490,8 @@ class ProjectChatTest(unittest.TestCase):
             text = (workspace.root / "requirements.md").read_text(encoding="utf-8")
 
         self.assertIn("## embedded-agent 通用支撑文件规划", text)
-        self.assertIn("Inc/board_config.h", text)
-        self.assertIn("Inc/debug_log.h", text)
-        self.assertIn("Src/debug_log.c", text)
+        self.assertIn("board_config", text)
+        self.assertIn("debug_log", text)
 
     def test_requirements_status_rejects_file_tree_without_required_architecture(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -420,7 +513,7 @@ class ProjectChatTest(unittest.TestCase):
             status = requirements_summary_status(workspace)
 
         self.assertFalse(status["ready"])
-        self.assertTrue(any("main 骨架" in item for item in status["missing"]))
+        self.assertTrue(any("主入口" in item or "main 骨架" in item for item in status["missing"]))
         self.assertTrue(any("driver_api" in item for item in status["missing"]))
         self.assertTrue(any("模块目录" in item for item in status["missing"]))
 
@@ -446,6 +539,78 @@ class ProjectChatTest(unittest.TestCase):
                     "├── modules/\n"
                     "│   └── feature_a.c\n"
                     "```\n\n"
+                    "### 验收标准\n- 编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            status = requirements_summary_status(workspace)
+
+        self.assertTrue(status["ready"], status["missing"])
+
+    def test_requirements_status_accepts_cubemx_tree_with_subsection_main_hook(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            update_metadata(workspace, {"target_vendor": "STMicroelectronics", "target_chip": "STM32F103C8T6"})
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n- A\n\n"
+                    "## 生成文件树（基于 CubeMX 工程 + embedded-agent overlay 增量修改）\n"
+                    "```\n"
+                    "Core/Inc/board_config.h\n"
+                    "Core/Inc/driver_api.h\n"
+                    "Core/Inc/ea_modules/feature_a.h\n"
+                    "Core/Src/driver_api.c\n"
+                    "Core/Src/ea_modules/feature_a.c\n"
+                    "embedded_agent.mk\n"
+                    "```\n\n"
+                    "### CubeMX 基座最小接入\n"
+                    "- `Core/Src/main.c`：USER CODE 区调用 `Driver_Init()` 和 `Driver_Tick()`。\n"
+                    "- `Core/Inc/main.h`：保留 CubeMX 主头文件。\n\n"
+                    "### 验收标准\n- 编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            status = requirements_summary_status(workspace)
+
+        self.assertTrue(status["ready"], status["missing"])
+
+    def test_requirements_status_accepts_cubemx_overlay_tree_with_bsp_sibling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            update_metadata(workspace, {"target_vendor": "STMicroelectronics", "target_chip": "STM32F103C8T6"})
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n- A\n\n"
+                    "### 生成文件树\n"
+                    "```\n"
+                    "Core/Inc/\n"
+                    "├── main.h\n"
+                    "├── board_config.h\n"
+                    "├── driver_api.h\n"
+                    "├── ea_bsp/\n"
+                    "│   └── bsp_led.h\n"
+                    "├── ea_modules/\n"
+                    "│   └── feature_a.h\n"
+                    "Core/Src/\n"
+                    "├── main.c\n"
+                    "├── driver_api.c\n"
+                    "├── ea_bsp/\n"
+                    "│   └── bsp_led.c\n"
+                    "├── ea_modules/\n"
+                    "│   └── feature_a.c\n"
+                    "embedded_agent.mk\n"
+                    "```\n\n"
+                    "### CubeMX 基座最小接入\n"
+                    "- `Core/Src/main.c`：USER CODE 区调用 `Driver_Init()` 和 `Driver_Tick()`。\n"
+                    "- `Core/Inc/main.h`：保留 CubeMX 主头文件。\n\n"
                     "### 验收标准\n- 编译通过。\n"
                     f"{REQUIREMENTS_SUMMARY_END}"
                 ),

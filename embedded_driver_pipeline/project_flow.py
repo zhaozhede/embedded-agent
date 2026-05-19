@@ -5,10 +5,12 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from .agent_overlay import snapshot_agent_overlay
 from .config import ModelConfig, ProjectConfig
 from .board_preflight import board_preflight_blocks_generation, run_board_preflight
 from .document_router import build_document_index, summarize_document_index
 from .generator import (
+    apply_project_base,
     apply_project_template,
     generated_project_dir,
     materialize_stm32_sdk,
@@ -17,6 +19,7 @@ from .generator import (
 )
 from .json_tools import dumps_pretty
 from .output_layout import (
+    board_profile_path,
     existing_schematic_artifact_paths,
     hardware_knowledge_path,
     pin_map_path,
@@ -31,11 +34,12 @@ from .project_workspace import (
     list_project_files,
     read_metadata,
     refresh_project_context,
+    rollback_generated_stm32_project,
     update_metadata,
     vision_documents,
     write_project_config,
 )
-from .schematic import analyze_schematics
+from .schematic import SchematicArtifacts, analyze_schematics
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
 
 
@@ -49,6 +53,7 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
         return {
             "hardware_knowledge_path": str(artifacts["hardware_knowledge_path"]),
             "pin_map_path": str(artifacts["pin_map_path"]),
+            "board_profile_path": str(board_profile_path(workspace.output_dir)),
             "raw_pages_path": str(artifacts["raw_pages_path"]),
             "inferred": {},
             "routing": refreshed_context.get("document_index", {}),
@@ -69,11 +74,11 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
         models=ModelConfig(kimi_thinking_enabled=False, kimi_max_completion_tokens=4096),
         st_catalog_path=catalog_path,
         auto_resolve_st_sdk=False,
-        reuse_schematic_artifacts=False,
+        reuse_schematic_artifacts=True,
         reuse_sdk_index=True,
         reuse_generated_project=False,
     )
-    artifacts = analyze_schematics(config, workspace.output_dir)
+    artifacts = _parse_schematic_artifacts(config, workspace.output_dir)
     raw_pages = json.loads(artifacts.raw_pages_path.read_text(encoding="utf-8"))
     inferred = _infer_target(raw_pages)
     if inferred:
@@ -84,6 +89,7 @@ def parse_project_documents(workspace: ProjectWorkspace, catalog_path: Path) -> 
     return {
         "hardware_knowledge_path": str(artifacts.hardware_knowledge_path),
         "pin_map_path": str(artifacts.pin_map_path),
+        "board_profile_path": str(board_profile_path(workspace.output_dir)),
         "raw_pages_path": str(artifacts.raw_pages_path),
         "inferred": inferred,
         "routing": refreshed_context.get("document_index", {}),
@@ -172,6 +178,54 @@ def _ensure_hardware_verified(workspace: ProjectWorkspace) -> None:
 
 def initialize_project_template(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
     metadata = read_metadata(workspace)
+    project_base = metadata.get("project_base") if isinstance(metadata.get("project_base"), dict) else {}
+    if not project_base:
+        from .cubemx_project import project_base_for_output
+
+        project_base = project_base_for_output(workspace.output_dir)
+    if project_base.get("type") == "cubemx_project":
+        project_dir = generated_project_dir(workspace.output_dir)
+        config = ProjectConfig(
+            project_name=workspace.name,
+            schematic_files=(),
+            target_vendor=str(metadata.get("target_vendor") or "STMicroelectronics"),
+            target_chip=str(metadata.get("target_chip") or "UNKNOWN"),
+            target_package=str(metadata.get("target_package") or "UNKNOWN"),
+            sdk_path=Path("."),
+            output_dir=workspace.output_dir,
+            st_catalog_path=catalog_path,
+            auto_resolve_st_sdk=False,
+            reuse_schematic_artifacts=True,
+            reuse_sdk_index=True,
+            reuse_generated_project=True,
+            project_base=project_base,
+        )
+        written = apply_project_base(config, project_dir)
+        metadata = update_metadata(
+            workspace,
+            {
+                "generated_project_dir": str(project_dir),
+                "template_name": "CubeMX 工程基座",
+                "template_status": "ready",
+                "template_error": "",
+                "status": "cubemx_base_initialized",
+                "project_base": project_base,
+            },
+        )
+        return {
+            "status": "ready",
+            "template": "CubeMX 工程基座",
+            "base_type": "cubemx_project",
+            "toolchain": project_base.get("toolchain", "unknown"),
+            "generated_project_dir": str(project_dir),
+            "files_written": [
+                str(path.relative_to(project_dir)) if path.is_relative_to(project_dir) else str(path)
+                for path in written[:120]
+            ],
+            "file_count": len(written),
+            "metadata": metadata,
+        }
+
     target_chip = str(metadata.get("target_chip") or "").strip()
     if not target_chip or target_chip.upper() == "UNKNOWN":
         return {"status": "skipped", "reason": "未设置目标芯片"}
@@ -237,6 +291,7 @@ def initialize_project_template(workspace: ProjectWorkspace, catalog_path: Path)
 
 
 def reset_generated_project_to_template(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
+    overlay = snapshot_agent_overlay(workspace.output_dir, generated_project_dir(workspace.output_dir))
     cleared = delete_generated_project_outputs(workspace)
     try:
         template = initialize_project_template(workspace, catalog_path)
@@ -246,6 +301,24 @@ def reset_generated_project_to_template(workspace: ProjectWorkspace, catalog_pat
     refresh_project_context(workspace)
     return {
         "status": "ready" if template.get("status") == "ready" else "template_not_ready",
+        "agent_overlay": overlay,
+        "cleared": cleared,
+        "template": template,
+    }
+
+
+def restore_project_base(workspace: ProjectWorkspace, catalog_path: Path) -> dict[str, Any]:
+    overlay = snapshot_agent_overlay(workspace.output_dir, generated_project_dir(workspace.output_dir))
+    cleared = rollback_generated_stm32_project(workspace)
+    try:
+        template = initialize_project_template(workspace, catalog_path)
+    except Exception as exc:
+        update_metadata(workspace, {"template_status": "failed", "template_error": str(exc)})
+        template = {"status": "failed", "reason": str(exc)}
+    refresh_project_context(workspace)
+    return {
+        "status": "ready" if template.get("status") == "ready" else "template_not_ready",
+        "agent_overlay": overlay,
         "cleared": cleared,
         "template": template,
     }
@@ -329,7 +402,15 @@ def parse_project_documents_stream(
     catalog_path: Path,
     on_event: Callable[[str, dict[str, Any]], None],
 ) -> dict[str, Any]:
-    refresh_project_context(workspace)
+    context = refresh_project_context(workspace)
+    on_event(
+        "document_index",
+        {
+            "routing": context.get("document_index", {}).get("routing", {}),
+            "documents": context.get("document_index", {}).get("documents", []),
+            "module_knowledge_path": context.get("document_index", {}).get("module_knowledge_path", ""),
+        },
+    )
     docs = vision_documents(workspace)
     if not docs:
         artifacts = _write_text_only_artifacts(workspace)
@@ -338,6 +419,7 @@ def parse_project_documents_stream(
         result = {
             "hardware_knowledge_path": str(artifacts["hardware_knowledge_path"]),
             "pin_map_path": str(artifacts["pin_map_path"]),
+            "board_profile_path": str(board_profile_path(workspace.output_dir)),
             "raw_pages_path": str(artifacts["raw_pages_path"]),
             "inferred": {},
             "routing": refreshed_context.get("document_index", {}),
@@ -360,12 +442,12 @@ def parse_project_documents_stream(
         models=ModelConfig(kimi_thinking_enabled=False, kimi_max_completion_tokens=4096),
         st_catalog_path=catalog_path,
         auto_resolve_st_sdk=False,
-        reuse_schematic_artifacts=False,
+        reuse_schematic_artifacts=True,
         reuse_sdk_index=True,
         reuse_generated_project=False,
     )
     on_event("parse_start", {"pages": len(docs), "chip": target_chip})
-    artifacts = analyze_schematics(config, workspace.output_dir, on_event=on_event)
+    artifacts = _parse_schematic_artifacts(config, workspace.output_dir, on_event=on_event)
     raw_pages = json.loads(artifacts.raw_pages_path.read_text(encoding="utf-8"))
     inferred = _infer_target(raw_pages)
     if inferred:
@@ -376,6 +458,7 @@ def parse_project_documents_stream(
     result = {
         "hardware_knowledge_path": str(artifacts.hardware_knowledge_path),
         "pin_map_path": str(artifacts.pin_map_path),
+        "board_profile_path": str(board_profile_path(workspace.output_dir)),
         "raw_pages_path": str(artifacts.raw_pages_path),
         "inferred": inferred,
         "routing": refreshed_context.get("document_index", {}),
@@ -387,3 +470,30 @@ def parse_project_documents_stream(
 
 def _schematic_artifacts_exist(workspace: ProjectWorkspace) -> bool:
     return existing_schematic_artifact_paths(workspace.output_dir) is not None
+
+
+def _parse_schematic_artifacts(
+    config: ProjectConfig,
+    output_dir: Path,
+    on_event: Callable[[str, dict[str, Any]], None] | None = None,
+) -> SchematicArtifacts:
+    existing = existing_schematic_artifact_paths(output_dir)
+    if config.reuse_schematic_artifacts and existing:
+        hardware_path, pin_map_file, raw_pages_path = existing
+        if on_event:
+            on_event(
+                "reuse",
+                {
+                    "kind": "schematic",
+                    "message": "复用已有原理图解析产物，跳过 Kimi 视觉解析",
+                    "hardware_knowledge_path": str(hardware_path),
+                    "pin_map_path": str(pin_map_file),
+                    "raw_pages_path": str(raw_pages_path),
+                },
+            )
+        return SchematicArtifacts(
+            hardware_knowledge_path=hardware_path,
+            pin_map_path=pin_map_file,
+            raw_pages_path=raw_pages_path,
+        )
+    return analyze_schematics(config, output_dir, on_event=on_event)

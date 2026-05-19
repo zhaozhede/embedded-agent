@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "vendor": "STMicroelectronics",
+  "family": "stm32l4",
+  "chip_pattern": "STM32L4*",
+  "status": "descriptor_only",
+  "summary": "STM32L4 Cortex-M4 低功耗系列。当前提供兼容性描述，模板需要按具体芯片补齐。",
+  "core": {
+    "architecture": "ARM Cortex-M4",
+    "cmsis_core": "core_cm4.h"
+  },
+  "hal": {
+    "family_define_prefix": "STM32L4",
+    "hal_conf": "stm32l4xx_hal_conf.h",
+    "main_hal_header": "stm32l4xx_hal.h",
+    "irq_file_hint": "stm32l4xx_it.c"
+  },
+  "clock_checks": [
+    "确认 MSI/HSI/HSE/LSE、PLL 和低功耗模式相关时钟。",
+    "确认低功耗唤醒源和外设时钟在目标模式下可用。"
+  ],
+  "debug_checks": [
+    "确认低功耗模式不会关闭调试串口所需时钟。",
+    "确认 SWD 和日志串口引脚复用。"
+  ],
+  "template_requirements": [
+    "启动文件、链接脚本和 HAL 源文件必须来自 STM32L4 Cube 包。",
+    "低功耗需求必须在 requirements.md 中明确，否则不要主动进入 STOP/STANDBY。"
+  ],
+  "required_user_checks": [
+    "确认具体 L4 型号、时钟源、功耗目标和唤醒源。",
+    "确认日志串口在目标功耗模式下是否仍可使用。"
+  ]
+}

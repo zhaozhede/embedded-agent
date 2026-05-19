@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "description": "STM32 Flash/RAM/堆栈与危险 C 用法预算。没有明确预算时，代码智能体不得声明工程满足低占用目标。",
+  "fields": {
+    "flash_max_bytes": {
+      "type": ["integer", "null"],
+      "required": false
+    },
+    "ram_max_bytes": {
+      "type": ["integer", "null"],
+      "required": false
+    },
+    "heap_max_bytes": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "main_stack_min_bytes": {
+      "type": "integer",
+      "required": true,
+      "default": 1024
+    },
+    "rtos_task_count_max": {
+      "type": ["integer", "null"],
+      "required": false
+    },
+    "rtos_total_stack_max_bytes": {
+      "type": ["integer", "null"],
+      "required": false
+    },
+    "printf_float_allowed": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "scanf_allowed": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "malloc_allowed": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "recursion_allowed": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "vla_allowed": {
+      "type": "boolean",
+      "required": true,
+      "default": false
+    },
+    "compiler_optimize": {
+      "type": "string",
+      "enum": ["-O0", "-Og", "-O1", "-O2", "-O3", "-Os", "-Oz"],
+      "required": true,
+      "default": "-Os"
+    },
+    "link_gc_sections_required": {
+      "type": "boolean",
+      "required": true,
+      "default": true
+    }
+  }
+}

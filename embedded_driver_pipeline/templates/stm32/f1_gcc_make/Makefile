@@ -8,13 +8,17 @@ FLASH_COMMAND ?= {{FLASH_COMMAND}}
 RESET_COMMAND ?= {{RESET_COMMAND}}
 VERIFY_COMMAND ?= {{VERIFY_COMMAND}}
 
+# 调试期开启日志；发布或容量敏感构建可执行 make clean build DEBUG=0。
+DEBUG ?= 1
+STATE_LOG ?= $(DEBUG)
+
 CROSS_COMPILE ?= arm-none-eabi-
 CC      = $(CROSS_COMPILE)gcc
 OBJCOPY = $(CROSS_COMPILE)objcopy
 SIZE    = $(CROSS_COMPILE)size
 
-CPU_FLAGS = -mcpu=cortex-m3 -mthumb
-DEFINES   = -DUSE_HAL_DRIVER -D$(DEVICE_DEFINE)
+CPU_FLAGS = {{CPU_FLAGS}}
+DEFINES   = -DUSE_HAL_DRIVER -D$(DEVICE_DEFINE) -DDEBUG=$(DEBUG) -DBOARD_ENABLE_DEBUG_LOG=$(DEBUG) -DBOARD_ENABLE_STATE_LOG=$(STATE_LOG)
 INCLUDES  = \
     -IInc \
     -IInc/modules \
@@ -30,29 +34,13 @@ LDLIBS   = -Wl,--start-group -lc -lm -lnosys -Wl,--end-group
 
 PROJECT_SRC = \
     Src/main.c \
+    Src/debug_log.c \
     Src/driver_api.c \
     Src/syscalls.c \
     $(wildcard Src/modules/*.c)
 
-HAL_SRC = \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_adc.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_adc_ex.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_cortex.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_dma.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_flash.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_flash_ex.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_gpio.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_gpio_ex.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_i2c.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_pwr.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_rcc.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_rcc_ex.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_spi.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_tim.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_tim_ex.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_uart.c \
-    $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/stm32f1xx_hal_usart.c
+# HAL_SRC 只编译本地复制的 STM32Cube HAL 文件，不修改厂商 SDK 源码。
+HAL_SRC = $(wildcard $(SDK_BASE)/Drivers/{{HAL_DRIVER_DIR}}/Src/{{FAMILY_TOKEN_LOWER}}_hal*.c)
 
 SYSTEM_SRC = {{SYSTEM_SOURCE}}
 C_SOURCES  = $(PROJECT_SRC) $(SYSTEM_SRC) $(HAL_SRC)
@@ -67,9 +55,20 @@ DEPS       = $(OBJS:.o=.d)
 all: build
 
 help:
-	@echo "目标: build clean flash reset verify size"
+	@echo "嵌入式驱动工程 Makefile"
 	@echo "芯片: {{TARGET_CHIP}} / $(DEVICE_DEFINE)"
 	@echo "模板: {{TEMPLATE_NAME}}"
+	@echo ""
+	@echo "常用命令:"
+	@echo "  make build   编译工程，生成 build/firmware.elf 和 build/firmware.bin，并显示固件大小。"
+	@echo "  make flash   先确保固件已编译，再执行 FLASH_COMMAND，把固件烧录到开发板。"
+	@echo "  make reset   执行 RESET_COMMAND，复位开发板并开始运行当前固件。"
+	@echo "  make verify  执行 VERIFY_COMMAND，通常用于检查串口、运行日志或板上基础验证。"
+	@echo "  make size    统计 firmware.elf 的 Flash/RAM 占用。"
+	@echo "  make clean   删除 build/，清理编译产物。"
+	@echo ""
+	@echo "可覆盖变量: CROSS_COMPILE FLASH_COMMAND RESET_COMMAND VERIFY_COMMAND"
+	@echo "调试开关: make clean build DEBUG=0 可关闭 debug_log 和状态日志"
 
 build: $(BUILD_DIR)/firmware.elf $(BUILD_DIR)/firmware.bin size
 

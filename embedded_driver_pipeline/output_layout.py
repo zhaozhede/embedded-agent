@@ -63,6 +63,10 @@ def pin_map_path(output_dir: Path) -> Path:
     return analysis_dir(output_dir) / "pin_map.json"
 
 
+def board_profile_path(output_dir: Path) -> Path:
+    return analysis_dir(output_dir) / "board_profile.json"
+
+
 def raw_schematic_pages_path(output_dir: Path) -> Path:
     return analysis_dir(output_dir) / "raw_schematic_pages.json"
 
@@ -171,6 +175,7 @@ def existing_sdk_artifact_paths(output_dir: Path) -> tuple[Path, Path] | None:
 ROOT_FILE_MOVES = {
     "hardware_knowledge.md": Path(ANALYSIS_DIR) / "hardware_knowledge.md",
     "pin_map.json": Path(ANALYSIS_DIR) / "pin_map.json",
+    "board_profile.json": Path(ANALYSIS_DIR) / "board_profile.json",
     "raw_schematic_pages.json": Path(ANALYSIS_DIR) / "raw_schematic_pages.json",
     "sdk_manifest.json": Path(SDK_DIR) / "sdk_manifest.json",
     "sdk_api_index.json": Path(SDK_DIR) / "sdk_api_index.json",
