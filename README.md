@@ -45,7 +45,7 @@ sudo apt install stlink-tools        # ST-Link 烧录
 # 或 sudo apt install openocd        # OpenOCD 烧录
 ```
 
-一键初始化（依赖安装、SDK 下载、芯片目录生成、OpenCode 检查）：
+一键初始化（依赖安装、芯片目录检查、OpenCode 检查；不下载 ST SDK）：
 
 ```bash
 cp .env.example .env   # 填入 MOONSHOT_API_KEY / DEEPSEEK_API_KEY
@@ -56,8 +56,10 @@ make setup
 
 1. 检查系统工具链（make、arm-none-eabi-gcc、烧录工具）；
 2. 创建 `.venv` 并安装 Python 依赖（缺依赖时才重装）；
-3. 下载默认 STM32 SDK（`ST_SDK_FAMILIES` 默认 F1）并生成芯片目录 `out/stm32_catalog.json`；
+3. 检查芯片目录 `out/stm32_catalog.json`（发行版自带，项目选择芯片用，无需下载 SDK）；
 4. 检查 OpenCode 代码智能体是否可用，缺失时提示执行 `scripts/download_opencode.sh` 和 `scripts/install_opencode_source_deps.sh`。
+
+说明：项目以 CubeMX 生成的 Makefile/CMake 工程为基座运行，工程自带 HAL/SDK（`Drivers/`），不需要独立下载 ST SDK。`make download-st-sdk` / `make st-catalog` 仅用于重建芯片目录（可选）。
 
 初始化完成后启动 Web 工作台：
 
@@ -106,7 +108,7 @@ make st-catalog
 make resolve-chip CHIP=STM32F103C8T6
 ```
 
-下载默认 STM32F1 SDK 和芯片数据，扫描本地 ST SDK 并解析具体芯片型号。需要全系列时使用：
+可选：下载 ST SDK 并重建芯片目录。项目基于 CubeMX 工程基座运行时不依赖独立 SDK，芯片目录由发行版自带；只有需要重建 `out/stm32_catalog.json`（例如新增芯片数据）时才需要执行。需要全系列时使用：
 
 ```bash
 make download-st-sdk-all

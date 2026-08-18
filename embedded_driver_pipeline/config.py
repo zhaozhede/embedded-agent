@@ -120,6 +120,8 @@ class ProjectConfig:
             st_catalog_path=st_catalog_path,
             auto_resolve=auto_resolve_st_sdk,
         )
+        if sdk_path.parts and not sdk_path.is_absolute():
+            sdk_path = rel(str(sdk_path))
 
         return ProjectConfig(
             project_name=str(data["project_name"]),
@@ -127,7 +129,7 @@ class ProjectConfig:
             target_vendor=str(data["target_vendor"]),
             target_chip=str(data["target_chip"]),
             target_package=str(data["target_package"]),
-            sdk_path=sdk_path if sdk_path.is_absolute() else rel(str(sdk_path)),
+            sdk_path=sdk_path,
             output_dir=rel(data["output_dir"]),
             st_catalog_path=st_catalog_path,
             auto_resolve_st_sdk=auto_resolve_st_sdk,
@@ -208,14 +210,16 @@ def _resolve_sdk_path(
     if sdk_raw.lower() not in {"", "auto"}:
         return Path(sdk_raw)
     if not auto_resolve or "st" not in target_vendor.lower():
-        raise ValueError("sdk_path is auto, but ST SDK auto resolution is disabled or target_vendor is not ST")
-
+        return Path("")
     from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
 
     catalog = load_st_catalog(st_catalog_path) if st_catalog_path.exists() else build_st_catalog()
     if not st_catalog_path.exists():
         catalog.write(st_catalog_path)
-    resolved = resolve_st_chip(target_chip, catalog)
+    try:
+        resolved = resolve_st_chip(target_chip, catalog)
+    except Exception:
+        return Path("")
     if not resolved.chip.sdk_path:
-        raise ValueError(f"resolved {target_chip} to {resolved.chip.chip_id}, but no downloaded SDK is available")
+        return Path("")
     return Path(resolved.chip.sdk_path)

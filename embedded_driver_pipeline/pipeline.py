@@ -38,8 +38,9 @@ from .project_git import GitEvent, checkout_project_branch, commit_project_miles
 from .runner import capture_serial_debug, make_repair_context, run_make_target, run_runtime_log_gate, run_static_quality_gate
 from .schematic import analyze_schematics
 from .schematic import SchematicArtifacts
-from .sdk_indexer import index_sdk
 from .sdk_indexer import SdkArtifacts
+from .sdk_indexer import index_sdk
+from .sdk_indexer import sdk_stub_artifacts
 from .validator import validate_inputs
 
 
@@ -569,6 +570,10 @@ def _sdk_artifacts(
         _emit(on_event, "reuse", {"kind": "sdk", "message": "复用已有 SDK 索引"})
         manifest_path, api_index_path = existing
         return SdkArtifacts(manifest_path=manifest_path, api_index_path=api_index_path)
+    if not config.sdk_path.parts or not config.sdk_path.is_dir():
+        print("[pipeline] no local ST SDK; CubeMX base provides HAL, using stub SDK index", flush=True)
+        _emit(on_event, "sdk_skipped", {"message": "未安装独立 ST SDK，CubeMX 工程基座自带 HAL，跳过 SDK 索引"})
+        return sdk_stub_artifacts(work_dir)
     _emit(on_event, "sdk_index_start", {"sdk_path": str(config.sdk_path)})
     return index_sdk(
         config.sdk_path,

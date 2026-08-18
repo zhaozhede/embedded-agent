@@ -977,15 +977,17 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
         raise ValueError("项目没有可供 Kimi 解析的视觉页，也没有已解析的文本产物")
     target_chip = metadata.get("target_chip") or "UNKNOWN"
     target_package = metadata.get("target_package") or "UNKNOWN"
+    project_base = metadata.get("project_base") if isinstance(metadata.get("project_base"), dict) else {}
+    cubemx_base = project_base.get("type") == "cubemx_project"
     config = {
         "project_name": workspace.name,
         "schematic_files": schematic_files,
         "target_vendor": metadata.get("target_vendor") or "STMicroelectronics",
         "target_chip": target_chip,
         "target_package": target_package,
-        "sdk_path": "auto" if target_chip != "UNKNOWN" else "",
+        "sdk_path": "" if cubemx_base else ("auto" if target_chip != "UNKNOWN" else ""),
         "st_catalog_path": str(catalog_path.resolve()),
-        "auto_resolve_st_sdk": target_chip != "UNKNOWN",
+        "auto_resolve_st_sdk": (not cubemx_base) and target_chip != "UNKNOWN",
         "output_dir": str(workspace.output_dir),
         "module_docs": module_docs,
         "flash": {

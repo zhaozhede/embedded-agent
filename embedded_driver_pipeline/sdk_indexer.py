@@ -51,6 +51,46 @@ def index_sdk(sdk_path: Path, output_dir: Path, max_files: int, max_api_entries:
     return SdkArtifacts(manifest_path=manifest_path, api_index_path=api_index_path)
 
 
+def sdk_stub_artifacts(output_dir: Path) -> SdkArtifacts:
+    """本地未安装独立 ST SDK 时写入占位产物。
+
+    CubeMX 工程基座自带 HAL/SDK（Drivers/ 目录），代码智能体直接读取工程内文件，
+    不需要独立的 ST SDK 索引；此处生成空占位文件，保证下游上下文构造不受影响。
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = sdk_manifest_path(output_dir)
+    api_index_path = sdk_api_index_path(output_dir)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(
+        dumps_pretty(
+            {
+                "sdk_path": "",
+                "sdk_name": "NONE",
+                "components": [],
+                "file_count_indexed": 0,
+                "license_files": [],
+                "package_files": [],
+                "note": "本地未安装独立 ST SDK；CubeMX 工程基座自带 HAL/SDK，直接读取工程内 Drivers 目录。",
+            }
+        ),
+        encoding="utf-8",
+    )
+    api_index_path.write_text(
+        dumps_pretty(
+            {
+                "api_entries": [],
+                "headers": [],
+                "sources": [],
+                "functions": [],
+                "macros": [],
+                "note": "本地未安装独立 ST SDK，未生成 API 索引。",
+            }
+        ),
+        encoding="utf-8",
+    )
+    return SdkArtifacts(manifest_path=manifest_path, api_index_path=api_index_path)
+
+
 def _walk_sdk(sdk_path: Path, max_files: int) -> list[Path]:
     ignored = {".git", ".github", "__pycache__", "build", "cmake-build-debug"}
     result: list[Path] = []

@@ -1,7 +1,8 @@
 __pycache__/
 *.py[cod]
 .venv/
-out/
+out/*
+!out/stm32_catalog.json
 .pytest_cache/
 .env
 manual_library/

@@ -236,11 +236,21 @@ def initialize_project_template(workspace: ProjectWorkspace, catalog_path: Path)
     catalog = load_st_catalog(catalog_path) if catalog_path.exists() else build_st_catalog()
     if not catalog_path.exists():
         catalog.write(catalog_path)
-    resolved = resolve_st_chip(target_chip, catalog)
+    try:
+        resolved = resolve_st_chip(target_chip, catalog)
+    except Exception as exc:
+        update_metadata(workspace, {"template_status": "failed", "template_error": f"芯片目录无法解析 {target_chip}：{exc}"})
+        return {
+            "status": "failed",
+            "reason": f"芯片目录无法解析 {target_chip}（{exc}）。推荐上传 CubeMX 生成的 Makefile/CMake 工程压缩包作为基座，不依赖独立 SDK。",
+        }
     sdk_path = resolved.chip.sdk_path
     if not sdk_path:
         update_metadata(workspace, {"template_status": "failed", "template_error": f"{target_chip} 没有关联到已下载 SDK"})
-        return {"status": "failed", "reason": f"{target_chip} 没有关联到已下载 SDK"}
+        return {
+            "status": "failed",
+            "reason": f"{target_chip} 没有关联到已下载 SDK；推荐上传 CubeMX 生成的 Makefile/CMake 工程压缩包作为基座（自带 HAL/SDK），或先执行 make download-st-sdk。",
+        }
 
     config = ProjectConfig(
         project_name=workspace.name,

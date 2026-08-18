@@ -35,7 +35,7 @@ endif
 help:
 	@echo "可用伪指令 / Available targets:"
 	@echo "  make install    创建根目录统一虚拟环境并安装依赖 / Create the single root virtualenv and install dependencies"
-	@echo "  make setup      一键初始化：依赖、系统工具链检查、SDK 下载、OpenCode 准备 / One-shot setup: deps, toolchain check, SDK, OpenCode"
+	@echo "  make setup      一键初始化：依赖、系统工具链检查、芯片目录与 OpenCode 准备（不下载 SDK）/ One-shot setup: deps, toolchain, catalog, OpenCode (no SDK download)"
 	@echo "  make check-portable  检查 user_file 示例中是否残留本机绝对路径 / Check for machine-specific paths in examples"
 	@echo "  make run        运行 原理图 -> SDK -> 驱动 -> 编译/烧录/验证 流水线 / Run schematic -> SDK -> driver -> build/flash/verify pipeline"
 	@echo "  make index-sdk  仅索引 SDK / Index SDK only"
@@ -93,9 +93,9 @@ setup:
 	@echo "[2/5] 创建虚拟环境并安装依赖 / Create venv and install deps"
 	@test -x $(VENV)/bin/python || $(MAKE) install
 	@$(PYTHON) -c "import fastapi, pymupdf, pyserial" 2>/dev/null || $(MAKE) install
-	@echo "[3/5] 下载默认 ST SDK 并生成芯片目录 / Download ST SDK and build chip catalog"
-	@$(MAKE) download-st-sdk ST_SDK_FAMILIES=$(ST_SDK_FAMILIES)
-	@$(MAKE) st-catalog
+	@echo "[3/5] 检查芯片目录 / Check chip catalog"
+	@test -f $(CATALOG) && echo "芯片目录已就绪：$(CATALOG)（发行版自带，无需下载 SDK）" || \
+		{ echo "缺少 $(CATALOG)。项目基于上传的 CubeMX 工程运行，不依赖独立 SDK；如需重建芯片目录，执行：make download-st-sdk && make st-catalog" >&2; }
 	@echo "[4/5] 准备 OpenCode 代码智能体 / Prepare OpenCode code agent"
 	@if [ -d tools/opencode ] || [ -x .tools/bin/opencode ] || command -v opencode >/dev/null 2>&1; then \
 		echo "OpenCode 已可用 / OpenCode available"; \

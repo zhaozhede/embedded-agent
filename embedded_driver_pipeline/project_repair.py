@@ -27,7 +27,7 @@ from .project_workspace import (
 )
 from .repair_context_builder import build_manual_repair_context
 from .runner import capture_serial_debug, capture_serial_debug_after_reset, run_make_target, run_static_quality_gate
-from .sdk_indexer import index_sdk
+from .sdk_indexer import index_sdk, sdk_stub_artifacts
 
 
 def repair_project(
@@ -304,6 +304,10 @@ def _sdk_artifacts(
     if existing:
         _emit(on_event, "reuse", {"kind": "sdk", "message": "调试修复复用已有 SDK 索引"})
         return existing
+    if not config.sdk_path.parts or not config.sdk_path.is_dir():
+        _emit(on_event, "sdk_skipped", {"message": "未安装独立 ST SDK，CubeMX 工程基座自带 HAL，跳过 SDK 索引"})
+        stub = sdk_stub_artifacts(output_dir)
+        return stub.manifest_path, stub.api_index_path
     _emit(on_event, "sdk_index_start", {"sdk_path": str(config.sdk_path), "reason": "调试修复缺少 SDK 索引"})
     indexed = index_sdk(
         config.sdk_path,

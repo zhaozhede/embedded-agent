@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -37,6 +38,29 @@ class BoardPreflightTest(unittest.TestCase):
             self.assertIn("未检测到烧录/调试工具", " ".join(report["warnings"]))
             self.assertTrue(board_preflight_report_path(workspace.output_dir).exists())
             self.assertEqual(read_metadata(workspace)["board_preflight_status"], "warning")
+
+    def test_chip_without_downloaded_sdk_is_warning_not_blocker(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog_path = _write_f103_catalog(root, without_sdk=True)
+            workspace = create_project(root / "user_file", "demo")
+            update_metadata(
+                workspace,
+                {
+                    "target_vendor": "STMicroelectronics",
+                    "target_chip": "STM32F103C8T6",
+                    "target_package": "LQFP48",
+                },
+            )
+
+            with patch("embedded_driver_pipeline.board_preflight.shutil.which", return_value=None), patch(
+                "embedded_driver_pipeline.board_preflight.glob.glob", return_value=[]
+            ):
+                report = run_board_preflight(workspace, catalog_path)
+
+            self.assertEqual(report["status"], "warning")
+            self.assertEqual(report["blockers"], [])
+            self.assertTrue(any("独立 ST SDK" in warning for warning in report["warnings"]))
 
     def test_non_orderable_chip_blocks_generation(self):
         with TemporaryDirectory() as temp:
@@ -147,7 +171,7 @@ class BoardPreflightTest(unittest.TestCase):
         self.assertEqual(ports, ["/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0"])
 
 
-def _write_f103_catalog(root: Path) -> Path:
+def _write_f103_catalog(root: Path, without_sdk: bool = False) -> Path:
     sdk = root / "st_sdks" / "STM32CubeF1"
     chip_data = root / "chip-data" / "cmsis-device-f1" / "Include"
     (sdk / "Drivers" / "STM32F1xx_HAL_Driver").mkdir(parents=True)
@@ -166,6 +190,14 @@ def _write_f103_catalog(root: Path) -> Path:
         encoding="utf-8",
     )
     catalog = build_st_catalog(root / "st_sdks", root / "chip-data")
+    if without_sdk:
+        catalog = catalog.to_dict()
+        for chip in catalog["chips"]:
+            for key in ("sdk_path", "startup_path", "linker_path", "cmsis_device_path", "device_header_path", "hal_driver_path"):
+                chip[key] = ""
+        catalog_path = root / "stm32_catalog.json"
+        catalog_path.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+        return catalog_path
     catalog_path = root / "stm32_catalog.json"
     catalog.write(catalog_path)
     return catalog_path

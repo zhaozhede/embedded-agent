@@ -242,7 +242,10 @@ def _check_target_chip(
     elif not chip.orderable_part_numbers:
         warnings.append("芯片库没有该器件的具体订货号列表，只能按 CMSIS 型号做保守校验。")
     if not chip.sdk_path:
-        blockers.append(f"{chip.chip_id} 没有关联到已下载的 STM32 SDK，无法生成可编译工程。")
+        warnings.append(
+            f"{chip.chip_id} 未关联到已下载的独立 ST SDK；使用 CubeMX 工程基座时自带 HAL/SDK，可直接生成。"
+            "若使用内置模板兜底，则需要先下载 SDK（make download-st-sdk）。"
+        )
     if not chip.startup_path:
         warnings.append(f"{chip.chip_id} 未找到启动文件，生成工程可能需要模型补齐或手动配置。")
     if not chip.linker_path:
