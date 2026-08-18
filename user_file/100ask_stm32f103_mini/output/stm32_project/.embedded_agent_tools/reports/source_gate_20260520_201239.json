@@ -1,0 +1,86 @@
+{
+  "budget_path": "",
+  "finding_count": 10,
+  "findings": [
+    {
+      "kind": "vla_candidate",
+      "line": 9,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/debug_log.c",
+      "snippet": "if (ptr[i] == '\\n') {"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 14,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/debug_log.c",
+      "snippet": "HAL_UART_Transmit(&LOG_UART, (uint8_t *)&ptr[i], 1, 10);"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 10,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "static uint8_t rx_ring_buf[ESP8266_RX_BUF_SIZE];"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 63,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "rx_ring_buf[rx_head] = byte;"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 73,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "*byte = rx_ring_buf[rx_tail];"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 120,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "if (line[i] == 'O' && line[i+1] == 'K') {"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 128,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "if (line[i] == 'o' && line[i+1] == 'k') {"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 140,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "if (line[i] == 'E' && line[i+1] == 'R' && line[i+2] == 'R' &&"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 206,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "if (line[pos] == 'C' && line[pos+1] == 'O' && line[pos+2] == 'N' &&"
+    },
+    {
+      "kind": "vla_candidate",
+      "line": 230,
+      "message": "疑似 VLA，默认禁止可变长数组",
+      "path": "Core/Src/ea_modules/esp8266_at.c",
+      "snippet": "if (line[pos] == 'C' && line[pos+1] == 'L' && line[pos+2] == 'O' &&"
+    }
+  ],
+  "include_vendor": false,
+  "ok": false,
+  "project": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/stm32_project",
+  "skipped_vendor_dirs": [
+    "CMSIS",
+    "Drivers",
+    "Middlewares",
+    "STM32Cube_FW",
+    "ThirdParty"
+  ]
+}

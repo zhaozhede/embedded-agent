@@ -1,0 +1,13 @@
+{
+  "created_at": "2026-05-27T21:49:23+0800",
+  "detail": "硬件与协议资料已解析",
+  "event": "documents_parsed",
+  "outputs": [
+    "output/analysis/board_profile.json",
+    "output/analysis/hardware_knowledge.md",
+    "output/analysis/pin_map.json"
+  ],
+  "step_id": "PARSE_REQUIRED",
+  "step_index": 3,
+  "updated_at": "2026-05-27T21:49:23+0800"
+}

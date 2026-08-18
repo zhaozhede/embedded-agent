@@ -1,0 +1,22 @@
+{
+  "baud": 115200,
+  "bytes_read": 2319,
+  "capture_seconds": 20.0,
+  "cwd": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project",
+  "elapsed_seconds": 20.379,
+  "max_bytes": 30000,
+  "mode": "reset_then_capture",
+  "port": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "reset": {
+    "command": "make reset",
+    "elapsed_seconds": 0.174,
+    "returncode": 0,
+    "status": "passed",
+    "stderr": "Open On-Chip Debugger 0.12.0\nLicensed under GNU GPL v2\nFor bug reports, read\n\thttp://openocd.org/doc/doxygen/bugs.html\nInfo : auto-selecting first available session transport \"hla_swd\". To override use 'transport select <transport>'.\nInfo : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD\nInfo : clock speed 1000 kHz\nInfo : STLINK V2J37S7 (API v2) VID:PID 0483:3748\nInfo : Target voltage: 3.240079\nInfo : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected\nInfo : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints\nInfo : starting gdb server for stm32f1x.cpu on 3333\nInfo : Listening on port 3333 for gdb connections\nshutdown command invoked\n",
+    "stdout": ""
+  },
+  "status": "captured",
+  "stderr": "",
+  "stdout": "[INFO] [BOOT] 系统启动\r\n[INFO] [BOOT] STM32F103C8T6 IMU Wi-Fi 透传中继\r\n[INFO] [INIT] LED 初始化完成\r\n[INFO] [INIT] 按键初始化完成\r\n[INFO] [INIT] OLED 初始化完成\r\n[INFO] [ESP8266] 初始化完成\r\n[INFO] [INIT] ESP8266 初始化完成\r\n[INFO] [IMU] 接收已启动\r\n[INFO] [INIT] IMU 接收初始化完成\r\n[INFO] [INIT] WiFi 管理器初始化完成\r\n[INFO] [INIT] 全部初始化完成\r\n[INFO] [STATE] SystemState=1\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=80 Valid=69 Err=11 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=176 Valid=150 Err=26 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=278 Valid=236 Err=42 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=377 Valid=320 Err=57 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=479 Valid=406 Err=73 Send=0\r\n[INFO] [ESP] TX: AT+CIFSR\r\n[INFO] [ESP] TX: AT+CIPSTART=\"TCP\",\"192.168.43.58\",8888\r\n[INFO] [STATE] Sys=2 WiFiStep=4 FPS= Rx=581 Valid=492 Err=89 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=4 FPS= Rx=680 Valid=576 Err=104 Send=0\r\n[INFO] [ESP] TX: AT+CIPMODE=1\r\n[INFO] [ESP] TX: AT+CIPSEND\r\n[INFO] [ESP8266] 进入透传模式\r\n[INFO] [WiFi] 透传模式已建立，运行中\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=783 Valid=664 Err=119 Send=0\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=886 Valid=752 Err=134 Send=0\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=979 Valid=831 Err=148 Send=0\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=1082 Valid=919 Err=163 Send=0\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=1184 Valid=1005 Err=179 Send=0\r\n[INFO] [BUTTON] name=PA1 event=short\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=1289 Valid=1094 Err=195 Send=0\r\n[INFO] [BUTTON] name=PA1 event=short\r\n[INFO] [BUTTON] name=PA0 event=short\r\n[INFO] [IMU] 传输 开启\r\n[INFO] [STATE] Sys=4 WiFiStep=6 FPS= Rx=1382 Valid=1174 Err=208 Send=18\r\n[INFO] [STATE] Sys=4 WiFiStep=6 FPS= Rx=1485 Valid=1262 Err=223 Send=109\r\n[INFO] [STATE] Sys=4 WiFiStep=6 FPS= Rx=1577 Valid=1340 Err=237 Send=200\r\n[INFO] [BUTTON] name=PA0 event=short\r\n[INFO] [IMU] 传输 关闭\r\n[INFO] [STATE] Sys=3 WiFiStep=6 FPS= Rx=1676 Valid=1425 Err=251 Send=238\r\n",
+  "target": "serial_debug"
+}

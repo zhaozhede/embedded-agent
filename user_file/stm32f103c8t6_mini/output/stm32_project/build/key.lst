@@ -1,0 +1,447 @@
+ARM GAS  /tmp/ccEXo3l3.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"key.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_bsp/key.c"
+  18              		.section	.rodata.key_scan.str1.4,"aMS",%progbits,1
+  19              		.align	2
+  20              	.LC0:
+  21 0000 5B425554 		.ascii	"[BUTTON] name=K2 event=press\015\012\000"
+  21      544F4E5D 
+  21      206E616D 
+  21      653D4B32 
+  21      20657665 
+  22 001f 00       		.align	2
+  23              	.LC1:
+  24 0020 5B425554 		.ascii	"[BUTTON] name=K2 event=release\015\012\000"
+  24      544F4E5D 
+  24      206E616D 
+  24      653D4B32 
+  24      20657665 
+  25              		.section	.text.key_scan,"ax",%progbits
+  26              		.align	1
+  27              		.global	key_scan
+  28              		.syntax unified
+  29              		.thumb
+  30              		.thumb_func
+  32              	key_scan:
+  33              	.LFB68:
+   1:Core/Src/ea_bsp/key.c **** #include "key.h"
+   2:Core/Src/ea_bsp/key.c **** #include "board_config.h"
+   3:Core/Src/ea_bsp/key.c **** #include "debug_log.h"
+   4:Core/Src/ea_bsp/key.c **** 
+   5:Core/Src/ea_bsp/key.c **** /* 消抖状态机 */
+   6:Core/Src/ea_bsp/key.c **** typedef enum {
+   7:Core/Src/ea_bsp/key.c ****     KEY_ST_IDLE = 0,     /* 空闲，等待按下 */
+   8:Core/Src/ea_bsp/key.c ****     KEY_ST_PRESS,        /* 检测到低电平，计数消抖 */
+   9:Core/Src/ea_bsp/key.c ****     KEY_ST_HOLD,         /* 按下保持 */
+  10:Core/Src/ea_bsp/key.c ****     KEY_ST_RELEASE       /* 释放消抖 */
+  11:Core/Src/ea_bsp/key.c **** } key_state_t;
+  12:Core/Src/ea_bsp/key.c **** 
+  13:Core/Src/ea_bsp/key.c **** static key_state_t key_state = KEY_ST_IDLE;
+  14:Core/Src/ea_bsp/key.c **** static uint32_t    key_debounce_start = 0;
+  15:Core/Src/ea_bsp/key.c **** 
+  16:Core/Src/ea_bsp/key.c **** /*
+  17:Core/Src/ea_bsp/key.c ****  * key_scan() 调用频率由上层 app_tick 以 10ms 周期保证。
+ARM GAS  /tmp/ccEXo3l3.s 			page 2
+
+
+  18:Core/Src/ea_bsp/key.c ****  * 返回值: true = 本次扫描检测到一个有效的下降沿按下事件
+  19:Core/Src/ea_bsp/key.c ****  */
+  20:Core/Src/ea_bsp/key.c **** bool key_scan(void)
+  21:Core/Src/ea_bsp/key.c **** {
+  34              		.loc 1 21 1 view -0
+  35              		.cfi_startproc
+  36              		@ args = 0, pretend = 0, frame = 0
+  37              		@ frame_needed = 0, uses_anonymous_args = 0
+  38 0000 10B5     		push	{r4, lr}
+  39              	.LCFI0:
+  40              		.cfi_def_cfa_offset 8
+  41              		.cfi_offset 4, -8
+  42              		.cfi_offset 14, -4
+  22:Core/Src/ea_bsp/key.c ****     uint32_t now = HAL_GetTick();
+  43              		.loc 1 22 5 view .LVU1
+  44              		.loc 1 22 20 is_stmt 0 view .LVU2
+  45 0002 FFF7FEFF 		bl	HAL_GetTick
+  46              	.LVL0:
+  47 0006 0446     		mov	r4, r0
+  48              	.LVL1:
+  23:Core/Src/ea_bsp/key.c ****     bool pressed = false;
+  49              		.loc 1 23 5 is_stmt 1 view .LVU3
+  24:Core/Src/ea_bsp/key.c **** 
+  25:Core/Src/ea_bsp/key.c ****     switch (key_state) {
+  50              		.loc 1 25 5 view .LVU4
+  51 0008 2B4B     		ldr	r3, .L20
+  52 000a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  53 000c 032B     		cmp	r3, #3
+  54 000e 4FD8     		bhi	.L10
+  55 0010 DFE803F0 		tbb	[pc, r3]
+  56              	.L4:
+  57 0014 02       		.byte	(.L7-.L4)/2
+  58 0015 0E       		.byte	(.L6-.L4)/2
+  59 0016 27       		.byte	(.L5-.L4)/2
+  60 0017 36       		.byte	(.L3-.L4)/2
+  61              		.p2align 1
+  62              	.L7:
+  26:Core/Src/ea_bsp/key.c ****     case KEY_ST_IDLE:
+  27:Core/Src/ea_bsp/key.c ****         if (HAL_GPIO_ReadPin(KEY_PORT, KEY_PIN) == GPIO_PIN_RESET) {
+  63              		.loc 1 27 9 view .LVU5
+  64              		.loc 1 27 13 is_stmt 0 view .LVU6
+  65 0018 0121     		movs	r1, #1
+  66 001a 2848     		ldr	r0, .L20+4
+  67              	.LVL2:
+  68              		.loc 1 27 13 view .LVU7
+  69 001c FFF7FEFF 		bl	HAL_GPIO_ReadPin
+  70              	.LVL3:
+  71              		.loc 1 27 12 discriminator 1 view .LVU8
+  72 0020 0028     		cmp	r0, #0
+  73 0022 47D1     		bne	.L11
+  28:Core/Src/ea_bsp/key.c ****             /* 检测到低电平，进入消抖 */
+  29:Core/Src/ea_bsp/key.c ****             key_state = KEY_ST_PRESS;
+  74              		.loc 1 29 13 is_stmt 1 view .LVU9
+  75              		.loc 1 29 23 is_stmt 0 view .LVU10
+  76 0024 244B     		ldr	r3, .L20
+  77 0026 0122     		movs	r2, #1
+  78 0028 1A70     		strb	r2, [r3]
+ARM GAS  /tmp/ccEXo3l3.s 			page 3
+
+
+  30:Core/Src/ea_bsp/key.c ****             key_debounce_start = now;
+  79              		.loc 1 30 13 is_stmt 1 view .LVU11
+  80              		.loc 1 30 32 is_stmt 0 view .LVU12
+  81 002a 254B     		ldr	r3, .L20+8
+  82 002c 1C60     		str	r4, [r3]
+  83 002e 1FE0     		b	.L2
+  84              	.LVL4:
+  85              	.L6:
+  31:Core/Src/ea_bsp/key.c ****         }
+  32:Core/Src/ea_bsp/key.c ****         break;
+  33:Core/Src/ea_bsp/key.c **** 
+  34:Core/Src/ea_bsp/key.c ****     case KEY_ST_PRESS:
+  35:Core/Src/ea_bsp/key.c ****         if (HAL_GPIO_ReadPin(KEY_PORT, KEY_PIN) == GPIO_PIN_SET) {
+  86              		.loc 1 35 9 is_stmt 1 view .LVU13
+  87              		.loc 1 35 13 is_stmt 0 view .LVU14
+  88 0030 0121     		movs	r1, #1
+  89 0032 2248     		ldr	r0, .L20+4
+  90              	.LVL5:
+  91              		.loc 1 35 13 view .LVU15
+  92 0034 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+  93              	.LVL6:
+  94              		.loc 1 35 12 discriminator 1 view .LVU16
+  95 0038 0128     		cmp	r0, #1
+  96 003a 06D0     		beq	.L16
+  36:Core/Src/ea_bsp/key.c ****             /* 电平回升，噪声，回到空闲 */
+  37:Core/Src/ea_bsp/key.c ****             key_state = KEY_ST_IDLE;
+  38:Core/Src/ea_bsp/key.c ****         } else if ((now - key_debounce_start) >= KEY_DEBOUNCE_MS) {
+  97              		.loc 1 38 16 is_stmt 1 view .LVU17
+  98              		.loc 1 38 25 is_stmt 0 view .LVU18
+  99 003c 204B     		ldr	r3, .L20+8
+ 100 003e 1B68     		ldr	r3, [r3]
+ 101 0040 E31A     		subs	r3, r4, r3
+ 102              		.loc 1 38 19 view .LVU19
+ 103 0042 1D2B     		cmp	r3, #29
+ 104 0044 05D8     		bhi	.L17
+  23:Core/Src/ea_bsp/key.c **** 
+ 105              		.loc 1 23 10 view .LVU20
+ 106 0046 0020     		movs	r0, #0
+ 107 0048 12E0     		b	.L2
+ 108              	.L16:
+  37:Core/Src/ea_bsp/key.c ****         } else if ((now - key_debounce_start) >= KEY_DEBOUNCE_MS) {
+ 109              		.loc 1 37 13 is_stmt 1 view .LVU21
+  37:Core/Src/ea_bsp/key.c ****         } else if ((now - key_debounce_start) >= KEY_DEBOUNCE_MS) {
+ 110              		.loc 1 37 23 is_stmt 0 view .LVU22
+ 111 004a 0020     		movs	r0, #0
+ 112 004c 1A4B     		ldr	r3, .L20
+ 113 004e 1870     		strb	r0, [r3]
+ 114 0050 0EE0     		b	.L2
+ 115              	.L17:
+  39:Core/Src/ea_bsp/key.c ****             /* 消抖通过，确认按下 */
+  40:Core/Src/ea_bsp/key.c ****             key_state = KEY_ST_HOLD;
+ 116              		.loc 1 40 13 is_stmt 1 view .LVU23
+ 117              		.loc 1 40 23 is_stmt 0 view .LVU24
+ 118 0052 194B     		ldr	r3, .L20
+ 119 0054 0222     		movs	r2, #2
+ 120 0056 1A70     		strb	r2, [r3]
+  41:Core/Src/ea_bsp/key.c ****             pressed = true;
+ARM GAS  /tmp/ccEXo3l3.s 			page 4
+
+
+ 121              		.loc 1 41 13 is_stmt 1 view .LVU25
+ 122              	.LVL7:
+  42:Core/Src/ea_bsp/key.c ****             debug_log_puts("[BUTTON] name=K2 event=press\r\n");
+ 123              		.loc 1 42 13 view .LVU26
+ 124 0058 1A48     		ldr	r0, .L20+12
+ 125 005a FFF7FEFF 		bl	debug_log_puts
+ 126              	.LVL8:
+  41:Core/Src/ea_bsp/key.c ****             pressed = true;
+ 127              		.loc 1 41 21 is_stmt 0 view .LVU27
+ 128 005e 0120     		movs	r0, #1
+ 129 0060 06E0     		b	.L2
+ 130              	.LVL9:
+ 131              	.L5:
+  43:Core/Src/ea_bsp/key.c ****         }
+  44:Core/Src/ea_bsp/key.c ****         break;
+  45:Core/Src/ea_bsp/key.c **** 
+  46:Core/Src/ea_bsp/key.c ****     case KEY_ST_HOLD:
+  47:Core/Src/ea_bsp/key.c ****         if (HAL_GPIO_ReadPin(KEY_PORT, KEY_PIN) == GPIO_PIN_SET) {
+ 132              		.loc 1 47 9 is_stmt 1 view .LVU28
+ 133              		.loc 1 47 13 is_stmt 0 view .LVU29
+ 134 0062 0121     		movs	r1, #1
+ 135 0064 1548     		ldr	r0, .L20+4
+ 136              	.LVL10:
+ 137              		.loc 1 47 13 view .LVU30
+ 138 0066 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 139              	.LVL11:
+ 140              		.loc 1 47 12 discriminator 1 view .LVU31
+ 141 006a 0128     		cmp	r0, #1
+ 142 006c 01D0     		beq	.L18
+  23:Core/Src/ea_bsp/key.c **** 
+ 143              		.loc 1 23 10 view .LVU32
+ 144 006e 0020     		movs	r0, #0
+ 145              	.LVL12:
+ 146              	.L2:
+  48:Core/Src/ea_bsp/key.c ****             /* 按键释放，进入释放消抖 */
+  49:Core/Src/ea_bsp/key.c ****             key_state = KEY_ST_RELEASE;
+  50:Core/Src/ea_bsp/key.c ****             key_debounce_start = now;
+  51:Core/Src/ea_bsp/key.c ****         }
+  52:Core/Src/ea_bsp/key.c ****         break;
+  53:Core/Src/ea_bsp/key.c **** 
+  54:Core/Src/ea_bsp/key.c ****     case KEY_ST_RELEASE:
+  55:Core/Src/ea_bsp/key.c ****         if (HAL_GPIO_ReadPin(KEY_PORT, KEY_PIN) == GPIO_PIN_RESET) {
+  56:Core/Src/ea_bsp/key.c ****             /* 又按下，回到保持态 */
+  57:Core/Src/ea_bsp/key.c ****             key_state = KEY_ST_HOLD;
+  58:Core/Src/ea_bsp/key.c ****         } else if ((now - key_debounce_start) >= KEY_DEBOUNCE_MS) {
+  59:Core/Src/ea_bsp/key.c ****             /* 释放消抖通过，回到空闲 */
+  60:Core/Src/ea_bsp/key.c ****             key_state = KEY_ST_IDLE;
+  61:Core/Src/ea_bsp/key.c ****             debug_log_puts("[BUTTON] name=K2 event=release\r\n");
+  62:Core/Src/ea_bsp/key.c ****         }
+  63:Core/Src/ea_bsp/key.c ****         break;
+  64:Core/Src/ea_bsp/key.c ****     }
+  65:Core/Src/ea_bsp/key.c **** 
+  66:Core/Src/ea_bsp/key.c ****     return pressed;
+ 147              		.loc 1 66 5 is_stmt 1 view .LVU33
+  67:Core/Src/ea_bsp/key.c **** }
+ 148              		.loc 1 67 1 is_stmt 0 view .LVU34
+ 149 0070 10BD     		pop	{r4, pc}
+ARM GAS  /tmp/ccEXo3l3.s 			page 5
+
+
+ 150              	.LVL13:
+ 151              	.L18:
+  49:Core/Src/ea_bsp/key.c ****             key_debounce_start = now;
+ 152              		.loc 1 49 13 is_stmt 1 view .LVU35
+  49:Core/Src/ea_bsp/key.c ****             key_debounce_start = now;
+ 153              		.loc 1 49 23 is_stmt 0 view .LVU36
+ 154 0072 114B     		ldr	r3, .L20
+ 155 0074 0322     		movs	r2, #3
+ 156 0076 1A70     		strb	r2, [r3]
+  50:Core/Src/ea_bsp/key.c ****         }
+ 157              		.loc 1 50 13 is_stmt 1 view .LVU37
+  50:Core/Src/ea_bsp/key.c ****         }
+ 158              		.loc 1 50 32 is_stmt 0 view .LVU38
+ 159 0078 114B     		ldr	r3, .L20+8
+ 160 007a 1C60     		str	r4, [r3]
+  23:Core/Src/ea_bsp/key.c **** 
+ 161              		.loc 1 23 10 view .LVU39
+ 162 007c 0020     		movs	r0, #0
+ 163 007e F7E7     		b	.L2
+ 164              	.LVL14:
+ 165              	.L3:
+  55:Core/Src/ea_bsp/key.c ****             /* 又按下，回到保持态 */
+ 166              		.loc 1 55 9 is_stmt 1 view .LVU40
+  55:Core/Src/ea_bsp/key.c ****             /* 又按下，回到保持态 */
+ 167              		.loc 1 55 13 is_stmt 0 view .LVU41
+ 168 0080 0121     		movs	r1, #1
+ 169 0082 0E48     		ldr	r0, .L20+4
+ 170              	.LVL15:
+  55:Core/Src/ea_bsp/key.c ****             /* 又按下，回到保持态 */
+ 171              		.loc 1 55 13 view .LVU42
+ 172 0084 FFF7FEFF 		bl	HAL_GPIO_ReadPin
+ 173              	.LVL16:
+  55:Core/Src/ea_bsp/key.c ****             /* 又按下，回到保持态 */
+ 174              		.loc 1 55 12 discriminator 1 view .LVU43
+ 175 0088 18B9     		cbnz	r0, .L9
+  57:Core/Src/ea_bsp/key.c ****         } else if ((now - key_debounce_start) >= KEY_DEBOUNCE_MS) {
+ 176              		.loc 1 57 13 is_stmt 1 view .LVU44
+  57:Core/Src/ea_bsp/key.c ****         } else if ((now - key_debounce_start) >= KEY_DEBOUNCE_MS) {
+ 177              		.loc 1 57 23 is_stmt 0 view .LVU45
+ 178 008a 0B4B     		ldr	r3, .L20
+ 179 008c 0222     		movs	r2, #2
+ 180 008e 1A70     		strb	r2, [r3]
+ 181 0090 EEE7     		b	.L2
+ 182              	.L9:
+  58:Core/Src/ea_bsp/key.c ****             /* 释放消抖通过，回到空闲 */
+ 183              		.loc 1 58 16 is_stmt 1 view .LVU46
+  58:Core/Src/ea_bsp/key.c ****             /* 释放消抖通过，回到空闲 */
+ 184              		.loc 1 58 25 is_stmt 0 view .LVU47
+ 185 0092 0B4B     		ldr	r3, .L20+8
+ 186 0094 1868     		ldr	r0, [r3]
+ 187 0096 201A     		subs	r0, r4, r0
+  58:Core/Src/ea_bsp/key.c ****             /* 释放消抖通过，回到空闲 */
+ 188              		.loc 1 58 19 view .LVU48
+ 189 0098 1D28     		cmp	r0, #29
+ 190 009a 01D8     		bhi	.L19
+  23:Core/Src/ea_bsp/key.c **** 
+ 191              		.loc 1 23 10 view .LVU49
+ARM GAS  /tmp/ccEXo3l3.s 			page 6
+
+
+ 192 009c 0020     		movs	r0, #0
+ 193 009e E7E7     		b	.L2
+ 194              	.L19:
+  60:Core/Src/ea_bsp/key.c ****             debug_log_puts("[BUTTON] name=K2 event=release\r\n");
+ 195              		.loc 1 60 13 is_stmt 1 view .LVU50
+  60:Core/Src/ea_bsp/key.c ****             debug_log_puts("[BUTTON] name=K2 event=release\r\n");
+ 196              		.loc 1 60 23 is_stmt 0 view .LVU51
+ 197 00a0 0024     		movs	r4, #0
+ 198              	.LVL17:
+  60:Core/Src/ea_bsp/key.c ****             debug_log_puts("[BUTTON] name=K2 event=release\r\n");
+ 199              		.loc 1 60 23 view .LVU52
+ 200 00a2 054B     		ldr	r3, .L20
+ 201 00a4 1C70     		strb	r4, [r3]
+  61:Core/Src/ea_bsp/key.c ****         }
+ 202              		.loc 1 61 13 is_stmt 1 view .LVU53
+ 203 00a6 0848     		ldr	r0, .L20+16
+ 204 00a8 FFF7FEFF 		bl	debug_log_puts
+ 205              	.LVL18:
+  23:Core/Src/ea_bsp/key.c **** 
+ 206              		.loc 1 23 10 is_stmt 0 view .LVU54
+ 207 00ac 2046     		mov	r0, r4
+ 208 00ae DFE7     		b	.L2
+ 209              	.LVL19:
+ 210              	.L10:
+  25:Core/Src/ea_bsp/key.c ****     case KEY_ST_IDLE:
+ 211              		.loc 1 25 5 view .LVU55
+ 212 00b0 0020     		movs	r0, #0
+ 213              	.LVL20:
+  25:Core/Src/ea_bsp/key.c ****     case KEY_ST_IDLE:
+ 214              		.loc 1 25 5 view .LVU56
+ 215 00b2 DDE7     		b	.L2
+ 216              	.L11:
+  23:Core/Src/ea_bsp/key.c **** 
+ 217              		.loc 1 23 10 view .LVU57
+ 218 00b4 0020     		movs	r0, #0
+ 219 00b6 DBE7     		b	.L2
+ 220              	.L21:
+ 221              		.align	2
+ 222              	.L20:
+ 223 00b8 00000000 		.word	key_state
+ 224 00bc 00080140 		.word	1073809408
+ 225 00c0 00000000 		.word	key_debounce_start
+ 226 00c4 00000000 		.word	.LC0
+ 227 00c8 20000000 		.word	.LC1
+ 228              		.cfi_endproc
+ 229              	.LFE68:
+ 231              		.section	.rodata.key_init.str1.4,"aMS",%progbits,1
+ 232              		.align	2
+ 233              	.LC2:
+ 234 0000 5B494E49 		.ascii	"[INIT] key_init: PA0 \344\270\212\346\213\211\350\276"
+ 234      545D206B 
+ 234      65795F69 
+ 234      6E69743A 
+ 234      20504130 
+ 235 001d 93E585A5 		.ascii	"\223\345\205\245, active_low\015\012\000"
+ 235      2C206163 
+ 235      74697665 
+ARM GAS  /tmp/ccEXo3l3.s 			page 7
+
+
+ 235      5F6C6F77 
+ 235      0D0A00
+ 236              		.section	.text.key_init,"ax",%progbits
+ 237              		.align	1
+ 238              		.global	key_init
+ 239              		.syntax unified
+ 240              		.thumb
+ 241              		.thumb_func
+ 243              	key_init:
+ 244              	.LFB69:
+  68:Core/Src/ea_bsp/key.c **** 
+  69:Core/Src/ea_bsp/key.c **** void key_init(void)
+  70:Core/Src/ea_bsp/key.c **** {
+ 245              		.loc 1 70 1 is_stmt 1 view -0
+ 246              		.cfi_startproc
+ 247              		@ args = 0, pretend = 0, frame = 0
+ 248              		@ frame_needed = 0, uses_anonymous_args = 0
+ 249 0000 08B5     		push	{r3, lr}
+ 250              	.LCFI1:
+ 251              		.cfi_def_cfa_offset 8
+ 252              		.cfi_offset 3, -8
+ 253              		.cfi_offset 14, -4
+  71:Core/Src/ea_bsp/key.c ****     key_state = KEY_ST_IDLE;
+ 254              		.loc 1 71 5 view .LVU59
+ 255              		.loc 1 71 15 is_stmt 0 view .LVU60
+ 256 0002 034B     		ldr	r3, .L24
+ 257 0004 0022     		movs	r2, #0
+ 258 0006 1A70     		strb	r2, [r3]
+  72:Core/Src/ea_bsp/key.c ****     debug_log_puts("[INIT] key_init: PA0 上拉输入, active_low\r\n");
+ 259              		.loc 1 72 5 is_stmt 1 view .LVU61
+ 260 0008 0248     		ldr	r0, .L24+4
+ 261 000a FFF7FEFF 		bl	debug_log_puts
+ 262              	.LVL21:
+  73:Core/Src/ea_bsp/key.c **** }
+ 263              		.loc 1 73 1 is_stmt 0 view .LVU62
+ 264 000e 08BD     		pop	{r3, pc}
+ 265              	.L25:
+ 266              		.align	2
+ 267              	.L24:
+ 268 0010 00000000 		.word	key_state
+ 269 0014 00000000 		.word	.LC2
+ 270              		.cfi_endproc
+ 271              	.LFE69:
+ 273              		.section	.bss.key_debounce_start,"aw",%nobits
+ 274              		.align	2
+ 277              	key_debounce_start:
+ 278 0000 00000000 		.space	4
+ 279              		.section	.bss.key_state,"aw",%nobits
+ 282              	key_state:
+ 283 0000 00       		.space	1
+ 284              		.text
+ 285              	.Letext0:
+ 286              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 287              		.file 3 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 288              		.file 4 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 289              		.file 5 "Core/Inc/debug_log.h"
+ 290              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ARM GAS  /tmp/ccEXo3l3.s 			page 8
+
+
+ARM GAS  /tmp/ccEXo3l3.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 key.c
+     /tmp/ccEXo3l3.s:19     .rodata.key_scan.str1.4:00000000 $d
+     /tmp/ccEXo3l3.s:26     .text.key_scan:00000000 $t
+     /tmp/ccEXo3l3.s:32     .text.key_scan:00000000 key_scan
+     /tmp/ccEXo3l3.s:57     .text.key_scan:00000014 $d
+     /tmp/ccEXo3l3.s:61     .text.key_scan:00000018 $t
+     /tmp/ccEXo3l3.s:223    .text.key_scan:000000b8 $d
+     /tmp/ccEXo3l3.s:282    .bss.key_state:00000000 key_state
+     /tmp/ccEXo3l3.s:277    .bss.key_debounce_start:00000000 key_debounce_start
+     /tmp/ccEXo3l3.s:232    .rodata.key_init.str1.4:00000000 $d
+     /tmp/ccEXo3l3.s:237    .text.key_init:00000000 $t
+     /tmp/ccEXo3l3.s:243    .text.key_init:00000000 key_init
+     /tmp/ccEXo3l3.s:268    .text.key_init:00000010 $d
+     /tmp/ccEXo3l3.s:274    .bss.key_debounce_start:00000000 $d
+     /tmp/ccEXo3l3.s:283    .bss.key_state:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_GetTick
+HAL_GPIO_ReadPin
+debug_log_puts

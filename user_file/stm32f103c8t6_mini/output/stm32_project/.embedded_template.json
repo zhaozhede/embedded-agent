@@ -1,0 +1,30 @@
+{
+  "agent_overlay": {
+    "file_count": 0,
+    "files": [],
+    "integration_files": [],
+    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/agent_overlay",
+    "status": "empty"
+  },
+  "model_modified": false,
+  "project_base": {
+    "blockers": [],
+    "ioc_path": "100ask_stm32f103_mini.ioc",
+    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx_project_manifest.json",
+    "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
+    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
+    "schema_version": 1,
+    "source": "cubemx",
+    "toolchain": "makefile",
+    "type": "cubemx_project",
+    "usable_as_base": true,
+    "warnings": []
+  },
+  "source": "cubemx_project",
+  "target_chip": "STM32F103C8T6",
+  "target_package": "LQFP48",
+  "template": "CubeMX 工程基座",
+  "toolchain": "makefile"
+}

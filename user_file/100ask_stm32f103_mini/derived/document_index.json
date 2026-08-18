@@ -1,0 +1,287 @@
+{
+  "chunks": [
+    {
+      "id": "derived_selected_manuals.md:text:0",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "# 已选手册索引\n\n这些手册已在全局手册库中解析，并被当前 STM32 项目选用。\n本文件只保存手册清单和目录索引，不复制长手册正文；需要正文依据时应使用 manual_search 工具或后端检索结果。\n模型默认用中文回答；技术标识符保持原样。\n\n## esp8266_at_instruction_set_cn.pdf\n\n- manual_id: esp8266_at_instruction_set_cn_c8d8397892d6\n- status: parsed\n- chunks: 85\n\n### 目录索引\n\n- 第 1 页 · www.espressif.com\n- 第 1 页 · ESP8266\n- 第 2 页 · 关于本⼿手册\n- 第 2 页 · ⽇日期\n- 第 3 页 · ⽬目录\n- 第 4 页 · 3.2.10. AT+WAKEUPGPIO—设置 GPIO 唤醒 Light-sleep 模式\n- 第 5 页 · 4.2.13. AT+CWDHCPS_CUR—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，不不保存到 Flash\n- 第 6 页 · 5.2.5.\n- 第 7 页 · A. 附录 A\n- 第 8 页 · 新增自定义 AT 指令\n- 第 9 页 · 烧录 AT 固件\n- 第 10 页 · 4 Mbit Flash\n- 第 11 页 · 32 Mbit Flash, Map: 512 KB + 512 KB\n- 第 12 页 · 32 Mbit Flash, Map: 512 KB + 512 KB\n- 第 13 页 · 指令说明\n- 第 14 页 · 基础 AT 指令一览表\n- 第 15 页 · AT+GSLP—进入 Deep-sleep 模式\n- 第 16 页 · AT+RESTORE—恢复出厂设置\n- 第 17 页 · AT+UART_CUR—设置 UART 当前临时设置，不保存到 Flash\n- 第 18 页 · AT+UART_DEF—设置 UART 配置，保存到 Flash\n- 第 19 页 · AT+WAKEUPGPIO—设置 GPIO 唤醒 Light-sleep 模式\n- 第 20 页 · AT+RFVDD—根据 VDD33 设置 RF TX Power\n- 第 21 页 · AT+SYSIOGETCFG—查询 IO 工作模式\n- 第 22 页 · AT+SYSGPIOWRITE—设置 GPIO 的输出电平\n- 第 23 页 · AT+SYSGPIOREAD—读取 GPIO 的电平状态\n- 第 24 页 · AT+SYSMSG_DEF—设置默认系统消息，保存到 flash\n- 第 25 页 · 基础 Wi-Fi 功能 AT 指令一览表\n- 第 26 页 · 基础 Wi-Fi 功能 AT 指令一览表\n- 第 27 页 · AT+CWMODE_DEF—设置当前 Wi-Fi 模式并保存到 Flash\n- 第 28 页 · AT+CWJAP_CUR—临时连接 AP\n- 第 29 页 · AT+CWJAP_DEF—连接 AP，保存到 Flash\n- 第 30 页 · AT+CWLAPOPT—设置 CWLAP 指令的属性\n- 第 31 页 · AT+CWLAP—扫描当前可用的 AP\n- 第 32 页 · AT+CWQAP—断开与 AP 的连接\n- 第 33 页 · AT+CWSAP_DEF—配置 ESP8266 SoftAP 当前参数，保存到 Flash\n- 第 34 页 · AT+CWSAP_DEF—配置 ESP8266 SoftAP 当前参数，保存到 Flash\n- 第 35 页 · AT+CWDHCP_CUR—设置 DHCP，不保存到 Flash\n- 第 36 页 · AT+CWDHCP_DEF—设置 DHCP，保存到 Flash\n- 第 37 页 · AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash\n- 第 38 页 · AT+CIPSTAMAC_CUR—设置 ESP8266 Station 当前 MAC 地址，不保存到 Flash\n- 第 39 页 · AT+CIPAPMAC_DEF—设置 ESP8266 Soft",
+      "title": "# 已选手册索引"
+    },
+    {
+      "id": "derived_selected_manuals.md:text:1",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "- 第 37 页 · AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash\n- 第 38 页 · AT+CIPSTAMAC_CUR—设置 ESP8266 Station 当前 MAC 地址，不保存到 Flash\n- 第 39 页 · AT+CIPAPMAC_DEF—设置 ESP8266 SoftAP 默认 MAC 地址，保存到 Flash\n- 第 40 页 · AT+CIPSTA_DEF—设置 ESP8266 Station 的 IP 地址，保存到 Flash\n- 第 41 页 · AT+CIPAP_DEF—设置 ESP8266 SoftAP 的 IP 地址，保存到 Flash\n- 第 42 页 · AT+CWSTARTSMART—开启 SmartConfig\n- 第 43 页 · AT+CWSTARTDISCOVER—开启可被局域网内微信探测模式\n- 第 44 页 · AT+MDNS—设置 MDNS 功能\n- 第 45 页 · AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码\n- 第 46 页 · AT+CWCOUNTRY_DEF—设置默认的 ESP8266 WiFi 国家码，并保存到 flash\n- 第 47 页 · TCP/IP 指令一览表\n- 第 48 页 · AT+CIPDOMAIN—域名解析功能\n- 第 49 页 · AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接\n- 第 50 页 · AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接\n- 第 51 页 · AT+CIPSSLCCONF—配置 SSL Client\n- 第 52 页 · AT+CIPSEND—发送数据\n- 第 53 页 · AT+CIPSENDBUF—数据写入 TCP 发包缓存\n- 第 54 页 · AT+CIPBUFRESET—重新计数\n- 第 55 页 · AT+CIPCHECKSEQ—查询写入 TCP 发包缓存的某包是否发送成功\n- 第 56 页 · AT+CIPCLOSE—关闭 TCP/UDP/SSL 传输\n- 第 57 页 · AT+CIPSERVER—建立 TCP 服务器\n- 第 58 页 · AT+CIPMODE—设置传输模式\n- 第 59 页 · AT+SAVETRANSLINK—保存透传到 Flash\n- 第 60 页 · AT+CIUPDATE—通过 Wi-Fi 升级软件\n- 第 61 页 · +IPD—接收网络数据\n- 第 62 页 · AT+CIPRECVDATA—被动接收模式时，读取缓存的 TCP 数据\n- 第 63 页 · AT+CIPSNTPTIME—查询 SNTP 时间\n- 第 64 页 · AT+CIPDNS_DEF—自定义 DNS 服务器，保存到 Flash\n- 第 65 页 · AT+CIPDNS_DEF—自定义 DNS 服务器，保存到 Flash\n- 第 66 页 · 附录 A\n- 第 67 页 · 附录 B\n- 第 68 页 · Q&A\n- 第 69 页 · Q&A",
+      "title": "- 第 37 页 · AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI_.pdf:p1:0",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "text": "1                                                                       2                                                  3                                                          4\n\nA                                                                                                                                                                                                                  A\n\n                                 COP1\n                                 P1\n          NL3V3\n           3V3               1        2 5V0\n          NLUSART20TX     1PIP101\n                                 2 PIP102NLPA4\n          USART2_TXPIP103\n                      3               4 PA4\n          NLUSART20RX     3      4 PIP104\n          USART2_RXPIP105\n                      5               6 PA6\n          NLI2C20SCL      5      6 PIP106                          USART2_TX     PA2\n          I2C2_SCL PIP107\n                      7               8 PA7\n          NLI2C20SDA\n           I2C2_SDA PIP109\n                        9\n                             7   8 PIP108\n                                      10 PA8                       USART2_RX     PA3\n          NLPB8\n           PB8         11\n                             9 10 PIP1010NLPC13\n                                      12 PC13                      I2C2_SCL      PB10\n          NLPB9\n                     PIP1011\n                             11 12 PIP1012NLPB15                   I2C2_SDA      PB11\n           PB9         13             14 PB15\n          NLGND\n                     PIP1013\n                             13 14 PIP1014\n           GND         15\n                     PIP1015 15\n                                      16 GND\n                                16 PIP1016\n                                 PH2X8_2A0\n\n          COP2",
+      "title": "1                                                                       2                                               "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI_.pdf:p1:1",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "text": "PIP1015 15\n                                      16 GND\n                                16 PIP1016\n                                 PH2X8_2A0\n\n          COP2\n          P2                                 COP3\n                                              P3                         COP4\n                                                                          P4\n                     NL5V0\n                     5V0                                5V0                         5V0\n             1    PIP201\n                                                1 PIP301                    1 PIP401                          COP5\n                                                                                                              P5\nB                    3V3                                3V3                         3V3                                                                                                                            B\n             2 PIP202                           2 PIP302                    2 PIP402\n                     GND                                GND                         GND         GND         1                     8 USART2_RX\n             3 PIP203NLPA6                      3   PIP303\n                                                                            3 PIP403\n                                                                                                           PIP501  GND     TXD PIP508\n                     PA6                                PB15                        USART2_TX               2                     7\n             4 PIP204                           4 PIP304                    4 PIP404\n                                                                                                         PIP502",
+      "title": "PIP1015 15"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI_.pdf:p1:2",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "text": "04                           4 PIP304                    4 PIP404\n                                                                                                         PIP502\n                                                                                                                   GPIO2    EN PIP507\n                     NLPA7\n                     PA7                                I2C2_SDA                    USART2_RX               3                     6\n             5 PIP205NLPA8                      5 PIP305                    5 PIP405\n                                                                                                         PIP503\n                                                                                                                   GPIO0   RST PIP506\n                     PA8                                I2C2_SCL                                USART2_TXPIP504\n                                                                                                            4                     5 3V3\n             6 PIP206                           6 PIP306                    6 PIP406                               RXD     VCC PIP505\n                     PB8                                PA4\n             7 PIP207                           7 PIP307                    7 PIP407\n                     PB9                                PC13                                                    ESP8266\n             8 PIP208                           8 PIP308                    8 PIP408\n          PH1X8_2A54                         PH1X8_2A54                  PH1X8_2A54\n\n        扩展板说明：\n        1.适用100ASK_STM32F103_MINI开发板，将排针2.00转为2.54方便用户使用，同时提供 ESP8266WIFI接口\nC",
+      "title": "04                           4 PIP304                    4 PIP404"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI_.pdf:p1:3",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "text": "扩展板说明：\n        1.适用100ASK_STM32F103_MINI开发板，将排针2.00转为2.54方便用户使用，同时提供 ESP8266WIFI接口\nC                                                                                                                                                                                                                  C\n        2.P1与100ASK_STM32F103_MINI开发板的扩展接口连接，注意两者丝印1脚对应\n\n        3.P2为GPIO接口，外接GPIO相关模块，也可以模拟SPI\n\n        4.P3为I2C接口，外接I2C相关模块\n\n        5.P4为UART接口，外接UART相关模块\n\n        6.P5为ESP8266WIF模块接口\n\nD                                                                                                                                               Title                                                              D\n                                                                                                                                                        100ASK_STM32F103_MINI_EXTEND\n                                                                                                                                                Size     Number                                  Revision\n                                                                                                                                                 A4                                                         V1.0\n                                                                                                                                                Date:   6-20-2022                       Sheet of\n                                                                                                                                                File:   E:\\工作\\..\\100ASK_STM32F103_MINI_EXTEND.SchDoc",
+      "title": "扩展板说明："
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI_.pdf:p1:4",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "text": "File:   E:\\工作\\..\\100ASK_STM32F103_MINI_EXTEND.SchDoc\n                                                                                                                                                                                        Drawn By:\n    1                                                                       2                                                  3                                                          4",
+      "title": "File:   E:\\工作\\..\\100ASK_STM32F103_MINI_EXTEND.SchDoc"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:0",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "1                                                                                 2                                                                            3                                                                                                            4\n\n          MH1\n                                                                                                                                   USB转串口                                           USART1_TX           PA9\n                                                                                                                                                                                                                                             3V3\n                                                                                                                                                                                                                                                                              R3                  BOOT1\n                    P1                                                                                                    3V3                                                       USART1_RX           PA10                           C1                  GND\n                                                                                     U1                                                                                                                                                100nF                                  47K\n           MH1           1          F1        0.5A        5V0                    3                            2                                                                                   U2",
+      "title": "1                                                                                 2                                     "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:1",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "3                            2                                                                                   U2                                                                 R1                             BOOT0\n                VCC                                                                     Vin         Vout\n                         2                                USB_DM                                                                                                           GND                1                        16 GND                                                                C2\nA                 D-                                                                                                                                                                                  GND VCC                                                        10K                                                                                    A\n                 D+\n                         3                                USB_DP         C3     C4            ADJ                   C5     C6                                              USART1_RX          2\n                                                                                                                                                                                                      TXD RS232\n                                                                                                                                                                                                                       15\n                         4                                                                                                                                                 USART1_TX",
+      "title": "3                            2                                                                                   U2     "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:2",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "4                                                                                                                                                 USART1_TX          3                        14              S Q1           D              R2                      10uF\n           MH2\n                GND                                                      10uF   100nF                                      100nF                                                                      RXD RTS\n                                                                                                AMS1117-3.3 10uF                                                           3V3                4                        13\n                               E1                  E2                                     1                                                                                                           V3   DTR                                                       1K\n                              TVS                  TVS                                                                                                                     L_USB_DP           5                        12                                                                                RESET\n                  USB                                                                                                                                                                                 UD+ DCD\n                                                                                                                                                                           L_USB_DM           6                        11               G                                           GND",
+      "title": "4                                                                                                                       "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:3",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "L_USB_DM           6                        11               G                                           GND\n                                                                                                                                                                                                      UD-    RI\n          MH2                                                                                                                                                                                 7                        10                       (PMOS)\n                                                                                                                                                                          X1                          XI   DSR\n                                                                                              GND                                                                       1     2               8                        9                    AO3401\n                                                                                                                                                                                                      XO   CTS                                                                                      3\n                                                                                                                                                                 C7               C8                                                                                 R4                                  C\n                                              3V3",
+      "title": "L_USB_DM           6                        11               G                                           GND"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:4",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "C\n                                              3V3                                                                                                                       12MHz                     CH340G                                                                                      1          Q2\n                                              GND\n                                              PB9                                                                                                                22pF                  22pF                                                                                                              S8050(NPN)\n                                              PB8\n                                              BOOT0                                                                                                                                                                                                                  1K                       B\n          GND\n                                              I2C1_SDA\n                                              I2C1_SCL\n                                              SPI1_MOSI                                                                                                                                                                                                                                             2    E\n                                              SPI1_MISO\n                                              SPI1_SCK\n                                              SPI1_NSS\n                                              SWCLK\n                                                                                                    最小系统",
+      "title": "C"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:5",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "SWCLK\n                                                                                                    最小系统                                                    GND\n                                                                                                                                                                                                                                                                                                    GND\n                                              48\n                                              47\n                                              46\n                                              45\n                                              44\n                                              43\n                                              42\n                                              41\n                                              40\n                                              39\n                                     U3\n                                              38\n                                              37\n                                               VDD_3\n                                                VSS_3\n                                                  PB9\n                                                  PB8\n                                               BOOT0\n                                                  PB7\n                                                                                                                                   USB切换                                                                                                         3V3                       SWD接口\n                                                  PB6",
+      "title": "SWCLK"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:6",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "3V3                       SWD接口\n                                                  PB6\n                                                  PB5\nB                                                                                                                                                                                                                                                                                                                                                           B\n                                                  PB4\n                                                  PB3\n                 3V3        1                                                                  36       3V3                                                                                                                                           R5\n\n                                                                                                                                                                                                                                                                           T_NRST   T_JTMS                                                 T_JTCK\n                                                 PA15\n                                                 PA14\n                                         VBAT                                   VDD_2\n                 PC13       2                                                                  35       GND                                                 U4                                                        P2                              10K\n                                         PC13_TAMPER                            VSS_2",
+      "title": "3V3                       SWD接口"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:7",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "P2                              10K\n                                         PC13_TAMPER                            VSS_2\n                            3                                                                  34       SWDIO                             H_USB_DM      1                         6                               1                         2\n                                         PC14/OSC32_IN                           PA13                                                                         B1  Select                                               ON OFF                                                                       R6      T_SWDIO_IN\n                            4                                                                  33       H_USB_DP                          GND           2                         5 3V3\n                                         PC15/OSC32_OUT                          PA12                                                                         GND VCC\n                 OSC_IN     5                                                                  32       H_USB_DM                          L_USB_DM      3                         4 USB_DM                            Switch_1P                                                                     100R\n                                         OSC_IN                                  PA11                                                                         B0      A                                                                                                          R8\n                 OSC_OUT    6                                                                  31       USART1_RX",
+      "title": "P2                              10K"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:8",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "R8\n                 OSC_OUT    6                                                                  31       USART1_RX                                                                                           R7                                                                                                                                      R9\n                                         OSC_OUT                                 PA10                                                        R10 1.5K                                                                                                                            22R\n                 RESET      7                                                                  30       USART1_TX                                           SGM3157                                         47K                                                                                             P3                                      22R\n                                         NRST                                     PA9                                               3V3\n                 GND        8                                                                  29       PA8                                                 U5                                                                                                               R11 3V3           1                               2 GND\n                                         VSSA                                     PA8                                                                                                                                                                                                                            1        2\n                 3V3        9",
+      "title": "R8"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:9",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "1        2\n                 3V3        9                                                                  28       PB15                              H_USB_DP      1                         6                                   USB_DM R12 0R                   H_USB_DM               22R               3                               4\n                                         VDDA                                    PB15                                                                         B1  Select                                                      NC                                                                                 3        4\n                 KEY       10                                                                  27       T_JTMS                            GND           2                         5 3V3                                                                                                        5                               6 RESET\n                                         PA0_WKUP                                PB14                                                                         GND VCC                                                                                                                                            5        6\n                 LED       11                                                                  26       T_JTCK                            L_USB_DP      3                         4 USB_DP               GND          USB_DP R13 0R                   H_USB_DP                           SWCLK 7                               8 SWDIO\n                                         PA1",
+      "title": "1        2"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:10",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "GND          USB_DP R13 0R                   H_USB_DP                           SWCLK 7                               8 SWDIO\n                                         PA1   PA3                               PB13                                                                         B0      A                                                       NC                                                                                 7        8\n                 USART2_TX 12\n                                               PA4\n                                               PA5                                             25       T_SWDIO_IN                                                                                                                                                                       GND   9                               10 3V3\n                                         PA2   PA6                               PB12                                                                                                                                                                                                                            9       10\n                                               PA7\n                                               PB0                                                                                                          SGM3157\n                                               PB1\n                                               PB2/BOOT1\n                                               PB10                                                                                                                                                                                                                                                         PH2X",
+      "title": "GND          USB_DP R13 0R                   H_USB_DP                           SWCLK 7                               8 "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:11",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "PH2X5_2A0\n                                               PB11\n                                               VSS_1\n                                               VDD_1\n                                                                                                                                                                                                                                                                                                                              SPI1_NSS               PA15\n                                              USART2_RX 13\n                                              PA4       14\n                                                                                 STM32F103C8T6\n                                                                                                                                   红外遥控                               IRDA         PB1\n                                                                                                                                                                              TIM3_CH4\n                                                                                                                                                                                                  EEPROM              I2C1_SCL\n                                                                                                                                                                                                                      I2C1_SDA",
+      "title": "PH2X5_2A0"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:12",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "I2C1_SDA\n                                                                                                                                                                                                                                                PB6\n                                                                                                                                                                                                                                                PB7        3V3                       3V3\n                                                                                                                                                                                                                                                                                                         FLASH                SPI1_SCK               PB3\n                                              T_JTCK\n                                              PA6\n                                                        15\n                                                        16                                                                                                              3V3                            U6                                                                                                                     SPI1_MISO              PB4\nC                                             PA7       17                                                                                                    R14                                                                                                                                                             SPI1_MOSI",
+      "title": "I2C1_SDA"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:13",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "R14                                                                                                                                                             SPI1_MOSI              PB5    C\n                                              T_NRST    18                                                                                                                                        1                        8                                                   R15\n                                              IRDA      19                                                                                                                                              A0       VCC\n                                              BOOT1     20                                                                          J1                        100R                                2                        7                                 C9                10K                                                          3V3\n                                              I2C2_SCL 21                                                                                                                                               A1        WP\n                                              I2C2_SDA 22                                                                                    3          C10                                       3                        6           I2C1_SCL                                   U7\n                                              GND       23                                                                           VCC                                                                A2       SCL                                         100nF",
+      "title": "R14                                                                                                                     "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:14",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "VCC                                                                A2       SCL                                         100nF\n                                              3V3       24                                                                                   2                                                    4                        5           I2C1_SDA                       SPI1_NSS 1                                              8\n                                                                                                                                     GND                100nF                                           GND      SDA                                                               CS  VCC\n                                                                                                                                             1                            R16                                                                                         SPI1_MISO 2                                             7           C11\n                                                                                                                                      IRD                                                                                                                                          DO HOLD\n                            3V3                                                                                                                                           47K                          AT24C02                               3V3                      3V3       3                                             6 SPI1_SCK",
+      "title": "VCC                                                                A2       SCL                                         "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:15",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "3V3       3                                             6 SPI1_SCK\n                                                                                                                                                                                                                                                                                   WP  CLK\n                                                                  3V3                                                               HS0038                                                                             R17             R18                 GND        GND       4                                             5 SPI1_MOSI 100nF\n                                                                                                                                                                                                                                                                                   GND  DI\n                                                                                                                                                                                                                       10K             10K\n                              R19                                                                                                                    GND                     IRDA                                                                                                                   W25Q64\n                                                                                                        X2                                                                                 GND",
+      "title": "3V3       3                                             6 SPI1_SCK"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:16",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "X2                                                                                 GND                                                                                                                                             GND\n                              10K                                    R20          OSC_IN            1         2 OSC_OUT\n            K1                                       K2              10K\n                                  RESET                               KEY                     C12 8MHz            C13\n            Reset                                    User Key                                 22pF                22pF\n                    C14                                   C15                                                                      扩展接口 3V3                 1\n                                                                                                                                                                         P4\n                                                                                                                                                                                         2 5V0\n                                                                                                                                                                                                                           USART2_TX\n                                                                                                                                                                                                                           USART2_RX",
+      "title": "X2                                                                                 GND                                  "
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:17",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "USART2_RX\n                                                                                                                                                                                                                                                          PA2\n                                                                                                                                                                                                                                                          PA3\n                    100nF                                 100nF                                                                                                              1     2\n                                                                                                                                                 USART2_TX 3                             4 PA4                             I2C2_SCL                       PB10\n                                                                                                                                                                             3     4\n                                                                                        GND                   GND                                USART2_RX 5                             6 PA6                             I2C2_SDA                       PB11\n                                             GND                                                                                                                             5     6\n    GND                                                                                                                                          I2C2_SCL   7                            8 PA7",
+      "title": "USART2_RX"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:18",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "I2C2_SCL   7                            8 PA7\n                                                                                                                                                                             7     8                                           Title\nD                                                                                                                                                I2C2_SDA   9                            10 PA8                                                                                                                                                             D\n                                                                                                                                                                             9    10\n                  D1                                           D2                                                                                PB8       11\n                                                                                                                                                                             11   12\n                                                                                                                                                                                         12 PC13                                                 100ASK_STM32F103_MINI\n                                                                                                                                                 PB9       13                            14 PB15\n                             R21                                         R22",
+      "title": "I2C2_SCL   7                            8 PA7"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:19",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "PB9       13                            14 PB15\n                             R21                                         R22                            KEY         PA0                                                      13   14                                           Size               Number                                                                       Revision\n                                                                             LED                                                                 GND       15                            16 GND\n    3V3                                       GND     3V3                                               LED         PA1                                                      15   16\n                         10K                                          10K TIM2_CH2                                                                                                                                              A4                                                                                                        V2.1\n                  Power LED                                    User LED                                                                                                  PH2X8_2A0\n                  Red                                             Blue                                                                                                                                                         Date:             2022-02-09                        Sheet of",
+      "title": "PB9       13                            14 PB15"
+    },
+    {
+      "id": "uploads_100ASK_STM32F103_MINI__1779193873.pdf:p1:20",
+      "page": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "text": "File:             E:\\工作\\..\\100ASK_STM32F103_MINI.SchDoc\n                                                                                                                                                                                                                                                                                   Drawn By:\n                                         1                                                                                 2                                                                            3                                                                                                            4",
+      "title": "File:             E:\\工作\\..\\100ASK_STM32F103_MINI.SchDoc"
+    }
+  ],
+  "digest": "0a9437cb8b98c87d783b0b5af6521f5351909ff2115ace5f04e04e5093939ff6",
+  "document_index_path": "derived/document_index.json",
+  "documents": [
+    {
+      "bytes": 5166,
+      "kind": "binary",
+      "notes": [
+        "不支持的文件类型"
+      ],
+      "path": "open_code_agent.sh",
+      "route": "skipped",
+      "sha256": "6232e1942ef94e8841f6c6f6d21f3ff0689556a63f60b369235608f262832cc7",
+      "text_chars": 0,
+      "text_chunks": 0,
+      "vision_pages": 0
+    },
+    {
+      "bytes": 659,
+      "kind": "binary",
+      "notes": [
+        "不支持的文件类型"
+      ],
+      "path": "open_validation_terminal.sh",
+      "route": "skipped",
+      "sha256": "676858a5c903629739cd2c22cc10e858abb67895fa8949453b4ac74f51713fac",
+      "text_chars": 0,
+      "text_chunks": 0,
+      "vision_pages": 0
+    },
+    {
+      "bytes": 4503,
+      "kind": "text",
+      "notes": [],
+      "path": "derived/selected_manuals.md",
+      "route": "text_deepseek",
+      "sha256": "71bd437e02bccc17842ff40899ff2e09ad336bae12f2ae5991b7484c3f74453f",
+      "text_chars": 2954,
+      "text_chunks": 2,
+      "vision_pages": 0
+    },
+    {
+      "bytes": 133548,
+      "kind": "visual_doc",
+      "notes": [],
+      "page_count": 1,
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "route": "pdf_text_deepseek_plus_visual_kimi",
+      "sha256": "d2e2d972fe7098788ad8aa019766a64eeed2b4a21b3d975fffbdd2fd2afd4d58",
+      "text_chars": 7398,
+      "text_chunks": 5,
+      "vision_pages": 1
+    },
+    {
+      "bytes": 115123,
+      "kind": "visual_doc",
+      "notes": [],
+      "page_count": 1,
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "route": "pdf_text_deepseek_plus_visual_kimi",
+      "sha256": "82a1d8738ef1923d9012d3286035bf0c58b6496e5ee955a6b6deac3a13255e77",
+      "text_chars": 34727,
+      "text_chunks": 21,
+      "vision_pages": 1
+    }
+  ],
+  "module_knowledge_path": "derived/module_knowledge.md",
+  "routing": {
+    "document_count": 5,
+    "kimi_visual_page_count": 2,
+    "text_chunk_count": 28,
+    "warnings": []
+  },
+  "schema_version": 6,
+  "vision_pages": [
+    {
+      "image_path": "derived/vision_pages/100ASK_STM32F103_MINI_f7aadc1a_p1.png",
+      "page": 1,
+      "reason": "短 PDF 且包含类似原理图的网络名",
+      "source_path": "uploads/100ASK_STM32F103_MINI_.pdf"
+    },
+    {
+      "image_path": "derived/vision_pages/100ASK_STM32F103_MINI__1779193873_385492e3_p1.png",
+      "page": 1,
+      "reason": "短 PDF 且包含类似原理图的网络名",
+      "source_path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf"
+    }
+  ]
+}

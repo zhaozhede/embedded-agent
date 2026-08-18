@@ -1,0 +1,3137 @@
+ARM GAS  /tmp/ccENsHwz.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"bsp_esp8266.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_bsp/bsp_esp8266.c"
+  18              		.section	.text.ESP8266_FeedByte,"ax",%progbits
+  19              		.align	1
+  20              		.global	ESP8266_FeedByte
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	ESP8266_FeedByte:
+  26              	.LVL0:
+  27              	.LFB70:
+   1:Core/Src/ea_bsp/bsp_esp8266.c **** #include "bsp_esp8266.h"
+   2:Core/Src/ea_bsp/bsp_esp8266.c **** #include "board_config.h"
+   3:Core/Src/ea_bsp/bsp_esp8266.c **** #include "debug_log.h"
+   4:Core/Src/ea_bsp/bsp_esp8266.c **** #include <string.h>
+   5:Core/Src/ea_bsp/bsp_esp8266.c **** #include <stdio.h>
+   6:Core/Src/ea_bsp/bsp_esp8266.c **** 
+   7:Core/Src/ea_bsp/bsp_esp8266.c **** /* ---- 接收缓冲 ---- */
+   8:Core/Src/ea_bsp/bsp_esp8266.c **** #define ESP_RX_RING_SIZE  1024
+   9:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  10:Core/Src/ea_bsp/bsp_esp8266.c **** static uint8_t  esp_rx_ring[ESP_RX_RING_SIZE];
+  11:Core/Src/ea_bsp/bsp_esp8266.c **** static volatile uint16_t esp_rx_ring_wr = 0;
+  12:Core/Src/ea_bsp/bsp_esp8266.c **** static volatile uint16_t esp_rx_ring_rd = 0;
+  13:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  14:Core/Src/ea_bsp/bsp_esp8266.c **** /* 透传模式接收数据区 */
+  15:Core/Src/ea_bsp/bsp_esp8266.c **** #define ESP_TP_SIZE 512
+  16:Core/Src/ea_bsp/bsp_esp8266.c **** static uint8_t  esp_tp_data[ESP_TP_SIZE];
+  17:Core/Src/ea_bsp/bsp_esp8266.c **** static volatile uint16_t esp_tp_wr = 0;
+  18:Core/Src/ea_bsp/bsp_esp8266.c **** static volatile uint16_t esp_tp_rd = 0;
+  19:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  20:Core/Src/ea_bsp/bsp_esp8266.c **** /* AT 响应累积 */
+  21:Core/Src/ea_bsp/bsp_esp8266.c **** static char  esp_resp[512];
+  22:Core/Src/ea_bsp/bsp_esp8266.c **** static uint16_t esp_resp_len = 0;
+  23:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  24:Core/Src/ea_bsp/bsp_esp8266.c **** /* 工作状态 */
+  25:Core/Src/ea_bsp/bsp_esp8266.c **** static ESP_State_t  esp_state       = ESP_STATE_RESETTING;
+  26:Core/Src/ea_bsp/bsp_esp8266.c **** static ESP_Result_t esp_last_result = ESP_RESULT_OK;
+  27:Core/Src/ea_bsp/bsp_esp8266.c **** static bool         esp_cmd_busy    = false;
+  28:Core/Src/ea_bsp/bsp_esp8266.c **** static uint32_t     esp_cmd_tick    = 0;
+  29:Core/Src/ea_bsp/bsp_esp8266.c **** static uint32_t     esp_rst_tick    = 0;
+  30:Core/Src/ea_bsp/bsp_esp8266.c **** static bool         esp_rst_released = false;
+  31:Core/Src/ea_bsp/bsp_esp8266.c **** static bool         esp_idle_flag    = false;
+ARM GAS  /tmp/ccENsHwz.s 			page 2
+
+
+  32:Core/Src/ea_bsp/bsp_esp8266.c **** static uint32_t     esp_last_rx_tick = 0;
+  33:Core/Src/ea_bsp/bsp_esp8266.c **** static uint32_t     esp_cmd_timeout  = 5000; /* 当前命令超时 */
+  34:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  35:Core/Src/ea_bsp/bsp_esp8266.c **** /* ---- 环形缓冲辅助 ---- */
+  36:Core/Src/ea_bsp/bsp_esp8266.c **** static inline uint16_t ring_inc(uint16_t val, uint16_t max)
+  37:Core/Src/ea_bsp/bsp_esp8266.c **** {
+  38:Core/Src/ea_bsp/bsp_esp8266.c ****     return (val + 1) >= max ? 0 : (val + 1);
+  39:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  40:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  41:Core/Src/ea_bsp/bsp_esp8266.c **** static inline uint16_t ring_count(uint16_t wr, uint16_t rd, uint16_t max)
+  42:Core/Src/ea_bsp/bsp_esp8266.c **** {
+  43:Core/Src/ea_bsp/bsp_esp8266.c ****     return (wr >= rd) ? (wr - rd) : (max - rd + wr);
+  44:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  45:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  46:Core/Src/ea_bsp/bsp_esp8266.c **** /* ---- UART2 中断单字节接收 ---- */
+  47:Core/Src/ea_bsp/bsp_esp8266.c **** static volatile uint8_t esp_rx_byte;
+  48:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  49:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_FeedByte(uint8_t b)
+  50:Core/Src/ea_bsp/bsp_esp8266.c **** {
+  28              		.loc 1 50 1 view -0
+  29              		.cfi_startproc
+  30              		@ args = 0, pretend = 0, frame = 0
+  31              		@ frame_needed = 0, uses_anonymous_args = 0
+  32              		@ link register save eliminated.
+  51:Core/Src/ea_bsp/bsp_esp8266.c ****     uint16_t nxt = ring_inc(esp_rx_ring_wr, ESP_RX_RING_SIZE);
+  33              		.loc 1 51 5 view .LVU1
+  34              		.loc 1 51 20 is_stmt 0 view .LVU2
+  35 0000 0C4B     		ldr	r3, .L9
+  36 0002 1B88     		ldrh	r3, [r3]
+  37 0004 9BB2     		uxth	r3, r3
+  38              	.LVL1:
+  39              	.LBB19:
+  40              	.LBI19:
+  36:Core/Src/ea_bsp/bsp_esp8266.c **** {
+  41              		.loc 1 36 24 is_stmt 1 view .LVU3
+  42              	.LBB20:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  43              		.loc 1 38 5 view .LVU4
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  44              		.loc 1 38 33 is_stmt 0 view .LVU5
+  45 0006 40F2FE32 		movw	r2, #1022
+  46 000a 9342     		cmp	r3, r2
+  47 000c 0FD8     		bhi	.L4
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  48              		.loc 1 38 33 discriminator 1 view .LVU6
+  49 000e 0133     		adds	r3, r3, #1
+  50              	.LVL2:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  51              		.loc 1 38 33 discriminator 1 view .LVU7
+  52 0010 9BB2     		uxth	r3, r3
+  53              	.LVL3:
+  54              	.L2:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  55              		.loc 1 38 33 discriminator 1 view .LVU8
+  56              	.LBE20:
+  57              	.LBE19:
+  52:Core/Src/ea_bsp/bsp_esp8266.c ****     if (nxt != esp_rx_ring_rd) {
+ARM GAS  /tmp/ccENsHwz.s 			page 3
+
+
+  58              		.loc 1 52 5 is_stmt 1 view .LVU9
+  59              		.loc 1 52 13 is_stmt 0 view .LVU10
+  60 0012 094A     		ldr	r2, .L9+4
+  61 0014 1288     		ldrh	r2, [r2]
+  62 0016 92B2     		uxth	r2, r2
+  63              		.loc 1 52 8 view .LVU11
+  64 0018 9A42     		cmp	r2, r3
+  65 001a 0AD0     		beq	.L6
+  50:Core/Src/ea_bsp/bsp_esp8266.c ****     uint16_t nxt = ring_inc(esp_rx_ring_wr, ESP_RX_RING_SIZE);
+  66              		.loc 1 50 1 view .LVU12
+  67 001c 10B4     		push	{r4}
+  68              	.LCFI0:
+  69              		.cfi_def_cfa_offset 4
+  70              		.cfi_offset 4, -4
+  53:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring[esp_rx_ring_wr] = b;
+  71              		.loc 1 53 9 is_stmt 1 view .LVU13
+  72              		.loc 1 53 20 is_stmt 0 view .LVU14
+  73 001e 0549     		ldr	r1, .L9
+  74 0020 0A88     		ldrh	r2, [r1]
+  75 0022 92B2     		uxth	r2, r2
+  76              		.loc 1 53 37 view .LVU15
+  77 0024 054C     		ldr	r4, .L9+8
+  78 0026 A054     		strb	r0, [r4, r2]
+  54:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_wr = nxt;
+  79              		.loc 1 54 9 is_stmt 1 view .LVU16
+  80              		.loc 1 54 24 is_stmt 0 view .LVU17
+  81 0028 0B80     		strh	r3, [r1]	@ movhi
+  55:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+  56:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  82              		.loc 1 56 1 view .LVU18
+  83 002a 10BC     		pop	{r4}
+  84              	.LCFI1:
+  85              		.cfi_restore 4
+  86              		.cfi_def_cfa_offset 0
+  87 002c 7047     		bx	lr
+  88              	.LVL4:
+  89              	.L4:
+  90              	.LBB22:
+  91              	.LBB21:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  92              		.loc 1 38 33 discriminator 2 view .LVU19
+  93 002e 0023     		movs	r3, #0
+  94              	.LVL5:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  95              		.loc 1 38 33 discriminator 2 view .LVU20
+  96 0030 EFE7     		b	.L2
+  97              	.LVL6:
+  98              	.L6:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+  99              		.loc 1 38 33 discriminator 2 view .LVU21
+ 100 0032 7047     		bx	lr
+ 101              	.L10:
+ 102              		.align	2
+ 103              	.L9:
+ 104 0034 00000000 		.word	esp_rx_ring_wr
+ 105 0038 00000000 		.word	esp_rx_ring_rd
+ 106 003c 00000000 		.word	esp_rx_ring
+ARM GAS  /tmp/ccENsHwz.s 			page 4
+
+
+ 107              	.LBE21:
+ 108              	.LBE22:
+ 109              		.cfi_endproc
+ 110              	.LFE70:
+ 112              		.section	.rodata.ESP8266_Init.str1.4,"aMS",%progbits,1
+ 113              		.align	2
+ 114              	.LC0:
+ 115 0000 5B494E46 		.ascii	"[INFO] [ESP8266] \345\210\235\345\247\213\345\214\226"
+ 115      4F5D205B 
+ 115      45535038 
+ 115      3236365D 
+ 115      20E5889D 
+ 116 001a E5AE8CE6 		.ascii	"\345\256\214\346\210\220\015\012\000"
+ 116      88900D0A 
+ 116      00
+ 117              		.section	.text.ESP8266_Init,"ax",%progbits
+ 118              		.align	1
+ 119              		.global	ESP8266_Init
+ 120              		.syntax unified
+ 121              		.thumb
+ 122              		.thumb_func
+ 124              	ESP8266_Init:
+ 125              	.LFB71:
+  57:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  58:Core/Src/ea_bsp/bsp_esp8266.c **** /* ---- 公开 API ---- */
+  59:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  60:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_Init(void)
+  61:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 126              		.loc 1 61 1 is_stmt 1 view -0
+ 127              		.cfi_startproc
+ 128              		@ args = 0, pretend = 0, frame = 0
+ 129              		@ frame_needed = 0, uses_anonymous_args = 0
+ 130 0000 10B5     		push	{r4, lr}
+ 131              	.LCFI2:
+ 132              		.cfi_def_cfa_offset 8
+ 133              		.cfi_offset 4, -8
+ 134              		.cfi_offset 14, -4
+  62:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rx_ring_wr = 0;
+ 135              		.loc 1 62 5 view .LVU23
+ 136              		.loc 1 62 20 is_stmt 0 view .LVU24
+ 137 0002 0024     		movs	r4, #0
+ 138 0004 194B     		ldr	r3, .L13
+ 139 0006 1C80     		strh	r4, [r3]	@ movhi
+  63:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rx_ring_rd = 0;
+ 140              		.loc 1 63 5 is_stmt 1 view .LVU25
+ 141              		.loc 1 63 20 is_stmt 0 view .LVU26
+ 142 0008 194B     		ldr	r3, .L13+4
+ 143 000a 1C80     		strh	r4, [r3]	@ movhi
+  64:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_tp_wr      = 0;
+ 144              		.loc 1 64 5 is_stmt 1 view .LVU27
+ 145              		.loc 1 64 20 is_stmt 0 view .LVU28
+ 146 000c 194B     		ldr	r3, .L13+8
+ 147 000e 1C80     		strh	r4, [r3]	@ movhi
+  65:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_tp_rd      = 0;
+ 148              		.loc 1 65 5 is_stmt 1 view .LVU29
+ 149              		.loc 1 65 20 is_stmt 0 view .LVU30
+ 150 0010 194B     		ldr	r3, .L13+12
+ARM GAS  /tmp/ccENsHwz.s 			page 5
+
+
+ 151 0012 1C80     		strh	r4, [r3]	@ movhi
+  66:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state      = ESP_STATE_RESETTING;
+ 152              		.loc 1 66 5 is_stmt 1 view .LVU31
+ 153              		.loc 1 66 20 is_stmt 0 view .LVU32
+ 154 0014 194B     		ldr	r3, .L13+16
+ 155 0016 1C70     		strb	r4, [r3]
+  67:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_last_result = ESP_RESULT_OK;
+ 156              		.loc 1 67 5 is_stmt 1 view .LVU33
+ 157              		.loc 1 67 21 is_stmt 0 view .LVU34
+ 158 0018 194B     		ldr	r3, .L13+20
+ 159 001a 1C70     		strb	r4, [r3]
+  68:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_busy   = false;
+ 160              		.loc 1 68 5 is_stmt 1 view .LVU35
+ 161              		.loc 1 68 20 is_stmt 0 view .LVU36
+ 162 001c 194B     		ldr	r3, .L13+24
+ 163 001e 1C70     		strb	r4, [r3]
+  69:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_tick   = 0;
+ 164              		.loc 1 69 5 is_stmt 1 view .LVU37
+ 165              		.loc 1 69 20 is_stmt 0 view .LVU38
+ 166 0020 194B     		ldr	r3, .L13+28
+ 167 0022 1C60     		str	r4, [r3]
+  70:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rst_tick   = 0;
+ 168              		.loc 1 70 5 is_stmt 1 view .LVU39
+ 169              		.loc 1 70 20 is_stmt 0 view .LVU40
+ 170 0024 194B     		ldr	r3, .L13+32
+ 171 0026 1C60     		str	r4, [r3]
+  71:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rst_released = false;
+ 172              		.loc 1 71 5 is_stmt 1 view .LVU41
+ 173              		.loc 1 71 22 is_stmt 0 view .LVU42
+ 174 0028 194B     		ldr	r3, .L13+36
+ 175 002a 1C70     		strb	r4, [r3]
+  72:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_idle_flag  = false;
+ 176              		.loc 1 72 5 is_stmt 1 view .LVU43
+ 177              		.loc 1 72 20 is_stmt 0 view .LVU44
+ 178 002c 194B     		ldr	r3, .L13+40
+ 179 002e 1C70     		strb	r4, [r3]
+  73:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_last_rx_tick = 0;
+ 180              		.loc 1 73 5 is_stmt 1 view .LVU45
+ 181              		.loc 1 73 22 is_stmt 0 view .LVU46
+ 182 0030 194B     		ldr	r3, .L13+44
+ 183 0032 1C60     		str	r4, [r3]
+  74:Core/Src/ea_bsp/bsp_esp8266.c ****     memset(esp_resp, 0, sizeof(esp_resp));
+ 184              		.loc 1 74 5 is_stmt 1 view .LVU47
+ 185 0034 4FF40072 		mov	r2, #512
+ 186 0038 2146     		mov	r1, r4
+ 187 003a 1848     		ldr	r0, .L13+48
+ 188 003c FFF7FEFF 		bl	memset
+ 189              	.LVL7:
+  75:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_resp_len   = 0;
+ 190              		.loc 1 75 5 view .LVU48
+ 191              		.loc 1 75 20 is_stmt 0 view .LVU49
+ 192 0040 174B     		ldr	r3, .L13+52
+ 193 0042 1C80     		strh	r4, [r3]	@ movhi
+  76:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  77:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 启动单字节中断接收 */
+  78:Core/Src/ea_bsp/bsp_esp8266.c ****     HAL_UART_Receive_IT(ESP8266_UART, (uint8_t *)&esp_rx_byte, 1);
+ 194              		.loc 1 78 5 is_stmt 1 view .LVU50
+ARM GAS  /tmp/ccENsHwz.s 			page 6
+
+
+ 195 0044 174C     		ldr	r4, .L13+56
+ 196 0046 0122     		movs	r2, #1
+ 197 0048 1749     		ldr	r1, .L13+60
+ 198 004a 2046     		mov	r0, r4
+ 199 004c FFF7FEFF 		bl	HAL_UART_Receive_IT
+ 200              	.LVL8:
+  79:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  80:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 使能 USART2 空闲中断 */
+  81:Core/Src/ea_bsp/bsp_esp8266.c ****     __HAL_UART_ENABLE_IT(ESP8266_UART, UART_IT_IDLE);
+ 201              		.loc 1 81 5 view .LVU51
+ 202 0050 2268     		ldr	r2, [r4]
+ 203 0052 D368     		ldr	r3, [r2, #12]
+ 204 0054 43F01003 		orr	r3, r3, #16
+ 205 0058 D360     		str	r3, [r2, #12]
+  82:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  83:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 先将 PB1 拉高（不 reset 状态） */
+  84:Core/Src/ea_bsp/bsp_esp8266.c ****     HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 206              		.loc 1 84 5 view .LVU52
+ 207 005a 0122     		movs	r2, #1
+ 208 005c 0221     		movs	r1, #2
+ 209 005e 1348     		ldr	r0, .L13+64
+ 210 0060 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 211              	.LVL9:
+  85:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  86:Core/Src/ea_bsp/bsp_esp8266.c ****     LOG_INFO("[ESP8266] 初始化完成");
+ 212              		.loc 1 86 5 view .LVU53
+ 213 0064 1248     		ldr	r0, .L13+68
+ 214 0066 FFF7FEFF 		bl	DebugLog_Printf
+ 215              	.LVL10:
+  87:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 216              		.loc 1 87 1 is_stmt 0 view .LVU54
+ 217 006a 10BD     		pop	{r4, pc}
+ 218              	.L14:
+ 219              		.align	2
+ 220              	.L13:
+ 221 006c 00000000 		.word	esp_rx_ring_wr
+ 222 0070 00000000 		.word	esp_rx_ring_rd
+ 223 0074 00000000 		.word	esp_tp_wr
+ 224 0078 00000000 		.word	esp_tp_rd
+ 225 007c 00000000 		.word	esp_state
+ 226 0080 00000000 		.word	esp_last_result
+ 227 0084 00000000 		.word	esp_cmd_busy
+ 228 0088 00000000 		.word	esp_cmd_tick
+ 229 008c 00000000 		.word	esp_rst_tick
+ 230 0090 00000000 		.word	esp_rst_released
+ 231 0094 00000000 		.word	esp_idle_flag
+ 232 0098 00000000 		.word	esp_last_rx_tick
+ 233 009c 00000000 		.word	esp_resp
+ 234 00a0 00000000 		.word	esp_resp_len
+ 235 00a4 00000000 		.word	huart2
+ 236 00a8 00000000 		.word	esp_rx_byte
+ 237 00ac 000C0140 		.word	1073810432
+ 238 00b0 00000000 		.word	.LC0
+ 239              		.cfi_endproc
+ 240              	.LFE71:
+ 242              		.section	.rodata.ESP8266_HardReset.str1.4,"aMS",%progbits,1
+ 243              		.align	2
+ARM GAS  /tmp/ccENsHwz.s 			page 7
+
+
+ 244              	.LC1:
+ 245 0000 5B494E46 		.ascii	"[INFO] [ESP8266] \347\241\254\344\273\266\345\244\215"
+ 245      4F5D205B 
+ 245      45535038 
+ 245      3236365D 
+ 245      20E7A1AC 
+ 246 001a E4BD8D0D 		.ascii	"\344\275\215\015\012\000"
+ 246      0A00
+ 247              		.section	.text.ESP8266_HardReset,"ax",%progbits
+ 248              		.align	1
+ 249              		.global	ESP8266_HardReset
+ 250              		.syntax unified
+ 251              		.thumb
+ 252              		.thumb_func
+ 254              	ESP8266_HardReset:
+ 255              	.LFB72:
+  88:Core/Src/ea_bsp/bsp_esp8266.c **** 
+  89:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_HardReset(void)
+  90:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 256              		.loc 1 90 1 is_stmt 1 view -0
+ 257              		.cfi_startproc
+ 258              		@ args = 0, pretend = 0, frame = 0
+ 259              		@ frame_needed = 0, uses_anonymous_args = 0
+ 260 0000 08B5     		push	{r3, lr}
+ 261              	.LCFI3:
+ 262              		.cfi_def_cfa_offset 8
+ 263              		.cfi_offset 3, -8
+ 264              		.cfi_offset 14, -4
+  91:Core/Src/ea_bsp/bsp_esp8266.c ****     LOG_INFO("[ESP8266] 硬件复位");
+ 265              		.loc 1 91 5 view .LVU56
+ 266 0002 0C48     		ldr	r0, .L17
+ 267 0004 FFF7FEFF 		bl	DebugLog_Printf
+ 268              	.LVL11:
+  92:Core/Src/ea_bsp/bsp_esp8266.c ****     HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_RESET);
+ 269              		.loc 1 92 5 view .LVU57
+ 270 0008 0022     		movs	r2, #0
+ 271 000a 0221     		movs	r1, #2
+ 272 000c 0A48     		ldr	r0, .L17+4
+ 273 000e FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 274              	.LVL12:
+  93:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rst_tick     = HAL_GetTick();
+ 275              		.loc 1 93 5 view .LVU58
+ 276              		.loc 1 93 24 is_stmt 0 view .LVU59
+ 277 0012 FFF7FEFF 		bl	HAL_GetTick
+ 278              	.LVL13:
+ 279              		.loc 1 93 22 discriminator 1 view .LVU60
+ 280 0016 094B     		ldr	r3, .L17+8
+ 281 0018 1860     		str	r0, [r3]
+  94:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rst_released = false;
+ 282              		.loc 1 94 5 is_stmt 1 view .LVU61
+ 283              		.loc 1 94 22 is_stmt 0 view .LVU62
+ 284 001a 0023     		movs	r3, #0
+ 285 001c 084A     		ldr	r2, .L17+12
+ 286 001e 1370     		strb	r3, [r2]
+  95:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state        = ESP_STATE_RESETTING;
+ 287              		.loc 1 95 5 is_stmt 1 view .LVU63
+ 288              		.loc 1 95 22 is_stmt 0 view .LVU64
+ARM GAS  /tmp/ccENsHwz.s 			page 8
+
+
+ 289 0020 084A     		ldr	r2, .L17+16
+ 290 0022 1370     		strb	r3, [r2]
+  96:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_busy     = false;
+ 291              		.loc 1 96 5 is_stmt 1 view .LVU65
+ 292              		.loc 1 96 22 is_stmt 0 view .LVU66
+ 293 0024 084A     		ldr	r2, .L17+20
+ 294 0026 1370     		strb	r3, [r2]
+  97:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 清空接收缓冲 */
+  98:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rx_ring_rd   = esp_rx_ring_wr;
+ 295              		.loc 1 98 5 is_stmt 1 view .LVU67
+ 296              		.loc 1 98 22 is_stmt 0 view .LVU68
+ 297 0028 084B     		ldr	r3, .L17+24
+ 298 002a 1B88     		ldrh	r3, [r3]
+ 299 002c 9BB2     		uxth	r3, r3
+ 300 002e 084A     		ldr	r2, .L17+28
+ 301 0030 1380     		strh	r3, [r2]	@ movhi
+  99:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 302              		.loc 1 99 1 view .LVU69
+ 303 0032 08BD     		pop	{r3, pc}
+ 304              	.L18:
+ 305              		.align	2
+ 306              	.L17:
+ 307 0034 00000000 		.word	.LC1
+ 308 0038 000C0140 		.word	1073810432
+ 309 003c 00000000 		.word	esp_rst_tick
+ 310 0040 00000000 		.word	esp_rst_released
+ 311 0044 00000000 		.word	esp_state
+ 312 0048 00000000 		.word	esp_cmd_busy
+ 313 004c 00000000 		.word	esp_rx_ring_wr
+ 314 0050 00000000 		.word	esp_rx_ring_rd
+ 315              		.cfi_endproc
+ 316              	.LFE72:
+ 318              		.section	.rodata.ESP8266_Tick.str1.4,"aMS",%progbits,1
+ 319              		.align	2
+ 320              	.LC2:
+ 321 0000 28E7A9BA 		.ascii	"(\347\251\272)\000"
+ 321      2900
+ 322 0006 0000     		.align	2
+ 323              	.LC3:
+ 324 0008 5B494E46 		.ascii	"[INFO] [ESP8266] \345\244\215\344\275\215\351\207\212"
+ 324      4F5D205B 
+ 324      45535038 
+ 324      3236365D 
+ 324      20E5A48D 
+ 325 0022 E694BEEF 		.ascii	"\346\224\276\357\274\214\347\255\211\345\276\205 Re"
+ 325      BC8CE7AD 
+ 325      89E5BE85 
+ 325      205265
+ 326 0031 6164790D 		.ascii	"ady\015\012\000"
+ 326      0A00
+ 327 0037 00       		.align	2
+ 328              	.LC4:
+ 329 0038 5B494E46 		.ascii	"[INFO] [ESP8266] AT \345\221\275\344\273\244\350\266"
+ 329      4F5D205B 
+ 329      45535038 
+ 329      3236365D 
+ 329      20415420 
+ARM GAS  /tmp/ccENsHwz.s 			page 9
+
+
+ 330 0054 85E697B6 		.ascii	"\205\346\227\266 (resp: %s)\015\012\000"
+ 330      20287265 
+ 330      73703A20 
+ 330      2573290D 
+ 330      0A00
+ 331 0066 0000     		.align	2
+ 332              	.LC5:
+ 333 0068 4F4B00   		.ascii	"OK\000"
+ 334 006b 00       		.align	2
+ 335              	.LC6:
+ 336 006c 4552524F 		.ascii	"ERROR\000"
+ 336      5200
+ 337 0072 0000     		.align	2
+ 338              	.LC7:
+ 339 0074 4641494C 		.ascii	"FAIL\000"
+ 339      00
+ 340 0079 000000   		.align	2
+ 341              	.LC8:
+ 342 007c 53454E44 		.ascii	"SEND OK\000"
+ 342      204F4B00 
+ 343              		.align	2
+ 344              	.LC9:
+ 345 0084 414C5245 		.ascii	"ALREADY CONNECTED\000"
+ 345      41445920 
+ 345      434F4E4E 
+ 345      45435445 
+ 345      4400
+ 346 0096 0000     		.align	2
+ 347              	.LC10:
+ 348 0098 57494649 		.ascii	"WIFI DISCONNECT\000"
+ 348      20444953 
+ 348      434F4E4E 
+ 348      45435400 
+ 349              		.align	2
+ 350              	.LC11:
+ 351 00a8 62757379 		.ascii	"busy\000"
+ 351      00
+ 352 00ad 000000   		.align	2
+ 353              	.LC12:
+ 354 00b0 434F4E4E 		.ascii	"CONNECT FAIL\000"
+ 354      45435420 
+ 354      4641494C 
+ 354      00
+ 355 00bd 000000   		.align	2
+ 356              	.LC13:
+ 357 00c0 434F4E4E 		.ascii	"CONNECT\000"
+ 357      45435400 
+ 358              		.align	2
+ 359              	.LC14:
+ 360 00c8 57494649 		.ascii	"WIFI CONNECTED\000"
+ 360      20434F4E 
+ 360      4E454354 
+ 360      454400
+ 361 00d7 00       		.align	2
+ 362              	.LC15:
+ 363 00d8 57494649 		.ascii	"WIFI GOT IP\000"
+ 363      20474F54 
+ARM GAS  /tmp/ccENsHwz.s 			page 10
+
+
+ 363      20495000 
+ 364              		.align	2
+ 365              	.LC16:
+ 366 00e4 434C4F53 		.ascii	"CLOSED\000"
+ 366      454400
+ 367 00eb 00       		.align	2
+ 368              	.LC17:
+ 369 00ec 72656164 		.ascii	"ready\015\012\000"
+ 369      790D0A00 
+ 370              		.align	2
+ 371              	.LC18:
+ 372 00f4 5B494E46 		.ascii	"[INFO] [ESP8266] Ready \346\243\200\346\265\213\345"
+ 372      4F5D205B 
+ 372      45535038 
+ 372      3236365D 
+ 372      20526561 
+ 373 0112 88B00D0A 		.ascii	"\210\260\015\012\000"
+ 373      00
+ 374              		.section	.text.ESP8266_Tick,"ax",%progbits
+ 375              		.align	1
+ 376              		.global	ESP8266_Tick
+ 377              		.syntax unified
+ 378              		.thumb
+ 379              		.thumb_func
+ 381              	ESP8266_Tick:
+ 382              	.LFB73:
+ 100:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 101:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_Tick(void)
+ 102:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 383              		.loc 1 102 1 is_stmt 1 view -0
+ 384              		.cfi_startproc
+ 385              		@ args = 0, pretend = 0, frame = 0
+ 386              		@ frame_needed = 0, uses_anonymous_args = 0
+ 387 0000 38B5     		push	{r3, r4, r5, lr}
+ 388              	.LCFI4:
+ 389              		.cfi_def_cfa_offset 16
+ 390              		.cfi_offset 3, -16
+ 391              		.cfi_offset 4, -12
+ 392              		.cfi_offset 5, -8
+ 393              		.cfi_offset 14, -4
+ 103:Core/Src/ea_bsp/bsp_esp8266.c ****     uint32_t now = HAL_GetTick();
+ 394              		.loc 1 103 5 view .LVU71
+ 395              		.loc 1 103 20 is_stmt 0 view .LVU72
+ 396 0002 FFF7FEFF 		bl	HAL_GetTick
+ 397              	.LVL14:
+ 104:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 105:Core/Src/ea_bsp/bsp_esp8266.c ****     /* === 处理复位时序 === */
+ 106:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_state == ESP_STATE_RESETTING) {
+ 398              		.loc 1 106 5 is_stmt 1 view .LVU73
+ 399              		.loc 1 106 19 is_stmt 0 view .LVU74
+ 400 0006 914B     		ldr	r3, .L64
+ 401 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 402              		.loc 1 106 8 view .LVU75
+ 403 000a E3B1     		cbz	r3, .L59
+ 107:Core/Src/ea_bsp/bsp_esp8266.c ****         if (!esp_rst_released && (now - esp_rst_tick >= ESP8266_RESET_MS)) {
+ 108:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 109:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_rst_released = true;
+ARM GAS  /tmp/ccENsHwz.s 			page 11
+
+
+ 110:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_state = ESP_STATE_WAIT_READY;
+ 111:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 重启单字节接收 */
+ 112:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_UART_Receive_IT(ESP8266_UART, (uint8_t *)&esp_rx_byte, 1);
+ 113:Core/Src/ea_bsp/bsp_esp8266.c ****             __HAL_UART_ENABLE_IT(ESP8266_UART, UART_IT_IDLE);
+ 114:Core/Src/ea_bsp/bsp_esp8266.c ****             LOG_INFO("[ESP8266] 复位释放，等待 Ready");
+ 115:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 116:Core/Src/ea_bsp/bsp_esp8266.c ****         return;
+ 117:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 118:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 119:Core/Src/ea_bsp/bsp_esp8266.c ****     /* === 处理 UART2 IDLE 标记 === */
+ 120:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_idle_flag) {
+ 404              		.loc 1 120 5 is_stmt 1 view .LVU76
+ 405              		.loc 1 120 9 is_stmt 0 view .LVU77
+ 406 000c 904B     		ldr	r3, .L64+4
+ 407 000e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 408              		.loc 1 120 8 view .LVU78
+ 409 0010 23B1     		cbz	r3, .L23
+ 121:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_idle_flag = false;
+ 410              		.loc 1 121 9 is_stmt 1 view .LVU79
+ 411              		.loc 1 121 23 is_stmt 0 view .LVU80
+ 412 0012 8F4B     		ldr	r3, .L64+4
+ 413 0014 0022     		movs	r2, #0
+ 414 0016 1A70     		strb	r2, [r3]
+ 122:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_last_rx_tick = now;
+ 415              		.loc 1 122 9 is_stmt 1 view .LVU81
+ 416              		.loc 1 122 26 is_stmt 0 view .LVU82
+ 417 0018 8E4B     		ldr	r3, .L64+8
+ 418 001a 1860     		str	r0, [r3]
+ 419              	.L23:
+ 123:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 124:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 125:Core/Src/ea_bsp/bsp_esp8266.c ****     /* === 检查 AT 命令超时 === */
+ 126:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_cmd_busy && (now - esp_cmd_tick > esp_cmd_timeout)) {
+ 420              		.loc 1 126 5 is_stmt 1 view .LVU83
+ 421              		.loc 1 126 9 is_stmt 0 view .LVU84
+ 422 001c 8E4B     		ldr	r3, .L64+12
+ 423 001e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 424              		.loc 1 126 8 view .LVU85
+ 425 0020 33B1     		cbz	r3, .L24
+ 426              		.loc 1 126 30 discriminator 1 view .LVU86
+ 427 0022 8E4B     		ldr	r3, .L64+16
+ 428 0024 1B68     		ldr	r3, [r3]
+ 429 0026 C01A     		subs	r0, r0, r3
+ 430              	.LVL15:
+ 431              		.loc 1 126 45 discriminator 1 view .LVU87
+ 432 0028 8D4B     		ldr	r3, .L64+20
+ 433 002a 1B68     		ldr	r3, [r3]
+ 434              		.loc 1 126 22 discriminator 1 view .LVU88
+ 435 002c 9842     		cmp	r0, r3
+ 436 002e 2DD8     		bhi	.L60
+ 437              	.L24:
+ 127:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_cmd_busy     = false;
+ 128:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_last_result   = ESP_RESULT_TIMEOUT;
+ 129:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_state         = ESP_STATE_IDLE;
+ 130:Core/Src/ea_bsp/bsp_esp8266.c ****         LOG_INFO("[ESP8266] AT 命令超时 (resp: %s)", esp_resp[0] ? esp_resp : "(空)");
+ 131:Core/Src/ea_bsp/bsp_esp8266.c ****         return;
+ 132:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ARM GAS  /tmp/ccENsHwz.s 			page 12
+
+
+ 133:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 134:Core/Src/ea_bsp/bsp_esp8266.c ****     /* === 解析环形缓冲中的 AT 响应 === */
+ 135:Core/Src/ea_bsp/bsp_esp8266.c ****     uint16_t avail = ring_count(esp_rx_ring_wr, esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 438              		.loc 1 135 5 is_stmt 1 view .LVU89
+ 439              		.loc 1 135 22 is_stmt 0 view .LVU90
+ 440 0030 8C4B     		ldr	r3, .L64+24
+ 441 0032 1C88     		ldrh	r4, [r3]
+ 442 0034 A4B2     		uxth	r4, r4
+ 443 0036 8C4B     		ldr	r3, .L64+28
+ 444 0038 1B88     		ldrh	r3, [r3]
+ 445 003a 9BB2     		uxth	r3, r3
+ 446              	.LVL16:
+ 447              	.LBB23:
+ 448              	.LBI23:
+  41:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 449              		.loc 1 41 24 is_stmt 1 view .LVU91
+ 450              	.LBB24:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 451              		.loc 1 43 5 view .LVU92
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 452              		.loc 1 43 35 is_stmt 0 view .LVU93
+ 453 003c 9C42     		cmp	r4, r3
+ 454 003e 37D3     		bcc	.L26
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 455              		.loc 1 43 35 discriminator 1 view .LVU94
+ 456 0040 E41A     		subs	r4, r4, r3
+ 457              	.LVL17:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 458              		.loc 1 43 35 discriminator 1 view .LVU95
+ 459 0042 A4B2     		uxth	r4, r4
+ 460 0044 69E0     		b	.L44
+ 461              	.LVL18:
+ 462              	.L59:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 463              		.loc 1 43 35 discriminator 1 view .LVU96
+ 464              	.LBE24:
+ 465              	.LBE23:
+ 107:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 466              		.loc 1 107 9 is_stmt 1 view .LVU97
+ 107:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 467              		.loc 1 107 13 is_stmt 0 view .LVU98
+ 468 0046 894B     		ldr	r3, .L64+32
+ 469 0048 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 107:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 470              		.loc 1 107 12 view .LVU99
+ 471 004a 002B     		cmp	r3, #0
+ 472 004c 40F07281 		bne	.L19
+ 107:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 473              		.loc 1 107 39 discriminator 1 view .LVU100
+ 474 0050 874B     		ldr	r3, .L64+36
+ 475 0052 1B68     		ldr	r3, [r3]
+ 476 0054 C31A     		subs	r3, r0, r3
+ 107:Core/Src/ea_bsp/bsp_esp8266.c ****             HAL_GPIO_WritePin(ESP8266_RST_PORT, ESP8266_RST_PIN, GPIO_PIN_SET);
+ 477              		.loc 1 107 31 discriminator 1 view .LVU101
+ 478 0056 952B     		cmp	r3, #149
+ 479 0058 40F26C81 		bls	.L19
+ 108:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_rst_released = true;
+ARM GAS  /tmp/ccENsHwz.s 			page 13
+
+
+ 480              		.loc 1 108 13 is_stmt 1 view .LVU102
+ 481 005c 0122     		movs	r2, #1
+ 482 005e 0221     		movs	r1, #2
+ 483 0060 8448     		ldr	r0, .L64+40
+ 484              	.LVL19:
+ 108:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_rst_released = true;
+ 485              		.loc 1 108 13 is_stmt 0 view .LVU103
+ 486 0062 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 487              	.LVL20:
+ 109:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_state = ESP_STATE_WAIT_READY;
+ 488              		.loc 1 109 13 is_stmt 1 view .LVU104
+ 109:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_state = ESP_STATE_WAIT_READY;
+ 489              		.loc 1 109 30 is_stmt 0 view .LVU105
+ 490 0066 0122     		movs	r2, #1
+ 491 0068 804B     		ldr	r3, .L64+32
+ 492 006a 1A70     		strb	r2, [r3]
+ 110:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 重启单字节接收 */
+ 493              		.loc 1 110 13 is_stmt 1 view .LVU106
+ 110:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 重启单字节接收 */
+ 494              		.loc 1 110 23 is_stmt 0 view .LVU107
+ 495 006c 774B     		ldr	r3, .L64
+ 496 006e 1A70     		strb	r2, [r3]
+ 112:Core/Src/ea_bsp/bsp_esp8266.c ****             __HAL_UART_ENABLE_IT(ESP8266_UART, UART_IT_IDLE);
+ 497              		.loc 1 112 13 is_stmt 1 view .LVU108
+ 498 0070 814C     		ldr	r4, .L64+44
+ 499 0072 8249     		ldr	r1, .L64+48
+ 500 0074 2046     		mov	r0, r4
+ 501 0076 FFF7FEFF 		bl	HAL_UART_Receive_IT
+ 502              	.LVL21:
+ 113:Core/Src/ea_bsp/bsp_esp8266.c ****             LOG_INFO("[ESP8266] 复位释放，等待 Ready");
+ 503              		.loc 1 113 13 view .LVU109
+ 504 007a 2268     		ldr	r2, [r4]
+ 505 007c D368     		ldr	r3, [r2, #12]
+ 506 007e 43F01003 		orr	r3, r3, #16
+ 507 0082 D360     		str	r3, [r2, #12]
+ 114:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 508              		.loc 1 114 13 view .LVU110
+ 509 0084 7E48     		ldr	r0, .L64+52
+ 510 0086 FFF7FEFF 		bl	DebugLog_Printf
+ 511              	.LVL22:
+ 116:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 512              		.loc 1 116 9 view .LVU111
+ 513 008a 53E1     		b	.L19
+ 514              	.L60:
+ 127:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_last_result   = ESP_RESULT_TIMEOUT;
+ 515              		.loc 1 127 9 view .LVU112
+ 127:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_last_result   = ESP_RESULT_TIMEOUT;
+ 516              		.loc 1 127 26 is_stmt 0 view .LVU113
+ 517 008c 724B     		ldr	r3, .L64+12
+ 518 008e 0022     		movs	r2, #0
+ 519 0090 1A70     		strb	r2, [r3]
+ 128:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_state         = ESP_STATE_IDLE;
+ 520              		.loc 1 128 9 is_stmt 1 view .LVU114
+ 128:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_state         = ESP_STATE_IDLE;
+ 521              		.loc 1 128 27 is_stmt 0 view .LVU115
+ 522 0092 0223     		movs	r3, #2
+ 523 0094 7B4A     		ldr	r2, .L64+56
+ARM GAS  /tmp/ccENsHwz.s 			page 14
+
+
+ 524 0096 1370     		strb	r3, [r2]
+ 129:Core/Src/ea_bsp/bsp_esp8266.c ****         LOG_INFO("[ESP8266] AT 命令超时 (resp: %s)", esp_resp[0] ? esp_resp : "(空)");
+ 525              		.loc 1 129 9 is_stmt 1 view .LVU116
+ 129:Core/Src/ea_bsp/bsp_esp8266.c ****         LOG_INFO("[ESP8266] AT 命令超时 (resp: %s)", esp_resp[0] ? esp_resp : "(空)");
+ 526              		.loc 1 129 27 is_stmt 0 view .LVU117
+ 527 0098 6C4A     		ldr	r2, .L64
+ 528 009a 1370     		strb	r3, [r2]
+ 130:Core/Src/ea_bsp/bsp_esp8266.c ****         return;
+ 529              		.loc 1 130 9 is_stmt 1 view .LVU118
+ 530 009c 7A4B     		ldr	r3, .L64+60
+ 531 009e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 532 00a0 23B1     		cbz	r3, .L55
+ 130:Core/Src/ea_bsp/bsp_esp8266.c ****         return;
+ 533              		.loc 1 130 9 is_stmt 0 discriminator 1 view .LVU119
+ 534 00a2 7949     		ldr	r1, .L64+60
+ 535              	.L25:
+ 130:Core/Src/ea_bsp/bsp_esp8266.c ****         return;
+ 536              		.loc 1 130 9 discriminator 4 view .LVU120
+ 537 00a4 7948     		ldr	r0, .L64+64
+ 538 00a6 FFF7FEFF 		bl	DebugLog_Printf
+ 539              	.LVL23:
+ 131:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 540              		.loc 1 131 9 is_stmt 1 view .LVU121
+ 541 00aa 43E1     		b	.L19
+ 542              	.L55:
+ 130:Core/Src/ea_bsp/bsp_esp8266.c ****         return;
+ 543              		.loc 1 130 9 is_stmt 0 discriminator 2 view .LVU122
+ 544 00ac 7849     		ldr	r1, .L64+68
+ 545 00ae F9E7     		b	.L25
+ 546              	.LVL24:
+ 547              	.L26:
+ 548              	.LBB26:
+ 549              	.LBB25:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 550              		.loc 1 43 42 discriminator 2 view .LVU123
+ 551 00b0 C3F58063 		rsb	r3, r3, #1024
+ 552              	.LVL25:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 553              		.loc 1 43 42 discriminator 2 view .LVU124
+ 554 00b4 9BB2     		uxth	r3, r3
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 555              		.loc 1 43 35 discriminator 2 view .LVU125
+ 556 00b6 1C44     		add	r4, r4, r3
+ 557              	.LVL26:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 558              		.loc 1 43 35 discriminator 2 view .LVU126
+ 559 00b8 A4B2     		uxth	r4, r4
+ 560 00ba 2EE0     		b	.L44
+ 561              	.LVL27:
+ 562              	.L56:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 563              		.loc 1 43 35 discriminator 2 view .LVU127
+ 564              	.LBE25:
+ 565              	.LBE26:
+ 566              	.LBB27:
+ 567              	.LBB28:
+ 568              	.LBB29:
+ARM GAS  /tmp/ccENsHwz.s 			page 15
+
+
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 569              		.loc 1 38 33 discriminator 2 view .LVU128
+ 570 00bc 0023     		movs	r3, #0
+ 571              	.LVL28:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 572              		.loc 1 38 33 discriminator 2 view .LVU129
+ 573 00be 41E0     		b	.L28
+ 574              	.LVL29:
+ 575              	.L61:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 576              		.loc 1 38 33 discriminator 2 view .LVU130
+ 577              	.LBE29:
+ 578              	.LBE28:
+ 136:Core/Src/ea_bsp/bsp_esp8266.c ****     while (avail > 0 && esp_cmd_busy) {
+ 137:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t c = esp_rx_ring[esp_rx_ring_rd];
+ 138:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 139:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 140:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 141:Core/Src/ea_bsp/bsp_esp8266.c ****                 if (c == '\n') {
+ 142:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 行结束 */
+ 143:Core/Src/ea_bsp/bsp_esp8266.c ****             if (esp_resp_len > 0) {
+ 579              		.loc 1 143 13 is_stmt 1 view .LVU131
+ 580              		.loc 1 143 30 is_stmt 0 view .LVU132
+ 581 00c0 744B     		ldr	r3, .L64+72
+ 582 00c2 1D88     		ldrh	r5, [r3]
+ 583              		.loc 1 143 16 view .LVU133
+ 584 00c4 4DB3     		cbz	r5, .L44
+ 144:Core/Src/ea_bsp/bsp_esp8266.c ****                 esp_resp[esp_resp_len] = '\0';
+ 585              		.loc 1 144 17 is_stmt 1 view .LVU134
+ 586              		.loc 1 144 40 is_stmt 0 view .LVU135
+ 587 00c6 7048     		ldr	r0, .L64+60
+ 588 00c8 0023     		movs	r3, #0
+ 589 00ca 4355     		strb	r3, [r0, r5]
+ 145:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 146:Core/Src/ea_bsp/bsp_esp8266.c ****                 /* 检查关键响应 */
+ 147:Core/Src/ea_bsp/bsp_esp8266.c ****                 if (strncmp(esp_resp, "OK", 2) == 0 && esp_resp_len <= 4) {
+ 590              		.loc 1 147 17 is_stmt 1 view .LVU136
+ 591              		.loc 1 147 21 is_stmt 0 view .LVU137
+ 592 00cc 0222     		movs	r2, #2
+ 593 00ce 7249     		ldr	r1, .L64+76
+ 594              	.LVL30:
+ 595              		.loc 1 147 21 view .LVU138
+ 596 00d0 FFF7FEFF 		bl	strncmp
+ 597              	.LVL31:
+ 598              		.loc 1 147 20 discriminator 1 view .LVU139
+ 599 00d4 60B9     		cbnz	r0, .L31
+ 600              		.loc 1 147 53 discriminator 1 view .LVU140
+ 601 00d6 042D     		cmp	r5, #4
+ 602 00d8 0AD8     		bhi	.L31
+ 148:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 603              		.loc 1 148 21 is_stmt 1 view .LVU141
+ 604              		.loc 1 148 36 is_stmt 0 view .LVU142
+ 605 00da 0023     		movs	r3, #0
+ 606 00dc 5E4A     		ldr	r2, .L64+12
+ 607 00de 1370     		strb	r3, [r2]
+ 149:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 608              		.loc 1 149 21 is_stmt 1 view .LVU143
+ARM GAS  /tmp/ccENsHwz.s 			page 16
+
+
+ 609              		.loc 1 149 37 is_stmt 0 view .LVU144
+ 610 00e0 684A     		ldr	r2, .L64+56
+ 611 00e2 1370     		strb	r3, [r2]
+ 150:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 612              		.loc 1 150 21 is_stmt 1 view .LVU145
+ 613              		.loc 1 150 37 is_stmt 0 view .LVU146
+ 614 00e4 594A     		ldr	r2, .L64
+ 615 00e6 0221     		movs	r1, #2
+ 616 00e8 1170     		strb	r1, [r2]
+ 151:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 617              		.loc 1 151 21 is_stmt 1 view .LVU147
+ 618              		.loc 1 151 37 is_stmt 0 view .LVU148
+ 619 00ea 6A4A     		ldr	r2, .L64+72
+ 620 00ec 1380     		strh	r3, [r2]	@ movhi
+ 621 00ee 11E0     		b	.L32
+ 622              	.L31:
+ 152:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "ERROR", 5) == 0) {
+ 623              		.loc 1 152 24 is_stmt 1 view .LVU149
+ 624              		.loc 1 152 28 is_stmt 0 view .LVU150
+ 625 00f0 0522     		movs	r2, #5
+ 626 00f2 6A49     		ldr	r1, .L64+80
+ 627 00f4 6448     		ldr	r0, .L64+60
+ 628 00f6 FFF7FEFF 		bl	strncmp
+ 629              	.LVL32:
+ 630              		.loc 1 152 27 discriminator 1 view .LVU151
+ 631 00fa 0028     		cmp	r0, #0
+ 632 00fc 35D1     		bne	.L33
+ 153:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 633              		.loc 1 153 21 is_stmt 1 view .LVU152
+ 634              		.loc 1 153 36 is_stmt 0 view .LVU153
+ 635 00fe 0023     		movs	r3, #0
+ 636 0100 554A     		ldr	r2, .L64+12
+ 637 0102 1370     		strb	r3, [r2]
+ 154:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 638              		.loc 1 154 21 is_stmt 1 view .LVU154
+ 639              		.loc 1 154 37 is_stmt 0 view .LVU155
+ 640 0104 5F4A     		ldr	r2, .L64+56
+ 641 0106 0321     		movs	r1, #3
+ 642 0108 1170     		strb	r1, [r2]
+ 155:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 643              		.loc 1 155 21 is_stmt 1 view .LVU156
+ 644              		.loc 1 155 37 is_stmt 0 view .LVU157
+ 645 010a 504A     		ldr	r2, .L64
+ 646 010c 0221     		movs	r1, #2
+ 647 010e 1170     		strb	r1, [r2]
+ 156:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 648              		.loc 1 156 21 is_stmt 1 view .LVU158
+ 649              		.loc 1 156 37 is_stmt 0 view .LVU159
+ 650 0110 604A     		ldr	r2, .L64+72
+ 651 0112 1380     		strh	r3, [r2]	@ movhi
+ 652              	.L32:
+ 157:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "FAIL", 4) == 0) {
+ 158:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 159:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 160:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 161:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 162:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "SEND OK", 7) == 0) {
+ARM GAS  /tmp/ccENsHwz.s 			page 17
+
+
+ 163:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 164:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "ALREADY CONNECTED", 17) == 0) {
+ 165:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 166:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 167:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 168:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 169:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "WIFI DISCONNECT", 15) == 0) {
+ 170:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 171:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 172:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 173:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 174:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "busy", 4) == 0) {
+ 175:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 176:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 177:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 178:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 179:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CONNECT FAIL", 12) == 0) {
+ 180:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 181:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 182:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 183:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 184:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CONNECT", 7) == 0 && esp_resp_len < 15) {
+ 185:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CONNECT (TCP 连接成功，多连接模式下为 CONNECT <link_id>) */
+ 186:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_CONNECT;
+ 187:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "WIFI CONNECTED", 14) == 0 ||
+ 188:Core/Src/ea_bsp/bsp_esp8266.c ****                            strncmp(esp_resp, "WIFI GOT IP", 11) == 0) {
+ 189:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* WiFi 中间过程，重置超时计时器，继续等待 OK */
+ 190:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_tick = HAL_GetTick();
+ 191:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CLOSED", 6) == 0) {
+ 192:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 193:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 194:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 195:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 196:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, ">", 1) == 0 && esp_resp_len <= 2) {
+ 197:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CIPSEND 返回 ">" 提示符，标记为 OK（进入透传） */
+ 198:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 199:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 200:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 201:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 202:Core/Src/ea_bsp/bsp_esp8266.c ****                 }
+ 203:Core/Src/ea_bsp/bsp_esp8266.c ****                 esp_resp_len = 0;
+ 653              		.loc 1 203 17 is_stmt 1 view .LVU160
+ 654              		.loc 1 203 30 is_stmt 0 view .LVU161
+ 655 0114 5F4B     		ldr	r3, .L64+72
+ 656 0116 0022     		movs	r2, #0
+ 657 0118 1A80     		strh	r2, [r3]	@ movhi
+ 658              	.LVL33:
+ 659              	.L44:
+ 660              		.loc 1 203 30 view .LVU162
+ 661              	.LBE27:
+ 136:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t c = esp_rx_ring[esp_rx_ring_rd];
+ 662              		.loc 1 136 22 is_stmt 1 view .LVU163
+ 663 011a 002C     		cmp	r4, #0
+ 664 011c 00F00681 		beq	.L45
+ 136:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t c = esp_rx_ring[esp_rx_ring_rd];
+ 665              		.loc 1 136 22 is_stmt 0 discriminator 1 view .LVU164
+ 666 0120 4D4B     		ldr	r3, .L64+12
+ARM GAS  /tmp/ccENsHwz.s 			page 18
+
+
+ 667 0122 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 668 0124 002B     		cmp	r3, #0
+ 669 0126 00F00181 		beq	.L45
+ 670              	.LBB32:
+ 137:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 671              		.loc 1 137 9 is_stmt 1 view .LVU165
+ 137:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 672              		.loc 1 137 32 is_stmt 0 view .LVU166
+ 673 012a 4F4A     		ldr	r2, .L64+28
+ 674 012c 1388     		ldrh	r3, [r2]
+ 675 012e 9BB2     		uxth	r3, r3
+ 137:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 676              		.loc 1 137 17 view .LVU167
+ 677 0130 5B49     		ldr	r1, .L64+84
+ 678 0132 C95C     		ldrb	r1, [r1, r3]	@ zero_extendqisi2
+ 679              	.LVL34:
+ 138:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 680              		.loc 1 138 9 is_stmt 1 view .LVU168
+ 138:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 681              		.loc 1 138 26 is_stmt 0 view .LVU169
+ 682 0134 1388     		ldrh	r3, [r2]
+ 683 0136 9BB2     		uxth	r3, r3
+ 684              	.LVL35:
+ 685              	.LBB31:
+ 686              	.LBI28:
+  36:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 687              		.loc 1 36 24 is_stmt 1 view .LVU170
+ 688              	.LBB30:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 689              		.loc 1 38 5 view .LVU171
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 690              		.loc 1 38 33 is_stmt 0 view .LVU172
+ 691 0138 40F2FE32 		movw	r2, #1022
+ 692 013c 9342     		cmp	r3, r2
+ 693 013e BDD8     		bhi	.L56
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 694              		.loc 1 38 33 discriminator 1 view .LVU173
+ 695 0140 0133     		adds	r3, r3, #1
+ 696              	.LVL36:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 697              		.loc 1 38 33 discriminator 1 view .LVU174
+ 698 0142 9BB2     		uxth	r3, r3
+ 699              	.LVL37:
+ 700              	.L28:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 701              		.loc 1 38 33 discriminator 1 view .LVU175
+ 702              	.LBE30:
+ 703              	.LBE31:
+ 138:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 704              		.loc 1 138 24 discriminator 1 view .LVU176
+ 705 0144 484A     		ldr	r2, .L64+28
+ 706 0146 1380     		strh	r3, [r2]	@ movhi
+ 139:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 707              		.loc 1 139 9 is_stmt 1 view .LVU177
+ 139:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 708              		.loc 1 139 14 is_stmt 0 view .LVU178
+ 709 0148 013C     		subs	r4, r4, #1
+ARM GAS  /tmp/ccENsHwz.s 			page 19
+
+
+ 710              	.LVL38:
+ 139:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 711              		.loc 1 139 14 view .LVU179
+ 712 014a A4B2     		uxth	r4, r4
+ 713              	.LVL39:
+ 141:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 行结束 */
+ 714              		.loc 1 141 17 is_stmt 1 view .LVU180
+ 141:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 行结束 */
+ 715              		.loc 1 141 20 is_stmt 0 view .LVU181
+ 716 014c 0A29     		cmp	r1, #10
+ 717 014e B7D0     		beq	.L61
+ 204:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 205:Core/Src/ea_bsp/bsp_esp8266.c ****         } else if (c == '\r') {
+ 718              		.loc 1 205 16 is_stmt 1 view .LVU182
+ 719              		.loc 1 205 19 is_stmt 0 view .LVU183
+ 720 0150 0D29     		cmp	r1, #13
+ 721 0152 E2D0     		beq	.L44
+ 206:Core/Src/ea_bsp/bsp_esp8266.c ****             /* 忽略 */
+ 207:Core/Src/ea_bsp/bsp_esp8266.c ****         } else {
+ 208:Core/Src/ea_bsp/bsp_esp8266.c ****             if (esp_resp_len < sizeof(esp_resp) - 1) {
+ 722              		.loc 1 208 13 is_stmt 1 view .LVU184
+ 723              		.loc 1 208 30 is_stmt 0 view .LVU185
+ 724 0154 4F4B     		ldr	r3, .L64+72
+ 725 0156 1B88     		ldrh	r3, [r3]
+ 726              		.loc 1 208 16 view .LVU186
+ 727 0158 B3F5FF7F 		cmp	r3, #510
+ 728 015c DDD8     		bhi	.L44
+ 209:Core/Src/ea_bsp/bsp_esp8266.c ****                 esp_resp[esp_resp_len++] = (char)c;
+ 729              		.loc 1 209 17 is_stmt 1 view .LVU187
+ 730              		.loc 1 209 38 is_stmt 0 view .LVU188
+ 731 015e 581C     		adds	r0, r3, #1
+ 732 0160 4C4A     		ldr	r2, .L64+72
+ 733 0162 1080     		strh	r0, [r2]	@ movhi
+ 734              		.loc 1 209 42 view .LVU189
+ 735 0164 484A     		ldr	r2, .L64+60
+ 736 0166 D154     		strb	r1, [r2, r3]
+ 737 0168 D7E7     		b	.L44
+ 738              	.LVL40:
+ 739              	.L33:
+ 157:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 740              		.loc 1 157 24 is_stmt 1 view .LVU190
+ 157:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 741              		.loc 1 157 28 is_stmt 0 view .LVU191
+ 742 016a 0422     		movs	r2, #4
+ 743 016c 4D49     		ldr	r1, .L64+88
+ 744 016e 4648     		ldr	r0, .L64+60
+ 745 0170 FFF7FEFF 		bl	strncmp
+ 746              	.LVL41:
+ 157:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 747              		.loc 1 157 27 discriminator 1 view .LVU192
+ 748 0174 58B9     		cbnz	r0, .L34
+ 158:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 749              		.loc 1 158 21 is_stmt 1 view .LVU193
+ 158:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 750              		.loc 1 158 36 is_stmt 0 view .LVU194
+ 751 0176 0023     		movs	r3, #0
+ 752 0178 374A     		ldr	r2, .L64+12
+ARM GAS  /tmp/ccENsHwz.s 			page 20
+
+
+ 753 017a 1370     		strb	r3, [r2]
+ 159:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 754              		.loc 1 159 21 is_stmt 1 view .LVU195
+ 159:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 755              		.loc 1 159 37 is_stmt 0 view .LVU196
+ 756 017c 414A     		ldr	r2, .L64+56
+ 757 017e 0321     		movs	r1, #3
+ 758 0180 1170     		strb	r1, [r2]
+ 160:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 759              		.loc 1 160 21 is_stmt 1 view .LVU197
+ 160:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 760              		.loc 1 160 37 is_stmt 0 view .LVU198
+ 761 0182 324A     		ldr	r2, .L64
+ 762 0184 0221     		movs	r1, #2
+ 763 0186 1170     		strb	r1, [r2]
+ 161:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "SEND OK", 7) == 0) {
+ 764              		.loc 1 161 21 is_stmt 1 view .LVU199
+ 161:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "SEND OK", 7) == 0) {
+ 765              		.loc 1 161 37 is_stmt 0 view .LVU200
+ 766 0188 424A     		ldr	r2, .L64+72
+ 767 018a 1380     		strh	r3, [r2]	@ movhi
+ 768 018c C2E7     		b	.L32
+ 769              	.L34:
+ 162:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 770              		.loc 1 162 24 is_stmt 1 view .LVU201
+ 162:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 771              		.loc 1 162 28 is_stmt 0 view .LVU202
+ 772 018e 0722     		movs	r2, #7
+ 773 0190 4549     		ldr	r1, .L64+92
+ 774 0192 3D48     		ldr	r0, .L64+60
+ 775 0194 FFF7FEFF 		bl	strncmp
+ 776              	.LVL42:
+ 162:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 777              		.loc 1 162 27 discriminator 1 view .LVU203
+ 778 0198 18B9     		cbnz	r0, .L35
+ 163:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "ALREADY CONNECTED", 17) == 0) {
+ 779              		.loc 1 163 21 is_stmt 1 view .LVU204
+ 163:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "ALREADY CONNECTED", 17) == 0) {
+ 780              		.loc 1 163 37 is_stmt 0 view .LVU205
+ 781 019a 3A4B     		ldr	r3, .L64+56
+ 782 019c 0022     		movs	r2, #0
+ 783 019e 1A70     		strb	r2, [r3]
+ 784 01a0 B8E7     		b	.L32
+ 785              	.L35:
+ 164:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 786              		.loc 1 164 24 is_stmt 1 view .LVU206
+ 164:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 787              		.loc 1 164 28 is_stmt 0 view .LVU207
+ 788 01a2 1122     		movs	r2, #17
+ 789 01a4 4149     		ldr	r1, .L64+96
+ 790 01a6 3848     		ldr	r0, .L64+60
+ 791 01a8 FFF7FEFF 		bl	strncmp
+ 792              	.LVL43:
+ 164:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 793              		.loc 1 164 27 discriminator 1 view .LVU208
+ 794 01ac 50B9     		cbnz	r0, .L36
+ 165:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ARM GAS  /tmp/ccENsHwz.s 			page 21
+
+
+ 795              		.loc 1 165 21 is_stmt 1 view .LVU209
+ 165:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 796              		.loc 1 165 36 is_stmt 0 view .LVU210
+ 797 01ae 0023     		movs	r3, #0
+ 798 01b0 294A     		ldr	r2, .L64+12
+ 799 01b2 1370     		strb	r3, [r2]
+ 166:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 800              		.loc 1 166 21 is_stmt 1 view .LVU211
+ 166:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 801              		.loc 1 166 37 is_stmt 0 view .LVU212
+ 802 01b4 334A     		ldr	r2, .L64+56
+ 803 01b6 1370     		strb	r3, [r2]
+ 167:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 804              		.loc 1 167 21 is_stmt 1 view .LVU213
+ 167:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 805              		.loc 1 167 37 is_stmt 0 view .LVU214
+ 806 01b8 244A     		ldr	r2, .L64
+ 807 01ba 0221     		movs	r1, #2
+ 808 01bc 1170     		strb	r1, [r2]
+ 168:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "WIFI DISCONNECT", 15) == 0) {
+ 809              		.loc 1 168 21 is_stmt 1 view .LVU215
+ 168:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "WIFI DISCONNECT", 15) == 0) {
+ 810              		.loc 1 168 37 is_stmt 0 view .LVU216
+ 811 01be 354A     		ldr	r2, .L64+72
+ 812 01c0 1380     		strh	r3, [r2]	@ movhi
+ 813 01c2 A7E7     		b	.L32
+ 814              	.L36:
+ 169:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 815              		.loc 1 169 24 is_stmt 1 view .LVU217
+ 169:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 816              		.loc 1 169 28 is_stmt 0 view .LVU218
+ 817 01c4 0F22     		movs	r2, #15
+ 818 01c6 3A49     		ldr	r1, .L64+100
+ 819 01c8 2F48     		ldr	r0, .L64+60
+ 820 01ca FFF7FEFF 		bl	strncmp
+ 821              	.LVL44:
+ 169:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 822              		.loc 1 169 27 discriminator 1 view .LVU219
+ 823 01ce 58B9     		cbnz	r0, .L37
+ 170:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 824              		.loc 1 170 21 is_stmt 1 view .LVU220
+ 170:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 825              		.loc 1 170 36 is_stmt 0 view .LVU221
+ 826 01d0 0023     		movs	r3, #0
+ 827 01d2 214A     		ldr	r2, .L64+12
+ 828 01d4 1370     		strb	r3, [r2]
+ 171:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 829              		.loc 1 171 21 is_stmt 1 view .LVU222
+ 171:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 830              		.loc 1 171 37 is_stmt 0 view .LVU223
+ 831 01d6 2B4A     		ldr	r2, .L64+56
+ 832 01d8 0321     		movs	r1, #3
+ 833 01da 1170     		strb	r1, [r2]
+ 172:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 834              		.loc 1 172 21 is_stmt 1 view .LVU224
+ 172:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 835              		.loc 1 172 37 is_stmt 0 view .LVU225
+ARM GAS  /tmp/ccENsHwz.s 			page 22
+
+
+ 836 01dc 1B4A     		ldr	r2, .L64
+ 837 01de 0221     		movs	r1, #2
+ 838 01e0 1170     		strb	r1, [r2]
+ 173:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "busy", 4) == 0) {
+ 839              		.loc 1 173 21 is_stmt 1 view .LVU226
+ 173:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "busy", 4) == 0) {
+ 840              		.loc 1 173 37 is_stmt 0 view .LVU227
+ 841 01e2 2C4A     		ldr	r2, .L64+72
+ 842 01e4 1380     		strh	r3, [r2]	@ movhi
+ 843 01e6 95E7     		b	.L32
+ 844              	.L37:
+ 174:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 845              		.loc 1 174 24 is_stmt 1 view .LVU228
+ 174:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 846              		.loc 1 174 28 is_stmt 0 view .LVU229
+ 847 01e8 0422     		movs	r2, #4
+ 848 01ea 3249     		ldr	r1, .L64+104
+ 849 01ec 2648     		ldr	r0, .L64+60
+ 850 01ee FFF7FEFF 		bl	strncmp
+ 851              	.LVL45:
+ 174:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 852              		.loc 1 174 27 discriminator 1 view .LVU230
+ 853 01f2 58B9     		cbnz	r0, .L38
+ 175:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 854              		.loc 1 175 21 is_stmt 1 view .LVU231
+ 175:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 855              		.loc 1 175 36 is_stmt 0 view .LVU232
+ 856 01f4 0023     		movs	r3, #0
+ 857 01f6 184A     		ldr	r2, .L64+12
+ 858 01f8 1370     		strb	r3, [r2]
+ 176:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 859              		.loc 1 176 21 is_stmt 1 view .LVU233
+ 176:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 860              		.loc 1 176 37 is_stmt 0 view .LVU234
+ 861 01fa 224A     		ldr	r2, .L64+56
+ 862 01fc 0321     		movs	r1, #3
+ 863 01fe 1170     		strb	r1, [r2]
+ 177:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 864              		.loc 1 177 21 is_stmt 1 view .LVU235
+ 177:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 865              		.loc 1 177 37 is_stmt 0 view .LVU236
+ 866 0200 124A     		ldr	r2, .L64
+ 867 0202 0221     		movs	r1, #2
+ 868 0204 1170     		strb	r1, [r2]
+ 178:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CONNECT FAIL", 12) == 0) {
+ 869              		.loc 1 178 21 is_stmt 1 view .LVU237
+ 178:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CONNECT FAIL", 12) == 0) {
+ 870              		.loc 1 178 37 is_stmt 0 view .LVU238
+ 871 0206 234A     		ldr	r2, .L64+72
+ 872 0208 1380     		strh	r3, [r2]	@ movhi
+ 873 020a 83E7     		b	.L32
+ 874              	.L38:
+ 179:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 875              		.loc 1 179 24 is_stmt 1 view .LVU239
+ 179:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 876              		.loc 1 179 28 is_stmt 0 view .LVU240
+ 877 020c 0C22     		movs	r2, #12
+ARM GAS  /tmp/ccENsHwz.s 			page 23
+
+
+ 878 020e 2A49     		ldr	r1, .L64+108
+ 879 0210 1D48     		ldr	r0, .L64+60
+ 880 0212 FFF7FEFF 		bl	strncmp
+ 881              	.LVL46:
+ 179:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 882              		.loc 1 179 27 discriminator 1 view .LVU241
+ 883 0216 58B9     		cbnz	r0, .L39
+ 180:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 884              		.loc 1 180 21 is_stmt 1 view .LVU242
+ 180:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 885              		.loc 1 180 36 is_stmt 0 view .LVU243
+ 886 0218 0023     		movs	r3, #0
+ 887 021a 0F4A     		ldr	r2, .L64+12
+ 888 021c 1370     		strb	r3, [r2]
+ 181:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 889              		.loc 1 181 21 is_stmt 1 view .LVU244
+ 181:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 890              		.loc 1 181 37 is_stmt 0 view .LVU245
+ 891 021e 194A     		ldr	r2, .L64+56
+ 892 0220 0321     		movs	r1, #3
+ 893 0222 1170     		strb	r1, [r2]
+ 182:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 894              		.loc 1 182 21 is_stmt 1 view .LVU246
+ 182:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 895              		.loc 1 182 37 is_stmt 0 view .LVU247
+ 896 0224 094A     		ldr	r2, .L64
+ 897 0226 0221     		movs	r1, #2
+ 898 0228 1170     		strb	r1, [r2]
+ 183:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CONNECT", 7) == 0 && esp_resp_len < 15) {
+ 899              		.loc 1 183 21 is_stmt 1 view .LVU248
+ 183:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CONNECT", 7) == 0 && esp_resp_len < 15) {
+ 900              		.loc 1 183 37 is_stmt 0 view .LVU249
+ 901 022a 1A4A     		ldr	r2, .L64+72
+ 902 022c 1380     		strh	r3, [r2]	@ movhi
+ 903 022e 71E7     		b	.L32
+ 904              	.L39:
+ 184:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CONNECT (TCP 连接成功，多连接模式下为 CONNECT <link_id>) */
+ 905              		.loc 1 184 24 is_stmt 1 view .LVU250
+ 184:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CONNECT (TCP 连接成功，多连接模式下为 CONNECT <link_id>) */
+ 906              		.loc 1 184 28 is_stmt 0 view .LVU251
+ 907 0230 0722     		movs	r2, #7
+ 908 0232 2249     		ldr	r1, .L64+112
+ 909 0234 1448     		ldr	r0, .L64+60
+ 910 0236 FFF7FEFF 		bl	strncmp
+ 911              	.LVL47:
+ 184:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CONNECT (TCP 连接成功，多连接模式下为 CONNECT <link_id>) */
+ 912              		.loc 1 184 27 discriminator 1 view .LVU252
+ 913 023a 0028     		cmp	r0, #0
+ 914 023c 40D1     		bne	.L40
+ 184:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CONNECT (TCP 连接成功，多连接模式下为 CONNECT <link_id>) */
+ 915              		.loc 1 184 65 discriminator 1 view .LVU253
+ 916 023e 0E2D     		cmp	r5, #14
+ 917 0240 3ED8     		bhi	.L40
+ 186:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "WIFI CONNECTED", 14) == 0 ||
+ 918              		.loc 1 186 21 is_stmt 1 view .LVU254
+ 186:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "WIFI CONNECTED", 14) == 0 ||
+ 919              		.loc 1 186 37 is_stmt 0 view .LVU255
+ARM GAS  /tmp/ccENsHwz.s 			page 24
+
+
+ 920 0242 104B     		ldr	r3, .L64+56
+ 921 0244 0522     		movs	r2, #5
+ 922 0246 1A70     		strb	r2, [r3]
+ 923 0248 64E7     		b	.L32
+ 924              	.L65:
+ 925 024a 00BF     		.align	2
+ 926              	.L64:
+ 927 024c 00000000 		.word	esp_state
+ 928 0250 00000000 		.word	esp_idle_flag
+ 929 0254 00000000 		.word	esp_last_rx_tick
+ 930 0258 00000000 		.word	esp_cmd_busy
+ 931 025c 00000000 		.word	esp_cmd_tick
+ 932 0260 00000000 		.word	esp_cmd_timeout
+ 933 0264 00000000 		.word	esp_rx_ring_wr
+ 934 0268 00000000 		.word	esp_rx_ring_rd
+ 935 026c 00000000 		.word	esp_rst_released
+ 936 0270 00000000 		.word	esp_rst_tick
+ 937 0274 000C0140 		.word	1073810432
+ 938 0278 00000000 		.word	huart2
+ 939 027c 00000000 		.word	esp_rx_byte
+ 940 0280 08000000 		.word	.LC3
+ 941 0284 00000000 		.word	esp_last_result
+ 942 0288 00000000 		.word	esp_resp
+ 943 028c 38000000 		.word	.LC4
+ 944 0290 00000000 		.word	.LC2
+ 945 0294 00000000 		.word	esp_resp_len
+ 946 0298 68000000 		.word	.LC5
+ 947 029c 6C000000 		.word	.LC6
+ 948 02a0 00000000 		.word	esp_rx_ring
+ 949 02a4 74000000 		.word	.LC7
+ 950 02a8 7C000000 		.word	.LC8
+ 951 02ac 84000000 		.word	.LC9
+ 952 02b0 98000000 		.word	.LC10
+ 953 02b4 A8000000 		.word	.LC11
+ 954 02b8 B0000000 		.word	.LC12
+ 955 02bc C0000000 		.word	.LC13
+ 956              	.L40:
+ 187:Core/Src/ea_bsp/bsp_esp8266.c ****                            strncmp(esp_resp, "WIFI GOT IP", 11) == 0) {
+ 957              		.loc 1 187 24 is_stmt 1 view .LVU256
+ 187:Core/Src/ea_bsp/bsp_esp8266.c ****                            strncmp(esp_resp, "WIFI GOT IP", 11) == 0) {
+ 958              		.loc 1 187 28 is_stmt 0 view .LVU257
+ 959 02c0 0E22     		movs	r2, #14
+ 960 02c2 3A49     		ldr	r1, .L66
+ 961 02c4 3A48     		ldr	r0, .L66+4
+ 962 02c6 FFF7FEFF 		bl	strncmp
+ 963              	.LVL48:
+ 187:Core/Src/ea_bsp/bsp_esp8266.c ****                            strncmp(esp_resp, "WIFI GOT IP", 11) == 0) {
+ 964              		.loc 1 187 27 discriminator 1 view .LVU258
+ 965 02ca 28B1     		cbz	r0, .L41
+ 188:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* WiFi 中间过程，重置超时计时器，继续等待 OK */
+ 966              		.loc 1 188 28 view .LVU259
+ 967 02cc 0B22     		movs	r2, #11
+ 968 02ce 3949     		ldr	r1, .L66+8
+ 969 02d0 3748     		ldr	r0, .L66+4
+ 970 02d2 FFF7FEFF 		bl	strncmp
+ 971              	.LVL49:
+ 187:Core/Src/ea_bsp/bsp_esp8266.c ****                            strncmp(esp_resp, "WIFI GOT IP", 11) == 0) {
+ARM GAS  /tmp/ccENsHwz.s 			page 25
+
+
+ 972              		.loc 1 187 73 discriminator 1 view .LVU260
+ 973 02d6 20B9     		cbnz	r0, .L42
+ 974              	.L41:
+ 190:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CLOSED", 6) == 0) {
+ 975              		.loc 1 190 21 is_stmt 1 view .LVU261
+ 190:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CLOSED", 6) == 0) {
+ 976              		.loc 1 190 36 is_stmt 0 view .LVU262
+ 977 02d8 FFF7FEFF 		bl	HAL_GetTick
+ 978              	.LVL50:
+ 190:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CLOSED", 6) == 0) {
+ 979              		.loc 1 190 34 discriminator 1 view .LVU263
+ 980 02dc 364B     		ldr	r3, .L66+12
+ 981 02de 1860     		str	r0, [r3]
+ 190:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, "CLOSED", 6) == 0) {
+ 982              		.loc 1 190 34 view .LVU264
+ 983 02e0 18E7     		b	.L32
+ 984              	.L42:
+ 191:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 985              		.loc 1 191 24 is_stmt 1 view .LVU265
+ 191:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 986              		.loc 1 191 28 is_stmt 0 view .LVU266
+ 987 02e2 0622     		movs	r2, #6
+ 988 02e4 3549     		ldr	r1, .L66+16
+ 989 02e6 3248     		ldr	r0, .L66+4
+ 990 02e8 FFF7FEFF 		bl	strncmp
+ 991              	.LVL51:
+ 191:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_cmd_busy   = false;
+ 992              		.loc 1 191 27 discriminator 1 view .LVU267
+ 993 02ec 58B9     		cbnz	r0, .L43
+ 192:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 994              		.loc 1 192 21 is_stmt 1 view .LVU268
+ 192:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_ERROR;
+ 995              		.loc 1 192 36 is_stmt 0 view .LVU269
+ 996 02ee 0023     		movs	r3, #0
+ 997 02f0 334A     		ldr	r2, .L66+20
+ 998 02f2 1370     		strb	r3, [r2]
+ 193:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 999              		.loc 1 193 21 is_stmt 1 view .LVU270
+ 193:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 1000              		.loc 1 193 37 is_stmt 0 view .LVU271
+ 1001 02f4 334A     		ldr	r2, .L66+24
+ 1002 02f6 0321     		movs	r1, #3
+ 1003 02f8 1170     		strb	r1, [r2]
+ 194:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 1004              		.loc 1 194 21 is_stmt 1 view .LVU272
+ 194:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 1005              		.loc 1 194 37 is_stmt 0 view .LVU273
+ 1006 02fa 334A     		ldr	r2, .L66+28
+ 1007 02fc 0221     		movs	r1, #2
+ 1008 02fe 1170     		strb	r1, [r2]
+ 195:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, ">", 1) == 0 && esp_resp_len <= 2) {
+ 1009              		.loc 1 195 21 is_stmt 1 view .LVU274
+ 195:Core/Src/ea_bsp/bsp_esp8266.c ****                 } else if (strncmp(esp_resp, ">", 1) == 0 && esp_resp_len <= 2) {
+ 1010              		.loc 1 195 37 is_stmt 0 view .LVU275
+ 1011 0300 324A     		ldr	r2, .L66+32
+ 1012 0302 1380     		strh	r3, [r2]	@ movhi
+ 1013 0304 06E7     		b	.L32
+ARM GAS  /tmp/ccENsHwz.s 			page 26
+
+
+ 1014              	.L43:
+ 196:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CIPSEND 返回 ">" 提示符，标记为 OK（进入透传） */
+ 1015              		.loc 1 196 24 is_stmt 1 view .LVU276
+ 196:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CIPSEND 返回 ">" 提示符，标记为 OK（进入透传） */
+ 1016              		.loc 1 196 28 is_stmt 0 view .LVU277
+ 1017 0306 2A4B     		ldr	r3, .L66+4
+ 1018 0308 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 196:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CIPSEND 返回 ">" 提示符，标记为 OK（进入透传） */
+ 1019              		.loc 1 196 27 view .LVU278
+ 1020 030a 3E2B     		cmp	r3, #62
+ 1021 030c 7FF402AF 		bne	.L32
+ 196:Core/Src/ea_bsp/bsp_esp8266.c ****                     /* CIPSEND 返回 ">" 提示符，标记为 OK（进入透传） */
+ 1022              		.loc 1 196 59 discriminator 1 view .LVU279
+ 1023 0310 022D     		cmp	r5, #2
+ 1024 0312 3FF6FFAE 		bhi	.L32
+ 198:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 1025              		.loc 1 198 21 is_stmt 1 view .LVU280
+ 198:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_last_result = ESP_RESULT_OK;
+ 1026              		.loc 1 198 36 is_stmt 0 view .LVU281
+ 1027 0316 0023     		movs	r3, #0
+ 1028 0318 294A     		ldr	r2, .L66+20
+ 1029 031a 1370     		strb	r3, [r2]
+ 199:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 1030              		.loc 1 199 21 is_stmt 1 view .LVU282
+ 199:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_state       = ESP_STATE_IDLE;
+ 1031              		.loc 1 199 37 is_stmt 0 view .LVU283
+ 1032 031c 294A     		ldr	r2, .L66+24
+ 1033 031e 1370     		strb	r3, [r2]
+ 200:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 1034              		.loc 1 200 21 is_stmt 1 view .LVU284
+ 200:Core/Src/ea_bsp/bsp_esp8266.c ****                     esp_resp_len    = 0;
+ 1035              		.loc 1 200 37 is_stmt 0 view .LVU285
+ 1036 0320 294A     		ldr	r2, .L66+28
+ 1037 0322 0221     		movs	r1, #2
+ 1038 0324 1170     		strb	r1, [r2]
+ 201:Core/Src/ea_bsp/bsp_esp8266.c ****                 }
+ 1039              		.loc 1 201 21 is_stmt 1 view .LVU286
+ 201:Core/Src/ea_bsp/bsp_esp8266.c ****                 }
+ 1040              		.loc 1 201 37 is_stmt 0 view .LVU287
+ 1041 0326 294A     		ldr	r2, .L66+32
+ 1042 0328 1380     		strh	r3, [r2]	@ movhi
+ 1043 032a F3E6     		b	.L32
+ 1044              	.LVL52:
+ 1045              	.L45:
+ 201:Core/Src/ea_bsp/bsp_esp8266.c ****                 }
+ 1046              		.loc 1 201 37 view .LVU288
+ 1047              	.LBE32:
+ 210:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 211:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 212:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 213:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 214:Core/Src/ea_bsp/bsp_esp8266.c ****     /* === 处理 Ready 检测 === */
+ 215:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_state == ESP_STATE_WAIT_READY) {
+ 1048              		.loc 1 215 5 is_stmt 1 view .LVU289
+ 1049              		.loc 1 215 19 is_stmt 0 view .LVU290
+ 1050 032c 264B     		ldr	r3, .L66+28
+ 1051 032e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ARM GAS  /tmp/ccENsHwz.s 			page 27
+
+
+ 1052              		.loc 1 215 8 view .LVU291
+ 1053 0330 012B     		cmp	r3, #1
+ 1054 0332 00D0     		beq	.L62
+ 1055              	.LVL53:
+ 1056              	.L19:
+ 216:Core/Src/ea_bsp/bsp_esp8266.c ****         /* 在 ESP8266_Tick 的接收循环中，"ready\r\n" 会被解析为 resp="ready" */
+ 217:Core/Src/ea_bsp/bsp_esp8266.c ****         /* 通过搜索 esp_rx_ring 原始数据来检测 */
+ 218:Core/Src/ea_bsp/bsp_esp8266.c ****         /* 方法：检查 resp 中是否有 "ready" */
+ 219:Core/Src/ea_bsp/bsp_esp8266.c ****         /* 更简单：直接搜索环形缓冲 */
+ 220:Core/Src/ea_bsp/bsp_esp8266.c ****         uint16_t rd  = esp_rx_ring_rd;
+ 221:Core/Src/ea_bsp/bsp_esp8266.c ****         uint16_t cnt = ring_count(esp_rx_ring_wr, rd, ESP_RX_RING_SIZE);
+ 222:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t match_idx = 0;
+ 223:Core/Src/ea_bsp/bsp_esp8266.c ****         const char *ready_str = "ready\r\n";
+ 224:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t ready_len = 7;
+ 225:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 226:Core/Src/ea_bsp/bsp_esp8266.c ****         while (cnt > 0 && match_idx < ready_len) {
+ 227:Core/Src/ea_bsp/bsp_esp8266.c ****             uint8_t c = esp_rx_ring[rd];
+ 228:Core/Src/ea_bsp/bsp_esp8266.c ****             rd = ring_inc(rd, ESP_RX_RING_SIZE);
+ 229:Core/Src/ea_bsp/bsp_esp8266.c ****             cnt--;
+ 230:Core/Src/ea_bsp/bsp_esp8266.c ****             if (c == ready_str[match_idx]) {
+ 231:Core/Src/ea_bsp/bsp_esp8266.c ****                 match_idx++;
+ 232:Core/Src/ea_bsp/bsp_esp8266.c ****             } else {
+ 233:Core/Src/ea_bsp/bsp_esp8266.c ****                 match_idx = (c == ready_str[0]) ? 1 : 0;
+ 234:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 235:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 236:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 237:Core/Src/ea_bsp/bsp_esp8266.c ****         if (match_idx == ready_len) {
+ 238:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_state         = ESP_STATE_IDLE;
+ 239:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_last_result   = ESP_RESULT_READY;
+ 240:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_rx_ring_rd    = rd; /* 消费已处理的字节 */
+ 241:Core/Src/ea_bsp/bsp_esp8266.c ****             LOG_INFO("[ESP8266] Ready 检测到");
+ 242:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 243:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 244:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1057              		.loc 1 244 1 view .LVU292
+ 1058 0334 38BD     		pop	{r3, r4, r5, pc}
+ 1059              	.LVL54:
+ 1060              	.L62:
+ 1061              	.LBB33:
+ 220:Core/Src/ea_bsp/bsp_esp8266.c ****         uint16_t cnt = ring_count(esp_rx_ring_wr, rd, ESP_RX_RING_SIZE);
+ 1062              		.loc 1 220 9 is_stmt 1 view .LVU293
+ 220:Core/Src/ea_bsp/bsp_esp8266.c ****         uint16_t cnt = ring_count(esp_rx_ring_wr, rd, ESP_RX_RING_SIZE);
+ 1063              		.loc 1 220 18 is_stmt 0 view .LVU294
+ 1064 0336 264B     		ldr	r3, .L66+36
+ 1065 0338 1A88     		ldrh	r2, [r3]
+ 1066 033a 92B2     		uxth	r2, r2
+ 1067              	.LVL55:
+ 221:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t match_idx = 0;
+ 1068              		.loc 1 221 9 is_stmt 1 view .LVU295
+ 221:Core/Src/ea_bsp/bsp_esp8266.c ****         uint8_t match_idx = 0;
+ 1069              		.loc 1 221 24 is_stmt 0 view .LVU296
+ 1070 033c 254B     		ldr	r3, .L66+40
+ 1071 033e 1B88     		ldrh	r3, [r3]
+ 1072 0340 9BB2     		uxth	r3, r3
+ 1073              	.LVL56:
+ 1074              	.LBB34:
+ 1075              	.LBI34:
+ARM GAS  /tmp/ccENsHwz.s 			page 28
+
+
+  41:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1076              		.loc 1 41 24 is_stmt 1 view .LVU297
+ 1077              	.LBB35:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1078              		.loc 1 43 5 view .LVU298
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1079              		.loc 1 43 35 is_stmt 0 view .LVU299
+ 1080 0342 9342     		cmp	r3, r2
+ 1081 0344 03D3     		bcc	.L47
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1082              		.loc 1 43 35 discriminator 1 view .LVU300
+ 1083 0346 9B1A     		subs	r3, r3, r2
+ 1084              	.LVL57:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1085              		.loc 1 43 35 discriminator 1 view .LVU301
+ 1086 0348 9BB2     		uxth	r3, r3
+ 1087              	.L48:
+ 1088              	.LBE35:
+ 1089              	.LBE34:
+ 1090              	.LBB37:
+ 1091              	.LBB38:
+ 1092              	.LBB39:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1093              		.loc 1 38 33 discriminator 2 view .LVU302
+ 1094 034a 0021     		movs	r1, #0
+ 1095 034c 10E0     		b	.L52
+ 1096              	.LVL58:
+ 1097              	.L47:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1098              		.loc 1 38 33 discriminator 2 view .LVU303
+ 1099              	.LBE39:
+ 1100              	.LBE38:
+ 1101              	.LBE37:
+ 1102              	.LBB44:
+ 1103              	.LBB36:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1104              		.loc 1 43 42 discriminator 2 view .LVU304
+ 1105 034e C2F58061 		rsb	r1, r2, #1024
+ 1106 0352 89B2     		uxth	r1, r1
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1107              		.loc 1 43 35 discriminator 2 view .LVU305
+ 1108 0354 0B44     		add	r3, r3, r1
+ 1109              	.LVL59:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1110              		.loc 1 43 35 discriminator 2 view .LVU306
+ 1111 0356 9BB2     		uxth	r3, r3
+ 1112 0358 F7E7     		b	.L48
+ 1113              	.LVL60:
+ 1114              	.L57:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1115              		.loc 1 43 35 discriminator 2 view .LVU307
+ 1116              	.LBE36:
+ 1117              	.LBE44:
+ 1118              	.LBB45:
+ 1119              	.LBB42:
+ 1120              	.LBB40:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ARM GAS  /tmp/ccENsHwz.s 			page 29
+
+
+ 1121              		.loc 1 38 33 discriminator 2 view .LVU308
+ 1122 035a 0022     		movs	r2, #0
+ 1123              	.LVL61:
+ 1124              	.L49:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1125              		.loc 1 38 33 discriminator 2 view .LVU309
+ 1126              	.LBE40:
+ 1127              	.LBE42:
+ 229:Core/Src/ea_bsp/bsp_esp8266.c ****             if (c == ready_str[match_idx]) {
+ 1128              		.loc 1 229 13 is_stmt 1 view .LVU310
+ 229:Core/Src/ea_bsp/bsp_esp8266.c ****             if (c == ready_str[match_idx]) {
+ 1129              		.loc 1 229 16 is_stmt 0 view .LVU311
+ 1130 035c 013B     		subs	r3, r3, #1
+ 1131              	.LVL62:
+ 229:Core/Src/ea_bsp/bsp_esp8266.c ****             if (c == ready_str[match_idx]) {
+ 1132              		.loc 1 229 16 view .LVU312
+ 1133 035e 9BB2     		uxth	r3, r3
+ 1134              	.LVL63:
+ 230:Core/Src/ea_bsp/bsp_esp8266.c ****                 match_idx++;
+ 1135              		.loc 1 230 13 is_stmt 1 view .LVU313
+ 230:Core/Src/ea_bsp/bsp_esp8266.c ****                 match_idx++;
+ 1136              		.loc 1 230 31 is_stmt 0 view .LVU314
+ 1137 0360 1D4C     		ldr	r4, .L66+44
+ 1138 0362 645C     		ldrb	r4, [r4, r1]	@ zero_extendqisi2
+ 230:Core/Src/ea_bsp/bsp_esp8266.c ****                 match_idx++;
+ 1139              		.loc 1 230 16 view .LVU315
+ 1140 0364 8442     		cmp	r4, r0
+ 1141 0366 0FD0     		beq	.L63
+ 233:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 1142              		.loc 1 233 17 is_stmt 1 view .LVU316
+ 233:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 1143              		.loc 1 233 53 is_stmt 0 view .LVU317
+ 1144 0368 7228     		cmp	r0, #114
+ 1145 036a 14BF     		ite	ne
+ 1146 036c 0021     		movne	r1, #0
+ 1147              	.LVL64:
+ 233:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 1148              		.loc 1 233 53 view .LVU318
+ 1149 036e 0121     		moveq	r1, #1
+ 1150              	.LVL65:
+ 1151              	.L52:
+ 233:Core/Src/ea_bsp/bsp_esp8266.c ****             }
+ 1152              		.loc 1 233 53 view .LVU319
+ 1153              	.LBE45:
+ 226:Core/Src/ea_bsp/bsp_esp8266.c ****             uint8_t c = esp_rx_ring[rd];
+ 1154              		.loc 1 226 24 is_stmt 1 view .LVU320
+ 1155 0370 6BB1     		cbz	r3, .L53
+ 226:Core/Src/ea_bsp/bsp_esp8266.c ****             uint8_t c = esp_rx_ring[rd];
+ 1156              		.loc 1 226 24 is_stmt 0 discriminator 1 view .LVU321
+ 1157 0372 0629     		cmp	r1, #6
+ 1158 0374 0BD8     		bhi	.L53
+ 1159              	.LBB46:
+ 227:Core/Src/ea_bsp/bsp_esp8266.c ****             rd = ring_inc(rd, ESP_RX_RING_SIZE);
+ 1160              		.loc 1 227 13 is_stmt 1 view .LVU322
+ 227:Core/Src/ea_bsp/bsp_esp8266.c ****             rd = ring_inc(rd, ESP_RX_RING_SIZE);
+ 1161              		.loc 1 227 21 is_stmt 0 view .LVU323
+ 1162 0376 1948     		ldr	r0, .L66+48
+ARM GAS  /tmp/ccENsHwz.s 			page 30
+
+
+ 1163 0378 805C     		ldrb	r0, [r0, r2]	@ zero_extendqisi2
+ 1164              	.LVL66:
+ 228:Core/Src/ea_bsp/bsp_esp8266.c ****             cnt--;
+ 1165              		.loc 1 228 13 is_stmt 1 view .LVU324
+ 1166              	.LBB43:
+ 1167              	.LBI38:
+  36:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1168              		.loc 1 36 24 view .LVU325
+ 1169              	.LBB41:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1170              		.loc 1 38 5 view .LVU326
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1171              		.loc 1 38 33 is_stmt 0 view .LVU327
+ 1172 037a 40F2FE34 		movw	r4, #1022
+ 1173 037e A242     		cmp	r2, r4
+ 1174 0380 EBD8     		bhi	.L57
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1175              		.loc 1 38 33 discriminator 1 view .LVU328
+ 1176 0382 0132     		adds	r2, r2, #1
+ 1177              	.LVL67:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1178              		.loc 1 38 33 discriminator 1 view .LVU329
+ 1179 0384 92B2     		uxth	r2, r2
+ 1180              	.LVL68:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1181              		.loc 1 38 33 discriminator 1 view .LVU330
+ 1182 0386 E9E7     		b	.L49
+ 1183              	.LVL69:
+ 1184              	.L63:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1185              		.loc 1 38 33 discriminator 1 view .LVU331
+ 1186              	.LBE41:
+ 1187              	.LBE43:
+ 231:Core/Src/ea_bsp/bsp_esp8266.c ****             } else {
+ 1188              		.loc 1 231 17 is_stmt 1 view .LVU332
+ 231:Core/Src/ea_bsp/bsp_esp8266.c ****             } else {
+ 1189              		.loc 1 231 26 is_stmt 0 view .LVU333
+ 1190 0388 0131     		adds	r1, r1, #1
+ 1191              	.LVL70:
+ 231:Core/Src/ea_bsp/bsp_esp8266.c ****             } else {
+ 1192              		.loc 1 231 26 view .LVU334
+ 1193 038a C9B2     		uxtb	r1, r1
+ 1194              	.LVL71:
+ 231:Core/Src/ea_bsp/bsp_esp8266.c ****             } else {
+ 1195              		.loc 1 231 26 view .LVU335
+ 1196 038c F0E7     		b	.L52
+ 1197              	.LVL72:
+ 1198              	.L53:
+ 231:Core/Src/ea_bsp/bsp_esp8266.c ****             } else {
+ 1199              		.loc 1 231 26 view .LVU336
+ 1200              	.LBE46:
+ 237:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_state         = ESP_STATE_IDLE;
+ 1201              		.loc 1 237 9 is_stmt 1 view .LVU337
+ 237:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_state         = ESP_STATE_IDLE;
+ 1202              		.loc 1 237 12 is_stmt 0 view .LVU338
+ 1203 038e 0729     		cmp	r1, #7
+ 1204 0390 D0D1     		bne	.L19
+ARM GAS  /tmp/ccENsHwz.s 			page 31
+
+
+ 238:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_last_result   = ESP_RESULT_READY;
+ 1205              		.loc 1 238 13 is_stmt 1 view .LVU339
+ 238:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_last_result   = ESP_RESULT_READY;
+ 1206              		.loc 1 238 31 is_stmt 0 view .LVU340
+ 1207 0392 0D4B     		ldr	r3, .L66+28
+ 1208              	.LVL73:
+ 238:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_last_result   = ESP_RESULT_READY;
+ 1209              		.loc 1 238 31 view .LVU341
+ 1210 0394 0221     		movs	r1, #2
+ 1211              	.LVL74:
+ 238:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_last_result   = ESP_RESULT_READY;
+ 1212              		.loc 1 238 31 view .LVU342
+ 1213 0396 1970     		strb	r1, [r3]
+ 239:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_rx_ring_rd    = rd; /* 消费已处理的字节 */
+ 1214              		.loc 1 239 13 is_stmt 1 view .LVU343
+ 239:Core/Src/ea_bsp/bsp_esp8266.c ****             esp_rx_ring_rd    = rd; /* 消费已处理的字节 */
+ 1215              		.loc 1 239 31 is_stmt 0 view .LVU344
+ 1216 0398 0A4B     		ldr	r3, .L66+24
+ 1217 039a 0421     		movs	r1, #4
+ 1218 039c 1970     		strb	r1, [r3]
+ 240:Core/Src/ea_bsp/bsp_esp8266.c ****             LOG_INFO("[ESP8266] Ready 检测到");
+ 1219              		.loc 1 240 13 is_stmt 1 view .LVU345
+ 240:Core/Src/ea_bsp/bsp_esp8266.c ****             LOG_INFO("[ESP8266] Ready 检测到");
+ 1220              		.loc 1 240 31 is_stmt 0 view .LVU346
+ 1221 039e 0C4B     		ldr	r3, .L66+36
+ 1222 03a0 1A80     		strh	r2, [r3]	@ movhi
+ 241:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 1223              		.loc 1 241 13 is_stmt 1 view .LVU347
+ 1224 03a2 0F48     		ldr	r0, .L66+52
+ 1225 03a4 FFF7FEFF 		bl	DebugLog_Printf
+ 1226              	.LVL75:
+ 241:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 1227              		.loc 1 241 13 is_stmt 0 view .LVU348
+ 1228 03a8 C4E7     		b	.L19
+ 1229              	.L67:
+ 1230 03aa 00BF     		.align	2
+ 1231              	.L66:
+ 1232 03ac C8000000 		.word	.LC14
+ 1233 03b0 00000000 		.word	esp_resp
+ 1234 03b4 D8000000 		.word	.LC15
+ 1235 03b8 00000000 		.word	esp_cmd_tick
+ 1236 03bc E4000000 		.word	.LC16
+ 1237 03c0 00000000 		.word	esp_cmd_busy
+ 1238 03c4 00000000 		.word	esp_last_result
+ 1239 03c8 00000000 		.word	esp_state
+ 1240 03cc 00000000 		.word	esp_resp_len
+ 1241 03d0 00000000 		.word	esp_rx_ring_rd
+ 1242 03d4 00000000 		.word	esp_rx_ring_wr
+ 1243 03d8 EC000000 		.word	.LC17
+ 1244 03dc 00000000 		.word	esp_rx_ring
+ 1245 03e0 F4000000 		.word	.LC18
+ 1246              	.LBE33:
+ 1247              		.cfi_endproc
+ 1248              	.LFE73:
+ 1250              		.section	.rodata.ESP8266_SendCmdTimeout.str1.4,"aMS",%progbits,1
+ 1251              		.align	2
+ 1252              	.LC19:
+ARM GAS  /tmp/ccENsHwz.s 			page 32
+
+
+ 1253 0000 25730D0A 		.ascii	"%s\015\012\000"
+ 1253      00
+ 1254 0005 000000   		.align	2
+ 1255              	.LC20:
+ 1256 0008 5B494E46 		.ascii	"[INFO] [ESP] TX: %s\015\012\000"
+ 1256      4F5D205B 
+ 1256      4553505D 
+ 1256      2054583A 
+ 1256      2025730D 
+ 1257              		.section	.text.ESP8266_SendCmdTimeout,"ax",%progbits
+ 1258              		.align	1
+ 1259              		.global	ESP8266_SendCmdTimeout
+ 1260              		.syntax unified
+ 1261              		.thumb
+ 1262              		.thumb_func
+ 1264              	ESP8266_SendCmdTimeout:
+ 1265              	.LVL76:
+ 1266              	.LFB75:
+ 245:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 246:Core/Src/ea_bsp/bsp_esp8266.c **** ESP_Result_t ESP8266_SendCmd(const char *cmd)
+ 247:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 248:Core/Src/ea_bsp/bsp_esp8266.c ****     return ESP8266_SendCmdTimeout(cmd, AT_CMD_TIMEOUT_MS);
+ 249:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 250:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 251:Core/Src/ea_bsp/bsp_esp8266.c **** ESP_Result_t ESP8266_SendCmdTimeout(const char *cmd, uint32_t timeout_ms)
+ 252:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1267              		.loc 1 252 1 is_stmt 1 view -0
+ 1268              		.cfi_startproc
+ 1269              		@ args = 0, pretend = 0, frame = 256
+ 1270              		@ frame_needed = 0, uses_anonymous_args = 0
+ 253:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_state != ESP_STATE_IDLE || esp_cmd_busy) {
+ 1271              		.loc 1 253 5 view .LVU350
+ 1272              		.loc 1 253 19 is_stmt 0 view .LVU351
+ 1273 0000 234A     		ldr	r2, .L77
+ 1274 0002 1278     		ldrb	r2, [r2]	@ zero_extendqisi2
+ 1275              		.loc 1 253 8 view .LVU352
+ 1276 0004 022A     		cmp	r2, #2
+ 1277 0006 41D1     		bne	.L70
+ 252:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_state != ESP_STATE_IDLE || esp_cmd_busy) {
+ 1278              		.loc 1 252 1 view .LVU353
+ 1279 0008 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 1280              	.LCFI5:
+ 1281              		.cfi_def_cfa_offset 24
+ 1282              		.cfi_offset 4, -24
+ 1283              		.cfi_offset 5, -20
+ 1284              		.cfi_offset 6, -16
+ 1285              		.cfi_offset 7, -12
+ 1286              		.cfi_offset 8, -8
+ 1287              		.cfi_offset 14, -4
+ 1288 000c C0B0     		sub	sp, sp, #256
+ 1289              	.LCFI6:
+ 1290              		.cfi_def_cfa_offset 280
+ 1291 000e 0646     		mov	r6, r0
+ 1292 0010 0D46     		mov	r5, r1
+ 1293              		.loc 1 253 37 discriminator 1 view .LVU354
+ 1294 0012 204B     		ldr	r3, .L77+4
+ 1295 0014 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ARM GAS  /tmp/ccENsHwz.s 			page 33
+
+
+ 1296 0016 1BB1     		cbz	r3, .L76
+ 254:Core/Src/ea_bsp/bsp_esp8266.c ****         return ESP_RESULT_BUSY;
+ 1297              		.loc 1 254 16 view .LVU355
+ 1298 0018 0120     		movs	r0, #1
+ 1299              	.LVL77:
+ 1300              	.L69:
+ 255:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 256:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 257:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 清空接收缓冲和响应 */
+ 258:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rx_ring_rd = esp_rx_ring_wr;
+ 259:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_resp_len   = 0;
+ 260:Core/Src/ea_bsp/bsp_esp8266.c ****     memset(esp_resp, 0, sizeof(esp_resp));
+ 261:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 262:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 发送命令（\r\n 结尾） */
+ 263:Core/Src/ea_bsp/bsp_esp8266.c ****     char send_buf[256];
+ 264:Core/Src/ea_bsp/bsp_esp8266.c ****     snprintf(send_buf, sizeof(send_buf), "%s\r\n", cmd);
+ 265:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 266:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_busy    = true;
+ 267:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_tick    = HAL_GetTick();
+ 268:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_timeout = timeout_ms;
+ 269:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_last_result = ESP_RESULT_BUSY;
+ 270:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state       = ESP_STATE_CMD_WAITING;
+ 271:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 272:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 使用阻塞方式发送（短命令可靠） */
+ 273:Core/Src/ea_bsp/bsp_esp8266.c ****     HAL_UART_Transmit(ESP8266_UART, (uint8_t *)send_buf, strlen(send_buf), 1000);
+ 274:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 275:Core/Src/ea_bsp/bsp_esp8266.c ****     LOG_INFO("[ESP] TX: %s", cmd);
+ 276:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 277:Core/Src/ea_bsp/bsp_esp8266.c ****     return ESP_RESULT_OK;
+ 278:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1301              		.loc 1 278 1 view .LVU356
+ 1302 001a 40B0     		add	sp, sp, #256
+ 1303              	.LCFI7:
+ 1304              		.cfi_remember_state
+ 1305              		.cfi_def_cfa_offset 24
+ 1306              		@ sp needed
+ 1307 001c BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1308              	.LVL78:
+ 1309              	.L76:
+ 1310              	.LCFI8:
+ 1311              		.cfi_restore_state
+ 258:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_resp_len   = 0;
+ 1312              		.loc 1 258 5 is_stmt 1 view .LVU357
+ 258:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_resp_len   = 0;
+ 1313              		.loc 1 258 20 is_stmt 0 view .LVU358
+ 1314 0020 1D4B     		ldr	r3, .L77+8
+ 1315 0022 1B88     		ldrh	r3, [r3]
+ 1316 0024 9BB2     		uxth	r3, r3
+ 1317 0026 1D4A     		ldr	r2, .L77+12
+ 1318 0028 1380     		strh	r3, [r2]	@ movhi
+ 259:Core/Src/ea_bsp/bsp_esp8266.c ****     memset(esp_resp, 0, sizeof(esp_resp));
+ 1319              		.loc 1 259 5 is_stmt 1 view .LVU359
+ 259:Core/Src/ea_bsp/bsp_esp8266.c ****     memset(esp_resp, 0, sizeof(esp_resp));
+ 1320              		.loc 1 259 20 is_stmt 0 view .LVU360
+ 1321 002a 0024     		movs	r4, #0
+ 1322 002c 1C4B     		ldr	r3, .L77+16
+ 1323 002e 1C80     		strh	r4, [r3]	@ movhi
+ARM GAS  /tmp/ccENsHwz.s 			page 34
+
+
+ 260:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1324              		.loc 1 260 5 is_stmt 1 view .LVU361
+ 1325 0030 4FF40072 		mov	r2, #512
+ 1326 0034 2146     		mov	r1, r4
+ 1327              	.LVL79:
+ 260:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1328              		.loc 1 260 5 is_stmt 0 view .LVU362
+ 1329 0036 1B48     		ldr	r0, .L77+20
+ 1330              	.LVL80:
+ 260:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1331              		.loc 1 260 5 view .LVU363
+ 1332 0038 FFF7FEFF 		bl	memset
+ 1333              	.LVL81:
+ 263:Core/Src/ea_bsp/bsp_esp8266.c ****     snprintf(send_buf, sizeof(send_buf), "%s\r\n", cmd);
+ 1334              		.loc 1 263 5 is_stmt 1 view .LVU364
+ 264:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1335              		.loc 1 264 5 view .LVU365
+ 1336 003c 3346     		mov	r3, r6
+ 1337 003e 1A4A     		ldr	r2, .L77+24
+ 1338 0040 4FF48071 		mov	r1, #256
+ 1339 0044 6846     		mov	r0, sp
+ 1340 0046 FFF7FEFF 		bl	snprintf
+ 1341              	.LVL82:
+ 266:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_tick    = HAL_GetTick();
+ 1342              		.loc 1 266 5 view .LVU366
+ 266:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_tick    = HAL_GetTick();
+ 1343              		.loc 1 266 21 is_stmt 0 view .LVU367
+ 1344 004a 4FF00108 		mov	r8, #1
+ 1345 004e 114B     		ldr	r3, .L77+4
+ 1346 0050 83F80080 		strb	r8, [r3]
+ 267:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_timeout = timeout_ms;
+ 1347              		.loc 1 267 5 is_stmt 1 view .LVU368
+ 267:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_timeout = timeout_ms;
+ 1348              		.loc 1 267 23 is_stmt 0 view .LVU369
+ 1349 0054 FFF7FEFF 		bl	HAL_GetTick
+ 1350              	.LVL83:
+ 267:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_timeout = timeout_ms;
+ 1351              		.loc 1 267 21 discriminator 1 view .LVU370
+ 1352 0058 144B     		ldr	r3, .L77+28
+ 1353 005a 1860     		str	r0, [r3]
+ 268:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_last_result = ESP_RESULT_BUSY;
+ 1354              		.loc 1 268 5 is_stmt 1 view .LVU371
+ 268:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_last_result = ESP_RESULT_BUSY;
+ 1355              		.loc 1 268 21 is_stmt 0 view .LVU372
+ 1356 005c 144B     		ldr	r3, .L77+32
+ 1357 005e 1D60     		str	r5, [r3]
+ 269:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state       = ESP_STATE_CMD_WAITING;
+ 1358              		.loc 1 269 5 is_stmt 1 view .LVU373
+ 269:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state       = ESP_STATE_CMD_WAITING;
+ 1359              		.loc 1 269 21 is_stmt 0 view .LVU374
+ 1360 0060 144B     		ldr	r3, .L77+36
+ 1361 0062 83F80080 		strb	r8, [r3]
+ 270:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1362              		.loc 1 270 5 is_stmt 1 view .LVU375
+ 270:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1363              		.loc 1 270 21 is_stmt 0 view .LVU376
+ 1364 0066 0A4B     		ldr	r3, .L77
+ARM GAS  /tmp/ccENsHwz.s 			page 35
+
+
+ 1365 0068 0422     		movs	r2, #4
+ 1366 006a 1A70     		strb	r2, [r3]
+ 273:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1367              		.loc 1 273 5 is_stmt 1 view .LVU377
+ 273:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1368              		.loc 1 273 58 is_stmt 0 view .LVU378
+ 1369 006c 6846     		mov	r0, sp
+ 1370 006e FFF7FEFF 		bl	strlen
+ 1371              	.LVL84:
+ 273:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1372              		.loc 1 273 5 discriminator 1 view .LVU379
+ 1373 0072 4FF47A73 		mov	r3, #1000
+ 1374 0076 82B2     		uxth	r2, r0
+ 1375 0078 6946     		mov	r1, sp
+ 1376 007a 0F48     		ldr	r0, .L77+40
+ 1377 007c FFF7FEFF 		bl	HAL_UART_Transmit
+ 1378              	.LVL85:
+ 275:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1379              		.loc 1 275 5 is_stmt 1 view .LVU380
+ 1380 0080 3146     		mov	r1, r6
+ 1381 0082 0E48     		ldr	r0, .L77+44
+ 1382 0084 FFF7FEFF 		bl	DebugLog_Printf
+ 1383              	.LVL86:
+ 277:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1384              		.loc 1 277 5 view .LVU381
+ 277:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1385              		.loc 1 277 12 is_stmt 0 view .LVU382
+ 1386 0088 2046     		mov	r0, r4
+ 1387 008a C6E7     		b	.L69
+ 1388              	.LVL87:
+ 1389              	.L70:
+ 1390              	.LCFI9:
+ 1391              		.cfi_def_cfa_offset 0
+ 1392              		.cfi_restore 4
+ 1393              		.cfi_restore 5
+ 1394              		.cfi_restore 6
+ 1395              		.cfi_restore 7
+ 1396              		.cfi_restore 8
+ 1397              		.cfi_restore 14
+ 254:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 1398              		.loc 1 254 16 view .LVU383
+ 1399 008c 0120     		movs	r0, #1
+ 1400              	.LVL88:
+ 1401              		.loc 1 278 1 view .LVU384
+ 1402 008e 7047     		bx	lr
+ 1403              	.L78:
+ 1404              		.align	2
+ 1405              	.L77:
+ 1406 0090 00000000 		.word	esp_state
+ 1407 0094 00000000 		.word	esp_cmd_busy
+ 1408 0098 00000000 		.word	esp_rx_ring_wr
+ 1409 009c 00000000 		.word	esp_rx_ring_rd
+ 1410 00a0 00000000 		.word	esp_resp_len
+ 1411 00a4 00000000 		.word	esp_resp
+ 1412 00a8 00000000 		.word	.LC19
+ 1413 00ac 00000000 		.word	esp_cmd_tick
+ 1414 00b0 00000000 		.word	esp_cmd_timeout
+ARM GAS  /tmp/ccENsHwz.s 			page 36
+
+
+ 1415 00b4 00000000 		.word	esp_last_result
+ 1416 00b8 00000000 		.word	huart2
+ 1417 00bc 08000000 		.word	.LC20
+ 1418              		.cfi_endproc
+ 1419              	.LFE75:
+ 1421              		.section	.text.ESP8266_SendCmd,"ax",%progbits
+ 1422              		.align	1
+ 1423              		.global	ESP8266_SendCmd
+ 1424              		.syntax unified
+ 1425              		.thumb
+ 1426              		.thumb_func
+ 1428              	ESP8266_SendCmd:
+ 1429              	.LVL89:
+ 1430              	.LFB74:
+ 247:Core/Src/ea_bsp/bsp_esp8266.c ****     return ESP8266_SendCmdTimeout(cmd, AT_CMD_TIMEOUT_MS);
+ 1431              		.loc 1 247 1 is_stmt 1 view -0
+ 1432              		.cfi_startproc
+ 1433              		@ args = 0, pretend = 0, frame = 0
+ 1434              		@ frame_needed = 0, uses_anonymous_args = 0
+ 247:Core/Src/ea_bsp/bsp_esp8266.c ****     return ESP8266_SendCmdTimeout(cmd, AT_CMD_TIMEOUT_MS);
+ 1435              		.loc 1 247 1 is_stmt 0 view .LVU386
+ 1436 0000 08B5     		push	{r3, lr}
+ 1437              	.LCFI10:
+ 1438              		.cfi_def_cfa_offset 8
+ 1439              		.cfi_offset 3, -8
+ 1440              		.cfi_offset 14, -4
+ 248:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1441              		.loc 1 248 5 is_stmt 1 view .LVU387
+ 248:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1442              		.loc 1 248 12 is_stmt 0 view .LVU388
+ 1443 0002 41F28831 		movw	r1, #5000
+ 1444 0006 FFF7FEFF 		bl	ESP8266_SendCmdTimeout
+ 1445              	.LVL90:
+ 249:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 1446              		.loc 1 249 1 view .LVU389
+ 1447 000a 08BD     		pop	{r3, pc}
+ 1448              		.cfi_endproc
+ 1449              	.LFE74:
+ 1451              		.section	.text.ESP8266_WaitIdle,"ax",%progbits
+ 1452              		.align	1
+ 1453              		.global	ESP8266_WaitIdle
+ 1454              		.syntax unified
+ 1455              		.thumb
+ 1456              		.thumb_func
+ 1458              	ESP8266_WaitIdle:
+ 1459              	.LFB76:
+ 279:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 280:Core/Src/ea_bsp/bsp_esp8266.c **** /* 在发送新命令前等待 ESP8266 空闲（清理残留响应并重置状态） */
+ 281:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_WaitIdle(void)
+ 282:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1460              		.loc 1 282 1 is_stmt 1 view -0
+ 1461              		.cfi_startproc
+ 1462              		@ args = 0, pretend = 0, frame = 0
+ 1463              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1464 0000 10B5     		push	{r4, lr}
+ 1465              	.LCFI11:
+ 1466              		.cfi_def_cfa_offset 8
+ARM GAS  /tmp/ccENsHwz.s 			page 37
+
+
+ 1467              		.cfi_offset 4, -8
+ 1468              		.cfi_offset 14, -4
+ 283:Core/Src/ea_bsp/bsp_esp8266.c ****     uint32_t start = HAL_GetTick();
+ 1469              		.loc 1 283 5 view .LVU391
+ 1470              		.loc 1 283 22 is_stmt 0 view .LVU392
+ 1471 0002 FFF7FEFF 		bl	HAL_GetTick
+ 1472              	.LVL91:
+ 1473 0006 0446     		mov	r4, r0
+ 1474              	.LVL92:
+ 284:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 等待最多 5 秒让 ESP 完成当前响应 */
+ 285:Core/Src/ea_bsp/bsp_esp8266.c ****     while (HAL_GetTick() - start < 5000) {
+ 1475              		.loc 1 285 5 is_stmt 1 view .LVU393
+ 1476              		.loc 1 285 11 is_stmt 0 view .LVU394
+ 1477 0008 02E0     		b	.L82
+ 1478              	.LVL93:
+ 1479              	.L83:
+ 286:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_Tick();
+ 287:Core/Src/ea_bsp/bsp_esp8266.c ****         if (esp_state == ESP_STATE_IDLE && !esp_cmd_busy) {
+ 288:Core/Src/ea_bsp/bsp_esp8266.c ****             break;
+ 289:Core/Src/ea_bsp/bsp_esp8266.c ****         }
+ 290:Core/Src/ea_bsp/bsp_esp8266.c ****         HAL_Delay(10);
+ 1480              		.loc 1 290 9 is_stmt 1 view .LVU395
+ 1481 000a 0A20     		movs	r0, #10
+ 1482 000c FFF7FEFF 		bl	HAL_Delay
+ 1483              	.LVL94:
+ 1484              	.L82:
+ 285:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_Tick();
+ 1485              		.loc 1 285 34 view .LVU396
+ 285:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_Tick();
+ 1486              		.loc 1 285 12 is_stmt 0 view .LVU397
+ 1487 0010 FFF7FEFF 		bl	HAL_GetTick
+ 1488              	.LVL95:
+ 285:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_Tick();
+ 1489              		.loc 1 285 26 discriminator 1 view .LVU398
+ 1490 0014 001B     		subs	r0, r0, r4
+ 285:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_Tick();
+ 1491              		.loc 1 285 34 discriminator 1 view .LVU399
+ 1492 0016 41F28733 		movw	r3, #4999
+ 1493 001a 9842     		cmp	r0, r3
+ 1494 001c 09D8     		bhi	.L84
+ 286:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_Tick();
+ 1495              		.loc 1 286 9 is_stmt 1 view .LVU400
+ 1496 001e FFF7FEFF 		bl	ESP8266_Tick
+ 1497              	.LVL96:
+ 287:Core/Src/ea_bsp/bsp_esp8266.c ****             break;
+ 1498              		.loc 1 287 9 view .LVU401
+ 287:Core/Src/ea_bsp/bsp_esp8266.c ****             break;
+ 1499              		.loc 1 287 23 is_stmt 0 view .LVU402
+ 1500 0022 0B4B     		ldr	r3, .L87
+ 1501 0024 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 287:Core/Src/ea_bsp/bsp_esp8266.c ****             break;
+ 1502              		.loc 1 287 12 view .LVU403
+ 1503 0026 022B     		cmp	r3, #2
+ 1504 0028 EFD1     		bne	.L83
+ 287:Core/Src/ea_bsp/bsp_esp8266.c ****             break;
+ 1505              		.loc 1 287 44 discriminator 1 view .LVU404
+ 1506 002a 0A4B     		ldr	r3, .L87+4
+ARM GAS  /tmp/ccENsHwz.s 			page 38
+
+
+ 1507 002c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 287:Core/Src/ea_bsp/bsp_esp8266.c ****             break;
+ 1508              		.loc 1 287 41 discriminator 1 view .LVU405
+ 1509 002e 002B     		cmp	r3, #0
+ 1510 0030 EBD1     		bne	.L83
+ 1511              	.L84:
+ 291:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 292:Core/Src/ea_bsp/bsp_esp8266.c ****     /* 清理残留 */
+ 293:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_rx_ring_rd = esp_rx_ring_wr;
+ 1512              		.loc 1 293 5 is_stmt 1 view .LVU406
+ 1513              		.loc 1 293 20 is_stmt 0 view .LVU407
+ 1514 0032 094B     		ldr	r3, .L87+8
+ 1515 0034 1B88     		ldrh	r3, [r3]
+ 1516 0036 9BB2     		uxth	r3, r3
+ 1517 0038 084A     		ldr	r2, .L87+12
+ 1518 003a 1380     		strh	r3, [r2]	@ movhi
+ 294:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_cmd_busy   = false;
+ 1519              		.loc 1 294 5 is_stmt 1 view .LVU408
+ 1520              		.loc 1 294 20 is_stmt 0 view .LVU409
+ 1521 003c 0023     		movs	r3, #0
+ 1522 003e 054A     		ldr	r2, .L87+4
+ 1523 0040 1370     		strb	r3, [r2]
+ 295:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state      = ESP_STATE_IDLE;
+ 1524              		.loc 1 295 5 is_stmt 1 view .LVU410
+ 1525              		.loc 1 295 20 is_stmt 0 view .LVU411
+ 1526 0042 034A     		ldr	r2, .L87
+ 1527 0044 0221     		movs	r1, #2
+ 1528 0046 1170     		strb	r1, [r2]
+ 296:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_resp_len   = 0;
+ 1529              		.loc 1 296 5 is_stmt 1 view .LVU412
+ 1530              		.loc 1 296 20 is_stmt 0 view .LVU413
+ 1531 0048 054A     		ldr	r2, .L87+16
+ 1532 004a 1380     		strh	r3, [r2]	@ movhi
+ 297:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1533              		.loc 1 297 1 view .LVU414
+ 1534 004c 10BD     		pop	{r4, pc}
+ 1535              	.LVL97:
+ 1536              	.L88:
+ 1537              		.loc 1 297 1 view .LVU415
+ 1538 004e 00BF     		.align	2
+ 1539              	.L87:
+ 1540 0050 00000000 		.word	esp_state
+ 1541 0054 00000000 		.word	esp_cmd_busy
+ 1542 0058 00000000 		.word	esp_rx_ring_wr
+ 1543 005c 00000000 		.word	esp_rx_ring_rd
+ 1544 0060 00000000 		.word	esp_resp_len
+ 1545              		.cfi_endproc
+ 1546              	.LFE76:
+ 1548              		.section	.text.ESP8266_GetCmdResult,"ax",%progbits
+ 1549              		.align	1
+ 1550              		.global	ESP8266_GetCmdResult
+ 1551              		.syntax unified
+ 1552              		.thumb
+ 1553              		.thumb_func
+ 1555              	ESP8266_GetCmdResult:
+ 1556              	.LFB77:
+ 298:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ARM GAS  /tmp/ccENsHwz.s 			page 39
+
+
+ 299:Core/Src/ea_bsp/bsp_esp8266.c **** ESP_Result_t ESP8266_GetCmdResult(void)
+ 300:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1557              		.loc 1 300 1 is_stmt 1 view -0
+ 1558              		.cfi_startproc
+ 1559              		@ args = 0, pretend = 0, frame = 0
+ 1560              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1561              		@ link register save eliminated.
+ 301:Core/Src/ea_bsp/bsp_esp8266.c ****     return esp_last_result;
+ 1562              		.loc 1 301 5 view .LVU417
+ 302:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1563              		.loc 1 302 1 is_stmt 0 view .LVU418
+ 1564 0000 014B     		ldr	r3, .L90
+ 1565 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 1566 0004 7047     		bx	lr
+ 1567              	.L91:
+ 1568 0006 00BF     		.align	2
+ 1569              	.L90:
+ 1570 0008 00000000 		.word	esp_last_result
+ 1571              		.cfi_endproc
+ 1572              	.LFE77:
+ 1574              		.section	.text.ESP8266_GetResponse,"ax",%progbits
+ 1575              		.align	1
+ 1576              		.global	ESP8266_GetResponse
+ 1577              		.syntax unified
+ 1578              		.thumb
+ 1579              		.thumb_func
+ 1581              	ESP8266_GetResponse:
+ 1582              	.LFB78:
+ 303:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 304:Core/Src/ea_bsp/bsp_esp8266.c **** const char *ESP8266_GetResponse(void)
+ 305:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1583              		.loc 1 305 1 is_stmt 1 view -0
+ 1584              		.cfi_startproc
+ 1585              		@ args = 0, pretend = 0, frame = 0
+ 1586              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1587              		@ link register save eliminated.
+ 306:Core/Src/ea_bsp/bsp_esp8266.c ****     return esp_resp;
+ 1588              		.loc 1 306 5 view .LVU420
+ 307:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1589              		.loc 1 307 1 is_stmt 0 view .LVU421
+ 1590 0000 0048     		ldr	r0, .L93
+ 1591 0002 7047     		bx	lr
+ 1592              	.L94:
+ 1593              		.align	2
+ 1594              	.L93:
+ 1595 0004 00000000 		.word	esp_resp
+ 1596              		.cfi_endproc
+ 1597              	.LFE78:
+ 1599              		.section	.rodata.ESP8266_SetTransparentMode.str1.4,"aMS",%progbits,1
+ 1600              		.align	2
+ 1601              	.LC21:
+ 1602 0000 5B494E46 		.ascii	"[INFO] [ESP8266] \350\277\233\345\205\245\351\200\217"
+ 1602      4F5D205B 
+ 1602      45535038 
+ 1602      3236365D 
+ 1602      20E8BF9B 
+ 1603 001a E4BCA0E6 		.ascii	"\344\274\240\346\250\241\345\274\217\015\012\000"
+ARM GAS  /tmp/ccENsHwz.s 			page 40
+
+
+ 1603      A8A1E5BC 
+ 1603      8F0D0A00 
+ 1604              		.section	.text.ESP8266_SetTransparentMode,"ax",%progbits
+ 1605              		.align	1
+ 1606              		.global	ESP8266_SetTransparentMode
+ 1607              		.syntax unified
+ 1608              		.thumb
+ 1609              		.thumb_func
+ 1611              	ESP8266_SetTransparentMode:
+ 1612              	.LFB79:
+ 308:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 309:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_SetTransparentMode(void)
+ 310:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1613              		.loc 1 310 1 is_stmt 1 view -0
+ 1614              		.cfi_startproc
+ 1615              		@ args = 0, pretend = 0, frame = 0
+ 1616              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1617 0000 08B5     		push	{r3, lr}
+ 1618              	.LCFI12:
+ 1619              		.cfi_def_cfa_offset 8
+ 1620              		.cfi_offset 3, -8
+ 1621              		.cfi_offset 14, -4
+ 311:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state = ESP_STATE_TRANSPARENT;
+ 1622              		.loc 1 311 5 view .LVU423
+ 1623              		.loc 1 311 15 is_stmt 0 view .LVU424
+ 1624 0002 034B     		ldr	r3, .L97
+ 1625 0004 0522     		movs	r2, #5
+ 1626 0006 1A70     		strb	r2, [r3]
+ 312:Core/Src/ea_bsp/bsp_esp8266.c ****     LOG_INFO("[ESP8266] 进入透传模式");
+ 1627              		.loc 1 312 5 is_stmt 1 view .LVU425
+ 1628 0008 0248     		ldr	r0, .L97+4
+ 1629 000a FFF7FEFF 		bl	DebugLog_Printf
+ 1630              	.LVL98:
+ 313:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1631              		.loc 1 313 1 is_stmt 0 view .LVU426
+ 1632 000e 08BD     		pop	{r3, pc}
+ 1633              	.L98:
+ 1634              		.align	2
+ 1635              	.L97:
+ 1636 0010 00000000 		.word	esp_state
+ 1637 0014 00000000 		.word	.LC21
+ 1638              		.cfi_endproc
+ 1639              	.LFE79:
+ 1641              		.section	.rodata.ESP8266_ExitTransparentMode.str1.4,"aMS",%progbits,1
+ 1642              		.align	2
+ 1643              	.LC22:
+ 1644 0000 5B494E46 		.ascii	"[INFO] [ESP8266] \351\200\200\345\207\272\351\200\217"
+ 1644      4F5D205B 
+ 1644      45535038 
+ 1644      3236365D 
+ 1644      20E98080 
+ 1645 001a E4BCA0E6 		.ascii	"\344\274\240\346\250\241\345\274\217\015\012\000"
+ 1645      A8A1E5BC 
+ 1645      8F0D0A00 
+ 1646              		.section	.text.ESP8266_ExitTransparentMode,"ax",%progbits
+ 1647              		.align	1
+ 1648              		.global	ESP8266_ExitTransparentMode
+ARM GAS  /tmp/ccENsHwz.s 			page 41
+
+
+ 1649              		.syntax unified
+ 1650              		.thumb
+ 1651              		.thumb_func
+ 1653              	ESP8266_ExitTransparentMode:
+ 1654              	.LFB80:
+ 314:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 315:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_ExitTransparentMode(void)
+ 316:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1655              		.loc 1 316 1 is_stmt 1 view -0
+ 1656              		.cfi_startproc
+ 1657              		@ args = 0, pretend = 0, frame = 0
+ 1658              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1659 0000 08B5     		push	{r3, lr}
+ 1660              	.LCFI13:
+ 1661              		.cfi_def_cfa_offset 8
+ 1662              		.cfi_offset 3, -8
+ 1663              		.cfi_offset 14, -4
+ 317:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_state = ESP_STATE_IDLE;
+ 1664              		.loc 1 317 5 view .LVU428
+ 1665              		.loc 1 317 15 is_stmt 0 view .LVU429
+ 1666 0002 034B     		ldr	r3, .L101
+ 1667 0004 0222     		movs	r2, #2
+ 1668 0006 1A70     		strb	r2, [r3]
+ 318:Core/Src/ea_bsp/bsp_esp8266.c ****     LOG_INFO("[ESP8266] 退出透传模式");
+ 1669              		.loc 1 318 5 is_stmt 1 view .LVU430
+ 1670 0008 0248     		ldr	r0, .L101+4
+ 1671 000a FFF7FEFF 		bl	DebugLog_Printf
+ 1672              	.LVL99:
+ 319:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1673              		.loc 1 319 1 is_stmt 0 view .LVU431
+ 1674 000e 08BD     		pop	{r3, pc}
+ 1675              	.L102:
+ 1676              		.align	2
+ 1677              	.L101:
+ 1678 0010 00000000 		.word	esp_state
+ 1679 0014 00000000 		.word	.LC22
+ 1680              		.cfi_endproc
+ 1681              	.LFE80:
+ 1683              		.section	.text.ESP8266_IsTransparent,"ax",%progbits
+ 1684              		.align	1
+ 1685              		.global	ESP8266_IsTransparent
+ 1686              		.syntax unified
+ 1687              		.thumb
+ 1688              		.thumb_func
+ 1690              	ESP8266_IsTransparent:
+ 1691              	.LFB81:
+ 320:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 321:Core/Src/ea_bsp/bsp_esp8266.c **** bool ESP8266_IsTransparent(void)
+ 322:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1692              		.loc 1 322 1 is_stmt 1 view -0
+ 1693              		.cfi_startproc
+ 1694              		@ args = 0, pretend = 0, frame = 0
+ 1695              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1696              		@ link register save eliminated.
+ 323:Core/Src/ea_bsp/bsp_esp8266.c ****     return (esp_state == ESP_STATE_TRANSPARENT);
+ 1697              		.loc 1 323 5 view .LVU433
+ 1698 0000 034B     		ldr	r3, .L104
+ARM GAS  /tmp/ccENsHwz.s 			page 42
+
+
+ 1699 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 324:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1700              		.loc 1 324 1 is_stmt 0 view .LVU434
+ 1701 0004 0528     		cmp	r0, #5
+ 1702 0006 14BF     		ite	ne
+ 1703 0008 0020     		movne	r0, #0
+ 1704 000a 0120     		moveq	r0, #1
+ 1705 000c 7047     		bx	lr
+ 1706              	.L105:
+ 1707 000e 00BF     		.align	2
+ 1708              	.L104:
+ 1709 0010 00000000 		.word	esp_state
+ 1710              		.cfi_endproc
+ 1711              	.LFE81:
+ 1713              		.section	.text.ESP8266_SendTransparent,"ax",%progbits
+ 1714              		.align	1
+ 1715              		.global	ESP8266_SendTransparent
+ 1716              		.syntax unified
+ 1717              		.thumb
+ 1718              		.thumb_func
+ 1720              	ESP8266_SendTransparent:
+ 1721              	.LVL100:
+ 1722              	.LFB82:
+ 325:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 326:Core/Src/ea_bsp/bsp_esp8266.c **** int ESP8266_SendTransparent(const uint8_t *data, uint16_t len)
+ 327:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1723              		.loc 1 327 1 is_stmt 1 view -0
+ 1724              		.cfi_startproc
+ 1725              		@ args = 0, pretend = 0, frame = 0
+ 1726              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1727              		.loc 1 327 1 is_stmt 0 view .LVU436
+ 1728 0000 08B5     		push	{r3, lr}
+ 1729              	.LCFI14:
+ 1730              		.cfi_def_cfa_offset 8
+ 1731              		.cfi_offset 3, -8
+ 1732              		.cfi_offset 14, -4
+ 328:Core/Src/ea_bsp/bsp_esp8266.c ****     if (esp_state != ESP_STATE_TRANSPARENT || data == NULL || len == 0) {
+ 1733              		.loc 1 328 5 is_stmt 1 view .LVU437
+ 1734              		.loc 1 328 19 is_stmt 0 view .LVU438
+ 1735 0002 0B4B     		ldr	r3, .L112
+ 1736 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 1737              		.loc 1 328 8 view .LVU439
+ 1738 0006 052B     		cmp	r3, #5
+ 1739 0008 08D1     		bne	.L108
+ 1740 000a 0A46     		mov	r2, r1
+ 1741              		.loc 1 328 44 discriminator 1 view .LVU440
+ 1742 000c 48B1     		cbz	r0, .L109
+ 1743              		.loc 1 328 60 discriminator 2 view .LVU441
+ 1744 000e 59B1     		cbz	r1, .L110
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 330:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 331:Core/Src/ea_bsp/bsp_esp8266.c ****     HAL_UART_Transmit_DMA(ESP8266_UART, (uint8_t *)data, len);
+ 1745              		.loc 1 331 5 is_stmt 1 view .LVU442
+ 1746 0010 0146     		mov	r1, r0
+ 1747              	.LVL101:
+ 1748              		.loc 1 331 5 is_stmt 0 view .LVU443
+ 1749 0012 0848     		ldr	r0, .L112+4
+ARM GAS  /tmp/ccENsHwz.s 			page 43
+
+
+ 1750              	.LVL102:
+ 1751              		.loc 1 331 5 view .LVU444
+ 1752 0014 FFF7FEFF 		bl	HAL_UART_Transmit_DMA
+ 1753              	.LVL103:
+ 332:Core/Src/ea_bsp/bsp_esp8266.c ****     return 0;
+ 1754              		.loc 1 332 5 is_stmt 1 view .LVU445
+ 1755              		.loc 1 332 12 is_stmt 0 view .LVU446
+ 1756 0018 0020     		movs	r0, #0
+ 1757              	.L106:
+ 333:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1758              		.loc 1 333 1 view .LVU447
+ 1759 001a 08BD     		pop	{r3, pc}
+ 1760              	.LVL104:
+ 1761              	.L108:
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 1762              		.loc 1 329 16 view .LVU448
+ 1763 001c 4FF0FF30 		mov	r0, #-1
+ 1764              	.LVL105:
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 1765              		.loc 1 329 16 view .LVU449
+ 1766 0020 FBE7     		b	.L106
+ 1767              	.LVL106:
+ 1768              	.L109:
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 1769              		.loc 1 329 16 view .LVU450
+ 1770 0022 4FF0FF30 		mov	r0, #-1
+ 1771              	.LVL107:
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 1772              		.loc 1 329 16 view .LVU451
+ 1773 0026 F8E7     		b	.L106
+ 1774              	.LVL108:
+ 1775              	.L110:
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 1776              		.loc 1 329 16 view .LVU452
+ 1777 0028 4FF0FF30 		mov	r0, #-1
+ 1778              	.LVL109:
+ 329:Core/Src/ea_bsp/bsp_esp8266.c ****         return -1;
+ 1779              		.loc 1 329 16 view .LVU453
+ 1780 002c F5E7     		b	.L106
+ 1781              	.L113:
+ 1782 002e 00BF     		.align	2
+ 1783              	.L112:
+ 1784 0030 00000000 		.word	esp_state
+ 1785 0034 00000000 		.word	huart2
+ 1786              		.cfi_endproc
+ 1787              	.LFE82:
+ 1789              		.section	.text.ESP8266_ReadTransparent,"ax",%progbits
+ 1790              		.align	1
+ 1791              		.global	ESP8266_ReadTransparent
+ 1792              		.syntax unified
+ 1793              		.thumb
+ 1794              		.thumb_func
+ 1796              	ESP8266_ReadTransparent:
+ 1797              	.LVL110:
+ 1798              	.LFB83:
+ 334:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 335:Core/Src/ea_bsp/bsp_esp8266.c **** uint16_t ESP8266_ReadTransparent(uint8_t *buf, uint16_t max_len)
+ARM GAS  /tmp/ccENsHwz.s 			page 44
+
+
+ 336:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1799              		.loc 1 336 1 is_stmt 1 view -0
+ 1800              		.cfi_startproc
+ 1801              		@ args = 0, pretend = 0, frame = 0
+ 1802              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1803              		.loc 1 336 1 is_stmt 0 view .LVU455
+ 1804 0000 30B5     		push	{r4, r5, lr}
+ 1805              	.LCFI15:
+ 1806              		.cfi_def_cfa_offset 12
+ 1807              		.cfi_offset 4, -12
+ 1808              		.cfi_offset 5, -8
+ 1809              		.cfi_offset 14, -4
+ 1810 0002 8646     		mov	lr, r0
+ 337:Core/Src/ea_bsp/bsp_esp8266.c ****     uint16_t cnt = 0;
+ 1811              		.loc 1 337 5 is_stmt 1 view .LVU456
+ 1812              	.LVL111:
+ 338:Core/Src/ea_bsp/bsp_esp8266.c ****     uint16_t avail = ring_count(esp_rx_ring_wr, esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1813              		.loc 1 338 5 view .LVU457
+ 1814              		.loc 1 338 22 is_stmt 0 view .LVU458
+ 1815 0004 174B     		ldr	r3, .L123
+ 1816 0006 1A88     		ldrh	r2, [r3]
+ 1817 0008 92B2     		uxth	r2, r2
+ 1818 000a 174B     		ldr	r3, .L123+4
+ 1819 000c 1B88     		ldrh	r3, [r3]
+ 1820 000e 9BB2     		uxth	r3, r3
+ 1821              	.LVL112:
+ 1822              	.LBB47:
+ 1823              	.LBI47:
+  41:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1824              		.loc 1 41 24 is_stmt 1 view .LVU459
+ 1825              	.LBB48:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1826              		.loc 1 43 5 view .LVU460
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1827              		.loc 1 43 35 is_stmt 0 view .LVU461
+ 1828 0010 9A42     		cmp	r2, r3
+ 1829 0012 03D3     		bcc	.L115
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1830              		.loc 1 43 35 discriminator 1 view .LVU462
+ 1831 0014 D21A     		subs	r2, r2, r3
+ 1832              	.LVL113:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1833              		.loc 1 43 35 discriminator 1 view .LVU463
+ 1834 0016 92B2     		uxth	r2, r2
+ 1835              	.LVL114:
+ 1836              	.L116:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1837              		.loc 1 43 35 discriminator 1 view .LVU464
+ 1838              	.LBE48:
+ 1839              	.LBE47:
+ 1840              	.LBB50:
+ 1841              	.LBB51:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1842              		.loc 1 38 33 discriminator 2 view .LVU465
+ 1843 0018 0020     		movs	r0, #0
+ 1844              	.LVL115:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ARM GAS  /tmp/ccENsHwz.s 			page 45
+
+
+ 1845              		.loc 1 38 33 discriminator 2 view .LVU466
+ 1846 001a 0BE0     		b	.L118
+ 1847              	.LVL116:
+ 1848              	.L115:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1849              		.loc 1 38 33 discriminator 2 view .LVU467
+ 1850              	.LBE51:
+ 1851              	.LBE50:
+ 1852              	.LBB54:
+ 1853              	.LBB49:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1854              		.loc 1 43 42 discriminator 2 view .LVU468
+ 1855 001c C3F58063 		rsb	r3, r3, #1024
+ 1856              	.LVL117:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1857              		.loc 1 43 42 discriminator 2 view .LVU469
+ 1858 0020 9BB2     		uxth	r3, r3
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1859              		.loc 1 43 35 discriminator 2 view .LVU470
+ 1860 0022 1A44     		add	r2, r2, r3
+ 1861              	.LVL118:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1862              		.loc 1 43 35 discriminator 2 view .LVU471
+ 1863 0024 92B2     		uxth	r2, r2
+ 1864 0026 F7E7     		b	.L116
+ 1865              	.LVL119:
+ 1866              	.L121:
+  43:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1867              		.loc 1 43 35 discriminator 2 view .LVU472
+ 1868              	.LBE49:
+ 1869              	.LBE54:
+ 1870              	.LBB55:
+ 1871              	.LBB52:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1872              		.loc 1 38 33 discriminator 2 view .LVU473
+ 1873 0028 0023     		movs	r3, #0
+ 1874              	.LVL120:
+ 1875              	.L117:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1876              		.loc 1 38 33 discriminator 2 view .LVU474
+ 1877              	.LBE52:
+ 1878              	.LBE55:
+ 339:Core/Src/ea_bsp/bsp_esp8266.c ****     while (cnt < max_len && avail > 0) {
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         buf[cnt++] = esp_rx_ring[esp_rx_ring_rd];
+ 341:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1879              		.loc 1 341 24 discriminator 1 view .LVU475
+ 1880 002a 0F4C     		ldr	r4, .L123+4
+ 1881 002c 2380     		strh	r3, [r4]	@ movhi
+ 342:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 1882              		.loc 1 342 9 is_stmt 1 view .LVU476
+ 1883              		.loc 1 342 14 is_stmt 0 view .LVU477
+ 1884 002e 013A     		subs	r2, r2, #1
+ 1885              	.LVL121:
+ 1886              		.loc 1 342 14 view .LVU478
+ 1887 0030 92B2     		uxth	r2, r2
+ 1888              	.LVL122:
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ARM GAS  /tmp/ccENsHwz.s 			page 46
+
+
+ 1889              		.loc 1 340 16 view .LVU479
+ 1890 0032 6046     		mov	r0, ip
+ 1891              	.LVL123:
+ 1892              	.L118:
+ 339:Core/Src/ea_bsp/bsp_esp8266.c ****     while (cnt < max_len && avail > 0) {
+ 1893              		.loc 1 339 26 is_stmt 1 view .LVU480
+ 1894 0034 8842     		cmp	r0, r1
+ 1895 0036 14D2     		bcs	.L119
+ 339:Core/Src/ea_bsp/bsp_esp8266.c ****     while (cnt < max_len && avail > 0) {
+ 1896              		.loc 1 339 26 is_stmt 0 discriminator 1 view .LVU481
+ 1897 0038 9AB1     		cbz	r2, .L119
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1898              		.loc 1 340 9 is_stmt 1 view .LVU482
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1899              		.loc 1 340 33 is_stmt 0 view .LVU483
+ 1900 003a 0B4C     		ldr	r4, .L123+4
+ 1901 003c 2388     		ldrh	r3, [r4]
+ 1902 003e 9BB2     		uxth	r3, r3
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1903              		.loc 1 340 16 view .LVU484
+ 1904 0040 00F1010C 		add	ip, r0, #1
+ 1905 0044 1FFA8CFC 		uxth	ip, ip
+ 1906              	.LVL124:
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1907              		.loc 1 340 33 view .LVU485
+ 1908 0048 084D     		ldr	r5, .L123+8
+ 1909 004a EB5C     		ldrb	r3, [r5, r3]	@ zero_extendqisi2
+ 340:Core/Src/ea_bsp/bsp_esp8266.c ****         esp_rx_ring_rd = ring_inc(esp_rx_ring_rd, ESP_RX_RING_SIZE);
+ 1910              		.loc 1 340 20 view .LVU486
+ 1911 004c 0EF80030 		strb	r3, [lr, r0]
+ 341:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 1912              		.loc 1 341 9 is_stmt 1 view .LVU487
+ 341:Core/Src/ea_bsp/bsp_esp8266.c ****         avail--;
+ 1913              		.loc 1 341 26 is_stmt 0 view .LVU488
+ 1914 0050 2388     		ldrh	r3, [r4]
+ 1915 0052 9BB2     		uxth	r3, r3
+ 1916              	.LVL125:
+ 1917              	.LBB56:
+ 1918              	.LBI50:
+  36:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1919              		.loc 1 36 24 is_stmt 1 view .LVU489
+ 1920              	.LBB53:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1921              		.loc 1 38 5 view .LVU490
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1922              		.loc 1 38 33 is_stmt 0 view .LVU491
+ 1923 0054 40F2FE30 		movw	r0, #1022
+ 1924 0058 8342     		cmp	r3, r0
+ 1925 005a E5D8     		bhi	.L121
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1926              		.loc 1 38 33 discriminator 1 view .LVU492
+ 1927 005c 0133     		adds	r3, r3, #1
+ 1928              	.LVL126:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1929              		.loc 1 38 33 discriminator 1 view .LVU493
+ 1930 005e 9BB2     		uxth	r3, r3
+ 1931              	.LVL127:
+ARM GAS  /tmp/ccENsHwz.s 			page 47
+
+
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1932              		.loc 1 38 33 discriminator 1 view .LVU494
+ 1933 0060 E3E7     		b	.L117
+ 1934              	.LVL128:
+ 1935              	.L119:
+  38:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1936              		.loc 1 38 33 discriminator 1 view .LVU495
+ 1937              	.LBE53:
+ 1938              	.LBE56:
+ 343:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 344:Core/Src/ea_bsp/bsp_esp8266.c ****     return cnt;
+ 1939              		.loc 1 344 5 is_stmt 1 view .LVU496
+ 345:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1940              		.loc 1 345 1 is_stmt 0 view .LVU497
+ 1941 0062 30BD     		pop	{r4, r5, pc}
+ 1942              	.L124:
+ 1943              		.align	2
+ 1944              	.L123:
+ 1945 0064 00000000 		.word	esp_rx_ring_wr
+ 1946 0068 00000000 		.word	esp_rx_ring_rd
+ 1947 006c 00000000 		.word	esp_rx_ring
+ 1948              		.cfi_endproc
+ 1949              	.LFE83:
+ 1951              		.section	.text.ESP8266_GetState,"ax",%progbits
+ 1952              		.align	1
+ 1953              		.global	ESP8266_GetState
+ 1954              		.syntax unified
+ 1955              		.thumb
+ 1956              		.thumb_func
+ 1958              	ESP8266_GetState:
+ 1959              	.LFB84:
+ 346:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 347:Core/Src/ea_bsp/bsp_esp8266.c **** ESP_State_t ESP8266_GetState(void)
+ 348:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1960              		.loc 1 348 1 is_stmt 1 view -0
+ 1961              		.cfi_startproc
+ 1962              		@ args = 0, pretend = 0, frame = 0
+ 1963              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1964              		@ link register save eliminated.
+ 349:Core/Src/ea_bsp/bsp_esp8266.c ****     return esp_state;
+ 1965              		.loc 1 349 5 view .LVU499
+ 350:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 1966              		.loc 1 350 1 is_stmt 0 view .LVU500
+ 1967 0000 014B     		ldr	r3, .L126
+ 1968 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 1969 0004 7047     		bx	lr
+ 1970              	.L127:
+ 1971 0006 00BF     		.align	2
+ 1972              	.L126:
+ 1973 0008 00000000 		.word	esp_state
+ 1974              		.cfi_endproc
+ 1975              	.LFE84:
+ 1977              		.section	.text.HAL_UART_RxCpltCallback,"ax",%progbits
+ 1978              		.align	1
+ 1979              		.global	HAL_UART_RxCpltCallback
+ 1980              		.syntax unified
+ 1981              		.thumb
+ARM GAS  /tmp/ccENsHwz.s 			page 48
+
+
+ 1982              		.thumb_func
+ 1984              	HAL_UART_RxCpltCallback:
+ 1985              	.LVL129:
+ 1986              	.LFB85:
+ 351:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 352:Core/Src/ea_bsp/bsp_esp8266.c **** /* ---- HAL 回调（被 stm32f1xx_it.c 中的 IRQ handler 间接调用） ---- */
+ 353:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 354:Core/Src/ea_bsp/bsp_esp8266.c **** void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+ 355:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 1987              		.loc 1 355 1 is_stmt 1 view -0
+ 1988              		.cfi_startproc
+ 1989              		@ args = 0, pretend = 0, frame = 0
+ 1990              		@ frame_needed = 0, uses_anonymous_args = 0
+ 356:Core/Src/ea_bsp/bsp_esp8266.c ****     if (huart->Instance == USART2) {
+ 1991              		.loc 1 356 5 view .LVU502
+ 1992              		.loc 1 356 14 is_stmt 0 view .LVU503
+ 1993 0000 0268     		ldr	r2, [r0]
+ 1994              		.loc 1 356 8 view .LVU504
+ 1995 0002 074B     		ldr	r3, .L135
+ 1996 0004 9A42     		cmp	r2, r3
+ 1997 0006 00D0     		beq	.L134
+ 1998 0008 7047     		bx	lr
+ 1999              	.L134:
+ 355:Core/Src/ea_bsp/bsp_esp8266.c ****     if (huart->Instance == USART2) {
+ 2000              		.loc 1 355 1 view .LVU505
+ 2001 000a 10B5     		push	{r4, lr}
+ 2002              	.LCFI16:
+ 2003              		.cfi_def_cfa_offset 8
+ 2004              		.cfi_offset 4, -8
+ 2005              		.cfi_offset 14, -4
+ 357:Core/Src/ea_bsp/bsp_esp8266.c ****         /* ESP8266 单字节接收完成，存入环形缓冲 */
+ 358:Core/Src/ea_bsp/bsp_esp8266.c ****         ESP8266_FeedByte(esp_rx_byte);
+ 2006              		.loc 1 358 9 is_stmt 1 view .LVU506
+ 2007 000c 054C     		ldr	r4, .L135+4
+ 2008 000e 2078     		ldrb	r0, [r4]	@ zero_extendqisi2
+ 2009              	.LVL130:
+ 2010              		.loc 1 358 9 is_stmt 0 view .LVU507
+ 2011 0010 FFF7FEFF 		bl	ESP8266_FeedByte
+ 2012              	.LVL131:
+ 359:Core/Src/ea_bsp/bsp_esp8266.c ****         /* 重新 arm 接收 */
+ 360:Core/Src/ea_bsp/bsp_esp8266.c ****         HAL_UART_Receive_IT(ESP8266_UART, (uint8_t *)&esp_rx_byte, 1);
+ 2013              		.loc 1 360 9 is_stmt 1 view .LVU508
+ 2014 0014 0122     		movs	r2, #1
+ 2015 0016 2146     		mov	r1, r4
+ 2016 0018 0348     		ldr	r0, .L135+8
+ 2017 001a FFF7FEFF 		bl	HAL_UART_Receive_IT
+ 2018              	.LVL132:
+ 361:Core/Src/ea_bsp/bsp_esp8266.c ****     }
+ 362:Core/Src/ea_bsp/bsp_esp8266.c ****     /* USART3 DMA 完成由 IDLE 中断处理，这里不处理 */
+ 363:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 2019              		.loc 1 363 1 is_stmt 0 view .LVU509
+ 2020 001e 10BD     		pop	{r4, pc}
+ 2021              	.L136:
+ 2022              		.align	2
+ 2023              	.L135:
+ 2024 0020 00440040 		.word	1073759232
+ 2025 0024 00000000 		.word	esp_rx_byte
+ARM GAS  /tmp/ccENsHwz.s 			page 49
+
+
+ 2026 0028 00000000 		.word	huart2
+ 2027              		.cfi_endproc
+ 2028              	.LFE85:
+ 2030              		.section	.text.ESP8266_UART2_IdleDetected,"ax",%progbits
+ 2031              		.align	1
+ 2032              		.global	ESP8266_UART2_IdleDetected
+ 2033              		.syntax unified
+ 2034              		.thumb
+ 2035              		.thumb_func
+ 2037              	ESP8266_UART2_IdleDetected:
+ 2038              	.LFB86:
+ 364:Core/Src/ea_bsp/bsp_esp8266.c **** 
+ 365:Core/Src/ea_bsp/bsp_esp8266.c **** /* UART IDLE 回调 */
+ 366:Core/Src/ea_bsp/bsp_esp8266.c **** void ESP8266_UART2_IdleDetected(void)
+ 367:Core/Src/ea_bsp/bsp_esp8266.c **** {
+ 2039              		.loc 1 367 1 is_stmt 1 view -0
+ 2040              		.cfi_startproc
+ 2041              		@ args = 0, pretend = 0, frame = 0
+ 2042              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2043 0000 08B5     		push	{r3, lr}
+ 2044              	.LCFI17:
+ 2045              		.cfi_def_cfa_offset 8
+ 2046              		.cfi_offset 3, -8
+ 2047              		.cfi_offset 14, -4
+ 368:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_idle_flag = true;
+ 2048              		.loc 1 368 5 view .LVU511
+ 2049              		.loc 1 368 19 is_stmt 0 view .LVU512
+ 2050 0002 044B     		ldr	r3, .L139
+ 2051 0004 0122     		movs	r2, #1
+ 2052 0006 1A70     		strb	r2, [r3]
+ 369:Core/Src/ea_bsp/bsp_esp8266.c ****     esp_last_rx_tick = HAL_GetTick();
+ 2053              		.loc 1 369 5 is_stmt 1 view .LVU513
+ 2054              		.loc 1 369 24 is_stmt 0 view .LVU514
+ 2055 0008 FFF7FEFF 		bl	HAL_GetTick
+ 2056              	.LVL133:
+ 2057              		.loc 1 369 22 discriminator 1 view .LVU515
+ 2058 000c 024B     		ldr	r3, .L139+4
+ 2059 000e 1860     		str	r0, [r3]
+ 370:Core/Src/ea_bsp/bsp_esp8266.c **** }
+ 2060              		.loc 1 370 1 view .LVU516
+ 2061 0010 08BD     		pop	{r3, pc}
+ 2062              	.L140:
+ 2063 0012 00BF     		.align	2
+ 2064              	.L139:
+ 2065 0014 00000000 		.word	esp_idle_flag
+ 2066 0018 00000000 		.word	esp_last_rx_tick
+ 2067              		.cfi_endproc
+ 2068              	.LFE86:
+ 2070              		.section	.bss.esp_rx_byte,"aw",%nobits
+ 2073              	esp_rx_byte:
+ 2074 0000 00       		.space	1
+ 2075              		.section	.data.esp_cmd_timeout,"aw"
+ 2076              		.align	2
+ 2079              	esp_cmd_timeout:
+ 2080 0000 88130000 		.word	5000
+ 2081              		.section	.bss.esp_last_rx_tick,"aw",%nobits
+ 2082              		.align	2
+ARM GAS  /tmp/ccENsHwz.s 			page 50
+
+
+ 2085              	esp_last_rx_tick:
+ 2086 0000 00000000 		.space	4
+ 2087              		.section	.bss.esp_idle_flag,"aw",%nobits
+ 2090              	esp_idle_flag:
+ 2091 0000 00       		.space	1
+ 2092              		.section	.bss.esp_rst_released,"aw",%nobits
+ 2095              	esp_rst_released:
+ 2096 0000 00       		.space	1
+ 2097              		.section	.bss.esp_rst_tick,"aw",%nobits
+ 2098              		.align	2
+ 2101              	esp_rst_tick:
+ 2102 0000 00000000 		.space	4
+ 2103              		.section	.bss.esp_cmd_tick,"aw",%nobits
+ 2104              		.align	2
+ 2107              	esp_cmd_tick:
+ 2108 0000 00000000 		.space	4
+ 2109              		.section	.bss.esp_cmd_busy,"aw",%nobits
+ 2112              	esp_cmd_busy:
+ 2113 0000 00       		.space	1
+ 2114              		.section	.bss.esp_last_result,"aw",%nobits
+ 2117              	esp_last_result:
+ 2118 0000 00       		.space	1
+ 2119              		.section	.bss.esp_state,"aw",%nobits
+ 2122              	esp_state:
+ 2123 0000 00       		.space	1
+ 2124              		.section	.bss.esp_resp_len,"aw",%nobits
+ 2125              		.align	1
+ 2128              	esp_resp_len:
+ 2129 0000 0000     		.space	2
+ 2130              		.section	.bss.esp_resp,"aw",%nobits
+ 2131              		.align	2
+ 2134              	esp_resp:
+ 2135 0000 00000000 		.space	512
+ 2135      00000000 
+ 2135      00000000 
+ 2135      00000000 
+ 2135      00000000 
+ 2136              		.section	.bss.esp_tp_rd,"aw",%nobits
+ 2137              		.align	1
+ 2140              	esp_tp_rd:
+ 2141 0000 0000     		.space	2
+ 2142              		.section	.bss.esp_tp_wr,"aw",%nobits
+ 2143              		.align	1
+ 2146              	esp_tp_wr:
+ 2147 0000 0000     		.space	2
+ 2148              		.section	.bss.esp_rx_ring_rd,"aw",%nobits
+ 2149              		.align	1
+ 2152              	esp_rx_ring_rd:
+ 2153 0000 0000     		.space	2
+ 2154              		.section	.bss.esp_rx_ring_wr,"aw",%nobits
+ 2155              		.align	1
+ 2158              	esp_rx_ring_wr:
+ 2159 0000 0000     		.space	2
+ 2160              		.section	.bss.esp_rx_ring,"aw",%nobits
+ 2161              		.align	2
+ 2164              	esp_rx_ring:
+ 2165 0000 00000000 		.space	1024
+ARM GAS  /tmp/ccENsHwz.s 			page 51
+
+
+ 2165      00000000 
+ 2165      00000000 
+ 2165      00000000 
+ 2165      00000000 
+ 2166              		.text
+ 2167              	.Letext0:
+ 2168              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 2169              		.file 3 "Core/Inc/ea_bsp/bsp_esp8266.h"
+ 2170              		.file 4 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 2171              		.file 5 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stddef.h"
+ 2172              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 2173              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 2174              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 2175              		.file 9 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h"
+ 2176              		.file 10 "/usr/include/newlib/string.h"
+ 2177              		.file 11 "/usr/include/newlib/stdio.h"
+ 2178              		.file 12 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 2179              		.file 13 "Core/Inc/debug_log.h"
+ 2180              		.file 14 "Core/Inc/board_config.h"
+ 2181              		.file 15 "<built-in>"
+ARM GAS  /tmp/ccENsHwz.s 			page 52
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_esp8266.c
+     /tmp/ccENsHwz.s:19     .text.ESP8266_FeedByte:00000000 $t
+     /tmp/ccENsHwz.s:25     .text.ESP8266_FeedByte:00000000 ESP8266_FeedByte
+     /tmp/ccENsHwz.s:104    .text.ESP8266_FeedByte:00000034 $d
+     /tmp/ccENsHwz.s:2158   .bss.esp_rx_ring_wr:00000000 esp_rx_ring_wr
+     /tmp/ccENsHwz.s:2152   .bss.esp_rx_ring_rd:00000000 esp_rx_ring_rd
+     /tmp/ccENsHwz.s:2164   .bss.esp_rx_ring:00000000 esp_rx_ring
+     /tmp/ccENsHwz.s:113    .rodata.ESP8266_Init.str1.4:00000000 $d
+     /tmp/ccENsHwz.s:118    .text.ESP8266_Init:00000000 $t
+     /tmp/ccENsHwz.s:124    .text.ESP8266_Init:00000000 ESP8266_Init
+     /tmp/ccENsHwz.s:221    .text.ESP8266_Init:0000006c $d
+     /tmp/ccENsHwz.s:2146   .bss.esp_tp_wr:00000000 esp_tp_wr
+     /tmp/ccENsHwz.s:2140   .bss.esp_tp_rd:00000000 esp_tp_rd
+     /tmp/ccENsHwz.s:2122   .bss.esp_state:00000000 esp_state
+     /tmp/ccENsHwz.s:2117   .bss.esp_last_result:00000000 esp_last_result
+     /tmp/ccENsHwz.s:2112   .bss.esp_cmd_busy:00000000 esp_cmd_busy
+     /tmp/ccENsHwz.s:2107   .bss.esp_cmd_tick:00000000 esp_cmd_tick
+     /tmp/ccENsHwz.s:2101   .bss.esp_rst_tick:00000000 esp_rst_tick
+     /tmp/ccENsHwz.s:2095   .bss.esp_rst_released:00000000 esp_rst_released
+     /tmp/ccENsHwz.s:2090   .bss.esp_idle_flag:00000000 esp_idle_flag
+     /tmp/ccENsHwz.s:2085   .bss.esp_last_rx_tick:00000000 esp_last_rx_tick
+     /tmp/ccENsHwz.s:2134   .bss.esp_resp:00000000 esp_resp
+     /tmp/ccENsHwz.s:2128   .bss.esp_resp_len:00000000 esp_resp_len
+     /tmp/ccENsHwz.s:2073   .bss.esp_rx_byte:00000000 esp_rx_byte
+     /tmp/ccENsHwz.s:243    .rodata.ESP8266_HardReset.str1.4:00000000 $d
+     /tmp/ccENsHwz.s:248    .text.ESP8266_HardReset:00000000 $t
+     /tmp/ccENsHwz.s:254    .text.ESP8266_HardReset:00000000 ESP8266_HardReset
+     /tmp/ccENsHwz.s:307    .text.ESP8266_HardReset:00000034 $d
+     /tmp/ccENsHwz.s:319    .rodata.ESP8266_Tick.str1.4:00000000 $d
+     /tmp/ccENsHwz.s:375    .text.ESP8266_Tick:00000000 $t
+     /tmp/ccENsHwz.s:381    .text.ESP8266_Tick:00000000 ESP8266_Tick
+     /tmp/ccENsHwz.s:927    .text.ESP8266_Tick:0000024c $d
+     /tmp/ccENsHwz.s:2079   .data.esp_cmd_timeout:00000000 esp_cmd_timeout
+     /tmp/ccENsHwz.s:959    .text.ESP8266_Tick:000002c0 $t
+     /tmp/ccENsHwz.s:1232   .text.ESP8266_Tick:000003ac $d
+     /tmp/ccENsHwz.s:1251   .rodata.ESP8266_SendCmdTimeout.str1.4:00000000 $d
+     /tmp/ccENsHwz.s:1258   .text.ESP8266_SendCmdTimeout:00000000 $t
+     /tmp/ccENsHwz.s:1264   .text.ESP8266_SendCmdTimeout:00000000 ESP8266_SendCmdTimeout
+     /tmp/ccENsHwz.s:1406   .text.ESP8266_SendCmdTimeout:00000090 $d
+     /tmp/ccENsHwz.s:1422   .text.ESP8266_SendCmd:00000000 $t
+     /tmp/ccENsHwz.s:1428   .text.ESP8266_SendCmd:00000000 ESP8266_SendCmd
+     /tmp/ccENsHwz.s:1452   .text.ESP8266_WaitIdle:00000000 $t
+     /tmp/ccENsHwz.s:1458   .text.ESP8266_WaitIdle:00000000 ESP8266_WaitIdle
+     /tmp/ccENsHwz.s:1540   .text.ESP8266_WaitIdle:00000050 $d
+     /tmp/ccENsHwz.s:1549   .text.ESP8266_GetCmdResult:00000000 $t
+     /tmp/ccENsHwz.s:1555   .text.ESP8266_GetCmdResult:00000000 ESP8266_GetCmdResult
+     /tmp/ccENsHwz.s:1570   .text.ESP8266_GetCmdResult:00000008 $d
+     /tmp/ccENsHwz.s:1575   .text.ESP8266_GetResponse:00000000 $t
+     /tmp/ccENsHwz.s:1581   .text.ESP8266_GetResponse:00000000 ESP8266_GetResponse
+     /tmp/ccENsHwz.s:1595   .text.ESP8266_GetResponse:00000004 $d
+     /tmp/ccENsHwz.s:1600   .rodata.ESP8266_SetTransparentMode.str1.4:00000000 $d
+     /tmp/ccENsHwz.s:1605   .text.ESP8266_SetTransparentMode:00000000 $t
+     /tmp/ccENsHwz.s:1611   .text.ESP8266_SetTransparentMode:00000000 ESP8266_SetTransparentMode
+     /tmp/ccENsHwz.s:1636   .text.ESP8266_SetTransparentMode:00000010 $d
+     /tmp/ccENsHwz.s:1642   .rodata.ESP8266_ExitTransparentMode.str1.4:00000000 $d
+     /tmp/ccENsHwz.s:1647   .text.ESP8266_ExitTransparentMode:00000000 $t
+ARM GAS  /tmp/ccENsHwz.s 			page 53
+
+
+     /tmp/ccENsHwz.s:1653   .text.ESP8266_ExitTransparentMode:00000000 ESP8266_ExitTransparentMode
+     /tmp/ccENsHwz.s:1678   .text.ESP8266_ExitTransparentMode:00000010 $d
+     /tmp/ccENsHwz.s:1684   .text.ESP8266_IsTransparent:00000000 $t
+     /tmp/ccENsHwz.s:1690   .text.ESP8266_IsTransparent:00000000 ESP8266_IsTransparent
+     /tmp/ccENsHwz.s:1709   .text.ESP8266_IsTransparent:00000010 $d
+     /tmp/ccENsHwz.s:1714   .text.ESP8266_SendTransparent:00000000 $t
+     /tmp/ccENsHwz.s:1720   .text.ESP8266_SendTransparent:00000000 ESP8266_SendTransparent
+     /tmp/ccENsHwz.s:1784   .text.ESP8266_SendTransparent:00000030 $d
+     /tmp/ccENsHwz.s:1790   .text.ESP8266_ReadTransparent:00000000 $t
+     /tmp/ccENsHwz.s:1796   .text.ESP8266_ReadTransparent:00000000 ESP8266_ReadTransparent
+     /tmp/ccENsHwz.s:1945   .text.ESP8266_ReadTransparent:00000064 $d
+     /tmp/ccENsHwz.s:1952   .text.ESP8266_GetState:00000000 $t
+     /tmp/ccENsHwz.s:1958   .text.ESP8266_GetState:00000000 ESP8266_GetState
+     /tmp/ccENsHwz.s:1973   .text.ESP8266_GetState:00000008 $d
+     /tmp/ccENsHwz.s:1978   .text.HAL_UART_RxCpltCallback:00000000 $t
+     /tmp/ccENsHwz.s:1984   .text.HAL_UART_RxCpltCallback:00000000 HAL_UART_RxCpltCallback
+     /tmp/ccENsHwz.s:2024   .text.HAL_UART_RxCpltCallback:00000020 $d
+     /tmp/ccENsHwz.s:2031   .text.ESP8266_UART2_IdleDetected:00000000 $t
+     /tmp/ccENsHwz.s:2037   .text.ESP8266_UART2_IdleDetected:00000000 ESP8266_UART2_IdleDetected
+     /tmp/ccENsHwz.s:2065   .text.ESP8266_UART2_IdleDetected:00000014 $d
+     /tmp/ccENsHwz.s:2074   .bss.esp_rx_byte:00000000 $d
+     /tmp/ccENsHwz.s:2076   .data.esp_cmd_timeout:00000000 $d
+     /tmp/ccENsHwz.s:2082   .bss.esp_last_rx_tick:00000000 $d
+     /tmp/ccENsHwz.s:2091   .bss.esp_idle_flag:00000000 $d
+     /tmp/ccENsHwz.s:2096   .bss.esp_rst_released:00000000 $d
+     /tmp/ccENsHwz.s:2098   .bss.esp_rst_tick:00000000 $d
+     /tmp/ccENsHwz.s:2104   .bss.esp_cmd_tick:00000000 $d
+     /tmp/ccENsHwz.s:2113   .bss.esp_cmd_busy:00000000 $d
+     /tmp/ccENsHwz.s:2118   .bss.esp_last_result:00000000 $d
+     /tmp/ccENsHwz.s:2123   .bss.esp_state:00000000 $d
+     /tmp/ccENsHwz.s:2125   .bss.esp_resp_len:00000000 $d
+     /tmp/ccENsHwz.s:2131   .bss.esp_resp:00000000 $d
+     /tmp/ccENsHwz.s:2137   .bss.esp_tp_rd:00000000 $d
+     /tmp/ccENsHwz.s:2143   .bss.esp_tp_wr:00000000 $d
+     /tmp/ccENsHwz.s:2149   .bss.esp_rx_ring_rd:00000000 $d
+     /tmp/ccENsHwz.s:2155   .bss.esp_rx_ring_wr:00000000 $d
+     /tmp/ccENsHwz.s:2161   .bss.esp_rx_ring:00000000 $d
+
+UNDEFINED SYMBOLS
+memset
+HAL_UART_Receive_IT
+HAL_GPIO_WritePin
+DebugLog_Printf
+huart2
+HAL_GetTick
+strncmp
+snprintf
+strlen
+HAL_UART_Transmit
+HAL_Delay
+HAL_UART_Transmit_DMA

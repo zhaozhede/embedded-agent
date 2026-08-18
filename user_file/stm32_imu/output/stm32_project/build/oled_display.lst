@@ -1,0 +1,1107 @@
+ARM GAS  /tmp/cckLdErB.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"oled_display.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_modules/oled_display.c"
+  18              		.section	.text.OLEDDisplay_Init,"ax",%progbits
+  19              		.align	1
+  20              		.global	OLEDDisplay_Init
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	OLEDDisplay_Init:
+  26              	.LFB68:
+   1:Core/Src/ea_modules/oled_display.c **** #include "oled_display.h"
+   2:Core/Src/ea_modules/oled_display.c **** #include "bsp_oled.h"
+   3:Core/Src/ea_modules/oled_display.c **** #include "board_config.h"
+   4:Core/Src/ea_modules/oled_display.c **** #include <string.h>
+   5:Core/Src/ea_modules/oled_display.c **** #include <stdio.h>
+   6:Core/Src/ea_modules/oled_display.c **** 
+   7:Core/Src/ea_modules/oled_display.c **** static OLED_Page_t current_page = OLED_PAGE0;
+   8:Core/Src/ea_modules/oled_display.c **** static uint32_t last_refresh_tick = 0;
+   9:Core/Src/ea_modules/oled_display.c **** 
+  10:Core/Src/ea_modules/oled_display.c **** /* 页0 缓存数据 */
+  11:Core/Src/ea_modules/oled_display.c **** static char pg0_ssid[32]   = "";
+  12:Core/Src/ea_modules/oled_display.c **** static char pg0_ip[32]     = "---";
+  13:Core/Src/ea_modules/oled_display.c **** static char pg0_server[64] = "---";
+  14:Core/Src/ea_modules/oled_display.c **** static uint8_t pg0_step = 0;
+  15:Core/Src/ea_modules/oled_display.c **** 
+  16:Core/Src/ea_modules/oled_display.c **** /* 页1 缓存数据 */
+  17:Core/Src/ea_modules/oled_display.c **** static float    pg1_fps = 0.0f;
+  18:Core/Src/ea_modules/oled_display.c **** static uint32_t pg1_total_frames = 0;
+  19:Core/Src/ea_modules/oled_display.c **** static uint16_t pg1_buf_usage   = 0;
+  20:Core/Src/ea_modules/oled_display.c **** static uint16_t pg1_buf_cap     = 0;
+  21:Core/Src/ea_modules/oled_display.c **** 
+  22:Core/Src/ea_modules/oled_display.c **** void OLEDDisplay_Init(void)
+  23:Core/Src/ea_modules/oled_display.c **** {
+  27              		.loc 1 23 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31 0000 38B5     		push	{r3, r4, r5, lr}
+  32              	.LCFI0:
+  33              		.cfi_def_cfa_offset 16
+  34              		.cfi_offset 3, -16
+  35              		.cfi_offset 4, -12
+ARM GAS  /tmp/cckLdErB.s 			page 2
+
+
+  36              		.cfi_offset 5, -8
+  37              		.cfi_offset 14, -4
+  24:Core/Src/ea_modules/oled_display.c ****     current_page = OLED_PAGE0;
+  38              		.loc 1 24 5 view .LVU1
+  39              		.loc 1 24 18 is_stmt 0 view .LVU2
+  40 0002 0024     		movs	r4, #0
+  41 0004 0F4B     		ldr	r3, .L3
+  42 0006 1C70     		strb	r4, [r3]
+  25:Core/Src/ea_modules/oled_display.c ****     last_refresh_tick = 0;
+  43              		.loc 1 25 5 is_stmt 1 view .LVU3
+  44              		.loc 1 25 23 is_stmt 0 view .LVU4
+  45 0008 0F4B     		ldr	r3, .L3+4
+  46 000a 1C60     		str	r4, [r3]
+  26:Core/Src/ea_modules/oled_display.c ****     memset(pg0_ssid, 0, sizeof(pg0_ssid));
+  47              		.loc 1 26 5 is_stmt 1 view .LVU5
+  48 000c 2025     		movs	r5, #32
+  49 000e 2A46     		mov	r2, r5
+  50 0010 2146     		mov	r1, r4
+  51 0012 0E48     		ldr	r0, .L3+8
+  52 0014 FFF7FEFF 		bl	memset
+  53              	.LVL0:
+  27:Core/Src/ea_modules/oled_display.c ****     memset(pg0_ip, 0, sizeof(pg0_ip));
+  54              		.loc 1 27 5 view .LVU6
+  55 0018 2A46     		mov	r2, r5
+  56 001a 2146     		mov	r1, r4
+  57 001c 0C48     		ldr	r0, .L3+12
+  58 001e FFF7FEFF 		bl	memset
+  59              	.LVL1:
+  28:Core/Src/ea_modules/oled_display.c ****     memset(pg0_server, 0, sizeof(pg0_server));
+  60              		.loc 1 28 5 view .LVU7
+  61 0022 4022     		movs	r2, #64
+  62 0024 2146     		mov	r1, r4
+  63 0026 0B48     		ldr	r0, .L3+16
+  64 0028 FFF7FEFF 		bl	memset
+  65              	.LVL2:
+  29:Core/Src/ea_modules/oled_display.c ****     pg0_step = 0;
+  66              		.loc 1 29 5 view .LVU8
+  67              		.loc 1 29 14 is_stmt 0 view .LVU9
+  68 002c 0A4B     		ldr	r3, .L3+20
+  69 002e 1C70     		strb	r4, [r3]
+  30:Core/Src/ea_modules/oled_display.c ****     pg1_fps = 0.0f;
+  70              		.loc 1 30 5 is_stmt 1 view .LVU10
+  71              		.loc 1 30 13 is_stmt 0 view .LVU11
+  72 0030 0A4B     		ldr	r3, .L3+24
+  73 0032 0022     		movs	r2, #0
+  74 0034 1A60     		str	r2, [r3]	@ float
+  31:Core/Src/ea_modules/oled_display.c ****     pg1_total_frames = 0;
+  75              		.loc 1 31 5 is_stmt 1 view .LVU12
+  76              		.loc 1 31 22 is_stmt 0 view .LVU13
+  77 0036 0A4B     		ldr	r3, .L3+28
+  78 0038 1C60     		str	r4, [r3]
+  32:Core/Src/ea_modules/oled_display.c ****     pg1_buf_usage = 0;
+  79              		.loc 1 32 5 is_stmt 1 view .LVU14
+  80              		.loc 1 32 19 is_stmt 0 view .LVU15
+  81 003a 0A4B     		ldr	r3, .L3+32
+  82 003c 1C80     		strh	r4, [r3]	@ movhi
+  33:Core/Src/ea_modules/oled_display.c ****     pg1_buf_cap = 0;
+ARM GAS  /tmp/cckLdErB.s 			page 3
+
+
+  83              		.loc 1 33 5 is_stmt 1 view .LVU16
+  84              		.loc 1 33 17 is_stmt 0 view .LVU17
+  85 003e 0A4B     		ldr	r3, .L3+36
+  86 0040 1C80     		strh	r4, [r3]	@ movhi
+  34:Core/Src/ea_modules/oled_display.c **** }
+  87              		.loc 1 34 1 view .LVU18
+  88 0042 38BD     		pop	{r3, r4, r5, pc}
+  89              	.L4:
+  90              		.align	2
+  91              	.L3:
+  92 0044 00000000 		.word	current_page
+  93 0048 00000000 		.word	last_refresh_tick
+  94 004c 00000000 		.word	pg0_ssid
+  95 0050 00000000 		.word	pg0_ip
+  96 0054 00000000 		.word	pg0_server
+  97 0058 00000000 		.word	pg0_step
+  98 005c 00000000 		.word	pg1_fps
+  99 0060 00000000 		.word	pg1_total_frames
+ 100 0064 00000000 		.word	pg1_buf_usage
+ 101 0068 00000000 		.word	pg1_buf_cap
+ 102              		.cfi_endproc
+ 103              	.LFE68:
+ 105              		.section	.text.OLEDDisplay_GetPage,"ax",%progbits
+ 106              		.align	1
+ 107              		.global	OLEDDisplay_GetPage
+ 108              		.syntax unified
+ 109              		.thumb
+ 110              		.thumb_func
+ 112              	OLEDDisplay_GetPage:
+ 113              	.LFB70:
+  35:Core/Src/ea_modules/oled_display.c **** 
+  36:Core/Src/ea_modules/oled_display.c **** void OLEDDisplay_SwitchPage(void)
+  37:Core/Src/ea_modules/oled_display.c **** {
+  38:Core/Src/ea_modules/oled_display.c ****     current_page = (current_page == OLED_PAGE0) ? OLED_PAGE1 : OLED_PAGE0;
+  39:Core/Src/ea_modules/oled_display.c ****     OLED_Clear();
+  40:Core/Src/ea_modules/oled_display.c ****     OLEDDisplay_Refresh();
+  41:Core/Src/ea_modules/oled_display.c **** }
+  42:Core/Src/ea_modules/oled_display.c **** 
+  43:Core/Src/ea_modules/oled_display.c **** OLED_Page_t OLEDDisplay_GetPage(void)
+  44:Core/Src/ea_modules/oled_display.c **** {
+ 114              		.loc 1 44 1 is_stmt 1 view -0
+ 115              		.cfi_startproc
+ 116              		@ args = 0, pretend = 0, frame = 0
+ 117              		@ frame_needed = 0, uses_anonymous_args = 0
+ 118              		@ link register save eliminated.
+  45:Core/Src/ea_modules/oled_display.c ****     return current_page;
+ 119              		.loc 1 45 5 view .LVU20
+  46:Core/Src/ea_modules/oled_display.c **** }
+ 120              		.loc 1 46 1 is_stmt 0 view .LVU21
+ 121 0000 014B     		ldr	r3, .L6
+ 122 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 123 0004 7047     		bx	lr
+ 124              	.L7:
+ 125 0006 00BF     		.align	2
+ 126              	.L6:
+ 127 0008 00000000 		.word	current_page
+ 128              		.cfi_endproc
+ARM GAS  /tmp/cckLdErB.s 			page 4
+
+
+ 129              	.LFE70:
+ 131              		.section	.text.OLEDDisplay_UpdatePage0,"ax",%progbits
+ 132              		.align	1
+ 133              		.global	OLEDDisplay_UpdatePage0
+ 134              		.syntax unified
+ 135              		.thumb
+ 136              		.thumb_func
+ 138              	OLEDDisplay_UpdatePage0:
+ 139              	.LVL3:
+ 140              	.LFB71:
+  47:Core/Src/ea_modules/oled_display.c **** 
+  48:Core/Src/ea_modules/oled_display.c **** void OLEDDisplay_UpdatePage0(const char *ssid, const char *ip,
+  49:Core/Src/ea_modules/oled_display.c ****                               const char *server, uint8_t step)
+  50:Core/Src/ea_modules/oled_display.c **** {
+ 141              		.loc 1 50 1 is_stmt 1 view -0
+ 142              		.cfi_startproc
+ 143              		@ args = 0, pretend = 0, frame = 0
+ 144              		@ frame_needed = 0, uses_anonymous_args = 0
+ 145              		.loc 1 50 1 is_stmt 0 view .LVU23
+ 146 0000 70B5     		push	{r4, r5, r6, lr}
+ 147              	.LCFI1:
+ 148              		.cfi_def_cfa_offset 16
+ 149              		.cfi_offset 4, -16
+ 150              		.cfi_offset 5, -12
+ 151              		.cfi_offset 6, -8
+ 152              		.cfi_offset 14, -4
+ 153 0002 0D46     		mov	r5, r1
+ 154 0004 1446     		mov	r4, r2
+ 155 0006 1E46     		mov	r6, r3
+  51:Core/Src/ea_modules/oled_display.c ****     if (ssid)    { strncpy(pg0_ssid, ssid, sizeof(pg0_ssid) - 1); }
+ 156              		.loc 1 51 5 is_stmt 1 view .LVU24
+ 157              		.loc 1 51 8 is_stmt 0 view .LVU25
+ 158 0008 20B1     		cbz	r0, .L9
+ 159 000a 0146     		mov	r1, r0
+ 160              	.LVL4:
+ 161              		.loc 1 51 20 is_stmt 1 discriminator 1 view .LVU26
+ 162 000c 1F22     		movs	r2, #31
+ 163              	.LVL5:
+ 164              		.loc 1 51 20 is_stmt 0 discriminator 1 view .LVU27
+ 165 000e 0948     		ldr	r0, .L13
+ 166              	.LVL6:
+ 167              		.loc 1 51 20 discriminator 1 view .LVU28
+ 168 0010 FFF7FEFF 		bl	strncpy
+ 169              	.LVL7:
+ 170              	.L9:
+  52:Core/Src/ea_modules/oled_display.c ****     if (ip)      { strncpy(pg0_ip, ip, sizeof(pg0_ip) - 1); }
+ 171              		.loc 1 52 5 is_stmt 1 view .LVU29
+ 172              		.loc 1 52 8 is_stmt 0 view .LVU30
+ 173 0014 25B1     		cbz	r5, .L10
+ 174              		.loc 1 52 20 is_stmt 1 discriminator 1 view .LVU31
+ 175 0016 1F22     		movs	r2, #31
+ 176 0018 2946     		mov	r1, r5
+ 177 001a 0748     		ldr	r0, .L13+4
+ 178 001c FFF7FEFF 		bl	strncpy
+ 179              	.LVL8:
+ 180              	.L10:
+  53:Core/Src/ea_modules/oled_display.c ****     if (server)  { strncpy(pg0_server, server, sizeof(pg0_server) - 1); }
+ARM GAS  /tmp/cckLdErB.s 			page 5
+
+
+ 181              		.loc 1 53 5 view .LVU32
+ 182              		.loc 1 53 8 is_stmt 0 view .LVU33
+ 183 0020 24B1     		cbz	r4, .L11
+ 184              		.loc 1 53 20 is_stmt 1 discriminator 1 view .LVU34
+ 185 0022 3F22     		movs	r2, #63
+ 186 0024 2146     		mov	r1, r4
+ 187 0026 0548     		ldr	r0, .L13+8
+ 188 0028 FFF7FEFF 		bl	strncpy
+ 189              	.LVL9:
+ 190              	.L11:
+  54:Core/Src/ea_modules/oled_display.c ****     pg0_step = step;
+ 191              		.loc 1 54 5 view .LVU35
+ 192              		.loc 1 54 14 is_stmt 0 view .LVU36
+ 193 002c 044B     		ldr	r3, .L13+12
+ 194 002e 1E70     		strb	r6, [r3]
+  55:Core/Src/ea_modules/oled_display.c **** }
+ 195              		.loc 1 55 1 view .LVU37
+ 196 0030 70BD     		pop	{r4, r5, r6, pc}
+ 197              	.LVL10:
+ 198              	.L14:
+ 199              		.loc 1 55 1 view .LVU38
+ 200 0032 00BF     		.align	2
+ 201              	.L13:
+ 202 0034 00000000 		.word	pg0_ssid
+ 203 0038 00000000 		.word	pg0_ip
+ 204 003c 00000000 		.word	pg0_server
+ 205 0040 00000000 		.word	pg0_step
+ 206              		.cfi_endproc
+ 207              	.LFE71:
+ 209              		.section	.text.OLEDDisplay_UpdatePage1,"ax",%progbits
+ 210              		.align	1
+ 211              		.global	OLEDDisplay_UpdatePage1
+ 212              		.syntax unified
+ 213              		.thumb
+ 214              		.thumb_func
+ 216              	OLEDDisplay_UpdatePage1:
+ 217              	.LVL11:
+ 218              	.LFB72:
+  56:Core/Src/ea_modules/oled_display.c **** 
+  57:Core/Src/ea_modules/oled_display.c **** void OLEDDisplay_UpdatePage1(float fps, uint32_t total_frames,
+  58:Core/Src/ea_modules/oled_display.c ****                               uint16_t buf_usage, uint16_t buf_capacity)
+  59:Core/Src/ea_modules/oled_display.c **** {
+ 219              		.loc 1 59 1 is_stmt 1 view -0
+ 220              		.cfi_startproc
+ 221              		@ args = 0, pretend = 0, frame = 0
+ 222              		@ frame_needed = 0, uses_anonymous_args = 0
+ 223              		@ link register save eliminated.
+ 224              		.loc 1 59 1 is_stmt 0 view .LVU40
+ 225 0000 10B4     		push	{r4}
+ 226              	.LCFI2:
+ 227              		.cfi_def_cfa_offset 4
+ 228              		.cfi_offset 4, -4
+  60:Core/Src/ea_modules/oled_display.c ****     pg1_fps          = fps;
+ 229              		.loc 1 60 5 is_stmt 1 view .LVU41
+ 230              		.loc 1 60 22 is_stmt 0 view .LVU42
+ 231 0002 054C     		ldr	r4, .L17
+ 232 0004 2060     		str	r0, [r4]	@ float
+ARM GAS  /tmp/cckLdErB.s 			page 6
+
+
+  61:Core/Src/ea_modules/oled_display.c ****     pg1_total_frames = total_frames;
+ 233              		.loc 1 61 5 is_stmt 1 view .LVU43
+ 234              		.loc 1 61 22 is_stmt 0 view .LVU44
+ 235 0006 0548     		ldr	r0, .L17+4
+ 236              	.LVL12:
+ 237              		.loc 1 61 22 view .LVU45
+ 238 0008 0160     		str	r1, [r0]
+  62:Core/Src/ea_modules/oled_display.c ****     pg1_buf_usage    = buf_usage;
+ 239              		.loc 1 62 5 is_stmt 1 view .LVU46
+ 240              		.loc 1 62 22 is_stmt 0 view .LVU47
+ 241 000a 0549     		ldr	r1, .L17+8
+ 242              	.LVL13:
+ 243              		.loc 1 62 22 view .LVU48
+ 244 000c 0A80     		strh	r2, [r1]	@ movhi
+  63:Core/Src/ea_modules/oled_display.c ****     pg1_buf_cap      = buf_capacity;
+ 245              		.loc 1 63 5 is_stmt 1 view .LVU49
+ 246              		.loc 1 63 22 is_stmt 0 view .LVU50
+ 247 000e 054A     		ldr	r2, .L17+12
+ 248              	.LVL14:
+ 249              		.loc 1 63 22 view .LVU51
+ 250 0010 1380     		strh	r3, [r2]	@ movhi
+  64:Core/Src/ea_modules/oled_display.c **** }
+ 251              		.loc 1 64 1 view .LVU52
+ 252 0012 10BC     		pop	{r4}
+ 253              	.LCFI3:
+ 254              		.cfi_restore 4
+ 255              		.cfi_def_cfa_offset 0
+ 256              		.loc 1 64 1 view .LVU53
+ 257 0014 7047     		bx	lr
+ 258              	.L18:
+ 259 0016 00BF     		.align	2
+ 260              	.L17:
+ 261 0018 00000000 		.word	pg1_fps
+ 262 001c 00000000 		.word	pg1_total_frames
+ 263 0020 00000000 		.word	pg1_buf_usage
+ 264 0024 00000000 		.word	pg1_buf_cap
+ 265              		.cfi_endproc
+ 266              	.LFE72:
+ 268              		.section	.rodata.OLEDDisplay_Refresh.str1.4,"aMS",%progbits,1
+ 269              		.align	2
+ 270              	.LC9:
+ 271 0000 2D2D2D00 		.ascii	"---\000"
+ 272              		.align	2
+ 273              	.LC10:
+ 274 0004 3F3F00   		.ascii	"??\000"
+ 275 0007 00       		.align	2
+ 276              	.LC11:
+ 277 0008 57694669 		.ascii	"WiFi:%s\000"
+ 277      3A257300 
+ 278              		.align	2
+ 279              	.LC12:
+ 280 0010 49503A25 		.ascii	"IP:%s\000"
+ 280      7300
+ 281 0016 0000     		.align	2
+ 282              	.LC13:
+ 283 0018 5356523A 		.ascii	"SVR:%s\000"
+ 283      257300
+ARM GAS  /tmp/cckLdErB.s 			page 7
+
+
+ 284 001f 00       		.align	2
+ 285              	.LC15:
+ 286 0020 53746570 		.ascii	"Step:%s\000"
+ 286      3A257300 
+ 287              		.align	2
+ 288              	.LC16:
+ 289 0028 4650533A 		.ascii	"FPS:%ld.%1u\000"
+ 289      256C642E 
+ 289      25317500 
+ 290              		.align	2
+ 291              	.LC17:
+ 292 0034 4672616D 		.ascii	"Frames:%lu\000"
+ 292      65733A25 
+ 292      6C7500
+ 293 003f 00       		.align	2
+ 294              	.LC18:
+ 295 0040 4275663A 		.ascii	"Buf:%u/%u(%u%%)\000"
+ 295      25752F25 
+ 295      75282575 
+ 295      25252900 
+ 296              		.section	.text.OLEDDisplay_Refresh,"ax",%progbits
+ 297              		.align	1
+ 298              		.global	OLEDDisplay_Refresh
+ 299              		.syntax unified
+ 300              		.thumb
+ 301              		.thumb_func
+ 303              	OLEDDisplay_Refresh:
+ 304              	.LFB73:
+  65:Core/Src/ea_modules/oled_display.c **** 
+  66:Core/Src/ea_modules/oled_display.c **** void OLEDDisplay_Refresh(void)
+  67:Core/Src/ea_modules/oled_display.c **** {
+ 305              		.loc 1 67 1 is_stmt 1 view -0
+ 306              		.cfi_startproc
+ 307              		@ args = 0, pretend = 0, frame = 64
+ 308              		@ frame_needed = 0, uses_anonymous_args = 0
+ 309 0000 30B5     		push	{r4, r5, lr}
+ 310              	.LCFI4:
+ 311              		.cfi_def_cfa_offset 12
+ 312              		.cfi_offset 4, -12
+ 313              		.cfi_offset 5, -8
+ 314              		.cfi_offset 14, -4
+ 315 0002 93B0     		sub	sp, sp, #76
+ 316              	.LCFI5:
+ 317              		.cfi_def_cfa_offset 88
+  68:Core/Src/ea_modules/oled_display.c ****     OLED_Clear();
+ 318              		.loc 1 68 5 view .LVU55
+ 319 0004 FFF7FEFF 		bl	OLED_Clear
+ 320              	.LVL15:
+  69:Core/Src/ea_modules/oled_display.c **** 
+  70:Core/Src/ea_modules/oled_display.c ****     if (current_page == OLED_PAGE0) {
+ 321              		.loc 1 70 5 view .LVU56
+ 322              		.loc 1 70 22 is_stmt 0 view .LVU57
+ 323 0008 5D4B     		ldr	r3, .L31
+ 324 000a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 325              		.loc 1 70 8 view .LVU58
+ 326 000c 002B     		cmp	r3, #0
+ 327 000e 4BD1     		bne	.L20
+ARM GAS  /tmp/cckLdErB.s 			page 8
+
+
+ 328              	.LBB2:
+  71:Core/Src/ea_modules/oled_display.c ****         /* 页0: WiFi 连接状态 */
+  72:Core/Src/ea_modules/oled_display.c ****         char line[32];
+ 329              		.loc 1 72 9 is_stmt 1 view .LVU59
+  73:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "WiFi:%s", pg0_ssid[0] ? pg0_ssid : "---");
+ 330              		.loc 1 73 9 view .LVU60
+ 331              		.loc 1 73 57 is_stmt 0 view .LVU61
+ 332 0010 5C4B     		ldr	r3, .L31+4
+ 333 0012 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 334              		.loc 1 73 9 view .LVU62
+ 335 0014 002B     		cmp	r3, #0
+ 336 0016 43D0     		beq	.L26
+ 337              		.loc 1 73 9 discriminator 1 view .LVU63
+ 338 0018 5A4B     		ldr	r3, .L31+4
+ 339              	.L21:
+ 340              		.loc 1 73 9 discriminator 4 view .LVU64
+ 341 001a 02AC     		add	r4, sp, #8
+ 342 001c 5A4A     		ldr	r2, .L31+8
+ 343 001e 2021     		movs	r1, #32
+ 344 0020 2046     		mov	r0, r4
+ 345 0022 FFF7FEFF 		bl	snprintf
+ 346              	.LVL16:
+  74:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(0, 0, line);
+ 347              		.loc 1 74 9 is_stmt 1 view .LVU65
+ 348 0026 2246     		mov	r2, r4
+ 349 0028 0021     		movs	r1, #0
+ 350 002a 0846     		mov	r0, r1
+ 351 002c FFF7FEFF 		bl	OLED_ShowString
+ 352              	.LVL17:
+  75:Core/Src/ea_modules/oled_display.c **** 
+  76:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "IP:%s", pg0_ip);
+ 353              		.loc 1 76 9 view .LVU66
+ 354 0030 564B     		ldr	r3, .L31+12
+ 355 0032 574A     		ldr	r2, .L31+16
+ 356 0034 2021     		movs	r1, #32
+ 357 0036 2046     		mov	r0, r4
+ 358 0038 FFF7FEFF 		bl	snprintf
+ 359              	.LVL18:
+  77:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(1, 0, line);
+ 360              		.loc 1 77 9 view .LVU67
+ 361 003c 2246     		mov	r2, r4
+ 362 003e 0021     		movs	r1, #0
+ 363 0040 0120     		movs	r0, #1
+ 364 0042 FFF7FEFF 		bl	OLED_ShowString
+ 365              	.LVL19:
+  78:Core/Src/ea_modules/oled_display.c **** 
+  79:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "SVR:%s", pg0_server);
+ 366              		.loc 1 79 9 view .LVU68
+ 367 0046 534B     		ldr	r3, .L31+20
+ 368 0048 534A     		ldr	r2, .L31+24
+ 369 004a 2021     		movs	r1, #32
+ 370 004c 2046     		mov	r0, r4
+ 371 004e FFF7FEFF 		bl	snprintf
+ 372              	.LVL20:
+  80:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(2, 0, line);
+ 373              		.loc 1 80 9 view .LVU69
+ 374 0052 2246     		mov	r2, r4
+ARM GAS  /tmp/cckLdErB.s 			page 9
+
+
+ 375 0054 0021     		movs	r1, #0
+ 376 0056 0220     		movs	r0, #2
+ 377 0058 FFF7FEFF 		bl	OLED_ShowString
+ 378              	.LVL21:
+  81:Core/Src/ea_modules/oled_display.c **** 
+  82:Core/Src/ea_modules/oled_display.c ****         const char *step_names[] = {
+ 379              		.loc 1 82 9 view .LVU70
+ 380              		.loc 1 82 21 is_stmt 0 view .LVU71
+ 381 005c 0DF1280C 		add	ip, sp, #40
+ 382 0060 4E4C     		ldr	r4, .L31+28
+ 383 0062 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 384 0064 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 385 0068 94E80F00 		ldm	r4, {r0, r1, r2, r3}
+ 386 006c 8CE80F00 		stm	ip, {r0, r1, r2, r3}
+  83:Core/Src/ea_modules/oled_display.c ****             "RST", "MODE", "AP", "IP", "TCP", "TP", "RUN", "ERR"
+  84:Core/Src/ea_modules/oled_display.c ****         };
+  85:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Step:%s", (pg0_step < 8) ? step_names[pg0_step] : "??");
+ 387              		.loc 1 85 9 is_stmt 1 view .LVU72
+ 388              		.loc 1 85 59 is_stmt 0 view .LVU73
+ 389 0070 4B4B     		ldr	r3, .L31+32
+ 390 0072 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 391              		.loc 1 85 9 view .LVU74
+ 392 0074 072B     		cmp	r3, #7
+ 393 0076 15D8     		bhi	.L27
+ 394              		.loc 1 85 9 discriminator 1 view .LVU75
+ 395 0078 12AA     		add	r2, sp, #72
+ 396 007a 02EB8303 		add	r3, r2, r3, lsl #2
+ 397 007e 53F8203C 		ldr	r3, [r3, #-32]
+ 398              	.L22:
+ 399              		.loc 1 85 9 discriminator 4 view .LVU76
+ 400 0082 02AC     		add	r4, sp, #8
+ 401 0084 474A     		ldr	r2, .L31+36
+ 402 0086 2021     		movs	r1, #32
+ 403 0088 2046     		mov	r0, r4
+ 404 008a FFF7FEFF 		bl	snprintf
+ 405              	.LVL22:
+  86:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(3, 0, line);
+ 406              		.loc 1 86 9 is_stmt 1 view .LVU77
+ 407 008e 2246     		mov	r2, r4
+ 408 0090 0021     		movs	r1, #0
+ 409 0092 0320     		movs	r0, #3
+ 410 0094 FFF7FEFF 		bl	OLED_ShowString
+ 411              	.LVL23:
+ 412              	.L23:
+ 413              	.LBE2:
+  87:Core/Src/ea_modules/oled_display.c **** 
+  88:Core/Src/ea_modules/oled_display.c ****     } else {
+  89:Core/Src/ea_modules/oled_display.c ****         /* 页1: IMU 传输统计 */
+  90:Core/Src/ea_modules/oled_display.c ****         char line[32];
+  91:Core/Src/ea_modules/oled_display.c ****         /* newlib-nano 不支持 %f，手动拆分浮点数为整数+小数 */
+  92:Core/Src/ea_modules/oled_display.c ****         int32_t fps_int = (int32_t)pg1_fps;
+  93:Core/Src/ea_modules/oled_display.c ****         uint8_t fps_frac = (uint8_t)((pg1_fps - (float)fps_int) * 10.0f + 0.5f);
+  94:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+  95:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(0, 0, line);
+  96:Core/Src/ea_modules/oled_display.c **** 
+  97:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Frames:%lu", (unsigned long)pg1_total_frames);
+  98:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(1, 0, line);
+ARM GAS  /tmp/cckLdErB.s 			page 10
+
+
+  99:Core/Src/ea_modules/oled_display.c **** 
+ 100:Core/Src/ea_modules/oled_display.c ****         uint8_t pct = (pg1_buf_cap > 0) ? (uint8_t)((uint32_t)pg1_buf_usage * 100 / pg1_buf_cap) : 
+ 101:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 102:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(2, 0, line);
+ 103:Core/Src/ea_modules/oled_display.c **** 
+ 104:Core/Src/ea_modules/oled_display.c ****         /* 进度条（简单的可视化） */
+ 105:Core/Src/ea_modules/oled_display.c ****         uint8_t bar_len = (pg1_buf_cap > 0) ? (uint8_t)((uint32_t)pg1_buf_usage * 16 / pg1_buf_cap)
+ 106:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 107:Core/Src/ea_modules/oled_display.c ****         memset(bar, '#', bar_len);
+ 108:Core/Src/ea_modules/oled_display.c ****         memset(bar + bar_len, '.', 16 - bar_len);
+ 109:Core/Src/ea_modules/oled_display.c ****         bar[16] = '\0';
+ 110:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(3, 0, bar);
+ 111:Core/Src/ea_modules/oled_display.c ****     }
+ 112:Core/Src/ea_modules/oled_display.c **** 
+ 113:Core/Src/ea_modules/oled_display.c ****     OLED_Refresh();
+ 414              		.loc 1 113 5 view .LVU78
+ 415 0098 FFF7FEFF 		bl	OLED_Refresh
+ 416              	.LVL24:
+ 114:Core/Src/ea_modules/oled_display.c **** }
+ 417              		.loc 1 114 1 is_stmt 0 view .LVU79
+ 418 009c 13B0     		add	sp, sp, #76
+ 419              	.LCFI6:
+ 420              		.cfi_remember_state
+ 421              		.cfi_def_cfa_offset 12
+ 422              		@ sp needed
+ 423 009e 30BD     		pop	{r4, r5, pc}
+ 424              	.L26:
+ 425              	.LCFI7:
+ 426              		.cfi_restore_state
+ 427              	.LBB3:
+  73:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(0, 0, line);
+ 428              		.loc 1 73 9 discriminator 2 view .LVU80
+ 429 00a0 414B     		ldr	r3, .L31+40
+ 430 00a2 BAE7     		b	.L21
+ 431              	.L27:
+  85:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(3, 0, line);
+ 432              		.loc 1 85 9 discriminator 2 view .LVU81
+ 433 00a4 414B     		ldr	r3, .L31+44
+ 434 00a6 ECE7     		b	.L22
+ 435              	.L20:
+ 436              	.LBE3:
+ 437              	.LBB4:
+  90:Core/Src/ea_modules/oled_display.c ****         /* newlib-nano 不支持 %f，手动拆分浮点数为整数+小数 */
+ 438              		.loc 1 90 9 is_stmt 1 view .LVU82
+  92:Core/Src/ea_modules/oled_display.c ****         uint8_t fps_frac = (uint8_t)((pg1_fps - (float)fps_int) * 10.0f + 0.5f);
+ 439              		.loc 1 92 9 view .LVU83
+  92:Core/Src/ea_modules/oled_display.c ****         uint8_t fps_frac = (uint8_t)((pg1_fps - (float)fps_int) * 10.0f + 0.5f);
+ 440              		.loc 1 92 27 is_stmt 0 view .LVU84
+ 441 00a8 414B     		ldr	r3, .L31+48
+ 442 00aa 1C68     		ldr	r4, [r3]	@ float
+  92:Core/Src/ea_modules/oled_display.c ****         uint8_t fps_frac = (uint8_t)((pg1_fps - (float)fps_int) * 10.0f + 0.5f);
+ 443              		.loc 1 92 17 view .LVU85
+ 444 00ac 2046     		mov	r0, r4
+ 445 00ae FFF7FEFF 		bl	__aeabi_f2iz
+ 446              	.LVL25:
+ 447 00b2 0546     		mov	r5, r0
+ 448              	.LVL26:
+ARM GAS  /tmp/cckLdErB.s 			page 11
+
+
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 449              		.loc 1 93 9 is_stmt 1 view .LVU86
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 450              		.loc 1 93 49 is_stmt 0 view .LVU87
+ 451 00b4 FFF7FEFF 		bl	__aeabi_i2f
+ 452              	.LVL27:
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 453              		.loc 1 93 49 view .LVU88
+ 454 00b8 0146     		mov	r1, r0
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 455              		.loc 1 93 47 view .LVU89
+ 456 00ba 2046     		mov	r0, r4
+ 457 00bc FFF7FEFF 		bl	__aeabi_fsub
+ 458              	.LVL28:
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 459              		.loc 1 93 65 view .LVU90
+ 460 00c0 3C49     		ldr	r1, .L31+52
+ 461 00c2 FFF7FEFF 		bl	__aeabi_fmul
+ 462              	.LVL29:
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 463              		.loc 1 93 73 view .LVU91
+ 464 00c6 4FF07C51 		mov	r1, #1056964608
+ 465 00ca FFF7FEFF 		bl	__aeabi_fadd
+ 466              	.LVL30:
+  93:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "FPS:%ld.%1u", (long)fps_int, fps_frac);
+ 467              		.loc 1 93 17 view .LVU92
+ 468 00ce FFF7FEFF 		bl	__aeabi_f2uiz
+ 469              	.LVL31:
+ 470 00d2 C0B2     		uxtb	r0, r0
+ 471              	.LVL32:
+  94:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(0, 0, line);
+ 472              		.loc 1 94 9 is_stmt 1 view .LVU93
+ 473 00d4 0AAC     		add	r4, sp, #40
+ 474 00d6 0090     		str	r0, [sp]
+ 475 00d8 2B46     		mov	r3, r5
+ 476 00da 374A     		ldr	r2, .L31+56
+ 477 00dc 2021     		movs	r1, #32
+ 478 00de 2046     		mov	r0, r4
+ 479              	.LVL33:
+  94:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(0, 0, line);
+ 480              		.loc 1 94 9 is_stmt 0 view .LVU94
+ 481 00e0 FFF7FEFF 		bl	snprintf
+ 482              	.LVL34:
+  95:Core/Src/ea_modules/oled_display.c **** 
+ 483              		.loc 1 95 9 is_stmt 1 view .LVU95
+ 484 00e4 2246     		mov	r2, r4
+ 485 00e6 0021     		movs	r1, #0
+ 486 00e8 0846     		mov	r0, r1
+ 487 00ea FFF7FEFF 		bl	OLED_ShowString
+ 488              	.LVL35:
+  97:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(1, 0, line);
+ 489              		.loc 1 97 9 view .LVU96
+ 490 00ee 334B     		ldr	r3, .L31+60
+ 491 00f0 1B68     		ldr	r3, [r3]
+ 492 00f2 334A     		ldr	r2, .L31+64
+ 493 00f4 2021     		movs	r1, #32
+ 494 00f6 2046     		mov	r0, r4
+ARM GAS  /tmp/cckLdErB.s 			page 12
+
+
+ 495 00f8 FFF7FEFF 		bl	snprintf
+ 496              	.LVL36:
+  98:Core/Src/ea_modules/oled_display.c **** 
+ 497              		.loc 1 98 9 view .LVU97
+ 498 00fc 2246     		mov	r2, r4
+ 499 00fe 0021     		movs	r1, #0
+ 500 0100 0120     		movs	r0, #1
+ 501 0102 FFF7FEFF 		bl	OLED_ShowString
+ 502              	.LVL37:
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 503              		.loc 1 100 9 view .LVU98
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 504              		.loc 1 100 36 is_stmt 0 view .LVU99
+ 505 0106 2F4B     		ldr	r3, .L31+68
+ 506 0108 1A88     		ldrh	r2, [r3]
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 507              		.loc 1 100 17 view .LVU100
+ 508 010a 002A     		cmp	r2, #0
+ 509 010c 33D0     		beq	.L28
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 510              		.loc 1 100 53 discriminator 1 view .LVU101
+ 511 010e 2E4B     		ldr	r3, .L31+72
+ 512 0110 1B88     		ldrh	r3, [r3]
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 513              		.loc 1 100 77 discriminator 1 view .LVU102
+ 514 0112 6421     		movs	r1, #100
+ 515 0114 01FB03F3 		mul	r3, r1, r3
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 516              		.loc 1 100 83 discriminator 1 view .LVU103
+ 517 0118 B3FBF2F3 		udiv	r3, r3, r2
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 518              		.loc 1 100 17 discriminator 1 view .LVU104
+ 519 011c DBB2     		uxtb	r3, r3
+ 520              	.L24:
+ 521              	.LVL38:
+ 101:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(2, 0, line);
+ 522              		.loc 1 101 9 is_stmt 1 view .LVU105
+ 523 011e 0AAC     		add	r4, sp, #40
+ 524 0120 0193     		str	r3, [sp, #4]
+ 525 0122 0092     		str	r2, [sp]
+ 526 0124 284B     		ldr	r3, .L31+72
+ 527              	.LVL39:
+ 101:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(2, 0, line);
+ 528              		.loc 1 101 9 is_stmt 0 view .LVU106
+ 529 0126 1B88     		ldrh	r3, [r3]
+ 530 0128 284A     		ldr	r2, .L31+76
+ 531 012a 2021     		movs	r1, #32
+ 532 012c 2046     		mov	r0, r4
+ 533 012e FFF7FEFF 		bl	snprintf
+ 534              	.LVL40:
+ 102:Core/Src/ea_modules/oled_display.c **** 
+ 535              		.loc 1 102 9 is_stmt 1 view .LVU107
+ 536 0132 2246     		mov	r2, r4
+ 537 0134 0021     		movs	r1, #0
+ 538 0136 0220     		movs	r0, #2
+ 539 0138 FFF7FEFF 		bl	OLED_ShowString
+ 540              	.LVL41:
+ARM GAS  /tmp/cckLdErB.s 			page 13
+
+
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 541              		.loc 1 105 9 view .LVU108
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 542              		.loc 1 105 40 is_stmt 0 view .LVU109
+ 543 013c 214B     		ldr	r3, .L31+68
+ 544 013e 1B88     		ldrh	r3, [r3]
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 545              		.loc 1 105 17 view .LVU110
+ 546 0140 DBB1     		cbz	r3, .L29
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 547              		.loc 1 105 57 discriminator 1 view .LVU111
+ 548 0142 214A     		ldr	r2, .L31+72
+ 549 0144 1488     		ldrh	r4, [r2]
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 550              		.loc 1 105 81 discriminator 1 view .LVU112
+ 551 0146 2401     		lsls	r4, r4, #4
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 552              		.loc 1 105 86 discriminator 1 view .LVU113
+ 553 0148 B4FBF3F4 		udiv	r4, r4, r3
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 554              		.loc 1 105 17 discriminator 1 view .LVU114
+ 555 014c E4B2     		uxtb	r4, r4
+ 556              	.L25:
+ 557              	.LVL42:
+ 106:Core/Src/ea_modules/oled_display.c ****         memset(bar, '#', bar_len);
+ 558              		.loc 1 106 9 is_stmt 1 view .LVU115
+ 107:Core/Src/ea_modules/oled_display.c ****         memset(bar + bar_len, '.', 16 - bar_len);
+ 559              		.loc 1 107 9 view .LVU116
+ 560 014e 02AD     		add	r5, sp, #8
+ 561              	.LVL43:
+ 107:Core/Src/ea_modules/oled_display.c ****         memset(bar + bar_len, '.', 16 - bar_len);
+ 562              		.loc 1 107 9 is_stmt 0 view .LVU117
+ 563 0150 2246     		mov	r2, r4
+ 564 0152 2321     		movs	r1, #35
+ 565 0154 2846     		mov	r0, r5
+ 566 0156 FFF7FEFF 		bl	memset
+ 567              	.LVL44:
+ 108:Core/Src/ea_modules/oled_display.c ****         bar[16] = '\0';
+ 568              		.loc 1 108 9 is_stmt 1 view .LVU118
+ 569 015a C4F11002 		rsb	r2, r4, #16
+ 570 015e 2E21     		movs	r1, #46
+ 571 0160 2819     		adds	r0, r5, r4
+ 572 0162 FFF7FEFF 		bl	memset
+ 573              	.LVL45:
+ 109:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(3, 0, bar);
+ 574              		.loc 1 109 9 view .LVU119
+ 109:Core/Src/ea_modules/oled_display.c ****         OLED_ShowString(3, 0, bar);
+ 575              		.loc 1 109 17 is_stmt 0 view .LVU120
+ 576 0166 0021     		movs	r1, #0
+ 577 0168 8DF81810 		strb	r1, [sp, #24]
+ 110:Core/Src/ea_modules/oled_display.c ****     }
+ 578              		.loc 1 110 9 is_stmt 1 view .LVU121
+ 579 016c 2A46     		mov	r2, r5
+ 580 016e 0320     		movs	r0, #3
+ 581 0170 FFF7FEFF 		bl	OLED_ShowString
+ 582              	.LVL46:
+ 583 0174 90E7     		b	.L23
+ARM GAS  /tmp/cckLdErB.s 			page 14
+
+
+ 584              	.LVL47:
+ 585              	.L28:
+ 100:Core/Src/ea_modules/oled_display.c ****         snprintf(line, sizeof(line), "Buf:%u/%u(%u%%)", pg1_buf_usage, pg1_buf_cap, pct);
+ 586              		.loc 1 100 17 is_stmt 0 discriminator 2 view .LVU122
+ 587 0176 0023     		movs	r3, #0
+ 588 0178 D1E7     		b	.L24
+ 589              	.LVL48:
+ 590              	.L29:
+ 105:Core/Src/ea_modules/oled_display.c ****         char bar[20];
+ 591              		.loc 1 105 17 discriminator 2 view .LVU123
+ 592 017a 0024     		movs	r4, #0
+ 593 017c E7E7     		b	.L25
+ 594              	.L32:
+ 595 017e 00BF     		.align	2
+ 596              	.L31:
+ 597 0180 00000000 		.word	current_page
+ 598 0184 00000000 		.word	pg0_ssid
+ 599 0188 08000000 		.word	.LC11
+ 600 018c 00000000 		.word	pg0_ip
+ 601 0190 10000000 		.word	.LC12
+ 602 0194 00000000 		.word	pg0_server
+ 603 0198 18000000 		.word	.LC13
+ 604 019c 00000000 		.word	.LANCHOR0
+ 605 01a0 00000000 		.word	pg0_step
+ 606 01a4 20000000 		.word	.LC15
+ 607 01a8 00000000 		.word	.LC9
+ 608 01ac 04000000 		.word	.LC10
+ 609 01b0 00000000 		.word	pg1_fps
+ 610 01b4 00002041 		.word	1092616192
+ 611 01b8 28000000 		.word	.LC16
+ 612 01bc 00000000 		.word	pg1_total_frames
+ 613 01c0 34000000 		.word	.LC17
+ 614 01c4 00000000 		.word	pg1_buf_cap
+ 615 01c8 00000000 		.word	pg1_buf_usage
+ 616 01cc 40000000 		.word	.LC18
+ 617              	.LBE4:
+ 618              		.cfi_endproc
+ 619              	.LFE73:
+ 621              		.section	.text.OLEDDisplay_SwitchPage,"ax",%progbits
+ 622              		.align	1
+ 623              		.global	OLEDDisplay_SwitchPage
+ 624              		.syntax unified
+ 625              		.thumb
+ 626              		.thumb_func
+ 628              	OLEDDisplay_SwitchPage:
+ 629              	.LFB69:
+  37:Core/Src/ea_modules/oled_display.c ****     current_page = (current_page == OLED_PAGE0) ? OLED_PAGE1 : OLED_PAGE0;
+ 630              		.loc 1 37 1 is_stmt 1 view -0
+ 631              		.cfi_startproc
+ 632              		@ args = 0, pretend = 0, frame = 0
+ 633              		@ frame_needed = 0, uses_anonymous_args = 0
+ 634 0000 08B5     		push	{r3, lr}
+ 635              	.LCFI8:
+ 636              		.cfi_def_cfa_offset 8
+ 637              		.cfi_offset 3, -8
+ 638              		.cfi_offset 14, -4
+  38:Core/Src/ea_modules/oled_display.c ****     OLED_Clear();
+ARM GAS  /tmp/cckLdErB.s 			page 15
+
+
+ 639              		.loc 1 38 5 view .LVU125
+  38:Core/Src/ea_modules/oled_display.c ****     OLED_Clear();
+ 640              		.loc 1 38 62 is_stmt 0 view .LVU126
+ 641 0002 054A     		ldr	r2, .L35
+ 642 0004 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 643 0006 B3FA83F3 		clz	r3, r3
+ 644 000a 5B09     		lsrs	r3, r3, #5
+  38:Core/Src/ea_modules/oled_display.c ****     OLED_Clear();
+ 645              		.loc 1 38 18 view .LVU127
+ 646 000c 1370     		strb	r3, [r2]
+  39:Core/Src/ea_modules/oled_display.c ****     OLEDDisplay_Refresh();
+ 647              		.loc 1 39 5 is_stmt 1 view .LVU128
+ 648 000e FFF7FEFF 		bl	OLED_Clear
+ 649              	.LVL49:
+  40:Core/Src/ea_modules/oled_display.c **** }
+ 650              		.loc 1 40 5 view .LVU129
+ 651 0012 FFF7FEFF 		bl	OLEDDisplay_Refresh
+ 652              	.LVL50:
+  41:Core/Src/ea_modules/oled_display.c **** 
+ 653              		.loc 1 41 1 is_stmt 0 view .LVU130
+ 654 0016 08BD     		pop	{r3, pc}
+ 655              	.L36:
+ 656              		.align	2
+ 657              	.L35:
+ 658 0018 00000000 		.word	current_page
+ 659              		.cfi_endproc
+ 660              	.LFE69:
+ 662              		.section	.text.OLEDDisplay_Tick,"ax",%progbits
+ 663              		.align	1
+ 664              		.global	OLEDDisplay_Tick
+ 665              		.syntax unified
+ 666              		.thumb
+ 667              		.thumb_func
+ 669              	OLEDDisplay_Tick:
+ 670              	.LFB74:
+ 115:Core/Src/ea_modules/oled_display.c **** 
+ 116:Core/Src/ea_modules/oled_display.c **** void OLEDDisplay_Tick(void)
+ 117:Core/Src/ea_modules/oled_display.c **** {
+ 671              		.loc 1 117 1 is_stmt 1 view -0
+ 672              		.cfi_startproc
+ 673              		@ args = 0, pretend = 0, frame = 0
+ 674              		@ frame_needed = 0, uses_anonymous_args = 0
+ 675 0000 08B5     		push	{r3, lr}
+ 676              	.LCFI9:
+ 677              		.cfi_def_cfa_offset 8
+ 678              		.cfi_offset 3, -8
+ 679              		.cfi_offset 14, -4
+ 118:Core/Src/ea_modules/oled_display.c ****     uint32_t now = HAL_GetTick();
+ 680              		.loc 1 118 5 view .LVU132
+ 681              		.loc 1 118 20 is_stmt 0 view .LVU133
+ 682 0002 FFF7FEFF 		bl	HAL_GetTick
+ 683              	.LVL51:
+ 119:Core/Src/ea_modules/oled_display.c ****     if (now - last_refresh_tick >= 500) {
+ 684              		.loc 1 119 5 is_stmt 1 view .LVU134
+ 685              		.loc 1 119 13 is_stmt 0 view .LVU135
+ 686 0006 064B     		ldr	r3, .L41
+ 687 0008 1B68     		ldr	r3, [r3]
+ARM GAS  /tmp/cckLdErB.s 			page 16
+
+
+ 688 000a C31A     		subs	r3, r0, r3
+ 689              		.loc 1 119 8 view .LVU136
+ 690 000c B3F5FA7F 		cmp	r3, #500
+ 691 0010 00D2     		bcs	.L40
+ 692              	.LVL52:
+ 693              	.L37:
+ 120:Core/Src/ea_modules/oled_display.c ****         last_refresh_tick = now;
+ 121:Core/Src/ea_modules/oled_display.c ****         OLEDDisplay_Refresh();
+ 122:Core/Src/ea_modules/oled_display.c ****     }
+ 123:Core/Src/ea_modules/oled_display.c **** }
+ 694              		.loc 1 123 1 view .LVU137
+ 695 0012 08BD     		pop	{r3, pc}
+ 696              	.LVL53:
+ 697              	.L40:
+ 120:Core/Src/ea_modules/oled_display.c ****         last_refresh_tick = now;
+ 698              		.loc 1 120 9 is_stmt 1 view .LVU138
+ 120:Core/Src/ea_modules/oled_display.c ****         last_refresh_tick = now;
+ 699              		.loc 1 120 27 is_stmt 0 view .LVU139
+ 700 0014 024B     		ldr	r3, .L41
+ 701 0016 1860     		str	r0, [r3]
+ 121:Core/Src/ea_modules/oled_display.c ****     }
+ 702              		.loc 1 121 9 is_stmt 1 view .LVU140
+ 703 0018 FFF7FEFF 		bl	OLEDDisplay_Refresh
+ 704              	.LVL54:
+ 705              		.loc 1 123 1 is_stmt 0 view .LVU141
+ 706 001c F9E7     		b	.L37
+ 707              	.L42:
+ 708 001e 00BF     		.align	2
+ 709              	.L41:
+ 710 0020 00000000 		.word	last_refresh_tick
+ 711              		.cfi_endproc
+ 712              	.LFE74:
+ 714              		.section	.rodata.str1.4,"aMS",%progbits,1
+ 715              		.align	2
+ 716              	.LC0:
+ 717 0000 52535400 		.ascii	"RST\000"
+ 718              		.align	2
+ 719              	.LC1:
+ 720 0004 4D4F4445 		.ascii	"MODE\000"
+ 720      00
+ 721 0009 000000   		.align	2
+ 722              	.LC2:
+ 723 000c 415000   		.ascii	"AP\000"
+ 724 000f 00       		.align	2
+ 725              	.LC3:
+ 726 0010 495000   		.ascii	"IP\000"
+ 727 0013 00       		.align	2
+ 728              	.LC4:
+ 729 0014 54435000 		.ascii	"TCP\000"
+ 730              		.align	2
+ 731              	.LC5:
+ 732 0018 545000   		.ascii	"TP\000"
+ 733 001b 00       		.align	2
+ 734              	.LC6:
+ 735 001c 52554E00 		.ascii	"RUN\000"
+ 736              		.align	2
+ 737              	.LC7:
+ARM GAS  /tmp/cckLdErB.s 			page 17
+
+
+ 738 0020 45525200 		.ascii	"ERR\000"
+ 739              		.section	.bss.pg1_buf_cap,"aw",%nobits
+ 740              		.align	1
+ 743              	pg1_buf_cap:
+ 744 0000 0000     		.space	2
+ 745              		.section	.bss.pg1_buf_usage,"aw",%nobits
+ 746              		.align	1
+ 749              	pg1_buf_usage:
+ 750 0000 0000     		.space	2
+ 751              		.section	.bss.pg1_total_frames,"aw",%nobits
+ 752              		.align	2
+ 755              	pg1_total_frames:
+ 756 0000 00000000 		.space	4
+ 757              		.section	.bss.pg1_fps,"aw",%nobits
+ 758              		.align	2
+ 761              	pg1_fps:
+ 762 0000 00000000 		.space	4
+ 763              		.section	.bss.pg0_step,"aw",%nobits
+ 766              	pg0_step:
+ 767 0000 00       		.space	1
+ 768              		.section	.data.pg0_server,"aw"
+ 769              		.align	2
+ 772              	pg0_server:
+ 773 0000 2D2D2D00 		.ascii	"---\000"
+ 774 0004 00000000 		.space	60
+ 774      00000000 
+ 774      00000000 
+ 774      00000000 
+ 774      00000000 
+ 775              		.section	.data.pg0_ip,"aw"
+ 776              		.align	2
+ 779              	pg0_ip:
+ 780 0000 2D2D2D00 		.ascii	"---\000"
+ 781 0004 00000000 		.space	28
+ 781      00000000 
+ 781      00000000 
+ 781      00000000 
+ 781      00000000 
+ 782              		.section	.bss.pg0_ssid,"aw",%nobits
+ 783              		.align	2
+ 786              	pg0_ssid:
+ 787 0000 00000000 		.space	32
+ 787      00000000 
+ 787      00000000 
+ 787      00000000 
+ 787      00000000 
+ 788              		.section	.bss.last_refresh_tick,"aw",%nobits
+ 789              		.align	2
+ 792              	last_refresh_tick:
+ 793 0000 00000000 		.space	4
+ 794              		.section	.bss.current_page,"aw",%nobits
+ 797              	current_page:
+ 798 0000 00       		.space	1
+ 799              		.section	.rodata
+ 800              		.align	2
+ 801              		.set	.LANCHOR0,. + 0
+ 802              	.LC14:
+ARM GAS  /tmp/cckLdErB.s 			page 18
+
+
+ 803 0000 00000000 		.word	.LC0
+ 804 0004 04000000 		.word	.LC1
+ 805 0008 0C000000 		.word	.LC2
+ 806 000c 10000000 		.word	.LC3
+ 807 0010 14000000 		.word	.LC4
+ 808 0014 18000000 		.word	.LC5
+ 809 0018 1C000000 		.word	.LC6
+ 810 001c 20000000 		.word	.LC7
+ 811              		.text
+ 812              	.Letext0:
+ 813              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 814              		.file 3 "Core/Inc/ea_modules/oled_display.h"
+ 815              		.file 4 "/usr/include/newlib/stdio.h"
+ 816              		.file 5 "/usr/include/newlib/string.h"
+ 817              		.file 6 "Core/Inc/ea_bsp/bsp_oled.h"
+ 818              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 819              		.file 8 "<built-in>"
+ARM GAS  /tmp/cckLdErB.s 			page 19
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 oled_display.c
+     /tmp/cckLdErB.s:19     .text.OLEDDisplay_Init:00000000 $t
+     /tmp/cckLdErB.s:25     .text.OLEDDisplay_Init:00000000 OLEDDisplay_Init
+     /tmp/cckLdErB.s:92     .text.OLEDDisplay_Init:00000044 $d
+     /tmp/cckLdErB.s:797    .bss.current_page:00000000 current_page
+     /tmp/cckLdErB.s:792    .bss.last_refresh_tick:00000000 last_refresh_tick
+     /tmp/cckLdErB.s:786    .bss.pg0_ssid:00000000 pg0_ssid
+     /tmp/cckLdErB.s:779    .data.pg0_ip:00000000 pg0_ip
+     /tmp/cckLdErB.s:772    .data.pg0_server:00000000 pg0_server
+     /tmp/cckLdErB.s:766    .bss.pg0_step:00000000 pg0_step
+     /tmp/cckLdErB.s:761    .bss.pg1_fps:00000000 pg1_fps
+     /tmp/cckLdErB.s:755    .bss.pg1_total_frames:00000000 pg1_total_frames
+     /tmp/cckLdErB.s:749    .bss.pg1_buf_usage:00000000 pg1_buf_usage
+     /tmp/cckLdErB.s:743    .bss.pg1_buf_cap:00000000 pg1_buf_cap
+     /tmp/cckLdErB.s:106    .text.OLEDDisplay_GetPage:00000000 $t
+     /tmp/cckLdErB.s:112    .text.OLEDDisplay_GetPage:00000000 OLEDDisplay_GetPage
+     /tmp/cckLdErB.s:127    .text.OLEDDisplay_GetPage:00000008 $d
+     /tmp/cckLdErB.s:132    .text.OLEDDisplay_UpdatePage0:00000000 $t
+     /tmp/cckLdErB.s:138    .text.OLEDDisplay_UpdatePage0:00000000 OLEDDisplay_UpdatePage0
+     /tmp/cckLdErB.s:202    .text.OLEDDisplay_UpdatePage0:00000034 $d
+     /tmp/cckLdErB.s:210    .text.OLEDDisplay_UpdatePage1:00000000 $t
+     /tmp/cckLdErB.s:216    .text.OLEDDisplay_UpdatePage1:00000000 OLEDDisplay_UpdatePage1
+     /tmp/cckLdErB.s:261    .text.OLEDDisplay_UpdatePage1:00000018 $d
+     /tmp/cckLdErB.s:269    .rodata.OLEDDisplay_Refresh.str1.4:00000000 $d
+     /tmp/cckLdErB.s:297    .text.OLEDDisplay_Refresh:00000000 $t
+     /tmp/cckLdErB.s:303    .text.OLEDDisplay_Refresh:00000000 OLEDDisplay_Refresh
+     /tmp/cckLdErB.s:597    .text.OLEDDisplay_Refresh:00000180 $d
+     /tmp/cckLdErB.s:622    .text.OLEDDisplay_SwitchPage:00000000 $t
+     /tmp/cckLdErB.s:628    .text.OLEDDisplay_SwitchPage:00000000 OLEDDisplay_SwitchPage
+     /tmp/cckLdErB.s:658    .text.OLEDDisplay_SwitchPage:00000018 $d
+     /tmp/cckLdErB.s:663    .text.OLEDDisplay_Tick:00000000 $t
+     /tmp/cckLdErB.s:669    .text.OLEDDisplay_Tick:00000000 OLEDDisplay_Tick
+     /tmp/cckLdErB.s:710    .text.OLEDDisplay_Tick:00000020 $d
+     /tmp/cckLdErB.s:715    .rodata.str1.4:00000000 $d
+     /tmp/cckLdErB.s:740    .bss.pg1_buf_cap:00000000 $d
+     /tmp/cckLdErB.s:746    .bss.pg1_buf_usage:00000000 $d
+     /tmp/cckLdErB.s:752    .bss.pg1_total_frames:00000000 $d
+     /tmp/cckLdErB.s:758    .bss.pg1_fps:00000000 $d
+     /tmp/cckLdErB.s:767    .bss.pg0_step:00000000 $d
+     /tmp/cckLdErB.s:769    .data.pg0_server:00000000 $d
+     /tmp/cckLdErB.s:776    .data.pg0_ip:00000000 $d
+     /tmp/cckLdErB.s:783    .bss.pg0_ssid:00000000 $d
+     /tmp/cckLdErB.s:789    .bss.last_refresh_tick:00000000 $d
+     /tmp/cckLdErB.s:798    .bss.current_page:00000000 $d
+     /tmp/cckLdErB.s:800    .rodata:00000000 $d
+
+UNDEFINED SYMBOLS
+memset
+strncpy
+OLED_Clear
+snprintf
+OLED_ShowString
+OLED_Refresh
+__aeabi_f2iz
+__aeabi_i2f
+__aeabi_fsub
+ARM GAS  /tmp/cckLdErB.s 			page 20
+
+
+__aeabi_fmul
+__aeabi_fadd
+__aeabi_f2uiz
+HAL_GetTick

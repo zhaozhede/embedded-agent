@@ -1,0 +1,1196 @@
+ARM GAS  /tmp/ccMQHhyz.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"driver_api.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/driver_api.c"
+  18              		.section	.rodata.Driver_Init.str1.4,"aMS",%progbits,1
+  19              		.align	2
+  20              	.LC0:
+  21 0000 5B494E46 		.ascii	"[INFO] [BOOT] \347\263\273\347\273\237\345\220\257\345"
+  21      4F5D205B 
+  21      424F4F54 
+  21      5D20E7B3 
+  21      BBE7BB9F 
+  22 0018 8AA80D0A 		.ascii	"\212\250\015\012\000"
+  22      00
+  23 001d 000000   		.align	2
+  24              	.LC1:
+  25 0020 5B494E46 		.ascii	"[INFO] [BOOT] STM32F103C8T6 IMU Wi-Fi \351\200\217\344"
+  25      4F5D205B 
+  25      424F4F54 
+  25      5D205354 
+  25      4D333246 
+  26 004a BCA0E4B8 		.ascii	"\274\240\344\270\255\347\273\247\015\012\000"
+  26      ADE7BBA7 
+  26      0D0A00
+  27 0055 000000   		.align	2
+  28              	.LC2:
+  29 0058 5B494E46 		.ascii	"[INFO] [INIT] LED \345\210\235\345\247\213\345\214\226"
+  29      4F5D205B 
+  29      494E4954 
+  29      5D204C45 
+  29      4420E588 
+  30 0073 E5AE8CE6 		.ascii	"\345\256\214\346\210\220\015\012\000"
+  30      88900D0A 
+  30      00
+  31              		.align	2
+  32              	.LC3:
+  33 007c 5B494E46 		.ascii	"[INFO] [INIT] \346\214\211\351\224\256\345\210\235\345"
+  33      4F5D205B 
+  33      494E4954 
+  33      5D20E68C 
+  33      89E994AE 
+  34 0094 A78BE58C 		.ascii	"\247\213\345\214\226\345\256\214\346\210\220\015\012"
+  34      96E5AE8C 
+  34      E688900D 
+ARM GAS  /tmp/ccMQHhyz.s 			page 2
+
+
+  34      0A
+  35 00a1 00       		.ascii	"\000"
+  36 00a2 0000     		.align	2
+  37              	.LC4:
+  38 00a4 53544D33 		.ascii	"STM32 IMU Bridge\000"
+  38      3220494D 
+  38      55204272 
+  38      69646765 
+  38      00
+  39 00b5 000000   		.align	2
+  40              	.LC5:
+  41 00b8 53746172 		.ascii	"Starting...\000"
+  41      74696E67 
+  41      2E2E2E00 
+  42              		.align	2
+  43              	.LC6:
+  44 00c4 5B494E46 		.ascii	"[INFO] [INIT] OLED \345\210\235\345\247\213\345\214"
+  44      4F5D205B 
+  44      494E4954 
+  44      5D204F4C 
+  44      454420E5 
+  45 00df 96E5AE8C 		.ascii	"\226\345\256\214\346\210\220\015\012\000"
+  45      E688900D 
+  45      0A00
+  46 00e9 000000   		.align	2
+  47              	.LC7:
+  48 00ec 5B494E46 		.ascii	"[INFO] [INIT] ESP8266 \345\210\235\345\247\213\345\214"
+  48      4F5D205B 
+  48      494E4954 
+  48      5D204553 
+  48      50383236 
+  49 010a 96E5AE8C 		.ascii	"\226\345\256\214\346\210\220\015\012\000"
+  49      E688900D 
+  49      0A00
+  50              		.align	2
+  51              	.LC8:
+  52 0114 5B494E46 		.ascii	"[INFO] [INIT] IMU \346\216\245\346\224\266\345\210\235"
+  52      4F5D205B 
+  52      494E4954 
+  52      5D20494D 
+  52      5520E68E 
+  53 012f E5A78BE5 		.ascii	"\345\247\213\345\214\226\345\256\214\346\210\220\015"
+  53      8C96E5AE 
+  53      8CE68890 
+  53      0D
+  54 013c 0A00     		.ascii	"\012\000"
+  55 013e 0000     		.align	2
+  56              	.LC9:
+  57 0140 5B494E46 		.ascii	"[INFO] [INIT] WiFi \347\256\241\347\220\206\345\231"
+  57      4F5D205B 
+  57      494E4954 
+  57      5D205769 
+  57      466920E7 
+  58 015b A8E5889D 		.ascii	"\250\345\210\235\345\247\213\345\214\226\345\256\214"
+  58      E5A78BE5 
+  58      8C96E5AE 
+  58      8C
+ARM GAS  /tmp/ccMQHhyz.s 			page 3
+
+
+  59 0168 E688900D 		.ascii	"\346\210\220\015\012\000"
+  59      0A00
+  60 016e 0000     		.align	2
+  61              	.LC10:
+  62 0170 2D2D2D00 		.ascii	"---\000"
+  63              		.align	2
+  64              	.LC11:
+  65 0174 5B494E46 		.ascii	"[INFO] [INIT] \345\205\250\351\203\250\345\210\235\345"
+  65      4F5D205B 
+  65      494E4954 
+  65      5D20E585 
+  65      A8E983A8 
+  66 018c A78BE58C 		.ascii	"\247\213\345\214\226\345\256\214\346\210\220\015\012"
+  66      96E5AE8C 
+  66      E688900D 
+  66      0A
+  67 0199 00       		.ascii	"\000"
+  68 019a 0000     		.align	2
+  69              	.LC12:
+  70 019c 5B494E46 		.ascii	"[INFO] [STATE] SystemState=%d\015\012\000"
+  70      4F5D205B 
+  70      53544154 
+  70      455D2053 
+  70      79737465 
+  71              		.section	.text.Driver_Init,"ax",%progbits
+  72              		.align	1
+  73              		.global	Driver_Init
+  74              		.syntax unified
+  75              		.thumb
+  76              		.thumb_func
+  78              	Driver_Init:
+  79              	.LFB68:
+   1:Core/Src/driver_api.c **** #include "driver_api.h"
+   2:Core/Src/driver_api.c **** #include "board_config.h"
+   3:Core/Src/driver_api.c **** #include "debug_log.h"
+   4:Core/Src/driver_api.c **** #include "bsp_led.h"
+   5:Core/Src/driver_api.c **** #include "bsp_button.h"
+   6:Core/Src/driver_api.c **** #include "bsp_oled.h"
+   7:Core/Src/driver_api.c **** #include "bsp_esp8266.h"
+   8:Core/Src/driver_api.c **** #include "wifi_manager.h"
+   9:Core/Src/driver_api.c **** #include "imu_receiver.h"
+  10:Core/Src/driver_api.c **** #include "oled_display.h"
+  11:Core/Src/driver_api.c **** #include <string.h>
+  12:Core/Src/driver_api.c **** #include <stdio.h>
+  13:Core/Src/driver_api.c **** 
+  14:Core/Src/driver_api.c **** static SystemState_t sys_state = SYS_STATE_INIT;
+  15:Core/Src/driver_api.c **** static uint32_t last_status_tick = 0;
+  16:Core/Src/driver_api.c **** static uint32_t last_send_tick = 0;
+  17:Core/Src/driver_api.c **** static uint32_t imu_send_counter = 0;
+  18:Core/Src/driver_api.c **** 
+  19:Core/Src/driver_api.c **** void Driver_Init(void)
+  20:Core/Src/driver_api.c **** {
+  80              		.loc 1 20 1 view -0
+  81              		.cfi_startproc
+  82              		@ args = 0, pretend = 0, frame = 16
+  83              		@ frame_needed = 0, uses_anonymous_args = 0
+  84 0000 30B5     		push	{r4, r5, lr}
+ARM GAS  /tmp/ccMQHhyz.s 			page 4
+
+
+  85              	.LCFI0:
+  86              		.cfi_def_cfa_offset 12
+  87              		.cfi_offset 4, -12
+  88              		.cfi_offset 5, -8
+  89              		.cfi_offset 14, -4
+  90 0002 85B0     		sub	sp, sp, #20
+  91              	.LCFI1:
+  92              		.cfi_def_cfa_offset 32
+  21:Core/Src/driver_api.c ****     LOG_INFO("[BOOT] 系统启动");
+  93              		.loc 1 21 5 view .LVU1
+  94 0004 2C48     		ldr	r0, .L3
+  95 0006 FFF7FEFF 		bl	DebugLog_Printf
+  96              	.LVL0:
+  22:Core/Src/driver_api.c ****     LOG_INFO("[BOOT] STM32F103C8T6 IMU Wi-Fi 透传中继");
+  97              		.loc 1 22 5 view .LVU2
+  98 000a 2C48     		ldr	r0, .L3+4
+  99 000c FFF7FEFF 		bl	DebugLog_Printf
+ 100              	.LVL1:
+  23:Core/Src/driver_api.c **** 
+  24:Core/Src/driver_api.c ****     /* 初始化调试日志 */
+  25:Core/Src/driver_api.c ****     DebugLog_Init();
+ 101              		.loc 1 25 5 view .LVU3
+ 102 0010 FFF7FEFF 		bl	DebugLog_Init
+ 103              	.LVL2:
+  26:Core/Src/driver_api.c **** 
+  27:Core/Src/driver_api.c ****     /* PA0/PA1 外部无上拉电阻，使能 GPIO 内部上拉（按键接地，按下为低电平
+  28:Core/Src/driver_api.c ****     GPIO_InitTypeDef btn_pull;
+ 104              		.loc 1 28 5 view .LVU4
+  29:Core/Src/driver_api.c ****     btn_pull.Pin  = GPIO_PIN_0 | GPIO_PIN_1;
+ 105              		.loc 1 29 5 view .LVU5
+ 106              		.loc 1 29 19 is_stmt 0 view .LVU6
+ 107 0014 0323     		movs	r3, #3
+ 108 0016 0093     		str	r3, [sp]
+  30:Core/Src/driver_api.c ****     btn_pull.Mode = GPIO_MODE_INPUT;
+ 109              		.loc 1 30 5 is_stmt 1 view .LVU7
+ 110              		.loc 1 30 19 is_stmt 0 view .LVU8
+ 111 0018 0024     		movs	r4, #0
+ 112 001a 0194     		str	r4, [sp, #4]
+  31:Core/Src/driver_api.c ****     btn_pull.Pull = GPIO_PULLUP;
+ 113              		.loc 1 31 5 is_stmt 1 view .LVU9
+ 114              		.loc 1 31 19 is_stmt 0 view .LVU10
+ 115 001c 0125     		movs	r5, #1
+ 116 001e 0295     		str	r5, [sp, #8]
+  32:Core/Src/driver_api.c ****     HAL_GPIO_Init(GPIOA, &btn_pull);
+ 117              		.loc 1 32 5 is_stmt 1 view .LVU11
+ 118 0020 6946     		mov	r1, sp
+ 119 0022 2748     		ldr	r0, .L3+8
+ 120 0024 FFF7FEFF 		bl	HAL_GPIO_Init
+ 121              	.LVL3:
+  33:Core/Src/driver_api.c **** 
+  34:Core/Src/driver_api.c ****     /* 初始化 LED */
+  35:Core/Src/driver_api.c ****     LED_Init();
+ 122              		.loc 1 35 5 view .LVU12
+ 123 0028 FFF7FEFF 		bl	LED_Init
+ 124              	.LVL4:
+  36:Core/Src/driver_api.c ****     LED_SetPattern(LED_PATTERN_SLOW);
+ 125              		.loc 1 36 5 view .LVU13
+ARM GAS  /tmp/ccMQHhyz.s 			page 5
+
+
+ 126 002c 2846     		mov	r0, r5
+ 127 002e FFF7FEFF 		bl	LED_SetPattern
+ 128              	.LVL5:
+  37:Core/Src/driver_api.c ****     LOG_INFO("[INIT] LED 初始化完成");
+ 129              		.loc 1 37 5 view .LVU14
+ 130 0032 2448     		ldr	r0, .L3+12
+ 131 0034 FFF7FEFF 		bl	DebugLog_Printf
+ 132              	.LVL6:
+  38:Core/Src/driver_api.c **** 
+  39:Core/Src/driver_api.c ****     /* 初始化按键 */
+  40:Core/Src/driver_api.c ****     Button_Init();
+ 133              		.loc 1 40 5 view .LVU15
+ 134 0038 FFF7FEFF 		bl	Button_Init
+ 135              	.LVL7:
+  41:Core/Src/driver_api.c ****     LOG_INFO("[INIT] 按键初始化完成");
+ 136              		.loc 1 41 5 view .LVU16
+ 137 003c 2248     		ldr	r0, .L3+16
+ 138 003e FFF7FEFF 		bl	DebugLog_Printf
+ 139              	.LVL8:
+  42:Core/Src/driver_api.c **** 
+  43:Core/Src/driver_api.c ****     /* 初始化 OLED */
+  44:Core/Src/driver_api.c ****     OLED_Init();
+ 140              		.loc 1 44 5 view .LVU17
+ 141 0042 FFF7FEFF 		bl	OLED_Init
+ 142              	.LVL9:
+  45:Core/Src/driver_api.c ****     OLEDDisplay_Init();
+ 143              		.loc 1 45 5 view .LVU18
+ 144 0046 FFF7FEFF 		bl	OLEDDisplay_Init
+ 145              	.LVL10:
+  46:Core/Src/driver_api.c ****     OLED_ShowString(0, 0, "STM32 IMU Bridge");
+ 146              		.loc 1 46 5 view .LVU19
+ 147 004a 204A     		ldr	r2, .L3+20
+ 148 004c 2146     		mov	r1, r4
+ 149 004e 2046     		mov	r0, r4
+ 150 0050 FFF7FEFF 		bl	OLED_ShowString
+ 151              	.LVL11:
+  47:Core/Src/driver_api.c ****     OLED_ShowString(2, 0, "Starting...");
+ 152              		.loc 1 47 5 view .LVU20
+ 153 0054 1E4A     		ldr	r2, .L3+24
+ 154 0056 2146     		mov	r1, r4
+ 155 0058 0220     		movs	r0, #2
+ 156 005a FFF7FEFF 		bl	OLED_ShowString
+ 157              	.LVL12:
+  48:Core/Src/driver_api.c ****     OLED_Refresh();
+ 158              		.loc 1 48 5 view .LVU21
+ 159 005e FFF7FEFF 		bl	OLED_Refresh
+ 160              	.LVL13:
+  49:Core/Src/driver_api.c ****     LOG_INFO("[INIT] OLED 初始化完成");
+ 161              		.loc 1 49 5 view .LVU22
+ 162 0062 1C48     		ldr	r0, .L3+28
+ 163 0064 FFF7FEFF 		bl	DebugLog_Printf
+ 164              	.LVL14:
+  50:Core/Src/driver_api.c **** 
+  51:Core/Src/driver_api.c ****     /* 初始化 ESP8266 */
+  52:Core/Src/driver_api.c ****     ESP8266_Init();
+ 165              		.loc 1 52 5 view .LVU23
+ 166 0068 FFF7FEFF 		bl	ESP8266_Init
+ARM GAS  /tmp/ccMQHhyz.s 			page 6
+
+
+ 167              	.LVL15:
+  53:Core/Src/driver_api.c ****     LOG_INFO("[INIT] ESP8266 初始化完成");
+ 168              		.loc 1 53 5 view .LVU24
+ 169 006c 1A48     		ldr	r0, .L3+32
+ 170 006e FFF7FEFF 		bl	DebugLog_Printf
+ 171              	.LVL16:
+  54:Core/Src/driver_api.c **** 
+  55:Core/Src/driver_api.c ****     /* 初始化 IMU 接收 */
+  56:Core/Src/driver_api.c ****     IMU_Init();
+ 172              		.loc 1 56 5 view .LVU25
+ 173 0072 FFF7FEFF 		bl	IMU_Init
+ 174              	.LVL17:
+  57:Core/Src/driver_api.c ****     IMU_Start();
+ 175              		.loc 1 57 5 view .LVU26
+ 176 0076 FFF7FEFF 		bl	IMU_Start
+ 177              	.LVL18:
+  58:Core/Src/driver_api.c ****     LOG_INFO("[INIT] IMU 接收初始化完成");
+ 178              		.loc 1 58 5 view .LVU27
+ 179 007a 1848     		ldr	r0, .L3+36
+ 180 007c FFF7FEFF 		bl	DebugLog_Printf
+ 181              	.LVL19:
+  59:Core/Src/driver_api.c **** 
+  60:Core/Src/driver_api.c ****     /* 初始化 WiFi 管理器 */
+  61:Core/Src/driver_api.c ****     WiFi_Init();
+ 182              		.loc 1 61 5 view .LVU28
+ 183 0080 FFF7FEFF 		bl	WiFi_Init
+ 184              	.LVL20:
+  62:Core/Src/driver_api.c ****     LOG_INFO("[INIT] WiFi 管理器初始化完成");
+ 185              		.loc 1 62 5 view .LVU29
+ 186 0084 1648     		ldr	r0, .L3+40
+ 187 0086 FFF7FEFF 		bl	DebugLog_Printf
+ 188              	.LVL21:
+  63:Core/Src/driver_api.c **** 
+  64:Core/Src/driver_api.c ****     /* 更新 OLED */
+  65:Core/Src/driver_api.c ****     OLEDDisplay_UpdatePage0("---", "---", "---", 0);
+ 189              		.loc 1 65 5 view .LVU30
+ 190 008a 1648     		ldr	r0, .L3+44
+ 191 008c 2346     		mov	r3, r4
+ 192 008e 0246     		mov	r2, r0
+ 193 0090 0146     		mov	r1, r0
+ 194 0092 FFF7FEFF 		bl	OLEDDisplay_UpdatePage0
+ 195              	.LVL22:
+  66:Core/Src/driver_api.c ****     OLEDDisplay_Refresh();
+ 196              		.loc 1 66 5 view .LVU31
+ 197 0096 FFF7FEFF 		bl	OLEDDisplay_Refresh
+ 198              	.LVL23:
+  67:Core/Src/driver_api.c **** 
+  68:Core/Src/driver_api.c ****     sys_state = SYS_STATE_READY;
+ 199              		.loc 1 68 5 view .LVU32
+ 200              		.loc 1 68 15 is_stmt 0 view .LVU33
+ 201 009a 134C     		ldr	r4, .L3+48
+ 202 009c 2570     		strb	r5, [r4]
+  69:Core/Src/driver_api.c ****     LED_SetPattern(LED_PATTERN_SLOW);
+ 203              		.loc 1 69 5 is_stmt 1 view .LVU34
+ 204 009e 2846     		mov	r0, r5
+ 205 00a0 FFF7FEFF 		bl	LED_SetPattern
+ 206              	.LVL24:
+ARM GAS  /tmp/ccMQHhyz.s 			page 7
+
+
+  70:Core/Src/driver_api.c **** 
+  71:Core/Src/driver_api.c ****     LOG_INFO("[INIT] 全部初始化完成");
+ 207              		.loc 1 71 5 view .LVU35
+ 208 00a4 1148     		ldr	r0, .L3+52
+ 209 00a6 FFF7FEFF 		bl	DebugLog_Printf
+ 210              	.LVL25:
+  72:Core/Src/driver_api.c ****     LOG_INFO("[STATE] SystemState=%d", sys_state);
+ 211              		.loc 1 72 5 view .LVU36
+ 212 00aa 2178     		ldrb	r1, [r4]	@ zero_extendqisi2
+ 213 00ac 1048     		ldr	r0, .L3+56
+ 214 00ae FFF7FEFF 		bl	DebugLog_Printf
+ 215              	.LVL26:
+  73:Core/Src/driver_api.c **** }
+ 216              		.loc 1 73 1 is_stmt 0 view .LVU37
+ 217 00b2 05B0     		add	sp, sp, #20
+ 218              	.LCFI2:
+ 219              		.cfi_def_cfa_offset 12
+ 220              		@ sp needed
+ 221 00b4 30BD     		pop	{r4, r5, pc}
+ 222              	.L4:
+ 223 00b6 00BF     		.align	2
+ 224              	.L3:
+ 225 00b8 00000000 		.word	.LC0
+ 226 00bc 20000000 		.word	.LC1
+ 227 00c0 00080140 		.word	1073809408
+ 228 00c4 58000000 		.word	.LC2
+ 229 00c8 7C000000 		.word	.LC3
+ 230 00cc A4000000 		.word	.LC4
+ 231 00d0 B8000000 		.word	.LC5
+ 232 00d4 C4000000 		.word	.LC6
+ 233 00d8 EC000000 		.word	.LC7
+ 234 00dc 14010000 		.word	.LC8
+ 235 00e0 40010000 		.word	.LC9
+ 236 00e4 70010000 		.word	.LC10
+ 237 00e8 00000000 		.word	sys_state
+ 238 00ec 74010000 		.word	.LC11
+ 239 00f0 9C010000 		.word	.LC12
+ 240              		.cfi_endproc
+ 241              	.LFE68:
+ 243              		.section	.rodata.Driver_Tick.str1.4,"aMS",%progbits,1
+ 244              		.align	2
+ 245              	.LC13:
+ 246 0000 5B494E46 		.ascii	"[INFO] [STATE] Sys=%d WiFiStep=%d FPS=%.1f Rx=%lu V"
+ 246      4F5D205B 
+ 246      53544154 
+ 246      455D2053 
+ 246      79733D25 
+ 247 0033 616C6964 		.ascii	"alid=%lu Err=%lu Send=%lu\015\012\000"
+ 247      3D256C75 
+ 247      20457272 
+ 247      3D256C75 
+ 247      2053656E 
+ 248 004f 00       		.align	2
+ 249              	.LC14:
+ 250 0050 3139322E 		.ascii	"192.168.43.58\000"
+ 250      3136382E 
+ 250      34332E35 
+ARM GAS  /tmp/ccMQHhyz.s 			page 8
+
+
+ 250      3800
+ 251 005e 0000     		.align	2
+ 252              	.LC15:
+ 253 0060 25733A25 		.ascii	"%s:%d\000"
+ 253      6400
+ 254              		.section	.text.Driver_Tick,"ax",%progbits
+ 255              		.align	1
+ 256              		.global	Driver_Tick
+ 257              		.syntax unified
+ 258              		.thumb
+ 259              		.thumb_func
+ 261              	Driver_Tick:
+ 262              	.LFB69:
+  74:Core/Src/driver_api.c **** 
+  75:Core/Src/driver_api.c **** void Driver_Tick(void)
+  76:Core/Src/driver_api.c **** {
+ 263              		.loc 1 76 1 is_stmt 1 view -0
+ 264              		.cfi_startproc
+ 265              		@ args = 0, pretend = 0, frame = 88
+ 266              		@ frame_needed = 0, uses_anonymous_args = 0
+ 267 0000 70B5     		push	{r4, r5, r6, lr}
+ 268              	.LCFI3:
+ 269              		.cfi_def_cfa_offset 16
+ 270              		.cfi_offset 4, -16
+ 271              		.cfi_offset 5, -12
+ 272              		.cfi_offset 6, -8
+ 273              		.cfi_offset 14, -4
+ 274 0002 9CB0     		sub	sp, sp, #112
+ 275              	.LCFI4:
+ 276              		.cfi_def_cfa_offset 128
+  77:Core/Src/driver_api.c ****     /* 驱动各模块 tick */
+  78:Core/Src/driver_api.c ****     ESP8266_Tick();
+ 277              		.loc 1 78 5 view .LVU39
+ 278 0004 FFF7FEFF 		bl	ESP8266_Tick
+ 279              	.LVL27:
+  79:Core/Src/driver_api.c ****     WiFi_Tick();
+ 280              		.loc 1 79 5 view .LVU40
+ 281 0008 FFF7FEFF 		bl	WiFi_Tick
+ 282              	.LVL28:
+  80:Core/Src/driver_api.c ****     IMU_Tick();
+ 283              		.loc 1 80 5 view .LVU41
+ 284 000c FFF7FEFF 		bl	IMU_Tick
+ 285              	.LVL29:
+  81:Core/Src/driver_api.c ****     LED_Tick();
+ 286              		.loc 1 81 5 view .LVU42
+ 287 0010 FFF7FEFF 		bl	LED_Tick
+ 288              	.LVL30:
+  82:Core/Src/driver_api.c ****     Button_Tick();
+ 289              		.loc 1 82 5 view .LVU43
+ 290 0014 FFF7FEFF 		bl	Button_Tick
+ 291              	.LVL31:
+  83:Core/Src/driver_api.c **** 
+  84:Core/Src/driver_api.c ****     /* 处理按键事件 */
+  85:Core/Src/driver_api.c ****     Button_Result_t btn = Button_GetEvent();
+ 292              		.loc 1 85 5 view .LVU44
+ 293              		.loc 1 85 27 is_stmt 0 view .LVU45
+ 294 0018 FFF7FEFF 		bl	Button_GetEvent
+ARM GAS  /tmp/ccMQHhyz.s 			page 9
+
+
+ 295              	.LVL32:
+ 296 001c ADF86C00 		strh	r0, [sp, #108]	@ movhi
+  86:Core/Src/driver_api.c ****     if (btn.event != BUTTON_EVENT_NONE) {
+ 297              		.loc 1 86 5 is_stmt 1 view .LVU46
+ 298              		.loc 1 86 12 is_stmt 0 view .LVU47
+ 299 0020 9DF86D30 		ldrb	r3, [sp, #109]	@ zero_extendqisi2
+ 300              		.loc 1 86 8 view .LVU48
+ 301 0024 63B3     		cbz	r3, .L6
+  87:Core/Src/driver_api.c ****         if (btn.id == BUTTON_PA0) {
+ 302              		.loc 1 87 9 is_stmt 1 view .LVU49
+ 303              		.loc 1 87 16 is_stmt 0 view .LVU50
+ 304 0026 9DF86C20 		ldrb	r2, [sp, #108]	@ zero_extendqisi2
+ 305              		.loc 1 87 12 view .LVU51
+ 306 002a 3ABB     		cbnz	r2, .L7
+  88:Core/Src/driver_api.c ****             if (btn.event == BUTTON_EVENT_SHORT) {
+ 307              		.loc 1 88 13 is_stmt 1 view .LVU52
+ 308              		.loc 1 88 16 is_stmt 0 view .LVU53
+ 309 002c 012B     		cmp	r3, #1
+ 310 002e 0CD0     		beq	.L21
+  89:Core/Src/driver_api.c ****                 /* 短按：启停 IMU 传输 */
+  90:Core/Src/driver_api.c ****                 if (IMU_IsTransmitEnabled()) {
+  91:Core/Src/driver_api.c ****                     IMU_SetTransmitEnable(false);
+  92:Core/Src/driver_api.c ****                     if (sys_state == SYS_STATE_TRANSMIT_ACTIVE) {
+  93:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+  94:Core/Src/driver_api.c ****                     }
+  95:Core/Src/driver_api.c ****                 } else {
+  96:Core/Src/driver_api.c ****                     IMU_SetTransmitEnable(true);
+  97:Core/Src/driver_api.c ****                     if (sys_state == SYS_STATE_TRANSPARENT_RUNNING) {
+  98:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+  99:Core/Src/driver_api.c ****                     }
+ 100:Core/Src/driver_api.c ****                 }
+ 101:Core/Src/driver_api.c ****             } else if (btn.event == BUTTON_EVENT_LONG) {
+ 311              		.loc 1 101 20 is_stmt 1 view .LVU54
+ 312              		.loc 1 101 23 is_stmt 0 view .LVU55
+ 313 0030 022B     		cmp	r3, #2
+ 314 0032 25D1     		bne	.L6
+ 102:Core/Src/driver_api.c ****                 /* 长按：复位 ESP8266 */
+ 103:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_FAST);
+ 315              		.loc 1 103 17 is_stmt 1 view .LVU56
+ 316 0034 0220     		movs	r0, #2
+ 317 0036 FFF7FEFF 		bl	LED_SetPattern
+ 318              	.LVL33:
+ 104:Core/Src/driver_api.c ****                 ESP8266_HardReset();
+ 319              		.loc 1 104 17 view .LVU57
+ 320 003a FFF7FEFF 		bl	ESP8266_HardReset
+ 321              	.LVL34:
+ 105:Core/Src/driver_api.c ****                 WiFi_Reset();
+ 322              		.loc 1 105 17 view .LVU58
+ 323 003e FFF7FEFF 		bl	WiFi_Reset
+ 324              	.LVL35:
+ 106:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_WIFI_CONNECTING;
+ 325              		.loc 1 106 17 view .LVU59
+ 326              		.loc 1 106 27 is_stmt 0 view .LVU60
+ 327 0042 604B     		ldr	r3, .L26
+ 328 0044 0222     		movs	r2, #2
+ 329 0046 1A70     		strb	r2, [r3]
+ 330 0048 1AE0     		b	.L6
+ARM GAS  /tmp/ccMQHhyz.s 			page 10
+
+
+ 331              	.L21:
+  90:Core/Src/driver_api.c ****                     IMU_SetTransmitEnable(false);
+ 332              		.loc 1 90 17 is_stmt 1 view .LVU61
+  90:Core/Src/driver_api.c ****                     IMU_SetTransmitEnable(false);
+ 333              		.loc 1 90 21 is_stmt 0 view .LVU62
+ 334 004a FFF7FEFF 		bl	IMU_IsTransmitEnabled
+ 335              	.LVL36:
+  90:Core/Src/driver_api.c ****                     IMU_SetTransmitEnable(false);
+ 336              		.loc 1 90 20 discriminator 1 view .LVU63
+ 337 004e 50B1     		cbz	r0, .L9
+  91:Core/Src/driver_api.c ****                     if (sys_state == SYS_STATE_TRANSMIT_ACTIVE) {
+ 338              		.loc 1 91 21 is_stmt 1 view .LVU64
+ 339 0050 0020     		movs	r0, #0
+ 340 0052 FFF7FEFF 		bl	IMU_SetTransmitEnable
+ 341              	.LVL37:
+  92:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 342              		.loc 1 92 21 view .LVU65
+  92:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 343              		.loc 1 92 35 is_stmt 0 view .LVU66
+ 344 0056 5B4B     		ldr	r3, .L26
+ 345 0058 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  92:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 346              		.loc 1 92 24 view .LVU67
+ 347 005a 042B     		cmp	r3, #4
+ 348 005c 10D1     		bne	.L6
+  93:Core/Src/driver_api.c ****                     }
+ 349              		.loc 1 93 25 is_stmt 1 view .LVU68
+  93:Core/Src/driver_api.c ****                     }
+ 350              		.loc 1 93 35 is_stmt 0 view .LVU69
+ 351 005e 594B     		ldr	r3, .L26
+ 352 0060 0322     		movs	r2, #3
+ 353 0062 1A70     		strb	r2, [r3]
+ 354 0064 0CE0     		b	.L6
+ 355              	.L9:
+  96:Core/Src/driver_api.c ****                     if (sys_state == SYS_STATE_TRANSPARENT_RUNNING) {
+ 356              		.loc 1 96 21 is_stmt 1 view .LVU70
+ 357 0066 0120     		movs	r0, #1
+ 358 0068 FFF7FEFF 		bl	IMU_SetTransmitEnable
+ 359              	.LVL38:
+  97:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 360              		.loc 1 97 21 view .LVU71
+  97:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 361              		.loc 1 97 35 is_stmt 0 view .LVU72
+ 362 006c 554B     		ldr	r3, .L26
+ 363 006e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  97:Core/Src/driver_api.c ****                         sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 364              		.loc 1 97 24 view .LVU73
+ 365 0070 032B     		cmp	r3, #3
+ 366 0072 05D1     		bne	.L6
+  98:Core/Src/driver_api.c ****                     }
+ 367              		.loc 1 98 25 is_stmt 1 view .LVU74
+  98:Core/Src/driver_api.c ****                     }
+ 368              		.loc 1 98 35 is_stmt 0 view .LVU75
+ 369 0074 534B     		ldr	r3, .L26
+ 370 0076 0422     		movs	r2, #4
+ 371 0078 1A70     		strb	r2, [r3]
+ 372 007a 01E0     		b	.L6
+ARM GAS  /tmp/ccMQHhyz.s 			page 11
+
+
+ 373              	.L7:
+ 107:Core/Src/driver_api.c ****             }
+ 108:Core/Src/driver_api.c ****         } else if (btn.id == BUTTON_PA1) {
+ 374              		.loc 1 108 16 is_stmt 1 view .LVU76
+ 375              		.loc 1 108 19 is_stmt 0 view .LVU77
+ 376 007c 012A     		cmp	r2, #1
+ 377 007e 13D0     		beq	.L22
+ 378              	.L6:
+ 109:Core/Src/driver_api.c ****             if (btn.event == BUTTON_EVENT_SHORT) {
+ 110:Core/Src/driver_api.c ****                 OLEDDisplay_SwitchPage();
+ 111:Core/Src/driver_api.c ****             }
+ 112:Core/Src/driver_api.c ****         }
+ 113:Core/Src/driver_api.c ****     }
+ 114:Core/Src/driver_api.c **** 
+ 115:Core/Src/driver_api.c ****     /* 更新系统状态和 LED */
+ 116:Core/Src/driver_api.c ****     WiFi_Step_t wifi_step = WiFi_GetStep();
+ 379              		.loc 1 116 5 is_stmt 1 view .LVU78
+ 380              		.loc 1 116 29 is_stmt 0 view .LVU79
+ 381 0080 FFF7FEFF 		bl	WiFi_GetStep
+ 382              	.LVL39:
+ 383 0084 0446     		mov	r4, r0
+ 384              	.LVL40:
+ 117:Core/Src/driver_api.c ****     switch (wifi_step) {
+ 385              		.loc 1 117 5 is_stmt 1 view .LVU80
+ 386 0086 0628     		cmp	r0, #6
+ 387 0088 29D0     		beq	.L10
+ 388 008a 12D8     		bhi	.L11
+ 389 008c 0528     		cmp	r0, #5
+ 390 008e 16D8     		bhi	.L12
+ 118:Core/Src/driver_api.c ****     case WIFI_STEP_RESET:
+ 119:Core/Src/driver_api.c ****     case WIFI_STEP_SET_MODE:
+ 120:Core/Src/driver_api.c ****     case WIFI_STEP_CONNECT_AP:
+ 121:Core/Src/driver_api.c ****     case WIFI_STEP_GET_IP:
+ 122:Core/Src/driver_api.c ****     case WIFI_STEP_TCP_CONNECT:
+ 123:Core/Src/driver_api.c ****     case WIFI_STEP_ENTER_TRANSPARENT:
+ 124:Core/Src/driver_api.c ****         if (sys_state != SYS_STATE_WIFI_CONNECTING &&
+ 391              		.loc 1 124 9 view .LVU81
+ 392              		.loc 1 124 23 is_stmt 0 view .LVU82
+ 393 0090 4C4B     		ldr	r3, .L26
+ 394 0092 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 395              		.loc 1 124 12 view .LVU83
+ 396 0094 022B     		cmp	r3, #2
+ 397 0096 12D0     		beq	.L12
+ 398              		.loc 1 124 52 discriminator 1 view .LVU84
+ 399 0098 052B     		cmp	r3, #5
+ 400 009a 10D0     		beq	.L12
+ 125:Core/Src/driver_api.c ****             sys_state != SYS_STATE_ERROR) {
+ 126:Core/Src/driver_api.c ****             sys_state = SYS_STATE_WIFI_CONNECTING;
+ 401              		.loc 1 126 13 is_stmt 1 view .LVU85
+ 402              		.loc 1 126 23 is_stmt 0 view .LVU86
+ 403 009c 0220     		movs	r0, #2
+ 404              	.LVL41:
+ 405              		.loc 1 126 23 view .LVU87
+ 406 009e 494B     		ldr	r3, .L26
+ 407 00a0 1870     		strb	r0, [r3]
+ 127:Core/Src/driver_api.c ****             LED_SetPattern(LED_PATTERN_FAST);
+ 408              		.loc 1 127 13 is_stmt 1 view .LVU88
+ARM GAS  /tmp/ccMQHhyz.s 			page 12
+
+
+ 409 00a2 FFF7FEFF 		bl	LED_SetPattern
+ 410              	.LVL42:
+ 411 00a6 0AE0     		b	.L12
+ 412              	.LVL43:
+ 413              	.L22:
+ 109:Core/Src/driver_api.c ****                 OLEDDisplay_SwitchPage();
+ 414              		.loc 1 109 13 view .LVU89
+ 109:Core/Src/driver_api.c ****                 OLEDDisplay_SwitchPage();
+ 415              		.loc 1 109 16 is_stmt 0 view .LVU90
+ 416 00a8 012B     		cmp	r3, #1
+ 417 00aa E9D1     		bne	.L6
+ 110:Core/Src/driver_api.c ****             }
+ 418              		.loc 1 110 17 is_stmt 1 view .LVU91
+ 419 00ac FFF7FEFF 		bl	OLEDDisplay_SwitchPage
+ 420              	.LVL44:
+ 421 00b0 E6E7     		b	.L6
+ 422              	.LVL45:
+ 423              	.L11:
+ 117:Core/Src/driver_api.c ****     case WIFI_STEP_RESET:
+ 424              		.loc 1 117 5 is_stmt 0 view .LVU92
+ 425 00b2 0728     		cmp	r0, #7
+ 426 00b4 03D1     		bne	.L12
+ 128:Core/Src/driver_api.c ****         }
+ 129:Core/Src/driver_api.c ****         break;
+ 130:Core/Src/driver_api.c **** 
+ 131:Core/Src/driver_api.c ****     case WIFI_STEP_RUNNING:
+ 132:Core/Src/driver_api.c ****         if (IMU_IsTransmitEnabled()) {
+ 133:Core/Src/driver_api.c ****             if (sys_state != SYS_STATE_TRANSMIT_ACTIVE) {
+ 134:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 135:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_SOLID);
+ 136:Core/Src/driver_api.c ****             }
+ 137:Core/Src/driver_api.c ****         } else {
+ 138:Core/Src/driver_api.c ****             if (sys_state != SYS_STATE_TRANSPARENT_RUNNING) {
+ 139:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 140:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_SOLID);
+ 141:Core/Src/driver_api.c ****             }
+ 142:Core/Src/driver_api.c ****         }
+ 143:Core/Src/driver_api.c ****         break;
+ 144:Core/Src/driver_api.c **** 
+ 145:Core/Src/driver_api.c ****     case WIFI_STEP_ERROR:
+ 146:Core/Src/driver_api.c ****         if (sys_state != SYS_STATE_ERROR) {
+ 427              		.loc 1 146 9 is_stmt 1 view .LVU93
+ 428              		.loc 1 146 23 is_stmt 0 view .LVU94
+ 429 00b6 434B     		ldr	r3, .L26
+ 430 00b8 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 431              		.loc 1 146 12 view .LVU95
+ 432 00ba 052B     		cmp	r3, #5
+ 433 00bc 27D1     		bne	.L23
+ 434              	.LVL46:
+ 435              	.L12:
+ 147:Core/Src/driver_api.c ****             sys_state = SYS_STATE_ERROR;
+ 148:Core/Src/driver_api.c ****             LED_SetPattern(LED_PATTERN_URGENT);
+ 149:Core/Src/driver_api.c ****         }
+ 150:Core/Src/driver_api.c ****         break;
+ 151:Core/Src/driver_api.c ****     }
+ 152:Core/Src/driver_api.c **** 
+ 153:Core/Src/driver_api.c ****     /* IMU 数据转发：透传运行且传输开启时，从缓冲区读取帧并发送 */
+ARM GAS  /tmp/ccMQHhyz.s 			page 13
+
+
+ 154:Core/Src/driver_api.c ****     if (sys_state == SYS_STATE_TRANSMIT_ACTIVE && WiFi_IsConnected()) {
+ 436              		.loc 1 154 5 is_stmt 1 view .LVU96
+ 437              		.loc 1 154 19 is_stmt 0 view .LVU97
+ 438 00be 414B     		ldr	r3, .L26
+ 439 00c0 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 440              		.loc 1 154 8 view .LVU98
+ 441 00c2 042B     		cmp	r3, #4
+ 442 00c4 2AD0     		beq	.L24
+ 443              	.L16:
+ 155:Core/Src/driver_api.c ****         uint32_t now = HAL_GetTick();
+ 156:Core/Src/driver_api.c ****         /* 限制发送速率，避免过快堆积 */
+ 157:Core/Src/driver_api.c ****         if (now - last_send_tick >= 10) {
+ 158:Core/Src/driver_api.c ****             last_send_tick = now;
+ 159:Core/Src/driver_api.c ****             uint8_t frame_data[IMU_FRAME_MAX_LEN];
+ 160:Core/Src/driver_api.c ****             uint16_t len = IMU_GetFrame(frame_data, IMU_FRAME_MAX_LEN);
+ 161:Core/Src/driver_api.c ****             if (len > 0) {
+ 162:Core/Src/driver_api.c ****                 ESP8266_SendTransparent(frame_data, len);
+ 163:Core/Src/driver_api.c ****                 imu_send_counter++;
+ 164:Core/Src/driver_api.c ****             }
+ 165:Core/Src/driver_api.c ****         }
+ 166:Core/Src/driver_api.c ****     }
+ 167:Core/Src/driver_api.c **** 
+ 168:Core/Src/driver_api.c ****     /* 每秒输出状态日志 */
+ 169:Core/Src/driver_api.c ****     uint32_t now = HAL_GetTick();
+ 444              		.loc 1 169 5 is_stmt 1 view .LVU99
+ 445              		.loc 1 169 20 is_stmt 0 view .LVU100
+ 446 00c6 FFF7FEFF 		bl	HAL_GetTick
+ 447              	.LVL47:
+ 170:Core/Src/driver_api.c ****     if (now - last_status_tick >= 1000) {
+ 448              		.loc 1 170 5 is_stmt 1 view .LVU101
+ 449              		.loc 1 170 13 is_stmt 0 view .LVU102
+ 450 00ca 3F4B     		ldr	r3, .L26+4
+ 451 00cc 1B68     		ldr	r3, [r3]
+ 452 00ce C31A     		subs	r3, r0, r3
+ 453              		.loc 1 170 8 view .LVU103
+ 454 00d0 B3F57A7F 		cmp	r3, #1000
+ 455 00d4 3ED2     		bcs	.L25
+ 456              	.LVL48:
+ 457              	.L18:
+ 171:Core/Src/driver_api.c ****         last_status_tick = now;
+ 172:Core/Src/driver_api.c ****         IMU_Stats_t imu_stats;
+ 173:Core/Src/driver_api.c ****         IMU_GetStats(&imu_stats);
+ 174:Core/Src/driver_api.c **** 
+ 175:Core/Src/driver_api.c ****         LOG_INFO("[STATE] Sys=%d WiFiStep=%d FPS=%.1f Rx=%lu Valid=%lu Err=%lu Send=%lu",
+ 176:Core/Src/driver_api.c ****             sys_state, wifi_step,
+ 177:Core/Src/driver_api.c ****             (double)imu_stats.fps,
+ 178:Core/Src/driver_api.c ****             (unsigned long)imu_stats.total_rx_frames,
+ 179:Core/Src/driver_api.c ****             (unsigned long)imu_stats.valid_frames,
+ 180:Core/Src/driver_api.c ****             (unsigned long)imu_stats.error_frames,
+ 181:Core/Src/driver_api.c ****             (unsigned long)imu_send_counter);
+ 182:Core/Src/driver_api.c **** 
+ 183:Core/Src/driver_api.c ****         /* 更新 OLED */
+ 184:Core/Src/driver_api.c ****         char server_str[32];
+ 185:Core/Src/driver_api.c ****         snprintf(server_str, sizeof(server_str), "%s:%d", TCP_SERVER_IP, TCP_SERVER_PORT);
+ 186:Core/Src/driver_api.c ****         OLEDDisplay_UpdatePage0(
+ 187:Core/Src/driver_api.c ****             WiFi_GetSSID(),
+ 188:Core/Src/driver_api.c ****             WiFi_GetIP(),
+ARM GAS  /tmp/ccMQHhyz.s 			page 14
+
+
+ 189:Core/Src/driver_api.c ****             server_str,
+ 190:Core/Src/driver_api.c ****             wifi_step
+ 191:Core/Src/driver_api.c ****         );
+ 192:Core/Src/driver_api.c **** 
+ 193:Core/Src/driver_api.c ****         OLEDDisplay_UpdatePage1(
+ 194:Core/Src/driver_api.c ****             imu_stats.fps,
+ 195:Core/Src/driver_api.c ****             imu_stats.valid_frames,
+ 196:Core/Src/driver_api.c ****             imu_stats.overflow_drops,
+ 197:Core/Src/driver_api.c ****             IMU_FRAME_MAX_LEN
+ 198:Core/Src/driver_api.c ****         );
+ 199:Core/Src/driver_api.c ****     }
+ 200:Core/Src/driver_api.c **** 
+ 201:Core/Src/driver_api.c ****     /* 更新 OLED 显示 */
+ 202:Core/Src/driver_api.c ****     OLEDDisplay_Tick();
+ 458              		.loc 1 202 5 is_stmt 1 view .LVU104
+ 459 00d6 FFF7FEFF 		bl	OLEDDisplay_Tick
+ 460              	.LVL49:
+ 203:Core/Src/driver_api.c **** }
+ 461              		.loc 1 203 1 is_stmt 0 view .LVU105
+ 462 00da 1CB0     		add	sp, sp, #112
+ 463              	.LCFI5:
+ 464              		.cfi_remember_state
+ 465              		.cfi_def_cfa_offset 16
+ 466              		@ sp needed
+ 467 00dc 70BD     		pop	{r4, r5, r6, pc}
+ 468              	.LVL50:
+ 469              	.L10:
+ 470              	.LCFI6:
+ 471              		.cfi_restore_state
+ 132:Core/Src/driver_api.c ****             if (sys_state != SYS_STATE_TRANSMIT_ACTIVE) {
+ 472              		.loc 1 132 9 is_stmt 1 view .LVU106
+ 132:Core/Src/driver_api.c ****             if (sys_state != SYS_STATE_TRANSMIT_ACTIVE) {
+ 473              		.loc 1 132 13 is_stmt 0 view .LVU107
+ 474 00de FFF7FEFF 		bl	IMU_IsTransmitEnabled
+ 475              	.LVL51:
+ 132:Core/Src/driver_api.c ****             if (sys_state != SYS_STATE_TRANSMIT_ACTIVE) {
+ 476              		.loc 1 132 12 discriminator 1 view .LVU108
+ 477 00e2 50B1     		cbz	r0, .L15
+ 133:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 478              		.loc 1 133 13 is_stmt 1 view .LVU109
+ 133:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 479              		.loc 1 133 27 is_stmt 0 view .LVU110
+ 480 00e4 374B     		ldr	r3, .L26
+ 481 00e6 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 133:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSMIT_ACTIVE;
+ 482              		.loc 1 133 16 view .LVU111
+ 483 00e8 042B     		cmp	r3, #4
+ 484 00ea E8D0     		beq	.L12
+ 134:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_SOLID);
+ 485              		.loc 1 134 17 is_stmt 1 view .LVU112
+ 134:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_SOLID);
+ 486              		.loc 1 134 27 is_stmt 0 view .LVU113
+ 487 00ec 354B     		ldr	r3, .L26
+ 488 00ee 0422     		movs	r2, #4
+ 489 00f0 1A70     		strb	r2, [r3]
+ 135:Core/Src/driver_api.c ****             }
+ 490              		.loc 1 135 17 is_stmt 1 view .LVU114
+ARM GAS  /tmp/ccMQHhyz.s 			page 15
+
+
+ 491 00f2 0320     		movs	r0, #3
+ 492 00f4 FFF7FEFF 		bl	LED_SetPattern
+ 493              	.LVL52:
+ 494 00f8 E1E7     		b	.L12
+ 495              	.L15:
+ 138:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 496              		.loc 1 138 13 view .LVU115
+ 138:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 497              		.loc 1 138 27 is_stmt 0 view .LVU116
+ 498 00fa 324B     		ldr	r3, .L26
+ 499 00fc 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 138:Core/Src/driver_api.c ****                 sys_state = SYS_STATE_TRANSPARENT_RUNNING;
+ 500              		.loc 1 138 16 view .LVU117
+ 501 00fe 032B     		cmp	r3, #3
+ 502 0100 DDD0     		beq	.L12
+ 139:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_SOLID);
+ 503              		.loc 1 139 17 is_stmt 1 view .LVU118
+ 139:Core/Src/driver_api.c ****                 LED_SetPattern(LED_PATTERN_SOLID);
+ 504              		.loc 1 139 27 is_stmt 0 view .LVU119
+ 505 0102 0320     		movs	r0, #3
+ 506 0104 2F4B     		ldr	r3, .L26
+ 507 0106 1870     		strb	r0, [r3]
+ 140:Core/Src/driver_api.c ****             }
+ 508              		.loc 1 140 17 is_stmt 1 view .LVU120
+ 509 0108 FFF7FEFF 		bl	LED_SetPattern
+ 510              	.LVL53:
+ 511 010c D7E7     		b	.L12
+ 512              	.LVL54:
+ 513              	.L23:
+ 147:Core/Src/driver_api.c ****             LED_SetPattern(LED_PATTERN_URGENT);
+ 514              		.loc 1 147 13 view .LVU121
+ 147:Core/Src/driver_api.c ****             LED_SetPattern(LED_PATTERN_URGENT);
+ 515              		.loc 1 147 23 is_stmt 0 view .LVU122
+ 516 010e 2D4B     		ldr	r3, .L26
+ 517 0110 0522     		movs	r2, #5
+ 518 0112 1A70     		strb	r2, [r3]
+ 148:Core/Src/driver_api.c ****         }
+ 519              		.loc 1 148 13 is_stmt 1 view .LVU123
+ 520 0114 0420     		movs	r0, #4
+ 521              	.LVL55:
+ 148:Core/Src/driver_api.c ****         }
+ 522              		.loc 1 148 13 is_stmt 0 view .LVU124
+ 523 0116 FFF7FEFF 		bl	LED_SetPattern
+ 524              	.LVL56:
+ 525 011a D0E7     		b	.L12
+ 526              	.L24:
+ 154:Core/Src/driver_api.c ****         uint32_t now = HAL_GetTick();
+ 527              		.loc 1 154 51 discriminator 1 view .LVU125
+ 528 011c FFF7FEFF 		bl	WiFi_IsConnected
+ 529              	.LVL57:
+ 154:Core/Src/driver_api.c ****         uint32_t now = HAL_GetTick();
+ 530              		.loc 1 154 48 discriminator 1 view .LVU126
+ 531 0120 0028     		cmp	r0, #0
+ 532 0122 D0D0     		beq	.L16
+ 533              	.LBB2:
+ 155:Core/Src/driver_api.c ****         /* 限制发送速率，避免过快堆积 */
+ 534              		.loc 1 155 9 is_stmt 1 view .LVU127
+ARM GAS  /tmp/ccMQHhyz.s 			page 16
+
+
+ 155:Core/Src/driver_api.c ****         /* 限制发送速率，避免过快堆积 */
+ 535              		.loc 1 155 24 is_stmt 0 view .LVU128
+ 536 0124 FFF7FEFF 		bl	HAL_GetTick
+ 537              	.LVL58:
+ 157:Core/Src/driver_api.c ****             last_send_tick = now;
+ 538              		.loc 1 157 9 is_stmt 1 view .LVU129
+ 157:Core/Src/driver_api.c ****             last_send_tick = now;
+ 539              		.loc 1 157 17 is_stmt 0 view .LVU130
+ 540 0128 284B     		ldr	r3, .L26+8
+ 541 012a 1B68     		ldr	r3, [r3]
+ 542 012c C31A     		subs	r3, r0, r3
+ 157:Core/Src/driver_api.c ****             last_send_tick = now;
+ 543              		.loc 1 157 12 view .LVU131
+ 544 012e 092B     		cmp	r3, #9
+ 545 0130 C9D9     		bls	.L16
+ 546              	.LBB3:
+ 158:Core/Src/driver_api.c ****             uint8_t frame_data[IMU_FRAME_MAX_LEN];
+ 547              		.loc 1 158 13 is_stmt 1 view .LVU132
+ 158:Core/Src/driver_api.c ****             uint8_t frame_data[IMU_FRAME_MAX_LEN];
+ 548              		.loc 1 158 28 is_stmt 0 view .LVU133
+ 549 0132 264B     		ldr	r3, .L26+8
+ 550 0134 1860     		str	r0, [r3]
+ 159:Core/Src/driver_api.c ****             uint16_t len = IMU_GetFrame(frame_data, IMU_FRAME_MAX_LEN);
+ 551              		.loc 1 159 13 is_stmt 1 view .LVU134
+ 160:Core/Src/driver_api.c ****             if (len > 0) {
+ 552              		.loc 1 160 13 view .LVU135
+ 160:Core/Src/driver_api.c ****             if (len > 0) {
+ 553              		.loc 1 160 28 is_stmt 0 view .LVU136
+ 554 0136 4021     		movs	r1, #64
+ 555 0138 0BA8     		add	r0, sp, #44
+ 556              	.LVL59:
+ 160:Core/Src/driver_api.c ****             if (len > 0) {
+ 557              		.loc 1 160 28 view .LVU137
+ 558 013a FFF7FEFF 		bl	IMU_GetFrame
+ 559              	.LVL60:
+ 161:Core/Src/driver_api.c ****                 ESP8266_SendTransparent(frame_data, len);
+ 560              		.loc 1 161 13 is_stmt 1 view .LVU138
+ 161:Core/Src/driver_api.c ****                 ESP8266_SendTransparent(frame_data, len);
+ 561              		.loc 1 161 16 is_stmt 0 view .LVU139
+ 562 013e 0146     		mov	r1, r0
+ 563 0140 0028     		cmp	r0, #0
+ 564 0142 C0D0     		beq	.L16
+ 162:Core/Src/driver_api.c ****                 imu_send_counter++;
+ 565              		.loc 1 162 17 is_stmt 1 view .LVU140
+ 566 0144 0BA8     		add	r0, sp, #44
+ 567              	.LVL61:
+ 162:Core/Src/driver_api.c ****                 imu_send_counter++;
+ 568              		.loc 1 162 17 is_stmt 0 view .LVU141
+ 569 0146 FFF7FEFF 		bl	ESP8266_SendTransparent
+ 570              	.LVL62:
+ 163:Core/Src/driver_api.c ****             }
+ 571              		.loc 1 163 17 is_stmt 1 view .LVU142
+ 163:Core/Src/driver_api.c ****             }
+ 572              		.loc 1 163 33 is_stmt 0 view .LVU143
+ 573 014a 214A     		ldr	r2, .L26+12
+ 574 014c 1368     		ldr	r3, [r2]
+ 575 014e 0133     		adds	r3, r3, #1
+ARM GAS  /tmp/ccMQHhyz.s 			page 17
+
+
+ 576 0150 1360     		str	r3, [r2]
+ 577 0152 B8E7     		b	.L16
+ 578              	.LVL63:
+ 579              	.L25:
+ 163:Core/Src/driver_api.c ****             }
+ 580              		.loc 1 163 33 view .LVU144
+ 581              	.LBE3:
+ 582              	.LBE2:
+ 583              	.LBB4:
+ 171:Core/Src/driver_api.c ****         IMU_Stats_t imu_stats;
+ 584              		.loc 1 171 9 is_stmt 1 view .LVU145
+ 171:Core/Src/driver_api.c ****         IMU_Stats_t imu_stats;
+ 585              		.loc 1 171 26 is_stmt 0 view .LVU146
+ 586 0154 1C4B     		ldr	r3, .L26+4
+ 587 0156 1860     		str	r0, [r3]
+ 172:Core/Src/driver_api.c ****         IMU_GetStats(&imu_stats);
+ 588              		.loc 1 172 9 is_stmt 1 view .LVU147
+ 173:Core/Src/driver_api.c **** 
+ 589              		.loc 1 173 9 view .LVU148
+ 590 0158 06A8     		add	r0, sp, #24
+ 591              	.LVL64:
+ 173:Core/Src/driver_api.c **** 
+ 592              		.loc 1 173 9 is_stmt 0 view .LVU149
+ 593 015a FFF7FEFF 		bl	IMU_GetStats
+ 594              	.LVL65:
+ 175:Core/Src/driver_api.c ****             sys_state, wifi_step,
+ 595              		.loc 1 175 9 is_stmt 1 view .LVU150
+ 596 015e 194B     		ldr	r3, .L26
+ 597 0160 1D78     		ldrb	r5, [r3]	@ zero_extendqisi2
+ 598 0162 1B4B     		ldr	r3, .L26+12
+ 599 0164 1B68     		ldr	r3, [r3]
+ 600 0166 0593     		str	r3, [sp, #20]
+ 601 0168 089B     		ldr	r3, [sp, #32]
+ 602 016a 0493     		str	r3, [sp, #16]
+ 603 016c 079B     		ldr	r3, [sp, #28]
+ 604 016e 0393     		str	r3, [sp, #12]
+ 605 0170 069B     		ldr	r3, [sp, #24]
+ 606 0172 0293     		str	r3, [sp, #8]
+ 607 0174 0A98     		ldr	r0, [sp, #40]	@ float
+ 608 0176 FFF7FEFF 		bl	__aeabi_f2d
+ 609              	.LVL66:
+ 610 017a CDE90001 		strd	r0, [sp]
+ 611 017e 2246     		mov	r2, r4
+ 612 0180 2946     		mov	r1, r5
+ 613 0182 1448     		ldr	r0, .L26+16
+ 614 0184 FFF7FEFF 		bl	DebugLog_Printf
+ 615              	.LVL67:
+ 184:Core/Src/driver_api.c ****         snprintf(server_str, sizeof(server_str), "%s:%d", TCP_SERVER_IP, TCP_SERVER_PORT);
+ 616              		.loc 1 184 9 view .LVU151
+ 185:Core/Src/driver_api.c ****         OLEDDisplay_UpdatePage0(
+ 617              		.loc 1 185 9 view .LVU152
+ 618 0188 0BAE     		add	r6, sp, #44
+ 619 018a 42F2B823 		movw	r3, #8888
+ 620 018e 0093     		str	r3, [sp]
+ 621 0190 114B     		ldr	r3, .L26+20
+ 622 0192 124A     		ldr	r2, .L26+24
+ 623 0194 2021     		movs	r1, #32
+ARM GAS  /tmp/ccMQHhyz.s 			page 18
+
+
+ 624 0196 3046     		mov	r0, r6
+ 625 0198 FFF7FEFF 		bl	snprintf
+ 626              	.LVL68:
+ 186:Core/Src/driver_api.c ****             WiFi_GetSSID(),
+ 627              		.loc 1 186 9 view .LVU153
+ 628 019c FFF7FEFF 		bl	WiFi_GetSSID
+ 629              	.LVL69:
+ 630 01a0 0546     		mov	r5, r0
+ 186:Core/Src/driver_api.c ****             WiFi_GetSSID(),
+ 631              		.loc 1 186 9 is_stmt 0 discriminator 1 view .LVU154
+ 632 01a2 FFF7FEFF 		bl	WiFi_GetIP
+ 633              	.LVL70:
+ 634 01a6 0146     		mov	r1, r0
+ 186:Core/Src/driver_api.c ****             WiFi_GetSSID(),
+ 635              		.loc 1 186 9 discriminator 2 view .LVU155
+ 636 01a8 2346     		mov	r3, r4
+ 637 01aa 3246     		mov	r2, r6
+ 638 01ac 2846     		mov	r0, r5
+ 639 01ae FFF7FEFF 		bl	OLEDDisplay_UpdatePage0
+ 640              	.LVL71:
+ 193:Core/Src/driver_api.c ****             imu_stats.fps,
+ 641              		.loc 1 193 9 is_stmt 1 view .LVU156
+ 642 01b2 4023     		movs	r3, #64
+ 643 01b4 BDF82420 		ldrh	r2, [sp, #36]
+ 644 01b8 0799     		ldr	r1, [sp, #28]
+ 645 01ba 0A98     		ldr	r0, [sp, #40]	@ float
+ 646 01bc FFF7FEFF 		bl	OLEDDisplay_UpdatePage1
+ 647              	.LVL72:
+ 648 01c0 89E7     		b	.L18
+ 649              	.L27:
+ 650 01c2 00BF     		.align	2
+ 651              	.L26:
+ 652 01c4 00000000 		.word	sys_state
+ 653 01c8 00000000 		.word	last_status_tick
+ 654 01cc 00000000 		.word	last_send_tick
+ 655 01d0 00000000 		.word	imu_send_counter
+ 656 01d4 00000000 		.word	.LC13
+ 657 01d8 50000000 		.word	.LC14
+ 658 01dc 60000000 		.word	.LC15
+ 659              	.LBE4:
+ 660              		.cfi_endproc
+ 661              	.LFE69:
+ 663              		.section	.text.Driver_GetState,"ax",%progbits
+ 664              		.align	1
+ 665              		.global	Driver_GetState
+ 666              		.syntax unified
+ 667              		.thumb
+ 668              		.thumb_func
+ 670              	Driver_GetState:
+ 671              	.LFB70:
+ 204:Core/Src/driver_api.c **** 
+ 205:Core/Src/driver_api.c **** SystemState_t Driver_GetState(void)
+ 206:Core/Src/driver_api.c **** {
+ 672              		.loc 1 206 1 view -0
+ 673              		.cfi_startproc
+ 674              		@ args = 0, pretend = 0, frame = 0
+ 675              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  /tmp/ccMQHhyz.s 			page 19
+
+
+ 676              		@ link register save eliminated.
+ 207:Core/Src/driver_api.c ****     return sys_state;
+ 677              		.loc 1 207 5 view .LVU158
+ 208:Core/Src/driver_api.c **** }
+ 678              		.loc 1 208 1 is_stmt 0 view .LVU159
+ 679 0000 014B     		ldr	r3, .L29
+ 680 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 681 0004 7047     		bx	lr
+ 682              	.L30:
+ 683 0006 00BF     		.align	2
+ 684              	.L29:
+ 685 0008 00000000 		.word	sys_state
+ 686              		.cfi_endproc
+ 687              	.LFE70:
+ 689              		.section	.bss.imu_send_counter,"aw",%nobits
+ 690              		.align	2
+ 693              	imu_send_counter:
+ 694 0000 00000000 		.space	4
+ 695              		.section	.bss.last_send_tick,"aw",%nobits
+ 696              		.align	2
+ 699              	last_send_tick:
+ 700 0000 00000000 		.space	4
+ 701              		.section	.bss.last_status_tick,"aw",%nobits
+ 702              		.align	2
+ 705              	last_status_tick:
+ 706 0000 00000000 		.space	4
+ 707              		.section	.bss.sys_state,"aw",%nobits
+ 710              	sys_state:
+ 711 0000 00       		.space	1
+ 712              		.text
+ 713              	.Letext0:
+ 714              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 715              		.file 3 "Core/Inc/driver_api.h"
+ 716              		.file 4 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 717              		.file 5 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 718              		.file 6 "Core/Inc/ea_bsp/bsp_led.h"
+ 719              		.file 7 "Core/Inc/ea_bsp/bsp_button.h"
+ 720              		.file 8 "Core/Inc/ea_modules/wifi_manager.h"
+ 721              		.file 9 "Core/Inc/ea_modules/imu_receiver.h"
+ 722              		.file 10 "Core/Inc/ea_modules/oled_display.h"
+ 723              		.file 11 "/usr/include/newlib/stdio.h"
+ 724              		.file 12 "Core/Inc/ea_bsp/bsp_esp8266.h"
+ 725              		.file 13 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 726              		.file 14 "Core/Inc/ea_bsp/bsp_oled.h"
+ 727              		.file 15 "Core/Inc/debug_log.h"
+ARM GAS  /tmp/ccMQHhyz.s 			page 20
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 driver_api.c
+     /tmp/ccMQHhyz.s:19     .rodata.Driver_Init.str1.4:00000000 $d
+     /tmp/ccMQHhyz.s:72     .text.Driver_Init:00000000 $t
+     /tmp/ccMQHhyz.s:78     .text.Driver_Init:00000000 Driver_Init
+     /tmp/ccMQHhyz.s:225    .text.Driver_Init:000000b8 $d
+     /tmp/ccMQHhyz.s:710    .bss.sys_state:00000000 sys_state
+     /tmp/ccMQHhyz.s:244    .rodata.Driver_Tick.str1.4:00000000 $d
+     /tmp/ccMQHhyz.s:255    .text.Driver_Tick:00000000 $t
+     /tmp/ccMQHhyz.s:261    .text.Driver_Tick:00000000 Driver_Tick
+     /tmp/ccMQHhyz.s:652    .text.Driver_Tick:000001c4 $d
+     /tmp/ccMQHhyz.s:705    .bss.last_status_tick:00000000 last_status_tick
+     /tmp/ccMQHhyz.s:699    .bss.last_send_tick:00000000 last_send_tick
+     /tmp/ccMQHhyz.s:693    .bss.imu_send_counter:00000000 imu_send_counter
+     /tmp/ccMQHhyz.s:664    .text.Driver_GetState:00000000 $t
+     /tmp/ccMQHhyz.s:670    .text.Driver_GetState:00000000 Driver_GetState
+     /tmp/ccMQHhyz.s:685    .text.Driver_GetState:00000008 $d
+     /tmp/ccMQHhyz.s:690    .bss.imu_send_counter:00000000 $d
+     /tmp/ccMQHhyz.s:696    .bss.last_send_tick:00000000 $d
+     /tmp/ccMQHhyz.s:702    .bss.last_status_tick:00000000 $d
+     /tmp/ccMQHhyz.s:711    .bss.sys_state:00000000 $d
+
+UNDEFINED SYMBOLS
+DebugLog_Printf
+DebugLog_Init
+HAL_GPIO_Init
+LED_Init
+LED_SetPattern
+Button_Init
+OLED_Init
+OLEDDisplay_Init
+OLED_ShowString
+OLED_Refresh
+ESP8266_Init
+IMU_Init
+IMU_Start
+WiFi_Init
+OLEDDisplay_UpdatePage0
+OLEDDisplay_Refresh
+ESP8266_Tick
+WiFi_Tick
+IMU_Tick
+LED_Tick
+Button_Tick
+Button_GetEvent
+ESP8266_HardReset
+WiFi_Reset
+IMU_IsTransmitEnabled
+IMU_SetTransmitEnable
+WiFi_GetStep
+OLEDDisplay_SwitchPage
+HAL_GetTick
+OLEDDisplay_Tick
+WiFi_IsConnected
+IMU_GetFrame
+ESP8266_SendTransparent
+IMU_GetStats
+ARM GAS  /tmp/ccMQHhyz.s 			page 21
+
+
+__aeabi_f2d
+snprintf
+WiFi_GetSSID
+WiFi_GetIP
+OLEDDisplay_UpdatePage1

@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-05-27T21:44:30+0800",
+  "detail": "用户确认 2 个上传文件已齐全",
+  "event": "materials_upload_confirmed",
+  "outputs": [
+    "uploads/100ASK_STM32F103_MINI_.pdf",
+    "uploads/100ASK_STM32F103_MINI__1779889439.pdf"
+  ],
+  "step_id": "MATERIALS_REQUIRED",
+  "step_index": 2,
+  "updated_at": "2026-05-27T21:44:30+0800"
+}

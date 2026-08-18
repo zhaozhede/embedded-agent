@@ -1,0 +1,22 @@
+{
+  "baud": 115200,
+  "bytes_read": 368,
+  "capture_seconds": 10.0,
+  "cwd": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project",
+  "elapsed_seconds": 10.403,
+  "max_bytes": 20000,
+  "mode": "reset_then_capture",
+  "port": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "reset": {
+    "command": "make reset",
+    "elapsed_seconds": 0.211,
+    "returncode": 0,
+    "status": "passed",
+    "stderr": "Open On-Chip Debugger 0.12.0\nLicensed under GNU GPL v2\nFor bug reports, read\n\thttp://openocd.org/doc/doxygen/bugs.html\nInfo : auto-selecting first available session transport \"hla_swd\". To override use 'transport select <transport>'.\nInfo : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD\nInfo : clock speed 1000 kHz\nInfo : STLINK V2J37S7 (API v2) VID:PID 0483:3748\nInfo : Target voltage: 3.279681\nInfo : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected\nInfo : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints\nInfo : starting gdb server for stm32f1x.cpu on 3333\nInfo : Listening on port 3333 for gdb connections\nshutdown command invoked\n",
+    "stdout": ""
+  },
+  "status": "captured",
+  "stderr": "",
+  "stdout": "\r\n=== IMU-ESP8266 System Boot ===\r\nIMU UART (USART3) initialized with DMA+IDLE, raw forwarding\r\nESP8266 initialized\r\n=== System Status ===\r\nESP State: 2, Connected: 0\r\nIMU Rx Frames: 343, Sent: 0, Drop: 117, Err: 0\r\nSend Buf: 2047/2048 bytes, Overflow: 1, TX: ON\r\n[ESP] TX: AT\r\n[ESP] TX: AT+CWMODE=1\r\n[ESP] TX: AT+CIFSR\r\n[ESP] TX: AT+CIPMODE=1\r\n[ESP] TX: AT+CIPMUX=0\r\n",
+  "target": "serial_debug"
+}

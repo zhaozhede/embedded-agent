@@ -1,0 +1,30 @@
+{
+  "blockers": [],
+  "cmake_files": [],
+  "file_count": 108,
+  "hal_conf_files": [
+    "Core/Inc/stm32f1xx_hal_conf.h"
+  ],
+  "include_roots": [
+    "Core/Inc"
+  ],
+  "ioc_files": [
+    "100ask_stm32f103_mini.ioc"
+  ],
+  "linker_files": [
+    "STM32F103XX_FLASH.ld"
+  ],
+  "makefiles": [
+    "Makefile"
+  ],
+  "ok": true,
+  "project": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/stm32_project",
+  "source_roots": [
+    "Core/Src"
+  ],
+  "startup_files": [
+    "startup_stm32f103xb.s"
+  ],
+  "toolchain": "makefile",
+  "warnings": []
+}

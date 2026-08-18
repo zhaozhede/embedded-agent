@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-05-19T20:13:47+0800",
+  "detail": "用户确认 1 个上传文件已齐全",
+  "event": "base_upload_confirmed",
+  "outputs": [
+    "uploads/cubemx_project/100ask_stm32f103_mini.zip"
+  ],
+  "step_id": "BASE_REQUIRED",
+  "step_index": 1,
+  "updated_at": "2026-05-19T20:13:47+0800"
+}

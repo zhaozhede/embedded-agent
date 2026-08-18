@@ -1,0 +1,22 @@
+{
+  "baud": 115200,
+  "bytes_read": 0,
+  "capture_seconds": 8.0,
+  "cwd": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/stm32_project",
+  "elapsed_seconds": 0.165,
+  "max_bytes": 20000,
+  "mode": "reset_then_capture",
+  "port": "",
+  "reset": {
+    "command": "make reset",
+    "elapsed_seconds": 0.164,
+    "returncode": 0,
+    "status": "passed",
+    "stderr": "Open On-Chip Debugger 0.12.0\nLicensed under GNU GPL v2\nFor bug reports, read\n\thttp://openocd.org/doc/doxygen/bugs.html\nInfo : auto-selecting first available session transport \"hla_swd\". To override use 'transport select <transport>'.\nInfo : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD\nInfo : clock speed 1000 kHz\nInfo : STLINK V2J38S7 (API v2) VID:PID 0483:3748\nInfo : Target voltage: 6.501125\nInfo : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected\nInfo : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints\nInfo : starting gdb server for stm32f1x.cpu on 3333\nInfo : Listening on port 3333 for gdb connections\nshutdown command invoked\n",
+    "stdout": ""
+  },
+  "status": "missing",
+  "stderr": "no usable serial port detected",
+  "stdout": "",
+  "target": "serial_debug"
+}

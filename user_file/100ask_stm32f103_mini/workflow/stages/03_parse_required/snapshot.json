@@ -1,0 +1,306 @@
+{
+  "captured_at": "2026-05-19T23:28:33+0800",
+  "context": {
+    "digest": "162aa10199106f6ea2469dcebfcf9c077c39bb214f0c07d5324a9bfd5c60a5b1",
+    "document_index": {
+      "digest": "e90be8858af223100381679c6147b162501e03483b444fc23dfcd0b1fe3b64da",
+      "document_index_path": "derived/document_index.json",
+      "documents": [
+        {
+          "color_count": 0,
+          "notes": [],
+          "parsed_outputs": {},
+          "path": "derived/selected_manuals.md",
+          "protocol_highlights": [],
+          "route": "text_deepseek",
+          "sheet_count": 0,
+          "text_chars": 2954,
+          "text_chunks": 2,
+          "vision_pages": 0
+        },
+        {
+          "color_count": 0,
+          "notes": [],
+          "parsed_outputs": {},
+          "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+          "protocol_highlights": [],
+          "route": "pdf_text_deepseek_plus_visual_kimi",
+          "sheet_count": 0,
+          "text_chars": 7398,
+          "text_chunks": 5,
+          "vision_pages": 1
+        },
+        {
+          "color_count": 0,
+          "notes": [],
+          "parsed_outputs": {},
+          "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+          "protocol_highlights": [],
+          "route": "pdf_text_deepseek_plus_visual_kimi",
+          "sheet_count": 0,
+          "text_chars": 34727,
+          "text_chunks": 21,
+          "vision_pages": 1
+        }
+      ],
+      "module_knowledge_path": "derived/module_knowledge.md",
+      "protocol_highlights": [],
+      "routing": {
+        "document_count": 3,
+        "kimi_visual_page_count": 2,
+        "text_chunk_count": 28,
+        "warnings": []
+      }
+    },
+    "file_count": 3,
+    "generated_at": "2026-05-19T15:28:33Z",
+    "parsed_artifacts": [
+      {
+        "bytes": 20884,
+        "kind": "text",
+        "path": "output/analysis/hardware_knowledge.md",
+        "sha256": "a98bd393094d088764170ac8c0f3b8b53874f0a0aed441017084ba5bdcf988eb",
+        "text_excerpt": "# 硬件知识：100ask_stm32f103_mini\n\n- 目标厂商：STMicroelectronics\n- 目标芯片：STM32F103C8T6\n- 目标封装：LQFP48\n\n## 已解析页面\n\n### 第 1 页\n\n```json\n{\n  \"chip\": \"STM32F103C8T6\",\n  \"circuits\": [\n    {\n      \"active_level\": \"low\",\n      \"connection\": \"NRST经R1上拉3V3，K1按键或CH340G DTR经Q2拉低\",\n      \"evidence\": \"K1手动复位，CH340G DTR自动下载复位\",\n      \"gpio_pin\": \"NRST\",\n      \"name\": \"硬件复位\",\n      \"type\": \"reset\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"BOOT0经R2接Q1漏极，Q1由CH340G RTS控制\",\n      \"evidence\": \"Q1 AO3401 PMOS，RTS低时Q1导通BOOT0拉高\",\n      \"gpio_pin\": \"BOOT0\",\n      \"name\": \"BOOT0控制\",\n      \"type\": \"boot\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"BOOT1经R3(47K)上拉3V3\",\n      \"evidence\": \"BOOT1默认高电平，兼作PB2功能\",\n      \"gpio_pin\": \"BOOT1\",\n      \"name\": \"BOOT1控制\",\n      \"type\": \"boot\"\n    },\n    {\n      \"active_level\": \"low\",\n      \"connection\": \"PA0经R20(10K)上拉3V3，K2按下接GND\",\n      \"evidence\": \"按键释放PA0高电平，按下低电平\",\n      \"gpio_pin\": \"PA0\",\n      \"name\": \"用户按键\",\n      \"type\": \"key\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"USB 5V经F1(0.5A)保险丝，U1 AMS1117-3.3稳压到3V3\",\n      \"evidence\": \"MH1/MH2 USB接口，TVS保护，C3-C6滤波\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"USB供电\",\n      \"type\": \"power\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"X1 8MHz晶振接OSC_IN/OUT，C12/C13(22pF)匹配\",\n      \"evidence\": \"8MHz外部高速晶振，对应引脚5/6\",\n      \"gpio_pin\": \"OSC_IN/OSC_OUT\",\n      \"name\": \"高速晶振\",\n      \"type\": \"clock\"\n    }\n  ],\n  \"confidence\": \"high\",\n  \"led_circuits\": [\n    {\n      \"anode_net\": \"3V3\",\n      \"cathode_net\": \"LED\",\n      \"drive_polarity\": \"active_low\",\n      \"evidence\": \"3V3→D2→R22→PA1(LED)，PA1低电平点亮\",\n      \"gpio_net\": \"LED\",\n      \"gpio_pin\": \"PA1\",\n      \"name\": \"User LED\",\n      \"on_level\": \"GPIO_LOW\",\n      \"refdes\": \"D2\",\n      \"resistor_value\": \"10K\",\n      \"series_resistor\": \"R22\"\n    },\n    {\n      \"anode_net\": \"3V3\",\n      \"cathode_net\": \"GND\",\n      \"drive_polarity\": \"unknown\",\n      \"evidence\": \"D1直接接3V3和GND，无GPIO控制，非用户可控LED\",\n      \"gpio_net\": \"unknown\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"Power LED\",\n      \"on_level\": \"unknown\",\n      \"refdes\": \"D1\",\n      \"resistor_value\": \"10K\",\n      \"series_resistor\": \"R21\"\n    }\n  ],\n  \"modules\": [\n    {\n      \"evidence\": \"U2 CH340G通过USART1_TX/RX连接MCU，实现USB转串口\",\n      \"interface\": \"UART\",\n      \"name\": \"CH340G USB转串口\"\n    },\n    {\n      \"evidence\": \"U7 W25Q64通过SPI1连接MCU，CS经R15上拉\",\n      \"interface\": \"SPI\",\n      \"name\": \"W25Q64 FLASH\"\n    },\n    {\n      \"evidence\": \"U6 AT24C02通过I2C1连接MCU，WP接地，A0-A2接地\",\n      \"interface\": \"I2C\",\n      \"name\": \"AT24C02 EEPROM\"\n    },\n    {\n      \"evidence\": \"J1 HS0038输出经R14上拉、C10滤波后接PB1(IRDA)\",\n      \"interface\": \"GPIO\",\n      \"name\": \"HS0038红外接收\"\n    },\n    {\n      \"evidence\": \"U4/U5模拟开关由P2控制，切换USB_DM/DP路径\",\n      \"interface\": \"GPIO\",\n      \"name\": \"SGM3157 USB切换开关\"\n    }\n  ],\n  \"open_questions\": [\n    \"PA15与PA4均标注SPI1_NSS，实际片选由哪个GPIO控制需确认\",\n    \"BOOT0经Q1控制的具体电平逻辑需验证Q1导通条件\",\n    \"PA11/PA12的USB功能与模拟开关SGM3157的切换逻辑需确认P2控制方式\",\n    \"红外接收头HS0038输出到PB1是否使用TIM3_CH4输入捕获功能\"\n  ],\n  \"package\": \"LQFP48\",\n  \"page_index\": 1,\n  \"peripherals\": [\n    {\n      \"name\": \"USART1\",\n      \"pins\": [\n        \"PA9\",\n        \"PA10\"\n      ],\n      \"type\": \"UART\"\n    },\n    {\n      \"name\": \"USART2\",\n      \"pins\": [\n        \"PA2\",\n        \"PA3\"\n      ],\n      \"type\": \"UART\"\n    },\n    {\n      \"name\": \"SPI1\",\n      \"pins\": [\n        \"PA4\",\n        \"PA5\",\n        \"PA6\",\n        \"PA7\",\n        \"PA15\",\n        \"PB3\",\n        \"PB4\",\n        \"PB5\"\n      ],\n      \"type\": \"SPI\"\n    },\n    {\n      \"name\": \"I2C1\",\n      \"pins\": [\n        \"PB6\",\n        \"PB7\"\n      ],\n      \"type\": \"I2C\"\n    },\n    {\n      \"name\": \"I2C2\",\n      \"pins\": [\n        \"PB10\",\n        \"PB11\"\n      ],\n      \"type\": \"I2C\"\n    },\n    {\n      \"name\": \"TIM2_CH2\",\n      \"pins\": [\n        \"PA1\"\n      ],\n      \"type\": \"TIM\"\n    },\n    {\n      \"name\": \"TIM3_CH4\",\n      \"pins\": [\n        \"PB1\"\n      ],\n      \"type\": \"TIM\"\n    },\n    {\n      \"name\": \"USB\",\n      \"pins\": [\n        \"PA11\",\n        \"PA12\"\n      ],\n      \"type\": \"USB\"\n    },\n    {\n      \"name\": \"SWD\",\n      \"pins\": [\n        \"PA13\",\n        \"PA14\"\n      ],\n      \"type\": \"DEBUG\"\n    }\n  ],\n  \"pins\": [\n    {\n      \"active_level\": \"low\",\n      \"circuit_role\": \"KEY\",\n      \"connected_to\": \"K2 User Key\",\n      \"evidence\": \"K2按键经10K上拉电阻R20接3V3，按键按下接GND，PA0标注为KEY\",\n      \"net\": \"KEY\",\n      \"pin\": \"PA0\",\n      \"signal\": \"WKUP\"\n    },\n    {\n      \"active_level\": \"low\",\n      \"circuit_role\": \"LED\",\n      \"connected_to\": \"D2 User LED阴极\",\n      \"evidence\": \"PA1标注LED，经D2、R22到GND，阳极接3V3\",\n      \"net\": \"LED\",\n      \"pin\": \"PA1\",\n      \"signal\": \"LED\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"circuit_role\": \"UART\",\n      \"connected_to\": \"U3 pin12/扩展接口P4 pin3\",\n      \"evidence\": \"PA2标注USART2_TX，连接扩展接口P4\",\n      \"net\": \"USART2_TX\",\n      \"pin\": \"PA2\",\n      \"signal\": \"USART2_TX\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"circuit_role\": \"UART\",\n      \"connected_to\": \"U3 pin13/扩展接口P4 pin4\",\n      \"evidence\": \"PA3标注USART2_RX，连接扩展接口P4\",\n      \"net\": \"USART2_RX\",\n      \"pin\": \"PA3\",\n      \"signal\": \"USART2_RX\"\n    },\n    {\n      \"active_level\": \"low\",\n      \"circuit_role\": \"SPI\",\n      \"connected_to\": \"U7 W25Q64 pin1\",\n      \"evidence\": \"PA4标注SPI1_NSS，经R15(10K)上拉接3V3，连接FLASH片选\",\n      \"net\": \"SPI1_NSS\",\n      \"pin\": \"PA4\",\n      \"signal\": \"SPI1_NSS\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"circuit_role\": \"SPI\",\n      \"connected_to\": \"U7 W25Q64 pin6\",\n      \"evidence\": \"PA5标注SPI1_SCK，连接FLASH时钟\",\n      \"net\": \"SPI1_SCK\",\n      \"pin\": \"PA5\",\n      \"signal\": \"SPI1_SCK\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"circuit_role\": \"SPI\",\n      \"connected_to\": \"U7 W25Q64 pin2\",\n      \"evidence\": \"PA6标注SPI1_MISO，连接FLASH数据输出\",\n      \"net\": \"SPI1_MISO\",\n      \"pin\": \"PA6\",\n      \"signal\": \"SPI1_MISO\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"circuit_role\": \"SPI\",\n      \"connected_to\": \"U7 W25Q64 pin5\",\n      \"evidence\": \"PA7标注SPI1_MOSI，连接FLASH数据输入\",\n      \"net\": \"",
+        "updated_at": 1779204513
+      },
+      {
+        "bytes": 18481,
+        "kind": "text",
+        "path": "output/analysis/pin_map.json",
+        "sha256": "9fbaec455e7f423fcfb4ded9ba391625dc0fee500e774d03da6d13af27f583f3",
+        "text_excerpt": "{\n  \"circuits\": [\n    {\n      \"active_level\": \"low\",\n      \"connection\": \"NRST经R1上拉3V3，K1按键或CH340G DTR经Q2拉低\",\n      \"evidence\": \"K1手动复位，CH340G DTR自动下载复位\",\n      \"gpio_pin\": \"NRST\",\n      \"name\": \"硬件复位\",\n      \"type\": \"reset\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"BOOT0经R2接Q1漏极，Q1由CH340G RTS控制\",\n      \"evidence\": \"Q1 AO3401 PMOS，RTS低时Q1导通BOOT0拉高\",\n      \"gpio_pin\": \"BOOT0\",\n      \"name\": \"BOOT0控制\",\n      \"type\": \"boot\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"BOOT1经R3(47K)上拉3V3\",\n      \"evidence\": \"BOOT1默认高电平，兼作PB2功能\",\n      \"gpio_pin\": \"BOOT1\",\n      \"name\": \"BOOT1控制\",\n      \"type\": \"boot\"\n    },\n    {\n      \"active_level\": \"low\",\n      \"connection\": \"PA0经R20(10K)上拉3V3，K2按下接GND\",\n      \"evidence\": \"按键释放PA0高电平，按下低电平\",\n      \"gpio_pin\": \"PA0\",\n      \"name\": \"用户按键\",\n      \"type\": \"key\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"USB 5V经F1(0.5A)保险丝，U1 AMS1117-3.3稳压到3V3\",\n      \"evidence\": \"MH1/MH2 USB接口，TVS保护，C3-C6滤波\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"USB供电\",\n      \"type\": \"power\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"X1 8MHz晶振接OSC_IN/OUT，C12/C13(22pF)匹配\",\n      \"evidence\": \"8MHz外部高速晶振，对应引脚5/6\",\n      \"gpio_pin\": \"OSC_IN/OSC_OUT\",\n      \"name\": \"高速晶振\",\n      \"type\": \"clock\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"USART2_TX→ESP8266_RXD, USART2_RX→ESP8266_TXD交叉连接\",\n      \"evidence\": \"P5.4接USART2_TX，P5.8接USART2_RX，模块TXD/RXD与MCU交叉连接\",\n      \"gpio_pin\": \"PA2/PA3\",\n      \"name\": \"ESP8266接口\",\n      \"type\": \"wifi_module\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"GPIO0→RST, GPIO2→EN\",\n      \"evidence\": \"P5.3标注GPIO2接EN，P5.2标注GPIO0接RST，但GPIO0/GPIO2未明确连接到MCU哪个引脚\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"ESP8266复位\",\n      \"type\": \"reset_control\"\n    },\n    {\n      \"active_level\": \"high\",\n      \"connection\": \"3V3→P1.1/P3.2/P4.2/P5.5，5V0→P1.2/P2.1/P3.1/P4.1\",\n      \"evidence\": \"多连接器引脚标注3V3和5V0电源\",\n      \"gpio_pin\": \"N/A\",\n      \"name\": \"3V3供电\",\n      \"type\": \"power\"\n    }\n  ],\n  \"led_circuits\": [\n    {\n      \"anode_net\": \"3V3\",\n      \"cathode_net\": \"LED\",\n      \"drive_polarity\": \"active_low\",\n      \"evidence\": \"硬件拓扑规则：3V3 -> D2 -> R22 -> GPIO PA1，GPIO 低电平灌电流点亮。 原始证据：3V3→D2→R22→PA1(LED)，PA1低电平点亮\",\n      \"gpio_net\": \"LED\",\n      \"gpio_pin\": \"PA1\",\n      \"name\": \"User LED\",\n      \"on_level\": \"GPIO_LOW\",\n      \"refdes\": \"D2\",\n      \"resistor_value\": \"10K\",\n      \"series_resistor\": \"R22\",\n      \"topology_rule\": {\n        \"previous\": {\n          \"drive_polarity\": \"active_low\",\n          \"on_level\": \"GPIO_LOW\"\n        },\n        \"reason\": \"3V3 -> D2 -> R22 -> GPIO PA1，GPIO 低电平灌电流点亮\",\n        \"rule\": \"led_supply_to_gpio_sink\"\n      }\n    },\n    {\n      \"anode_net\": \"3V3\",\n      \"cathode_net\": \"GND\",\n      \"drive_polarity\": \"unknown\",\n      \"evidence\": \"D1直接接3V3和GND，无GPIO控制，非用户可控LED\",\n      \"gpio_net\": \"unknown\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"Power LED\",\n      \"on_level\": \"unknown\",\n      \"refdes\": \"D1\",\n      \"resistor_value\": \"10K\",\n      \"series_resistor\": \"R21\"\n    }\n  ],\n  \"modules\": [\n    {\n      \"evidence\": \"U2 CH340G通过USART1_TX/RX连接MCU，实现USB转串口\",\n      \"interface\": \"UART\",\n      \"name\": \"CH340G USB转串口\"\n    },\n    {\n      \"evidence\": \"U7 W25Q64通过SPI1连接MCU，CS经R15上拉\",\n      \"interface\": \"SPI\",\n      \"name\": \"W25Q64 FLASH\"\n    },\n    {\n      \"evidence\": \"U6 AT24C02通过I2C1连接MCU，WP接地，A0-A2接地\",\n      \"interface\": \"I2C\",\n      \"name\": \"AT24C02 EEPROM\"\n    },\n    {\n      \"evidence\": \"J1 HS0038输出经R14上拉、C10滤波后接PB1(IRDA)\",\n      \"interface\": \"GPIO\",\n      \"name\": \"HS0038红外接收\"\n    },\n    {\n      \"evidence\": \"U4/U5模拟开关由P2控制，切换USB_DM/DP路径\",\n      \"interface\": \"GPIO\",\n      \"name\": \"SGM3157 USB切换开关\"\n    },\n    {\n      \"evidence\": \"P5为ESP8266模块接口，TXD/RXD交叉连接到USART2_TX/RX，VCC接3V3，RST接GPIO0，EN接GPIO2\",\n      \"interface\": \"UART\",\n      \"name\": \"ESP8266\"\n    },\n    {\n      \"evidence\": \"P2引出PA6/PA7/PA8/PB8/PB9，说明标注为GPIO接口，可外接GPIO模块或模拟SPI\",\n      \"interface\": \"GPIO\",\n      \"name\": \"P2_GPIO扩展\"\n    },\n    {\n      \"evidence\": \"P3引出I2C2_SDA/I2C2_SCL及PC13，说明标注为I2C接口\",\n      \"interface\": \"I2C\",\n      \"name\": \"P3_I2C扩展\"\n    },\n    {\n      \"evidence\": \"P4引出USART2_TX/USART2_RX，说明标注为UART接口\",\n      \"interface\": \"UART\",\n      \"name\": \"P4_UART扩展\"\n    }\n  ],\n  \"peripherals\": [\n    {\n      \"name\": \"USART1\",\n      \"pins\": [\n        \"PA9\",\n        \"PA10\"\n      ],\n      \"type\": \"UART\"\n    },\n    {\n      \"name\": \"USART2\",\n      \"pins\": [\n        \"PA2\",\n        \"PA3\"\n      ],\n      \"type\": \"UART\"\n    },\n    {\n      \"name\": \"SPI1\",\n      \"pins\": [\n        \"PA4\",\n        \"PA5\",\n        \"PA6\",\n        \"PA7\",\n        \"PA15\",\n        \"PB3\",\n        \"PB4\",\n        \"PB5\"\n      ],\n      \"type\": \"SPI\"\n    },\n    {\n      \"name\": \"I2C1\",\n      \"pins\": [\n        \"PB6\",\n        \"PB7\"\n      ],\n      \"type\": \"I2C\"\n    },\n    {\n      \"name\": \"I2C2\",\n      \"pins\": [\n        \"PB10\",\n        \"PB11\"\n      ],\n      \"type\": \"I2C\"\n    },\n    {\n      \"name\": \"TIM2_CH2\",\n      \"pins\": [\n        \"PA1\"\n      ],\n      \"type\": \"TIM\"\n    },\n    {\n      \"name\": \"TIM3_CH4\",\n      \"pins\": [\n        \"PB1\"\n      ],\n      \"type\": \"TIM\"\n    },\n    {\n      \"name\": \"USB\",\n      \"pins\": [\n        \"PA11\",\n        \"PA12\"\n      ],\n      \"type\": \"USB\"\n    },\n    {\n      \"name\": \"SWD\",\n      \"pins\": [\n        \"PA13\",\n        \"PA14\"\n      ],\n      \"type\": \"DEBUG\"\n    }\n  ],\n  \"pins\": [\n    {\n      \"active_level\": \"low\",\n      \"circuit_role\": \"KEY\",\n      \"connected_to\": \"K2 User Key\",\n      \"evidence\": \"K2按键经10K上拉电阻R20接3V3，按键按下接GND，PA0标注为KEY\",\n      \"net\": \"KEY\",\n      \"pin\": \"PA0\",\n      \"signal\": \"WKUP\"\n    },\n    {\n      \"active_level\": \"low\",\n      \"circuit_role\": \"LED\",\n      \"connected_to\": \"D2 User LED阴极\",\n      \"evidence\": \"PA1标注LED，经D2、R22到GND，阳极接3V3\",\n      \"net\": \"LED\",\n      \"pin\": \"PA1\",\n      \"signal\": \"LED\",\n      \"topology_rule\": {\n        \"reason\": \"3V3 -> D2 -> R22 -> GPIO PA1，GPIO 低电平灌电流点亮\",\n        \"rule\": \"led_supply_to_gpio_sink\"\n      }\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"c",
+        "updated_at": 1779204513
+      },
+      {
+        "bytes": 23725,
+        "kind": "text",
+        "path": "output/analysis/board_profile.json",
+        "sha256": "49d6da36b7543246380f55eb4de3c3f2e5325cb1fd3169c3479c0740154c5ca3",
+        "text_excerpt": "{\n  \"boot_download\": {\n    \"must_confirm\": true,\n    \"options\": [],\n    \"preferred\": \"unknown\"\n  },\n  \"circuits\": [\n    {\n      \"active_level\": \"low\",\n      \"connection\": \"NRST经R1上拉3V3，K1按键或CH340G DTR经Q2拉低\",\n      \"evidence\": \"K1手动复位，CH340G DTR自动下载复位\",\n      \"gpio_pin\": \"NRST\",\n      \"name\": \"硬件复位\",\n      \"type\": \"reset\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"BOOT0经R2接Q1漏极，Q1由CH340G RTS控制\",\n      \"evidence\": \"Q1 AO3401 PMOS，RTS低时Q1导通BOOT0拉高\",\n      \"gpio_pin\": \"BOOT0\",\n      \"name\": \"BOOT0控制\",\n      \"type\": \"boot\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"BOOT1经R3(47K)上拉3V3\",\n      \"evidence\": \"BOOT1默认高电平，兼作PB2功能\",\n      \"gpio_pin\": \"BOOT1\",\n      \"name\": \"BOOT1控制\",\n      \"type\": \"boot\"\n    },\n    {\n      \"active_level\": \"low\",\n      \"connection\": \"PA0经R20(10K)上拉3V3，K2按下接GND\",\n      \"evidence\": \"按键释放PA0高电平，按下低电平\",\n      \"gpio_pin\": \"PA0\",\n      \"name\": \"用户按键\",\n      \"type\": \"key\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"USB 5V经F1(0.5A)保险丝，U1 AMS1117-3.3稳压到3V3\",\n      \"evidence\": \"MH1/MH2 USB接口，TVS保护，C3-C6滤波\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"USB供电\",\n      \"type\": \"power\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"X1 8MHz晶振接OSC_IN/OUT，C12/C13(22pF)匹配\",\n      \"evidence\": \"8MHz外部高速晶振，对应引脚5/6\",\n      \"gpio_pin\": \"OSC_IN/OSC_OUT\",\n      \"name\": \"高速晶振\",\n      \"type\": \"clock\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"USART2_TX→ESP8266_RXD, USART2_RX→ESP8266_TXD交叉连接\",\n      \"evidence\": \"P5.4接USART2_TX，P5.8接USART2_RX，模块TXD/RXD与MCU交叉连接\",\n      \"gpio_pin\": \"PA2/PA3\",\n      \"name\": \"ESP8266接口\",\n      \"type\": \"wifi_module\"\n    },\n    {\n      \"active_level\": \"unknown\",\n      \"connection\": \"GPIO0→RST, GPIO2→EN\",\n      \"evidence\": \"P5.3标注GPIO2接EN，P5.2标注GPIO0接RST，但GPIO0/GPIO2未明确连接到MCU哪个引脚\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"ESP8266复位\",\n      \"type\": \"reset_control\"\n    },\n    {\n      \"active_level\": \"high\",\n      \"connection\": \"3V3→P1.1/P3.2/P4.2/P5.5，5V0→P1.2/P2.1/P3.1/P4.1\",\n      \"evidence\": \"多连接器引脚标注3V3和5V0电源\",\n      \"gpio_pin\": \"N/A\",\n      \"name\": \"3V3供电\",\n      \"type\": \"power\"\n    }\n  ],\n  \"clock\": {\n    \"evidence\": [],\n    \"hse_hz\": null,\n    \"lse_hz\": null,\n    \"must_confirm\": true,\n    \"source\": \"unknown\"\n  },\n  \"debug\": {\n    \"serial_candidates\": [\n      {\n        \"evidence\": \"\",\n        \"name\": \"USART1\",\n        \"pins\": [\n          \"PA9\",\n          \"PA10\"\n        ],\n        \"role\": \"unknown\",\n        \"source\": \"peripherals\"\n      },\n      {\n        \"evidence\": \"\",\n        \"name\": \"USART2\",\n        \"pins\": [\n          \"PA2\",\n          \"PA3\"\n        ],\n        \"role\": \"unknown\",\n        \"source\": \"peripherals\"\n      },\n      {\n        \"evidence\": \"P1引脚5标注USART2_RX，右侧注释USART2_RX↔PA3，P5.8标注USART2_RX\",\n        \"name\": \"USART2\",\n        \"pins\": [\n          {\n            \"net\": \"USART2_TX\",\n            \"pin\": \"PA2\",\n            \"signal\": \"USART2_TX\"\n          },\n          {\n            \"net\": \"USART2_RX\",\n            \"pin\": \"PA3\",\n            \"signal\": \"USART2_RX\"\n          },\n          {\n            \"net\": \"USART2_TX\",\n            \"pin\": \"PA2\",\n            \"signal\": \"USART2_TX\"\n          },\n          {\n            \"net\": \"USART2_RX\",\n            \"pin\": \"PA3\",\n            \"signal\": \"USART2_RX\"\n          }\n        ],\n        \"role\": \"unknown\",\n        \"source\": \"pins\"\n      },\n      {\n        \"evidence\": \"PA10标注USART1_RX，连接USB转串口芯片CH340G\",\n        \"name\": \"USART1\",\n        \"pins\": [\n          {\n            \"net\": \"USART1_TX\",\n            \"pin\": \"PA9\",\n            \"signal\": \"USART1_TX\"\n          },\n          {\n            \"net\": \"USART1_RX\",\n            \"pin\": \"PA10\",\n            \"signal\": \"USART1_RX\"\n          }\n        ],\n        \"role\": \"unknown\",\n        \"source\": \"pins\"\n      }\n    ],\n    \"serial_log\": {\n      \"evidence\": \"\",\n      \"name\": \"USART1\",\n      \"note\": \"未发现明确 debug/log 标记，暂列为候选；需要人工确认。\",\n      \"pins\": [\n        \"PA9\",\n        \"PA10\"\n      ],\n      \"role\": \"unknown\",\n      \"source\": \"peripherals\",\n      \"status\": \"candidate\"\n    },\n    \"swd_or_jtag\": \"unknown\"\n  },\n  \"led_circuits\": [\n    {\n      \"anode_net\": \"3V3\",\n      \"cathode_net\": \"LED\",\n      \"drive_polarity\": \"active_low\",\n      \"evidence\": \"硬件拓扑规则：3V3 -> D2 -> R22 -> GPIO PA1，GPIO 低电平灌电流点亮。 原始证据：3V3→D2→R22→PA1(LED)，PA1低电平点亮\",\n      \"gpio_net\": \"LED\",\n      \"gpio_pin\": \"PA1\",\n      \"name\": \"User LED\",\n      \"on_level\": \"GPIO_LOW\",\n      \"refdes\": \"D2\",\n      \"resistor_value\": \"10K\",\n      \"series_resistor\": \"R22\",\n      \"topology_rule\": {\n        \"previous\": {\n          \"drive_polarity\": \"active_low\",\n          \"on_level\": \"GPIO_LOW\"\n        },\n        \"reason\": \"3V3 -> D2 -> R22 -> GPIO PA1，GPIO 低电平灌电流点亮\",\n        \"rule\": \"led_supply_to_gpio_sink\"\n      }\n    },\n    {\n      \"anode_net\": \"3V3\",\n      \"cathode_net\": \"GND\",\n      \"drive_polarity\": \"unknown\",\n      \"evidence\": \"D1直接接3V3和GND，无GPIO控制，非用户可控LED\",\n      \"gpio_net\": \"unknown\",\n      \"gpio_pin\": \"unknown\",\n      \"name\": \"Power LED\",\n      \"on_level\": \"unknown\",\n      \"refdes\": \"D1\",\n      \"resistor_value\": \"10K\",\n      \"series_resistor\": \"R21\"\n    }\n  ],\n  \"modules\": [\n    {\n      \"evidence\": \"U2 CH340G通过USART1_TX/RX连接MCU，实现USB转串口\",\n      \"interface\": \"UART\",\n      \"name\": \"CH340G USB转串口\"\n    },\n    {\n      \"evidence\": \"U7 W25Q64通过SPI1连接MCU，CS经R15上拉\",\n      \"interface\": \"SPI\",\n      \"name\": \"W25Q64 FLASH\"\n    },\n    {\n      \"evidence\": \"U6 AT24C02通过I2C1连接MCU，WP接地，A0-A2接地\",\n      \"interface\": \"I2C\",\n      \"name\": \"AT24C02 EEPROM\"\n    },\n    {\n      \"evidence\": \"J1 HS0038输出经R14上拉、C10滤波后接PB1(IRDA)\",\n      \"interface\": \"GPIO\",\n      \"name\": \"HS0038红外接收\"\n    },\n    {\n      \"evidence\": \"U4/U5模拟开关由P2控制，切换USB_DM/DP路径\",\n      \"interface\": \"GPIO\",\n      \"name\": \"SGM3157 USB切换开关\"\n    },\n    {\n      \"evidence\": \"P5为ESP8266模块接口，TXD/RXD交叉连接到USART2_TX/RX，VCC接3V3，RST接GPIO0，EN接GPIO2\",\n      \"interface\": \"UART\",\n      \"name\": \"ESP8266\"\n    },\n    {\n      \"evidence\": \"P2引出PA6/PA7/PA8/PB8/PB9，说明标注为GPIO接口，可外接GPIO模块或模拟SPI\",\n      \"interface\": \"GPI",
+        "updated_at": 1779204513
+      }
+    ],
+    "platform": {
+      "mcu_capability": {
+        "chip_pattern": "STM32F1*",
+        "clock_checks": [
+          "确认板上是否有 HSE 晶振以及频率；没有证据时不要默认启用 HSE。",
+          "确认 SysTick、HAL_Delay 和串口波特率所依赖的时钟配置。"
+        ],
+        "core": {
+          "architecture": "ARM Cortex-M3",
+          "cmsis_core": "core_cm3.h"
+        },
+        "debug_checks": [
+          "确认 SWD/JTAG 引脚未被业务功能占用。",
+          "确认用于日志的 USART 实例、TX/RX 引脚和波特率来自 board_profile.json 或需求文档。"
+        ],
+        "family": "stm32f1",
+        "hal": {
+          "family_define_prefix": "STM32F1",
+          "hal_conf": "stm32f1xx_hal_conf.h",
+          "irq_file_hint": "stm32f1xx_it.c",
+          "main_hal_header": "stm32f1xx_hal.h"
+        },
+        "required_user_checks": [
+          "人工核查 board_profile.json 中芯片型号、封装、时钟源、日志串口和外设引脚。",
+          "确认下载方式和复位方式适合当前板卡。"
+        ],
+        "status": "supported_minimal",
+        "summary": "STM32F1 Cortex-M3 系列，当前仓库已有 GCC Makefile 最小模板验证路径。",
+        "template_requirements": [
+          "启动文件必须匹配具体容量等级。",
+          "链接脚本 Flash/RAM 大小必须匹配具体型号。",
+          "Makefile 中 HAL 源文件、include 路径和 hal_conf 开关必须一致。"
+        ],
+        "vendor": "STMicroelectronics",
+        "version": 1
+      },
+      "template": {
+        "families": [
+          "stm32f1"
+        ],
+        "id": "stm32_f1_gcc_make",
+        "notes": [
+          "当前已验证的最小模板。",
+          "链接脚本和启动文件仍需按具体芯片容量解析。"
+        ],
+        "path": "stm32/f1_gcc_make",
+        "project_dir": "output/stm32_project",
+        "status": "ready",
+        "toolchain": "gcc-make"
+      },
+      "template_index_version": 1
+    }
+  },
+  "files": [
+    {
+      "bytes": 4503,
+      "kind": "text",
+      "path": "derived/selected_manuals.md",
+      "sha256": "71bd437e02bccc17842ff40899ff2e09ad336bae12f2ae5991b7484c3f74453f",
+      "updated_at": 1779204203
+    },
+    {
+      "bytes": 133548,
+      "kind": "visual_doc",
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "sha256": "d2e2d972fe7098788ad8aa019766a64eeed2b4a21b3d975fffbdd2fd2afd4d58",
+      "updated_at": 1779193873
+    },
+    {
+      "bytes": 115123,
+      "kind": "visual_doc",
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "sha256": "82a1d8738ef1923d9012d3286035bf0c58b6496e5ee955a6b6deac3a13255e77",
+      "updated_at": 1779193873
+    }
+  ],
+  "generated_project_dir": null,
+  "hardware_verification": {
+    "artifacts": [
+      {
+        "bytes": 20884,
+        "kind": "text",
+        "note": "硬件解析产物",
+        "path": "output/analysis/hardware_knowledge.md",
+        "required": true,
+        "sha256": "a98bd393094d088764170ac8c0f3b8b53874f0a0aed441017084ba5bdcf988eb",
+        "updated_at": 1779204513
+      },
+      {
+        "bytes": 18481,
+        "kind": "text",
+        "note": "硬件解析产物",
+        "path": "output/analysis/pin_map.json",
+        "required": true,
+        "sha256": "9fbaec455e7f423fcfb4ded9ba391625dc0fee500e774d03da6d13af27f583f3",
+        "updated_at": 1779204513
+      },
+      {
+        "bytes": 23725,
+        "kind": "text",
+        "note": "硬件解析产物",
+        "path": "output/analysis/board_profile.json",
+        "required": true,
+        "sha256": "49d6da36b7543246380f55eb4de3c3f2e5325cb1fd3169c3479c0740154c5ca3",
+        "updated_at": 1779204513
+      },
+      {
+        "bytes": 1568,
+        "kind": "text",
+        "note": "模块资料索引，包含 Excel 协议解析摘要",
+        "path": "derived/module_knowledge.md",
+        "required": false,
+        "sha256": "83a5a49942e36fd23ee28b1db1791d04475c4c3cb29f0040f5bf57875a03a6c0",
+        "updated_at": 1779204203
+      }
+    ],
+    "digest": "3aff45f7ebb750c5b38041781feb367437e19ca8f7719705697eaeab902ed57a",
+    "missing": [],
+    "ready": true,
+    "verified": false,
+    "verified_at": null,
+    "verified_by": null
+  },
+  "metadata": {
+    "created_at": "2026-05-19T10:53:59Z",
+    "guided_upload_confirmations": {
+      "base": {
+        "confirmed_at": "2026-05-19T20:13:47+0800",
+        "digest": "02e26d262c3c6e3aadc57fd5166c6bf0321f437cca7ae22429f0f754970d876d",
+        "items": [
+          {
+            "bytes": 619504,
+            "kind": "CubeMX 工程包",
+            "path": "uploads/cubemx_project/100ask_stm32f103_mini.zip",
+            "sha256": "5fe85da8421eff24fbec7d45dc4c0b7d8d8d0948077f649898110534db0db174",
+            "updated_at": 1779190697
+          }
+        ],
+        "manuals": []
+      },
+      "materials": {
+        "confirmed_at": "2026-05-19T20:43:04+0800",
+        "digest": "720927029cc75299b46980536210f7f18e4a606bbf2b44d03a307d970af9173a",
+        "items": [
+          {
+            "bytes": 133548,
+            "kind": "visual_doc",
+            "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+            "sha256": "d2e2d972fe7098788ad8aa019766a64eeed2b4a21b3d975fffbdd2fd2afd4d58",
+            "updated_at": 1779193873
+          },
+          {
+            "bytes": 115123,
+            "kind": "visual_doc",
+            "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+            "sha256": "82a1d8738ef1923d9012d3286035bf0c58b6496e5ee955a6b6deac3a13255e77",
+            "updated_at": 1779193873
+          }
+        ],
+        "manuals": [
+          {
+            "chunk_count": 85,
+            "filename": "esp8266_at_instruction_set_cn.pdf",
+            "manual_id": "esp8266_at_instruction_set_cn_c8d8397892d6",
+            "status": "parsed"
+          }
+        ]
+      }
+    },
+    "manual_ids": [
+      "esp8266_at_instruction_set_cn_c8d8397892d6"
+    ],
+    "project_base": {
+      "blockers": [],
+      "ioc_path": "100ask_stm32f103_mini.ioc",
+      "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_ioc_summary.json",
+      "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_project_manifest.json",
+      "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+      "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+      "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+      "schema_version": 1,
+      "source": "cubemx",
+      "toolchain": "makefile",
+      "type": "cubemx_project",
+      "usable_as_base": true,
+      "warnings": []
+    },
+    "project_name": "100ask_stm32f103_mini",
+    "status": "documents_parsed",
+    "target_chip": "STM32F103C8T6",
+    "target_package": "LQFP48",
+    "target_vendor": "STMicroelectronics",
+    "updated_at": "2026-05-19T15:28:33Z"
+  },
+  "project_base": {
+    "blockers": [],
+    "ioc_path": "100ask_stm32f103_mini.ioc",
+    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_project_manifest.json",
+    "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+    "schema_version": 1,
+    "source": "cubemx",
+    "toolchain": "makefile",
+    "type": "cubemx_project",
+    "usable_as_base": true,
+    "warnings": []
+  },
+  "reports": {
+    "build": null,
+    "flash": null,
+    "runtime_log_gate": null,
+    "serial_debug": null,
+    "static_quality": null,
+    "verify": null
+  },
+  "requirements": {
+    "missing": [
+      "缺少结构化需求摘要"
+    ],
+    "ready": false
+  }
+}

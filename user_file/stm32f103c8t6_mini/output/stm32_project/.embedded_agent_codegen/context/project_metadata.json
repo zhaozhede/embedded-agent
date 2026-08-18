@@ -1,0 +1,9 @@
+{
+  "project": "stm32f103c8t6_mini",
+  "status": "cubemx_base_initialized",
+  "stm32_project_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/stm32_project",
+  "target_chip": "STM32F103C8T6",
+  "target_package": "LQFP48",
+  "target_vendor": "STMicroelectronics",
+  "workspace": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini"
+}

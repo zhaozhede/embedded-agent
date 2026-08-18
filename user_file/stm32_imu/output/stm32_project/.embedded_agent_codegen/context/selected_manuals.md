@@ -1,0 +1,238 @@
+# 已选手册索引
+
+这些手册已在全局手册库中解析，并被当前 STM32 项目选用。
+本文件只保存手册清单和目录索引，不复制长手册正文；需要正文依据时应使用 manual_search 工具或后端检索结果。
+模型默认用中文回答；技术标识符保持原样。
+
+## SSD1306.pdf
+
+- manual_id: SSD1306_ba2b1cc2fc35
+- status: parsed
+- chunks: 592
+
+### 目录索引
+
+- 第 1 页 · SEMICONDUCTOR TECHNICAL DATA
+- 第 1 页 · This document contains information on a new product. Specifications and information herein are subject to change without
+- 第 1 页 · http://www.solomon-systech.com
+- 第 1 页 · Copyright © 2007 Solomon Systech Limited
+- 第 1 页 · Advance Information
+- 第 1 页 · 128 x 64 Dot Matrix
+- 第 2 页 · Sep 2007
+- 第 2 页 · CONTENTS
+- 第 3 页 · P 3/59
+- 第 3 页 · Solomon Systech
+- 第 3 页 · 10.1.20
+- 第 4 页 · Sep 2007
+- 第 4 页 · TABLES
+- 第 5 页 · P 5/59
+- 第 5 页 · Solomon Systech
+- 第 5 页 · FIGURES
+- 第 5 页 · FIGURE 4-1 SSD1306 BLOCK DIAGRAM ..........................................................
+- 第 5 页 · FIGURE 5-1 : SSD1306Z DIE DRAWING .........................................................
+- 第 5 页 · FIGURE 5-2 : SSD1306Z ALIGNMENT MARK DIMENSIONS ...........................................
+- 第 5 页 · FIGURE 6-1 : SSD1306TR1 PIN ASSIGNMENT ....................................................
+- 第 5 页 · FIGURE 7-1 PIN DESCRIPTION.................................................................
+- 第 5 页 · FIGURE 8-1 : DATA READ BACK PROCEDURE - INSERTION OF DUMMY READ............................
+- 第 5 页 · FIGURE 8-2 : EXAMPLE OF WRITE PROCEDURE IN 8080 PARALLEL INTERFACE MODE....................
+- 第 5 页 · FIGURE 8-3 : EXAMPLE OF READ PROCEDURE IN 8080 PARALLEL INTERFACE MODE ....................
+- 第 5 页 · FIGURE 8-4 : DISPLAY DATA READ BACK PROCEDURE - INSERTION OF DUMMY READ....................
+- 第 5 页 · FIGURE 8-5 : WRITE PROCEDURE IN 4-WIRE SERIAL INTERFACE MODE...............................
+- 第 5 页 · FIGURE 8-6 : WRITE PROCEDURE IN 3-WIRE SERIAL INTERFACE MODE...............................
+- 第 5 页 · FIGURE 8-7 : I2C-BUS DATA FORMAT...........................................................
+- 第 5 页 · FIGURE 8-8 : DEFINITION OF THE START AND STOP CONDITION ...................................
+- 第 5 页 · FIGURE 8-9 : DEFINITION OF THE ACKNOWLEDGEMENT CONDITION ..................................
+- 第 5 页 · FIGURE 8-10 : DEFINITION OF THE DATA TRANSFER CONDITION.....................................
+- 第 5 页 · FIGURE 8-11 : OSCILLATOR CIRCUIT AND DISPLAY TIME GENERATOR.................................
+- 第 5 页 · FIGURE 8-12 : SEGMENT OUTPUT WAVEFORM IN THREE PHASES ......................................
+- 第 5 页 · FIGURE 8-13 : GDDRAM PAGES STRUCTURE OF SSD1306.............................................
+- 第 5 页 · FIGURE 8-14 : ENLARGEMENT OF GDDRAM (NO ROW RE-MAPPING AND COLUMN-REMAPPING)................
+- 第 5 页 · FIGURE 8-15 : IREF  CURRENT SETTING BY RESISTOR VALUE ......................................
+- 第 5 页 · FIGURE 8-16 : THE POWER ON SEQUENCE.........................................................
+- 第 5 页 · FIGURE 8-17 : THE POWER OFF SEQUENCE........................................................
+- 第 5 页 · FIGURE 10-1 : ADDRESS POINTER MOVEMENT OF PAGE ADDRESSING MODE .............................
+- 第 5 页 · FIGURE 10-2 : EXAMPLE OF GDDRAM ACCESS POINTER SETTING IN PAGE ADDRESSING MODE (NO ROW AND C
+- 第 5 页 · FIGURE 10-3 : ADDRESS POINTER MOVEMENT OF HORIZONTAL ADDRESSING MODE .......................
+- 第 5 页 · FIGURE 10-4 : ADDRESS POINTER MOVEMENT OF VERTICAL ADDRESSING MODE..........................
+- 第 5 页 · FIGURE 10-5 : EXAMPLE OF COLUMN AND ROW ADDRESS POINTER MOVEMENT ...........................
+- 第 5 页 · FIGURE 10-6 :TRANSITION BETWEEN DIFFERENT MODES.............................................
+- 第 5 页 · FIGURE 10-7 : HORIZONTAL SCROLL EXAMPLE: SCROLL RIGHT BY 1 COLUMN...........................
+- 第 5 页 · FIGURE 10-8 : HORIZONTAL SCROLL EXAMPLE: SCROLL LEFT BY 1 COLUMN ...........................
+- 第 5 页 · FIGURE 10-9 : HORIZONTAL SCROLLING SETUP EXAMPLE............................................
+- 第 5 页 · FIGURE 10-10 : CONTINUOUS VERTICAL AND HORIZONTAL SCROLLING SETUP EXAMPLE....................
+- 第 5 页 · FIGURE 13-1 : 6800-SERIES MCU PARALLEL INTERFACE CHARACTERISTICS............................
+- 第 5 页 · FIGURE 13-2 : 8080-SERIES PARALLEL INTERFACE CHARACTERISTICS................................
+- 第 5 页 · FIGURE 13-3 : 4-WIRE SERIAL INTERFACE CHARACTERISTICS.......................................
+- 第 5 页 · FIGURE 13-4 : 3-WIRE SERIAL INTERFACE CHARACTERISTICS.......................................
+- 第 5 页 · FIGURE 13-5 : I2C INTERFACE TIMING CHARACTERISTICS..........................................
+- 第 5 页 · FIGURE 14-1 : APPLICATION EXAMPLE OF SSD1306Z ..............................................
+- 第 5 页 · FIGURE 15-1 SSD1306TR1 DETAIL DIMENSION.....................................................
+- 第 5 页 · FIGURE 15-2 : SSD1306Z DIE TRAY INFORMATION ................................................
+- 第 6 页 · 3 ORDERING INFORMATION
+- 第 7 页 · 4  BLOCK DIAGRAM
+- 第 8 页 · 5  DIE PAD FLOOR PLAN
+- 第 9 页 · 5  DIE PAD FLOOR PLAN
+- 第 10 页 · 5  DIE PAD FLOOR PLAN
+- 第 11 页 · 6.1 SSD1306TR1 pin assignment
+- 第 12 页 · 6.1 SSD1306TR1 pin assignment
+- 第 13 页 · 7 PIN DESCRIPTION
+- 第 14 页 · 7 PIN DESCRIPTION
+- 第 15 页 · 8.1.1 MCU Parallel 6800-series Interface
+- 第 16 页 · 8.1.2 MCU Parallel 8080-series Interface
+- 第 17 页 · 8.1.3 MCU Serial Interface (4-wire SPI)
+- 第 18 页 · 8.1.4 MCU Serial Interface (3-wire SPI)
+- 第 19 页 · 8.1.5 MCU I2C Interface
+- 第 20 页 · 8.1.5.2 Write mode for I2C
+- 第 21 页 · 8.1.5.2 Write mode for I2C
+- 第 22 页 · 8.3 Oscillator Circuit and Display Time Generator
+- 第 23 页 · 8.5 Reset Circuit
+- 第 24 页 · 8.6 Segment Drivers / Common Drivers
+- 第 25 页 · 8.7 Graphic Display Data RAM (GDDRAM)
+- 第 26 页 · 8.8 SEG/COM Driving block
+- 第 27 页 · 8.9  Power ON and OFF sequence
+- 第 28 页 · 9 COMMAND TABLE
+- 第 29 页 · 9 COMMAND TABLE
+- 第 30 页 · 9 COMMAND TABLE
+- 第 31 页 · 9 COMMAND TABLE
+- 第 32 页 · 9 COMMAND TABLE
+- 第 33 页 · 9.1 Data Read / Write
+- 第 34 页 · 10.1.3 Set Memory Addressing Mode (20h)
+- 第 35 页 · 10.1.4 Set Column Address (21h)
+- 第 36 页 · 10.1.8  Set Segment Re-map (A0h/A1h)
+- 第 37 页 · 10.1.15  Set Display Offset (D3h)
+- 第 38 页 · 10.1.15  Set Display Offset (D3h)
+- 第 39 页 · 10.1.15  Set Display Offset (D3h)
+- 第 40 页 · 10.1.18 Set COM Pins Hardware Configuration (DAh)
+- 第 41 页 · 10.1.18 Set COM Pins Hardware Configuration (DAh)
+- 第 42 页 · 10.1.18 Set COM Pins Hardware Configuration (DAh)
+- 第 43 页 · 10.1.21  Status register Read
+- 第 44 页 · 10.2.1 Horizontal Scroll Setup (26h/27h)
+- 第 45 页 · 10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)
+- 第 46 页 · 10.2.5 Set Vertical Scroll Area(A3h)
+- 第 47 页 · 11  MAXIMUM RATINGS
+- 第 48 页 · 12  DC CHARACTERISTICS
+- 第 49 页 · 13 AC CHARACTERISTICS
+- 第 50 页 · 13 AC CHARACTERISTICS
+- 第 51 页 · 13 AC CHARACTERISTICS
+- 第 52 页 · 13 AC CHARACTERISTICS
+- 第 53 页 · 13 AC CHARACTERISTICS
+- 第 54 页 · 13 AC CHARACTERISTICS
+- 第 55 页 · 14 Application Example
+- 第 56 页 · 15.1 SSD1306TR1 Detail Dimension
+- 第 57 页 · 15.1 SSD1306TR1 Detail Dimension
+- 第 58 页 · 15.2 SSD1306Z Die Tray Information
+- 第 59 页 · 15.2 SSD1306Z Die Tray Information
+
+## ZJY091I0400WG01.pdf
+
+- manual_id: ZJY091I0400WG01_a7398cbb8dbd
+- status: parsed
+- chunks: 45
+
+### 目录索引
+
+- 第 1 页 · Part Name:OLED Display Module
+- 第 2 页 · Part Name:OLED Display Module
+- 第 3 页 · Part Name:OLED Display Module
+- 第 4 页 · 1.Basic Specifications
+- 第 5 页 · 1.3Active Area / Memory Mapping & Pixel Construct
+- 第 6 页 · 1.4Mechanical Drawing
+- 第 7 页 · 1.7 Schematic  Diagram
+- 第 8 页 · 1.7 Schematic  Diagram
+- 第 9 页 · 2.Absolute Maximum Ratings
+- 第 10 页 · 3.2DC Characteristics
+- 第 11 页 · 3.3.1I2C Interface Timing Characteristics:
+- 第 12 页 · 4.1Commands
+- 第 13 页 · 4.2VCC Generated by Internal DC/DC Circuit
+- 第 14 页 · 4.2VCC Generated by Internal DC/DC Circuit
+- 第 15 页 · 4.2VCC Generated by Internal DC/DC Circuit
+- 第 16 页 · 4.2VCC Generated by Internal DC/DC Circuit
+- 第 17 页 · 4.2VCC Generated by Internal DC/DC Circuit
+- 第 18 页 · 6.1Environment Required
+- 第 19 页 · 6.3.2Cosmetic Check (Display Off) in Active Area
+- 第 20 页 · 6.3.3Pattern Check (Display On) in Active Area
+- 第 21 页 · 6.3.3Pattern Check (Display On) in Active Area
+- 第 22 页 · 7.1Handling Precautions
+- 第 23 页 · 7.3Designing Precautions
+- 第 24 页 · 7.5Other Precautions
+- 第 25 页 · Notice:
+
+## esp8266_at_instruction_set_cn.pdf
+
+- manual_id: esp8266_at_instruction_set_cn_c8d8397892d6
+- status: parsed
+- chunks: 85
+
+### 目录索引
+
+- 第 1 页 · www.espressif.com
+- 第 1 页 · ESP8266
+- 第 2 页 · 关于本⼿手册
+- 第 2 页 · ⽇日期
+- 第 3 页 · ⽬目录
+- 第 4 页 · 3.2.10. AT+WAKEUPGPIO—设置 GPIO 唤醒 Light-sleep 模式
+- 第 5 页 · 4.2.13. AT+CWDHCPS_CUR—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，不不保存到 Flash
+- 第 6 页 · 5.2.5.
+- 第 7 页 · A. 附录 A
+- 第 8 页 · 新增自定义 AT 指令
+- 第 9 页 · 烧录 AT 固件
+- 第 10 页 · 4 Mbit Flash
+- 第 11 页 · 32 Mbit Flash, Map: 512 KB + 512 KB
+- 第 12 页 · 32 Mbit Flash, Map: 512 KB + 512 KB
+- 第 13 页 · 指令说明
+- 第 14 页 · 基础 AT 指令一览表
+- 第 15 页 · AT+GSLP—进入 Deep-sleep 模式
+- 第 16 页 · AT+RESTORE—恢复出厂设置
+- 第 17 页 · AT+UART_CUR—设置 UART 当前临时设置，不保存到 Flash
+- 第 18 页 · AT+UART_DEF—设置 UART 配置，保存到 Flash
+- 第 19 页 · AT+WAKEUPGPIO—设置 GPIO 唤醒 Light-sleep 模式
+- 第 20 页 · AT+RFVDD—根据 VDD33 设置 RF TX Power
+- 第 21 页 · AT+SYSIOGETCFG—查询 IO 工作模式
+- 第 22 页 · AT+SYSGPIOWRITE—设置 GPIO 的输出电平
+- 第 23 页 · AT+SYSGPIOREAD—读取 GPIO 的电平状态
+- 第 24 页 · AT+SYSMSG_DEF—设置默认系统消息，保存到 flash
+- 第 25 页 · 基础 Wi-Fi 功能 AT 指令一览表
+- 第 26 页 · 基础 Wi-Fi 功能 AT 指令一览表
+- 第 27 页 · AT+CWMODE_DEF—设置当前 Wi-Fi 模式并保存到 Flash
+- 第 28 页 · AT+CWJAP_CUR—临时连接 AP
+- 第 29 页 · AT+CWJAP_DEF—连接 AP，保存到 Flash
+- 第 30 页 · AT+CWLAPOPT—设置 CWLAP 指令的属性
+- 第 31 页 · AT+CWLAP—扫描当前可用的 AP
+- 第 32 页 · AT+CWQAP—断开与 AP 的连接
+- 第 33 页 · AT+CWSAP_DEF—配置 ESP8266 SoftAP 当前参数，保存到 Flash
+- 第 34 页 · AT+CWSAP_DEF—配置 ESP8266 SoftAP 当前参数，保存到 Flash
+- 第 35 页 · AT+CWDHCP_CUR—设置 DHCP，不保存到 Flash
+- 第 36 页 · AT+CWDHCP_DEF—设置 DHCP，保存到 Flash
+- 第 37 页 · AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash
+- 第 38 页 · AT+CIPSTAMAC_CUR—设置 ESP8266 Station 当前 MAC 地址，不保存到 Flash
+- 第 39 页 · AT+CIPAPMAC_DEF—设置 ESP8266 SoftAP 默认 MAC 地址，保存到 Flash
+- 第 40 页 · AT+CIPSTA_DEF—设置 ESP8266 Station 的 IP 地址，保存到 Flash
+- 第 41 页 · AT+CIPAP_DEF—设置 ESP8266 SoftAP 的 IP 地址，保存到 Flash
+- 第 42 页 · AT+CWSTARTSMART—开启 SmartConfig
+- 第 43 页 · AT+CWSTARTDISCOVER—开启可被局域网内微信探测模式
+- 第 44 页 · AT+MDNS—设置 MDNS 功能
+- 第 45 页 · AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码
+- 第 46 页 · AT+CWCOUNTRY_DEF—设置默认的 ESP8266 WiFi 国家码，并保存到 flash
+- 第 47 页 · TCP/IP 指令一览表
+- 第 48 页 · AT+CIPDOMAIN—域名解析功能
+- 第 49 页 · AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接
+- 第 50 页 · AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接
+- 第 51 页 · AT+CIPSSLCCONF—配置 SSL Client
+- 第 52 页 · AT+CIPSEND—发送数据
+- 第 53 页 · AT+CIPSENDBUF—数据写入 TCP 发包缓存
+- 第 54 页 · AT+CIPBUFRESET—重新计数
+- 第 55 页 · AT+CIPCHECKSEQ—查询写入 TCP 发包缓存的某包是否发送成功
+- 第 56 页 · AT+CIPCLOSE—关闭 TCP/UDP/SSL 传输
+- 第 57 页 · AT+CIPSERVER—建立 TCP 服务器
+- 第 58 页 · AT+CIPMODE—设置传输模式
+- 第 59 页 · AT+SAVETRANSLINK—保存透传到 Flash
+- 第 60 页 · AT+CIUPDATE—通过 Wi-Fi 升级软件
+- 第 61 页 · +IPD—接收网络数据
+- 第 62 页 · AT+CIPRECVDATA—被动接收模式时，读取缓存的 TCP 数据
+- 第 63 页 · AT+CIPSNTPTIME—查询 SNTP 时间
+- 第 64 页 · AT+CIPDNS_DEF—自定义 DNS 服务器，保存到 Flash
+- 第 65 页 · AT+CIPDNS_DEF—自定义 DNS 服务器，保存到 Flash
+- 第 66 页 · 附录 A
+- 第 67 页 · 附录 B
+- 第 68 页 · Q&A
+- 第 69 页 · Q&A

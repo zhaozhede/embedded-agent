@@ -4,8 +4,6 @@ __pycache__/
 out/
 .pytest_cache/
 .env
-sdks/
-user_file/
 manual_library/
 tools/opencode/
 .tools/

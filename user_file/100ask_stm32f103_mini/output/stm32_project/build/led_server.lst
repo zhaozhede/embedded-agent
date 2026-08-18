@@ -1,0 +1,818 @@
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"led_server.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_modules/led_server.c"
+  18              		.section	.rodata.LedServer_OnConn.str1.4,"aMS",%progbits,1
+  19              		.align	2
+  20              	.LC0:
+  21 0000 5B444542 		.ascii	"[DEBUG] LED Server: \345\256\242\346\210\267\347\253"
+  21      55475D20 
+  21      4C454420 
+  21      53657276 
+  21      65723A20 
+  22 001c AFE8BF9E 		.ascii	"\257\350\277\236\346\216\245 link=%d\015\012\000"
+  22      E68EA520 
+  22      6C696E6B 
+  22      3D25640D 
+  22      0A00
+  23 002e 0000     		.align	2
+  24              	.LC1:
+  25 0030 5B444542 		.ascii	"[DEBUG] LED Server: \345\256\242\346\210\267\347\253"
+  25      55475D20 
+  25      4C454420 
+  25      53657276 
+  25      65723A20 
+  26 004c AFE696AD 		.ascii	"\257\346\226\255\345\274\200 link=%d\015\012\000"
+  26      E5BC8020 
+  26      6C696E6B 
+  26      3D25640D 
+  26      0A00
+  27              		.section	.text.LedServer_OnConn,"ax",%progbits
+  28              		.align	1
+  29              		.syntax unified
+  30              		.thumb
+  31              		.thumb_func
+  33              	LedServer_OnConn:
+  34              	.LVL0:
+  35              	.LFB69:
+   1:Core/Src/ea_modules/led_server.c **** #include "ea_modules/led_server.h"
+   2:Core/Src/ea_modules/led_server.c **** #include "ea_modules/esp8266_at.h"
+   3:Core/Src/ea_modules/led_server.c **** #include "ea_bsp/led_bsp.h"
+   4:Core/Src/ea_modules/led_server.c **** #include "ea_bsp/button_bsp.h"
+   5:Core/Src/ea_modules/led_server.c **** #include "debug_log.h"
+   6:Core/Src/ea_modules/led_server.c **** #include <string.h>
+   7:Core/Src/ea_modules/led_server.c **** 
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 2
+
+
+   8:Core/Src/ea_modules/led_server.c **** /* 当前 TCP 客户端 link_id */
+   9:Core/Src/ea_modules/led_server.c **** static uint8_t  client_link_id = 0;
+  10:Core/Src/ea_modules/led_server.c **** static uint8_t  client_connected = 0;
+  11:Core/Src/ea_modules/led_server.c **** 
+  12:Core/Src/ea_modules/led_server.c **** /* 按键扫描周期分频 (避免每次 Tick 都检测) */
+  13:Core/Src/ea_modules/led_server.c **** static uint8_t  tick_counter = 0;
+  14:Core/Src/ea_modules/led_server.c **** 
+  15:Core/Src/ea_modules/led_server.c **** /* ==================== ESP8266 数据接收回调 ==================== */
+  16:Core/Src/ea_modules/led_server.c **** static void LedServer_OnData(uint8_t link_id, const uint8_t *data, uint16_t len)
+  17:Core/Src/ea_modules/led_server.c **** {
+  18:Core/Src/ea_modules/led_server.c ****     DEBUG_PRINTF("LED Server 收到数据 [link=%d, len=%d]: ", link_id, len);
+  19:Core/Src/ea_modules/led_server.c ****     for (uint16_t i = 0; i < len; i++) {
+  20:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+  21:Core/Src/ea_modules/led_server.c ****     }
+  22:Core/Src/ea_modules/led_server.c ****     DEBUG_PRINTF("\r\n");
+  23:Core/Src/ea_modules/led_server.c **** 
+  24:Core/Src/ea_modules/led_server.c ****     if (len == 0) return;
+  25:Core/Src/ea_modules/led_server.c **** 
+  26:Core/Src/ea_modules/led_server.c ****     /* 判断消息内容: '0' (0x30) → 灭灯; 其他 → 亮灯 */
+  27:Core/Src/ea_modules/led_server.c ****     if (len == 1 && data[0] == '0') {
+  28:Core/Src/ea_modules/led_server.c ****         Led_Off();
+  29:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED 灭 (TCP命令)\r\n");
+  30:Core/Src/ea_modules/led_server.c ****         /* 回复 LED:OFF */
+  31:Core/Src/ea_modules/led_server.c ****         const char *reply = "LED:OFF";
+  32:Core/Src/ea_modules/led_server.c ****         Esp8266_Send(link_id, (const uint8_t *)reply, strlen(reply));
+  33:Core/Src/ea_modules/led_server.c ****     } else {
+  34:Core/Src/ea_modules/led_server.c ****         Led_On();
+  35:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED 亮 (TCP命令)\r\n");
+  36:Core/Src/ea_modules/led_server.c ****         /* 回复 LED:ON */
+  37:Core/Src/ea_modules/led_server.c ****         const char *reply = "LED:ON";
+  38:Core/Src/ea_modules/led_server.c ****         Esp8266_Send(link_id, (const uint8_t *)reply, strlen(reply));
+  39:Core/Src/ea_modules/led_server.c ****     }
+  40:Core/Src/ea_modules/led_server.c **** }
+  41:Core/Src/ea_modules/led_server.c **** 
+  42:Core/Src/ea_modules/led_server.c **** /* ==================== ESP8266 连接状态回调 ==================== */
+  43:Core/Src/ea_modules/led_server.c **** static void LedServer_OnConn(uint8_t link_id, Esp8266_ConnState_t state)
+  44:Core/Src/ea_modules/led_server.c **** {
+  36              		.loc 1 44 1 view -0
+  37              		.cfi_startproc
+  38              		@ args = 0, pretend = 0, frame = 0
+  39              		@ frame_needed = 0, uses_anonymous_args = 0
+  40              		.loc 1 44 1 is_stmt 0 view .LVU1
+  41 0000 10B5     		push	{r4, lr}
+  42              	.LCFI0:
+  43              		.cfi_def_cfa_offset 8
+  44              		.cfi_offset 4, -8
+  45              		.cfi_offset 14, -4
+  46 0002 0446     		mov	r4, r0
+  45:Core/Src/ea_modules/led_server.c ****     if (state == ESP8266_CONN_CONNECT) {
+  47              		.loc 1 45 5 is_stmt 1 view .LVU2
+  48              		.loc 1 45 8 is_stmt 0 view .LVU3
+  49 0004 0129     		cmp	r1, #1
+  50 0006 02D0     		beq	.L5
+  46:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED Server: 客户端连接 link=%d\r\n", link_id);
+  47:Core/Src/ea_modules/led_server.c ****         if (!client_connected) {
+  48:Core/Src/ea_modules/led_server.c ****             client_link_id = link_id;
+  49:Core/Src/ea_modules/led_server.c ****             client_connected = 1;
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 3
+
+
+  50:Core/Src/ea_modules/led_server.c ****         }
+  51:Core/Src/ea_modules/led_server.c ****     } else if (state == ESP8266_CONN_CLOSED) {
+  51              		.loc 1 51 12 is_stmt 1 view .LVU4
+  52              		.loc 1 51 15 is_stmt 0 view .LVU5
+  53 0008 0229     		cmp	r1, #2
+  54 000a 0ED0     		beq	.L6
+  55              	.LVL1:
+  56              	.L1:
+  52:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED Server: 客户端断开 link=%d\r\n", link_id);
+  53:Core/Src/ea_modules/led_server.c ****         if (link_id == client_link_id) {
+  54:Core/Src/ea_modules/led_server.c ****             client_connected = 0;
+  55:Core/Src/ea_modules/led_server.c ****             client_link_id = 0;
+  56:Core/Src/ea_modules/led_server.c ****         }
+  57:Core/Src/ea_modules/led_server.c ****     }
+  58:Core/Src/ea_modules/led_server.c **** }
+  57              		.loc 1 58 1 view .LVU6
+  58 000c 10BD     		pop	{r4, pc}
+  59              	.LVL2:
+  60              	.L5:
+  46:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED Server: 客户端连接 link=%d\r\n", link_id);
+  61              		.loc 1 46 9 is_stmt 1 view .LVU7
+  62 000e 0146     		mov	r1, r0
+  63              	.LVL3:
+  46:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED Server: 客户端连接 link=%d\r\n", link_id);
+  64              		.loc 1 46 9 is_stmt 0 view .LVU8
+  65 0010 0D48     		ldr	r0, .L7
+  66              	.LVL4:
+  46:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED Server: 客户端连接 link=%d\r\n", link_id);
+  67              		.loc 1 46 9 view .LVU9
+  68 0012 FFF7FEFF 		bl	printf
+  69              	.LVL5:
+  47:Core/Src/ea_modules/led_server.c ****             client_link_id = link_id;
+  70              		.loc 1 47 9 is_stmt 1 view .LVU10
+  47:Core/Src/ea_modules/led_server.c ****             client_link_id = link_id;
+  71              		.loc 1 47 13 is_stmt 0 view .LVU11
+  72 0016 0D4B     		ldr	r3, .L7+4
+  73 0018 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  47:Core/Src/ea_modules/led_server.c ****             client_link_id = link_id;
+  74              		.loc 1 47 12 view .LVU12
+  75 001a 002B     		cmp	r3, #0
+  76 001c F6D1     		bne	.L1
+  48:Core/Src/ea_modules/led_server.c ****             client_connected = 1;
+  77              		.loc 1 48 13 is_stmt 1 view .LVU13
+  48:Core/Src/ea_modules/led_server.c ****             client_connected = 1;
+  78              		.loc 1 48 28 is_stmt 0 view .LVU14
+  79 001e 0C4B     		ldr	r3, .L7+8
+  80 0020 1C70     		strb	r4, [r3]
+  49:Core/Src/ea_modules/led_server.c ****         }
+  81              		.loc 1 49 13 is_stmt 1 view .LVU15
+  49:Core/Src/ea_modules/led_server.c ****         }
+  82              		.loc 1 49 30 is_stmt 0 view .LVU16
+  83 0022 0A4B     		ldr	r3, .L7+4
+  84 0024 0122     		movs	r2, #1
+  85 0026 1A70     		strb	r2, [r3]
+  86 0028 F0E7     		b	.L1
+  87              	.LVL6:
+  88              	.L6:
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 4
+
+
+  52:Core/Src/ea_modules/led_server.c ****         if (link_id == client_link_id) {
+  89              		.loc 1 52 9 is_stmt 1 view .LVU17
+  90 002a 0146     		mov	r1, r0
+  91              	.LVL7:
+  52:Core/Src/ea_modules/led_server.c ****         if (link_id == client_link_id) {
+  92              		.loc 1 52 9 is_stmt 0 view .LVU18
+  93 002c 0948     		ldr	r0, .L7+12
+  94              	.LVL8:
+  52:Core/Src/ea_modules/led_server.c ****         if (link_id == client_link_id) {
+  95              		.loc 1 52 9 view .LVU19
+  96 002e FFF7FEFF 		bl	printf
+  97              	.LVL9:
+  53:Core/Src/ea_modules/led_server.c ****             client_connected = 0;
+  98              		.loc 1 53 9 is_stmt 1 view .LVU20
+  53:Core/Src/ea_modules/led_server.c ****             client_connected = 0;
+  99              		.loc 1 53 21 is_stmt 0 view .LVU21
+ 100 0032 074B     		ldr	r3, .L7+8
+ 101 0034 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  53:Core/Src/ea_modules/led_server.c ****             client_connected = 0;
+ 102              		.loc 1 53 12 view .LVU22
+ 103 0036 A342     		cmp	r3, r4
+ 104 0038 E8D1     		bne	.L1
+  54:Core/Src/ea_modules/led_server.c ****             client_link_id = 0;
+ 105              		.loc 1 54 13 is_stmt 1 view .LVU23
+  54:Core/Src/ea_modules/led_server.c ****             client_link_id = 0;
+ 106              		.loc 1 54 30 is_stmt 0 view .LVU24
+ 107 003a 0023     		movs	r3, #0
+ 108 003c 034A     		ldr	r2, .L7+4
+ 109 003e 1370     		strb	r3, [r2]
+  55:Core/Src/ea_modules/led_server.c ****         }
+ 110              		.loc 1 55 13 is_stmt 1 view .LVU25
+  55:Core/Src/ea_modules/led_server.c ****         }
+ 111              		.loc 1 55 28 is_stmt 0 view .LVU26
+ 112 0040 034A     		ldr	r2, .L7+8
+ 113 0042 1370     		strb	r3, [r2]
+ 114              		.loc 1 58 1 view .LVU27
+ 115 0044 E2E7     		b	.L1
+ 116              	.L8:
+ 117 0046 00BF     		.align	2
+ 118              	.L7:
+ 119 0048 00000000 		.word	.LC0
+ 120 004c 00000000 		.word	client_connected
+ 121 0050 00000000 		.word	client_link_id
+ 122 0054 30000000 		.word	.LC1
+ 123              		.cfi_endproc
+ 124              	.LFE69:
+ 126              		.section	.rodata.LedServer_OnData.str1.4,"aMS",%progbits,1
+ 127              		.align	2
+ 128              	.LC2:
+ 129 0000 5B444542 		.ascii	"[DEBUG] LED Server \346\224\266\345\210\260\346\225"
+ 129      55475D20 
+ 129      4C454420 
+ 129      53657276 
+ 129      657220E6 
+ 130 001b B0E68DAE 		.ascii	"\260\346\215\256 [link=%d, len=%d]: \000"
+ 130      205B6C69 
+ 130      6E6B3D25 
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 5
+
+
+ 130      642C206C 
+ 130      656E3D25 
+ 131              		.align	2
+ 132              	.LC3:
+ 133 0034 5B444542 		.ascii	"[DEBUG] %c\000"
+ 133      55475D20 
+ 133      256300
+ 134 003f 00       		.align	2
+ 135              	.LC4:
+ 136 0040 5B444542 		.ascii	"[DEBUG] \015\000"
+ 136      55475D20 
+ 136      0D00
+ 137 004a 0000     		.align	2
+ 138              	.LC5:
+ 139 004c 5B444542 		.ascii	"[DEBUG] LED \347\201\255 (TCP\345\221\275\344\273\244"
+ 139      55475D20 
+ 139      4C454420 
+ 139      E781AD20 
+ 139      28544350 
+ 140 0066 290D00   		.ascii	")\015\000"
+ 141 0069 000000   		.align	2
+ 142              	.LC6:
+ 143 006c 4C45443A 		.ascii	"LED:OFF\000"
+ 143      4F464600 
+ 144              		.align	2
+ 145              	.LC7:
+ 146 0074 5B444542 		.ascii	"[DEBUG] LED \344\272\256 (TCP\345\221\275\344\273\244"
+ 146      55475D20 
+ 146      4C454420 
+ 146      E4BAAE20 
+ 146      28544350 
+ 147 008e 290D00   		.ascii	")\015\000"
+ 148 0091 000000   		.align	2
+ 149              	.LC8:
+ 150 0094 4C45443A 		.ascii	"LED:ON\000"
+ 150      4F4E00
+ 151              		.section	.text.LedServer_OnData,"ax",%progbits
+ 152              		.align	1
+ 153              		.syntax unified
+ 154              		.thumb
+ 155              		.thumb_func
+ 157              	LedServer_OnData:
+ 158              	.LVL10:
+ 159              	.LFB68:
+  17:Core/Src/ea_modules/led_server.c ****     DEBUG_PRINTF("LED Server 收到数据 [link=%d, len=%d]: ", link_id, len);
+ 160              		.loc 1 17 1 is_stmt 1 view -0
+ 161              		.cfi_startproc
+ 162              		@ args = 0, pretend = 0, frame = 0
+ 163              		@ frame_needed = 0, uses_anonymous_args = 0
+  17:Core/Src/ea_modules/led_server.c ****     DEBUG_PRINTF("LED Server 收到数据 [link=%d, len=%d]: ", link_id, len);
+ 164              		.loc 1 17 1 is_stmt 0 view .LVU29
+ 165 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 166              	.LCFI1:
+ 167              		.cfi_def_cfa_offset 24
+ 168              		.cfi_offset 3, -24
+ 169              		.cfi_offset 4, -20
+ 170              		.cfi_offset 5, -16
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 6
+
+
+ 171              		.cfi_offset 6, -12
+ 172              		.cfi_offset 7, -8
+ 173              		.cfi_offset 14, -4
+ 174 0002 0746     		mov	r7, r0
+ 175 0004 0E46     		mov	r6, r1
+ 176 0006 1546     		mov	r5, r2
+  18:Core/Src/ea_modules/led_server.c ****     for (uint16_t i = 0; i < len; i++) {
+ 177              		.loc 1 18 5 is_stmt 1 view .LVU30
+ 178 0008 0146     		mov	r1, r0
+ 179              	.LVL11:
+  18:Core/Src/ea_modules/led_server.c ****     for (uint16_t i = 0; i < len; i++) {
+ 180              		.loc 1 18 5 is_stmt 0 view .LVU31
+ 181 000a 1648     		ldr	r0, .L16
+ 182              	.LVL12:
+  18:Core/Src/ea_modules/led_server.c ****     for (uint16_t i = 0; i < len; i++) {
+ 183              		.loc 1 18 5 view .LVU32
+ 184 000c FFF7FEFF 		bl	printf
+ 185              	.LVL13:
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 186              		.loc 1 19 5 is_stmt 1 view .LVU33
+ 187              	.LBB2:
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 188              		.loc 1 19 10 view .LVU34
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 189              		.loc 1 19 19 is_stmt 0 view .LVU35
+ 190 0010 0024     		movs	r4, #0
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 191              		.loc 1 19 5 view .LVU36
+ 192 0012 05E0     		b	.L10
+ 193              	.LVL14:
+ 194              	.L11:
+  20:Core/Src/ea_modules/led_server.c ****     }
+ 195              		.loc 1 20 9 is_stmt 1 view .LVU37
+ 196 0014 315D     		ldrb	r1, [r6, r4]	@ zero_extendqisi2
+ 197 0016 1448     		ldr	r0, .L16+4
+ 198 0018 FFF7FEFF 		bl	printf
+ 199              	.LVL15:
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 200              		.loc 1 19 36 discriminator 3 view .LVU38
+ 201 001c 0134     		adds	r4, r4, #1
+ 202              	.LVL16:
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 203              		.loc 1 19 36 is_stmt 0 discriminator 3 view .LVU39
+ 204 001e A4B2     		uxth	r4, r4
+ 205              	.LVL17:
+ 206              	.L10:
+  19:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("%c", data[i]);
+ 207              		.loc 1 19 28 is_stmt 1 discriminator 1 view .LVU40
+ 208 0020 AC42     		cmp	r4, r5
+ 209 0022 F7D3     		bcc	.L11
+ 210              	.LBE2:
+  22:Core/Src/ea_modules/led_server.c **** 
+ 211              		.loc 1 22 5 view .LVU41
+ 212 0024 1148     		ldr	r0, .L16+8
+ 213 0026 FFF7FEFF 		bl	puts
+ 214              	.LVL18:
+  24:Core/Src/ea_modules/led_server.c **** 
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 7
+
+
+ 215              		.loc 1 24 5 view .LVU42
+  24:Core/Src/ea_modules/led_server.c **** 
+ 216              		.loc 1 24 8 is_stmt 0 view .LVU43
+ 217 002a 75B1     		cbz	r5, .L9
+  27:Core/Src/ea_modules/led_server.c ****         Led_Off();
+ 218              		.loc 1 27 5 is_stmt 1 view .LVU44
+  27:Core/Src/ea_modules/led_server.c ****         Led_Off();
+ 219              		.loc 1 27 8 is_stmt 0 view .LVU45
+ 220 002c 012D     		cmp	r5, #1
+ 221 002e 02D1     		bne	.L13
+  27:Core/Src/ea_modules/led_server.c ****         Led_Off();
+ 222              		.loc 1 27 25 discriminator 1 view .LVU46
+ 223 0030 3378     		ldrb	r3, [r6]	@ zero_extendqisi2
+  27:Core/Src/ea_modules/led_server.c ****         Led_Off();
+ 224              		.loc 1 27 18 discriminator 1 view .LVU47
+ 225 0032 302B     		cmp	r3, #48
+ 226 0034 0AD0     		beq	.L15
+ 227              	.L13:
+ 228              	.LBB3:
+  34:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED 亮 (TCP命令)\r\n");
+ 229              		.loc 1 34 9 is_stmt 1 view .LVU48
+ 230 0036 FFF7FEFF 		bl	Led_On
+ 231              	.LVL19:
+  35:Core/Src/ea_modules/led_server.c ****         /* 回复 LED:ON */
+ 232              		.loc 1 35 9 view .LVU49
+ 233 003a 0D48     		ldr	r0, .L16+12
+ 234 003c FFF7FEFF 		bl	puts
+ 235              	.LVL20:
+  37:Core/Src/ea_modules/led_server.c ****         Esp8266_Send(link_id, (const uint8_t *)reply, strlen(reply));
+ 236              		.loc 1 37 9 view .LVU50
+  38:Core/Src/ea_modules/led_server.c ****     }
+ 237              		.loc 1 38 9 view .LVU51
+  38:Core/Src/ea_modules/led_server.c ****     }
+ 238              		.loc 1 38 9 is_stmt 0 discriminator 1 view .LVU52
+ 239 0040 0622     		movs	r2, #6
+ 240 0042 0C49     		ldr	r1, .L16+16
+ 241 0044 3846     		mov	r0, r7
+ 242 0046 FFF7FEFF 		bl	Esp8266_Send
+ 243              	.LVL21:
+ 244              	.L9:
+  38:Core/Src/ea_modules/led_server.c ****     }
+ 245              		.loc 1 38 9 discriminator 1 view .LVU53
+ 246              	.LBE3:
+  40:Core/Src/ea_modules/led_server.c **** 
+ 247              		.loc 1 40 1 view .LVU54
+ 248 004a F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 249              	.LVL22:
+ 250              	.L15:
+ 251              	.LBB4:
+  28:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("LED 灭 (TCP命令)\r\n");
+ 252              		.loc 1 28 9 is_stmt 1 view .LVU55
+ 253 004c FFF7FEFF 		bl	Led_Off
+ 254              	.LVL23:
+  29:Core/Src/ea_modules/led_server.c ****         /* 回复 LED:OFF */
+ 255              		.loc 1 29 9 view .LVU56
+ 256 0050 0948     		ldr	r0, .L16+20
+ 257 0052 FFF7FEFF 		bl	puts
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 8
+
+
+ 258              	.LVL24:
+  31:Core/Src/ea_modules/led_server.c ****         Esp8266_Send(link_id, (const uint8_t *)reply, strlen(reply));
+ 259              		.loc 1 31 9 view .LVU57
+  32:Core/Src/ea_modules/led_server.c ****     } else {
+ 260              		.loc 1 32 9 view .LVU58
+  32:Core/Src/ea_modules/led_server.c ****     } else {
+ 261              		.loc 1 32 9 is_stmt 0 discriminator 1 view .LVU59
+ 262 0056 0722     		movs	r2, #7
+ 263 0058 0849     		ldr	r1, .L16+24
+ 264 005a 3846     		mov	r0, r7
+ 265 005c FFF7FEFF 		bl	Esp8266_Send
+ 266              	.LVL25:
+ 267              	.LBE4:
+  27:Core/Src/ea_modules/led_server.c ****         Led_Off();
+ 268              		.loc 1 27 37 view .LVU60
+ 269 0060 F3E7     		b	.L9
+ 270              	.L17:
+ 271 0062 00BF     		.align	2
+ 272              	.L16:
+ 273 0064 00000000 		.word	.LC2
+ 274 0068 34000000 		.word	.LC3
+ 275 006c 40000000 		.word	.LC4
+ 276 0070 74000000 		.word	.LC7
+ 277 0074 94000000 		.word	.LC8
+ 278 0078 4C000000 		.word	.LC5
+ 279 007c 6C000000 		.word	.LC6
+ 280              		.cfi_endproc
+ 281              	.LFE68:
+ 283              		.section	.rodata.LedServer_Init.str1.4,"aMS",%progbits,1
+ 284              		.align	2
+ 285              	.LC9:
+ 286 0000 5B444542 		.ascii	"[DEBUG] LED Server \345\210\235\345\247\213\345\214"
+ 286      55475D20 
+ 286      4C454420 
+ 286      53657276 
+ 286      657220E5 
+ 287 001b 960D00   		.ascii	"\226\015\000"
+ 288              		.section	.text.LedServer_Init,"ax",%progbits
+ 289              		.align	1
+ 290              		.global	LedServer_Init
+ 291              		.syntax unified
+ 292              		.thumb
+ 293              		.thumb_func
+ 295              	LedServer_Init:
+ 296              	.LFB70:
+  59:Core/Src/ea_modules/led_server.c **** 
+  60:Core/Src/ea_modules/led_server.c **** /* ==================== 公开接口 ==================== */
+  61:Core/Src/ea_modules/led_server.c **** void LedServer_Init(void)
+  62:Core/Src/ea_modules/led_server.c **** {
+ 297              		.loc 1 62 1 is_stmt 1 view -0
+ 298              		.cfi_startproc
+ 299              		@ args = 0, pretend = 0, frame = 0
+ 300              		@ frame_needed = 0, uses_anonymous_args = 0
+ 301 0000 08B5     		push	{r3, lr}
+ 302              	.LCFI2:
+ 303              		.cfi_def_cfa_offset 8
+ 304              		.cfi_offset 3, -8
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 9
+
+
+ 305              		.cfi_offset 14, -4
+  63:Core/Src/ea_modules/led_server.c ****     DEBUG_PRINTF("LED Server 初始化\r\n");
+ 306              		.loc 1 63 5 view .LVU62
+ 307 0002 0848     		ldr	r0, .L20
+ 308 0004 FFF7FEFF 		bl	puts
+ 309              	.LVL26:
+  64:Core/Src/ea_modules/led_server.c ****     client_link_id = 0;
+ 310              		.loc 1 64 5 view .LVU63
+ 311              		.loc 1 64 20 is_stmt 0 view .LVU64
+ 312 0008 0023     		movs	r3, #0
+ 313 000a 074A     		ldr	r2, .L20+4
+ 314 000c 1370     		strb	r3, [r2]
+  65:Core/Src/ea_modules/led_server.c ****     client_connected = 0;
+ 315              		.loc 1 65 5 is_stmt 1 view .LVU65
+ 316              		.loc 1 65 22 is_stmt 0 view .LVU66
+ 317 000e 074A     		ldr	r2, .L20+8
+ 318 0010 1370     		strb	r3, [r2]
+  66:Core/Src/ea_modules/led_server.c ****     tick_counter = 0;
+ 319              		.loc 1 66 5 is_stmt 1 view .LVU67
+ 320              		.loc 1 66 18 is_stmt 0 view .LVU68
+ 321 0012 074A     		ldr	r2, .L20+12
+ 322 0014 1370     		strb	r3, [r2]
+  67:Core/Src/ea_modules/led_server.c **** 
+  68:Core/Src/ea_modules/led_server.c ****     /* 注册 ESP8266 回调 */
+  69:Core/Src/ea_modules/led_server.c ****     Esp8266_RegisterDataCallback(LedServer_OnData);
+ 323              		.loc 1 69 5 is_stmt 1 view .LVU69
+ 324 0016 0748     		ldr	r0, .L20+16
+ 325 0018 FFF7FEFF 		bl	Esp8266_RegisterDataCallback
+ 326              	.LVL27:
+  70:Core/Src/ea_modules/led_server.c ****     Esp8266_RegisterConnCallback(LedServer_OnConn);
+ 327              		.loc 1 70 5 view .LVU70
+ 328 001c 0648     		ldr	r0, .L20+20
+ 329 001e FFF7FEFF 		bl	Esp8266_RegisterConnCallback
+ 330              	.LVL28:
+  71:Core/Src/ea_modules/led_server.c **** }
+ 331              		.loc 1 71 1 is_stmt 0 view .LVU71
+ 332 0022 08BD     		pop	{r3, pc}
+ 333              	.L21:
+ 334              		.align	2
+ 335              	.L20:
+ 336 0024 00000000 		.word	.LC9
+ 337 0028 00000000 		.word	client_link_id
+ 338 002c 00000000 		.word	client_connected
+ 339 0030 00000000 		.word	tick_counter
+ 340 0034 00000000 		.word	LedServer_OnData
+ 341 0038 00000000 		.word	LedServer_OnConn
+ 342              		.cfi_endproc
+ 343              	.LFE70:
+ 345              		.section	.rodata.LedServer_Tick.str1.4,"aMS",%progbits,1
+ 346              		.align	2
+ 347              	.LC10:
+ 348 0000 5B444542 		.ascii	"[DEBUG] \346\214\211\351\224\256\346\214\211\344\270"
+ 348      55475D20 
+ 348      E68C89E9 
+ 348      94AEE68C 
+ 348      89E4B8
+ 349 0013 8B0D00   		.ascii	"\213\015\000"
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 10
+
+
+ 350 0016 0000     		.align	2
+ 351              	.LC11:
+ 352 0018 5B444542 		.ascii	"[DEBUG] LED \344\272\256 (\346\214\211\351\224\256\347"
+ 352      55475D20 
+ 352      4C454420 
+ 352      E4BAAE20 
+ 352      28E68C89 
+ 353 0030 BFBBE8BD 		.ascii	"\277\273\350\275\254)\015\000"
+ 353      AC290D00 
+ 354              		.align	2
+ 355              	.LC12:
+ 356 0038 5B444542 		.ascii	"[DEBUG] LED \347\201\255 (\346\214\211\351\224\256\347"
+ 356      55475D20 
+ 356      4C454420 
+ 356      E781AD20 
+ 356      28E68C89 
+ 357 0050 BFBBE8BD 		.ascii	"\277\273\350\275\254)\015\000"
+ 357      AC290D00 
+ 358              		.align	2
+ 359              	.LC13:
+ 360 0058 5B444542 		.ascii	"[DEBUG] \351\200\232\347\237\245\345\256\242\346\210"
+ 360      55475D20 
+ 360      E9809AE7 
+ 360      9FA5E5AE 
+ 360      A2E688
+ 361 006b B7E7ABAF 		.ascii	"\267\347\253\257: %s\015\012\000"
+ 361      3A202573 
+ 361      0D0A00
+ 362 0076 0000     		.align	2
+ 363              	.LC14:
+ 364 0078 5B444542 		.ascii	"[DEBUG] \346\227\240\345\256\242\346\210\267\347\253"
+ 364      55475D20 
+ 364      E697A0E5 
+ 364      AEA2E688 
+ 364      B7E7AB
+ 365 008b AFE8BF9E 		.ascii	"\257\350\277\236\346\216\245, \344\270\215\345\217\221"
+ 365      E68EA52C 
+ 365      20E4B88D 
+ 365      E58F91
+ 366 009a E98081E9 		.ascii	"\351\200\201\351\200\232\347\237\245\015\000"
+ 366      809AE79F 
+ 366      A50D00
+ 367              		.section	.text.LedServer_Tick,"ax",%progbits
+ 368              		.align	1
+ 369              		.global	LedServer_Tick
+ 370              		.syntax unified
+ 371              		.thumb
+ 372              		.thumb_func
+ 374              	LedServer_Tick:
+ 375              	.LFB71:
+  72:Core/Src/ea_modules/led_server.c **** 
+  73:Core/Src/ea_modules/led_server.c **** void LedServer_Tick(void)
+  74:Core/Src/ea_modules/led_server.c **** {
+ 376              		.loc 1 74 1 is_stmt 1 view -0
+ 377              		.cfi_startproc
+ 378              		@ args = 0, pretend = 0, frame = 0
+ 379              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 11
+
+
+ 380 0000 10B5     		push	{r4, lr}
+ 381              	.LCFI3:
+ 382              		.cfi_def_cfa_offset 8
+ 383              		.cfi_offset 4, -8
+ 384              		.cfi_offset 14, -4
+  75:Core/Src/ea_modules/led_server.c ****     /* 按键扫描 (下降沿检测) */
+  76:Core/Src/ea_modules/led_server.c ****     if (Button_DetectPress()) {
+ 385              		.loc 1 76 5 view .LVU73
+ 386              		.loc 1 76 9 is_stmt 0 view .LVU74
+ 387 0002 FFF7FEFF 		bl	Button_DetectPress
+ 388              	.LVL29:
+ 389              		.loc 1 76 8 discriminator 1 view .LVU75
+ 390 0006 00B9     		cbnz	r0, .L30
+ 391              	.L22:
+  77:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("按键按下\r\n");
+  78:Core/Src/ea_modules/led_server.c ****         Led_Toggle();
+  79:Core/Src/ea_modules/led_server.c ****         if (Led_GetState()) {
+  80:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("LED 亮 (按键翻转)\r\n");
+  81:Core/Src/ea_modules/led_server.c ****         } else {
+  82:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("LED 灭 (按键翻转)\r\n");
+  83:Core/Src/ea_modules/led_server.c ****         }
+  84:Core/Src/ea_modules/led_server.c **** 
+  85:Core/Src/ea_modules/led_server.c ****         /* 通知已连接的客户端 */
+  86:Core/Src/ea_modules/led_server.c ****         if (client_connected) {
+  87:Core/Src/ea_modules/led_server.c ****             const char *msg;
+  88:Core/Src/ea_modules/led_server.c ****             if (Led_GetState()) {
+  89:Core/Src/ea_modules/led_server.c ****                 msg = "LED:ON";
+  90:Core/Src/ea_modules/led_server.c ****             } else {
+  91:Core/Src/ea_modules/led_server.c ****                 msg = "LED:OFF";
+  92:Core/Src/ea_modules/led_server.c ****             }
+  93:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("通知客户端: %s\r\n", msg);
+  94:Core/Src/ea_modules/led_server.c ****             Esp8266_Send(client_link_id, (const uint8_t *)msg, strlen(msg));
+  95:Core/Src/ea_modules/led_server.c ****         } else {
+  96:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("无客户端连接, 不发送通知\r\n");
+  97:Core/Src/ea_modules/led_server.c ****         }
+  98:Core/Src/ea_modules/led_server.c ****     }
+  99:Core/Src/ea_modules/led_server.c **** }
+ 392              		.loc 1 99 1 view .LVU76
+ 393 0008 10BD     		pop	{r4, pc}
+ 394              	.L30:
+  77:Core/Src/ea_modules/led_server.c ****         DEBUG_PRINTF("按键按下\r\n");
+ 395              		.loc 1 77 9 is_stmt 1 view .LVU77
+ 396 000a 1548     		ldr	r0, .L31
+ 397 000c FFF7FEFF 		bl	puts
+ 398              	.LVL30:
+  78:Core/Src/ea_modules/led_server.c ****         if (Led_GetState()) {
+ 399              		.loc 1 78 9 view .LVU78
+ 400 0010 FFF7FEFF 		bl	Led_Toggle
+ 401              	.LVL31:
+  79:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("LED 亮 (按键翻转)\r\n");
+ 402              		.loc 1 79 9 view .LVU79
+  79:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("LED 亮 (按键翻转)\r\n");
+ 403              		.loc 1 79 13 is_stmt 0 view .LVU80
+ 404 0014 FFF7FEFF 		bl	Led_GetState
+ 405              	.LVL32:
+  79:Core/Src/ea_modules/led_server.c ****             DEBUG_PRINTF("LED 亮 (按键翻转)\r\n");
+ 406              		.loc 1 79 12 discriminator 1 view .LVU81
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 12
+
+
+ 407 0018 B8B1     		cbz	r0, .L24
+  80:Core/Src/ea_modules/led_server.c ****         } else {
+ 408              		.loc 1 80 13 is_stmt 1 view .LVU82
+ 409 001a 1248     		ldr	r0, .L31+4
+ 410 001c FFF7FEFF 		bl	puts
+ 411              	.LVL33:
+ 412              	.L25:
+  86:Core/Src/ea_modules/led_server.c ****             const char *msg;
+ 413              		.loc 1 86 9 view .LVU83
+  86:Core/Src/ea_modules/led_server.c ****             const char *msg;
+ 414              		.loc 1 86 13 is_stmt 0 view .LVU84
+ 415 0020 114B     		ldr	r3, .L31+8
+ 416 0022 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  86:Core/Src/ea_modules/led_server.c ****             const char *msg;
+ 417              		.loc 1 86 12 view .LVU85
+ 418 0024 BBB1     		cbz	r3, .L26
+ 419              	.LBB5:
+  87:Core/Src/ea_modules/led_server.c ****             if (Led_GetState()) {
+ 420              		.loc 1 87 13 is_stmt 1 view .LVU86
+  88:Core/Src/ea_modules/led_server.c ****                 msg = "LED:ON";
+ 421              		.loc 1 88 13 view .LVU87
+  88:Core/Src/ea_modules/led_server.c ****                 msg = "LED:ON";
+ 422              		.loc 1 88 17 is_stmt 0 view .LVU88
+ 423 0026 FFF7FEFF 		bl	Led_GetState
+ 424              	.LVL34:
+  88:Core/Src/ea_modules/led_server.c ****                 msg = "LED:ON";
+ 425              		.loc 1 88 16 discriminator 1 view .LVU89
+ 426 002a 90B1     		cbz	r0, .L28
+  89:Core/Src/ea_modules/led_server.c ****             } else {
+ 427              		.loc 1 89 21 view .LVU90
+ 428 002c 0F4C     		ldr	r4, .L31+12
+ 429              	.L27:
+ 430              	.LVL35:
+  93:Core/Src/ea_modules/led_server.c ****             Esp8266_Send(client_link_id, (const uint8_t *)msg, strlen(msg));
+ 431              		.loc 1 93 13 is_stmt 1 view .LVU91
+ 432 002e 2146     		mov	r1, r4
+ 433 0030 0F48     		ldr	r0, .L31+16
+ 434 0032 FFF7FEFF 		bl	printf
+ 435              	.LVL36:
+  94:Core/Src/ea_modules/led_server.c ****         } else {
+ 436              		.loc 1 94 13 view .LVU92
+  94:Core/Src/ea_modules/led_server.c ****         } else {
+ 437              		.loc 1 94 64 is_stmt 0 view .LVU93
+ 438 0036 2046     		mov	r0, r4
+ 439 0038 FFF7FEFF 		bl	strlen
+ 440              	.LVL37:
+  94:Core/Src/ea_modules/led_server.c ****         } else {
+ 441              		.loc 1 94 13 discriminator 1 view .LVU94
+ 442 003c 82B2     		uxth	r2, r0
+ 443 003e 2146     		mov	r1, r4
+ 444 0040 0C4B     		ldr	r3, .L31+20
+ 445 0042 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 446 0044 FFF7FEFF 		bl	Esp8266_Send
+ 447              	.LVL38:
+ 448              	.LBE5:
+ 449 0048 DEE7     		b	.L22
+ 450              	.LVL39:
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 13
+
+
+ 451              	.L24:
+  82:Core/Src/ea_modules/led_server.c ****         }
+ 452              		.loc 1 82 13 is_stmt 1 view .LVU95
+ 453 004a 0B48     		ldr	r0, .L31+24
+ 454 004c FFF7FEFF 		bl	puts
+ 455              	.LVL40:
+ 456 0050 E6E7     		b	.L25
+ 457              	.L28:
+ 458              	.LBB6:
+  91:Core/Src/ea_modules/led_server.c ****             }
+ 459              		.loc 1 91 21 is_stmt 0 view .LVU96
+ 460 0052 0A4C     		ldr	r4, .L31+28
+ 461 0054 EBE7     		b	.L27
+ 462              	.L26:
+ 463              	.LBE6:
+  96:Core/Src/ea_modules/led_server.c ****         }
+ 464              		.loc 1 96 13 is_stmt 1 view .LVU97
+ 465 0056 0A48     		ldr	r0, .L31+32
+ 466 0058 FFF7FEFF 		bl	puts
+ 467              	.LVL41:
+ 468              		.loc 1 99 1 is_stmt 0 view .LVU98
+ 469 005c D4E7     		b	.L22
+ 470              	.L32:
+ 471 005e 00BF     		.align	2
+ 472              	.L31:
+ 473 0060 00000000 		.word	.LC10
+ 474 0064 18000000 		.word	.LC11
+ 475 0068 00000000 		.word	client_connected
+ 476 006c 94000000 		.word	.LC8
+ 477 0070 58000000 		.word	.LC13
+ 478 0074 00000000 		.word	client_link_id
+ 479 0078 38000000 		.word	.LC12
+ 480 007c 6C000000 		.word	.LC6
+ 481 0080 78000000 		.word	.LC14
+ 482              		.cfi_endproc
+ 483              	.LFE71:
+ 485              		.section	.bss.tick_counter,"aw",%nobits
+ 488              	tick_counter:
+ 489 0000 00       		.space	1
+ 490              		.section	.bss.client_connected,"aw",%nobits
+ 493              	client_connected:
+ 494 0000 00       		.space	1
+ 495              		.section	.bss.client_link_id,"aw",%nobits
+ 498              	client_link_id:
+ 499 0000 00       		.space	1
+ 500              		.text
+ 501              	.Letext0:
+ 502              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 503              		.file 3 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stddef.h"
+ 504              		.file 4 "Core/Inc/ea_modules/esp8266_at.h"
+ 505              		.file 5 "Core/Inc/ea_bsp/led_bsp.h"
+ 506              		.file 6 "Core/Inc/ea_bsp/button_bsp.h"
+ 507              		.file 7 "/usr/include/newlib/string.h"
+ 508              		.file 8 "/usr/include/newlib/stdio.h"
+ 509              		.file 9 "<built-in>"
+ARM GAS  /tmp/cc3Jf9Ci.s 			page 14
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 led_server.c
+     /tmp/cc3Jf9Ci.s:19     .rodata.LedServer_OnConn.str1.4:00000000 $d
+     /tmp/cc3Jf9Ci.s:28     .text.LedServer_OnConn:00000000 $t
+     /tmp/cc3Jf9Ci.s:33     .text.LedServer_OnConn:00000000 LedServer_OnConn
+     /tmp/cc3Jf9Ci.s:119    .text.LedServer_OnConn:00000048 $d
+     /tmp/cc3Jf9Ci.s:493    .bss.client_connected:00000000 client_connected
+     /tmp/cc3Jf9Ci.s:498    .bss.client_link_id:00000000 client_link_id
+     /tmp/cc3Jf9Ci.s:127    .rodata.LedServer_OnData.str1.4:00000000 $d
+     /tmp/cc3Jf9Ci.s:152    .text.LedServer_OnData:00000000 $t
+     /tmp/cc3Jf9Ci.s:157    .text.LedServer_OnData:00000000 LedServer_OnData
+     /tmp/cc3Jf9Ci.s:273    .text.LedServer_OnData:00000064 $d
+     /tmp/cc3Jf9Ci.s:284    .rodata.LedServer_Init.str1.4:00000000 $d
+     /tmp/cc3Jf9Ci.s:289    .text.LedServer_Init:00000000 $t
+     /tmp/cc3Jf9Ci.s:295    .text.LedServer_Init:00000000 LedServer_Init
+     /tmp/cc3Jf9Ci.s:336    .text.LedServer_Init:00000024 $d
+     /tmp/cc3Jf9Ci.s:488    .bss.tick_counter:00000000 tick_counter
+     /tmp/cc3Jf9Ci.s:346    .rodata.LedServer_Tick.str1.4:00000000 $d
+     /tmp/cc3Jf9Ci.s:368    .text.LedServer_Tick:00000000 $t
+     /tmp/cc3Jf9Ci.s:374    .text.LedServer_Tick:00000000 LedServer_Tick
+     /tmp/cc3Jf9Ci.s:473    .text.LedServer_Tick:00000060 $d
+     /tmp/cc3Jf9Ci.s:489    .bss.tick_counter:00000000 $d
+     /tmp/cc3Jf9Ci.s:494    .bss.client_connected:00000000 $d
+     /tmp/cc3Jf9Ci.s:499    .bss.client_link_id:00000000 $d
+
+UNDEFINED SYMBOLS
+printf
+puts
+Led_On
+Esp8266_Send
+Led_Off
+Esp8266_RegisterDataCallback
+Esp8266_RegisterConnCallback
+Button_DetectPress
+Led_Toggle
+Led_GetState
+strlen

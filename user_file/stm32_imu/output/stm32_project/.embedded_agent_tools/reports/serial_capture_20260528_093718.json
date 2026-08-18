@@ -1,0 +1,22 @@
+{
+  "baud": 115200,
+  "bytes_read": 2084,
+  "capture_seconds": 12.0,
+  "cwd": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project",
+  "elapsed_seconds": 12.29,
+  "max_bytes": 20000,
+  "mode": "reset_then_capture",
+  "port": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "reset": {
+    "command": "make reset",
+    "elapsed_seconds": 0.162,
+    "returncode": 0,
+    "status": "passed",
+    "stderr": "Open On-Chip Debugger 0.12.0\nLicensed under GNU GPL v2\nFor bug reports, read\n\thttp://openocd.org/doc/doxygen/bugs.html\nInfo : auto-selecting first available session transport \"hla_swd\". To override use 'transport select <transport>'.\nInfo : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD\nInfo : clock speed 1000 kHz\nInfo : STLINK V2J37S7 (API v2) VID:PID 0483:3748\nInfo : Target voltage: 3.263745\nInfo : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected\nInfo : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints\nInfo : starting gdb server for stm32f1x.cpu on 3333\nInfo : Listening on port 3333 for gdb connections\nshutdown command invoked\n",
+    "stdout": ""
+  },
+  "status": "captured",
+  "stderr": "",
+  "stdout": "[INFO] [BOOT] 系统启动\r\n[INFO] [BOOT] STM32F103C8T6 IMU Wi-Fi 透传中继\r\n[INFO] [INIT] LED 初始化完成\r\n[INFO] [INIT] 按键初始化完成\r\n[INFO] [INIT] OLED 初始化完成\r\n[INFO] [ESP8266] 初始化完成\r\n[INFO] [INIT] ESP8266 初始化完成\r\n[INFO] [IMU] 接收已启动\r\n[INFO] [INIT] IMU 接收初始化完成\r\n[INFO] [INIT] WiFi 管理器初始化完成\r\n[INFO] [INIT] 全部初始化完成\r\n[INFO] [STATE] SystemState=1\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=78 Valid=67 Err=11 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=177 Valid=151 Err=26 Send=0\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=279 Valid=238 Err=41 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=381 Valid=324 Err=57 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=480 Valid=408 Err=72 Send=0\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [STATE] Sys=5 WiFiStep=0 FPS= Rx=583 Valid=497 Err=86 Send=0\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=685 Valid=583 Err=102 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=784 Valid=667 Err=117 Send=0\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=883 Valid=751 Err=132 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=985 Valid=837 Err=148 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1088 Valid=925 Err=163 Send=0\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"swy1234\",\"12345678\"\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=1180 Valid=1004 Err=176 Send=0\r\n",
+  "target": "serial_debug"
+}

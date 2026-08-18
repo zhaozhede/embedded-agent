@@ -1,0 +1,16 @@
+{
+  "compiler_optimize": "-Os",
+  "flash_max_bytes": null,
+  "heap_max_bytes": 0,
+  "link_gc_sections_required": true,
+  "main_stack_min_bytes": 1024,
+  "malloc_allowed": false,
+  "printf_float_allowed": false,
+  "ram_max_bytes": null,
+  "recursion_allowed": false,
+  "rtos_task_count_max": null,
+  "rtos_total_stack_max_bytes": null,
+  "scanf_allowed": false,
+  "schema_version": 1,
+  "vla_allowed": false
+}

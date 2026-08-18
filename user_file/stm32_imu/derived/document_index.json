@@ -1,0 +1,1188 @@
+{
+  "chunks": [
+    {
+      "id": "derived_selected_manuals.md:text:0",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "# 已选手册索引\n\n这些手册已在全局手册库中解析，并被当前 STM32 项目选用。\n本文件只保存手册清单和目录索引，不复制长手册正文；需要正文依据时应使用 manual_search 工具或后端检索结果。\n模型默认用中文回答；技术标识符保持原样。\n\n## SSD1306.pdf\n\n- manual_id: SSD1306_ba2b1cc2fc35\n- status: parsed\n- chunks: 592\n\n### 目录索引\n\n- 第 1 页 · SEMICONDUCTOR TECHNICAL DATA\n- 第 1 页 · This document contains information on a new product. Specifications and information herein are subject to change without\n- 第 1 页 · http://www.solomon-systech.com\n- 第 1 页 · Copyright © 2007 Solomon Systech Limited\n- 第 1 页 · Advance Information\n- 第 1 页 · 128 x 64 Dot Matrix\n- 第 2 页 · Sep 2007\n- 第 2 页 · CONTENTS\n- 第 3 页 · P 3/59\n- 第 3 页 · Solomon Systech\n- 第 3 页 · 10.1.20\n- 第 4 页 · Sep 2007\n- 第 4 页 · TABLES\n- 第 5 页 · P 5/59\n- 第 5 页 · Solomon Systech\n- 第 5 页 · FIGURES\n- 第 5 页 · FIGURE 4-1 SSD1306 BLOCK DIAGRAM ..........................................................\n- 第 5 页 · FIGURE 5-1 : SSD1306Z DIE DRAWING .........................................................\n- 第 5 页 · FIGURE 5-2 : SSD1306Z ALIGNMENT MARK DIMENSIONS ...........................................\n- 第 5 页 · FIGURE 6-1 : SSD1306TR1 PIN ASSIGNMENT ....................................................\n- 第 5 页 · FIGURE 7-1 PIN DESCRIPTION.................................................................\n- 第 5 页 · FIGURE 8-1 : DATA READ BACK PROCEDURE - INSERTION OF DUMMY READ............................\n- 第 5 页 · FIGURE 8-2 : EXAMPLE OF WRITE PROCEDURE IN 8080 PARALLEL INTERFACE MODE....................\n- 第 5 页 · FIGURE 8-3 : EXAMPLE OF READ PROCEDURE IN 8080 PARALLEL INTERFACE MODE ....................\n- 第 5 页 · FIGURE 8-4 : DISPLAY DATA READ BACK PROCEDURE - INSERTION OF DUMMY READ....................\n- 第 5 页 · FIGURE 8-5 : WRITE PROCEDURE IN 4-WIRE SERIAL INTERFACE MODE...............................\n- 第 5 页 · FIGURE 8-6 : WRITE PROCEDURE IN 3-W",
+      "title": "# 已选手册索引"
+    },
+    {
+      "id": "derived_selected_manuals.md:text:1",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "F DUMMY READ....................\n- 第 5 页 · FIGURE 8-5 : WRITE PROCEDURE IN 4-WIRE SERIAL INTERFACE MODE...............................\n- 第 5 页 · FIGURE 8-6 : WRITE PROCEDURE IN 3-WIRE SERIAL INTERFACE MODE...............................\n- 第 5 页 · FIGURE 8-7 : I2C-BUS DATA FORMAT...........................................................\n- 第 5 页 · FIGURE 8-8 : DEFINITION OF THE START AND STOP CONDITION ...................................\n- 第 5 页 · FIGURE 8-9 : DEFINITION OF THE ACKNOWLEDGEMENT CONDITION ..................................\n- 第 5 页 · FIGURE 8-10 : DEFINITION OF THE DATA TRANSFER CONDITION.....................................\n- 第 5 页 · FIGURE 8-11 : OSCILLATOR CIRCUIT AND DISPLAY TIME GENERATOR.................................\n- 第 5 页 · FIGURE 8-12 : SEGMENT OUTPUT WAVEFORM IN THREE PHASES ......................................\n- 第 5 页 · FIGURE 8-13 : GDDRAM PAGES STRUCTURE OF SSD1306.............................................\n- 第 5 页 · FIGURE 8-14 : ENLARGEMENT OF GDDRAM (NO ROW RE-MAPPING AND COLUMN-REMAPPING)................\n- 第 5 页 · FIGURE 8-15 : IREF  CURRENT SETTING BY RESISTOR VALUE ......................................\n- 第 5 页 · FIGURE 8-16 : THE POWER ON SEQUENCE.........................................................\n- 第 5 页 · FIGURE 8-17 : THE POWER OFF SEQUENCE........................................................\n- 第 5 页 · FIGURE 10-1 : ADDRESS POINTER MOVEMENT OF PAGE ADDRESSING MODE .............................\n- 第 5 页 · FIGURE 10-2 : EXAMPLE OF GDDRAM ACCESS POINTER SETTING IN PAGE ADDRESSING MODE (NO ROW AND C\n- 第 5 页 · FIGURE 10-3 : ADDRESS POINTER MOVEMENT OF HORIZONTAL ADDRESSING MODE .......................\n- 第 5 页 · FIGURE 10-4 : ADDRESS POINTER MOVEMENT OF VERTICAL ADDRESSING MODE..........................\n- 第 5 页 · FIGURE 10-5",
+      "title": "F DUMMY READ...................."
+    },
+    {
+      "id": "derived_selected_manuals.md:text:2",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "T OF HORIZONTAL ADDRESSING MODE .......................\n- 第 5 页 · FIGURE 10-4 : ADDRESS POINTER MOVEMENT OF VERTICAL ADDRESSING MODE..........................\n- 第 5 页 · FIGURE 10-5 : EXAMPLE OF COLUMN AND ROW ADDRESS POINTER MOVEMENT ...........................\n- 第 5 页 · FIGURE 10-6 :TRANSITION BETWEEN DIFFERENT MODES.............................................\n- 第 5 页 · FIGURE 10-7 : HORIZONTAL SCROLL EXAMPLE: SCROLL RIGHT BY 1 COLUMN...........................\n- 第 5 页 · FIGURE 10-8 : HORIZONTAL SCROLL EXAMPLE: SCROLL LEFT BY 1 COLUMN ...........................\n- 第 5 页 · FIGURE 10-9 : HORIZONTAL SCROLLING SETUP EXAMPLE............................................\n- 第 5 页 · FIGURE 10-10 : CONTINUOUS VERTICAL AND HORIZONTAL SCROLLING SETUP EXAMPLE....................\n- 第 5 页 · FIGURE 13-1 : 6800-SERIES MCU PARALLEL INTERFACE CHARACTERISTICS............................\n- 第 5 页 · FIGURE 13-2 : 8080-SERIES PARALLEL INTERFACE CHARACTERISTICS................................\n- 第 5 页 · FIGURE 13-3 : 4-WIRE SERIAL INTERFACE CHARACTERISTICS.......................................\n- 第 5 页 · FIGURE 13-4 : 3-WIRE SERIAL INTERFACE CHARACTERISTICS.......................................\n- 第 5 页 · FIGURE 13-5 : I2C INTERFACE TIMING CHARACTERISTICS..........................................\n- 第 5 页 · FIGURE 14-1 : APPLICATION EXAMPLE OF SSD1306Z ..............................................\n- 第 5 页 · FIGURE 15-1 SSD1306TR1 DETAIL DIMENSION.....................................................\n- 第 5 页 · FIGURE 15-2 : SSD1306Z DIE TRAY INFORMATION ................................................\n- 第 6 页 · 3 ORDERING INFORMATION\n- 第 7 页 · 4  BLOCK DIAGRAM\n- 第 8 页 · 5  DIE PAD FLOOR PLAN\n- 第 9 页 · 5  DIE PAD FLOOR PLAN\n- 第 10 页 · 5  DIE PAD FLOOR PLAN\n- 第 11 页 · 6.1 SSD1306TR1 pin assignment",
+      "title": "T OF HORIZONTAL ADDRESSING MODE ......................."
+    },
+    {
+      "id": "derived_selected_manuals.md:text:3",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "NG INFORMATION\n- 第 7 页 · 4  BLOCK DIAGRAM\n- 第 8 页 · 5  DIE PAD FLOOR PLAN\n- 第 9 页 · 5  DIE PAD FLOOR PLAN\n- 第 10 页 · 5  DIE PAD FLOOR PLAN\n- 第 11 页 · 6.1 SSD1306TR1 pin assignment\n- 第 12 页 · 6.1 SSD1306TR1 pin assignment\n- 第 13 页 · 7 PIN DESCRIPTION\n- 第 14 页 · 7 PIN DESCRIPTION\n- 第 15 页 · 8.1.1 MCU Parallel 6800-series Interface\n- 第 16 页 · 8.1.2 MCU Parallel 8080-series Interface\n- 第 17 页 · 8.1.3 MCU Serial Interface (4-wire SPI)\n- 第 18 页 · 8.1.4 MCU Serial Interface (3-wire SPI)\n- 第 19 页 · 8.1.5 MCU I2C Interface\n- 第 20 页 · 8.1.5.2 Write mode for I2C\n- 第 21 页 · 8.1.5.2 Write mode for I2C\n- 第 22 页 · 8.3 Oscillator Circuit and Display Time Generator\n- 第 23 页 · 8.5 Reset Circuit\n- 第 24 页 · 8.6 Segment Drivers / Common Drivers\n- 第 25 页 · 8.7 Graphic Display Data RAM (GDDRAM)\n- 第 26 页 · 8.8 SEG/COM Driving block\n- 第 27 页 · 8.9  Power ON and OFF sequence\n- 第 28 页 · 9 COMMAND TABLE\n- 第 29 页 · 9 COMMAND TABLE\n- 第 30 页 · 9 COMMAND TABLE\n- 第 31 页 · 9 COMMAND TABLE\n- 第 32 页 · 9 COMMAND TABLE\n- 第 33 页 · 9.1 Data Read / Write\n- 第 34 页 · 10.1.3 Set Memory Addressing Mode (20h)\n- 第 35 页 · 10.1.4 Set Column Address (21h)\n- 第 36 页 · 10.1.8  Set Segment Re-map (A0h/A1h)\n- 第 37 页 · 10.1.15  Set Display Offset (D3h)\n- 第 38 页 · 10.1.15  Set Display Offset (D3h)\n- 第 39 页 · 10.1.15  Set Display Offset (D3h)\n- 第 40 页 · 10.1.18 Set COM Pins Hardware Configuration (DAh)\n- 第 41 页 · 10.1.18 Set COM Pins Hardware Configuration (DAh)\n- 第 42 页 · 10.1.18 Set COM Pins Hardware Configuration (DAh)\n- 第 43 页 · 10.1.21  Status register Read\n- 第 44 页 · 10.2.1 Horizontal Scroll Setup (26h/27h)\n- 第 45 页 · 10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)\n- 第 46 页 · 10.2.5 Set Vertical Scroll Area(A3h)\n- 第 47 页 · 11  MAXIMUM RATINGS\n- 第 48 页 · 12  DC CHARACTERISTICS\n- 第 49 页 · 13 AC CHARACTERIS",
+      "title": "NG INFORMATION"
+    },
+    {
+      "id": "derived_selected_manuals.md:text:4",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "and Horizontal Scroll Setup (29h/2Ah)\n- 第 46 页 · 10.2.5 Set Vertical Scroll Area(A3h)\n- 第 47 页 · 11  MAXIMUM RATINGS\n- 第 48 页 · 12  DC CHARACTERISTICS\n- 第 49 页 · 13 AC CHARACTERISTICS\n- 第 50 页 · 13 AC CHARACTERISTICS\n- 第 51 页 · 13 AC CHARACTERISTICS\n- 第 52 页 · 13 AC CHARACTERISTICS\n- 第 53 页 · 13 AC CHARACTERISTICS\n- 第 54 页 · 13 AC CHARACTERISTICS\n- 第 55 页 · 14 Application Example\n- 第 56 页 · 15.1 SSD1306TR1 Detail Dimension\n- 第 57 页 · 15.1 SSD1306TR1 Detail Dimension\n- 第 58 页 · 15.2 SSD1306Z Die Tray Information\n- 第 59 页 · 15.2 SSD1306Z Die Tray Information\n\n## ZJY091I0400WG01.pdf\n\n- manual_id: ZJY091I0400WG01_a7398cbb8dbd\n- status: parsed\n- chunks: 45\n\n### 目录索引\n\n- 第 1 页 · Part Name:OLED Display Module\n- 第 2 页 · Part Name:OLED Display Module\n- 第 3 页 · Part Name:OLED Display Module\n- 第 4 页 · 1.Basic Specifications\n- 第 5 页 · 1.3Active Area / Memory Mapping & Pixel Construct\n- 第 6 页 · 1.4Mechanical Drawing\n- 第 7 页 · 1.7 Schematic  Diagram\n- 第 8 页 · 1.7 Schematic  Diagram\n- 第 9 页 · 2.Absolute Maximum Ratings\n- 第 10 页 · 3.2DC Characteristics\n- 第 11 页 · 3.3.1I2C Interface Timing Characteristics:\n- 第 12 页 · 4.1Commands\n- 第 13 页 · 4.2VCC Generated by Internal DC/DC Circuit\n- 第 14 页 · 4.2VCC Generated by Internal DC/DC Circuit\n- 第 15 页 · 4.2VCC Generated by Internal DC/DC Circuit\n- 第 16 页 · 4.2VCC Generated by Internal DC/DC Circuit\n- 第 17 页 · 4.2VCC Generated by Internal DC/DC Circuit\n- 第 18 页 · 6.1Environment Required\n- 第 19 页 · 6.3.2Cosmetic Check (Display Off) in Active Area\n- 第 20 页 · 6.3.3Pattern Check (Display On) in Active Area\n- 第 21 页 · 6.3.3Pattern Check (Display On) in Active Area\n- 第 22 页 · 7.1Handling Precautions\n- 第 23 页 · 7.3Designing Precautions\n- 第 24 页 · 7.5Other Precautions\n- 第 25 页 · Notice:\n\n## esp8266_at_instruction_set_cn.pdf\n\n- manual_id: esp8266_at_inst",
+      "title": "and Horizontal Scroll Setup (29h/2Ah)"
+    },
+    {
+      "id": "derived_selected_manuals.md:text:5",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "· 7.1Handling Precautions\n- 第 23 页 · 7.3Designing Precautions\n- 第 24 页 · 7.5Other Precautions\n- 第 25 页 · Notice:\n\n## esp8266_at_instruction_set_cn.pdf\n\n- manual_id: esp8266_at_instruction_set_cn_c8d8397892d6\n- status: parsed\n- chunks: 85\n\n### 目录索引\n\n- 第 1 页 · www.espressif.com\n- 第 1 页 · ESP8266\n- 第 2 页 · 关于本⼿手册\n- 第 2 页 · ⽇日期\n- 第 3 页 · ⽬目录\n- 第 4 页 · 3.2.10. AT+WAKEUPGPIO—设置 GPIO 唤醒 Light-sleep 模式\n- 第 5 页 · 4.2.13. AT+CWDHCPS_CUR—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，不不保存到 Flash\n- 第 6 页 · 5.2.5.\n- 第 7 页 · A. 附录 A\n- 第 8 页 · 新增自定义 AT 指令\n- 第 9 页 · 烧录 AT 固件\n- 第 10 页 · 4 Mbit Flash\n- 第 11 页 · 32 Mbit Flash, Map: 512 KB + 512 KB\n- 第 12 页 · 32 Mbit Flash, Map: 512 KB + 512 KB\n- 第 13 页 · 指令说明\n- 第 14 页 · 基础 AT 指令一览表\n- 第 15 页 · AT+GSLP—进入 Deep-sleep 模式\n- 第 16 页 · AT+RESTORE—恢复出厂设置\n- 第 17 页 · AT+UART_CUR—设置 UART 当前临时设置，不保存到 Flash\n- 第 18 页 · AT+UART_DEF—设置 UART 配置，保存到 Flash\n- 第 19 页 · AT+WAKEUPGPIO—设置 GPIO 唤醒 Light-sleep 模式\n- 第 20 页 · AT+RFVDD—根据 VDD33 设置 RF TX Power\n- 第 21 页 · AT+SYSIOGETCFG—查询 IO 工作模式\n- 第 22 页 · AT+SYSGPIOWRITE—设置 GPIO 的输出电平\n- 第 23 页 · AT+SYSGPIOREAD—读取 GPIO 的电平状态\n- 第 24 页 · AT+SYSMSG_DEF—设置默认系统消息，保存到 flash\n- 第 25 页 · 基础 Wi-Fi 功能 AT 指令一览表\n- 第 26 页 · 基础 Wi-Fi 功能 AT 指令一览表\n- 第 27 页 · AT+CWMODE_DEF—设置当前 Wi-Fi 模式并保存到 Flash\n- 第 28 页 · AT+CWJAP_CUR—临时连接 AP\n- 第 29 页 · AT+CWJAP_DEF—连接 AP，保存到 Flash\n- 第 30 页 · AT+CWLAPOPT—设置 CWLAP 指令的属性\n- 第 31 页 · AT+CWLAP—扫描当前可用的 AP\n- 第 32 页 · AT+CWQAP—断开与 AP 的连接\n- 第 33 页 · AT+CWSAP_DEF—配置 ESP8266 SoftAP 当前参数，保存到 Flash\n- 第 34 页 · AT+CWSAP_DEF—配置 ESP8266 SoftAP 当前参数，保存到 Flash\n- 第 35 页 · AT+CWDHCP_CUR—设置 DHCP，不保存到 Flash\n- 第 36 页 · AT+CWDHCP_DEF—设置 DHCP，保存到 Flash\n- 第 37 页 · AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash\n- 第 38 页 · AT+CIPSTAMAC_CUR—设置 ESP8266 Station 当前 MAC 地址，不保存到 Flash\n- 第 39 页 · AT+CIPAPMAC_DEF—设置 ESP8266 SoftAP 默认 MAC 地",
+      "title": "· 7.1Handling Precautions"
+    },
+    {
+      "id": "derived_selected_manuals.md:text:6",
+      "page": null,
+      "path": "derived/selected_manuals.md",
+      "text": "AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash\n- 第 38 页 · AT+CIPSTAMAC_CUR—设置 ESP8266 Station 当前 MAC 地址，不保存到 Flash\n- 第 39 页 · AT+CIPAPMAC_DEF—设置 ESP8266 SoftAP 默认 MAC 地址，保存到 Flash\n- 第 40 页 · AT+CIPSTA_DEF—设置 ESP8266 Station 的 IP 地址，保存到 Flash\n- 第 41 页 · AT+CIPAP_DEF—设置 ESP8266 SoftAP 的 IP 地址，保存到 Flash\n- 第 42 页 · AT+CWSTARTSMART—开启 SmartConfig\n- 第 43 页 · AT+CWSTARTDISCOVER—开启可被局域网内微信探测模式\n- 第 44 页 · AT+MDNS—设置 MDNS 功能\n- 第 45 页 · AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码\n- 第 46 页 · AT+CWCOUNTRY_DEF—设置默认的 ESP8266 WiFi 国家码，并保存到 flash\n- 第 47 页 · TCP/IP 指令一览表\n- 第 48 页 · AT+CIPDOMAIN—域名解析功能\n- 第 49 页 · AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接\n- 第 50 页 · AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接\n- 第 51 页 · AT+CIPSSLCCONF—配置 SSL Client\n- 第 52 页 · AT+CIPSEND—发送数据\n- 第 53 页 · AT+CIPSENDBUF—数据写入 TCP 发包缓存\n- 第 54 页 · AT+CIPBUFRESET—重新计数\n- 第 55 页 · AT+CIPCHECKSEQ—查询写入 TCP 发包缓存的某包是否发送成功\n- 第 56 页 · AT+CIPCLOSE—关闭 TCP/UDP/SSL 传输\n- 第 57 页 · AT+CIPSERVER—建立 TCP 服务器\n- 第 58 页 · AT+CIPMODE—设置传输模式\n- 第 59 页 · AT+SAVETRANSLINK—保存透传到 Flash\n- 第 60 页 · AT+CIUPDATE—通过 Wi-Fi 升级软件\n- 第 61 页 · +IPD—接收网络数据\n- 第 62 页 · AT+CIPRECVDATA—被动接收模式时，读取缓存的 TCP 数据\n- 第 63 页 · AT+CIPSNTPTIME—查询 SNTP 时间\n- 第 64 页 · AT+CIPDNS_DEF—自定义 DNS 服务器，保存到 Flash\n- 第 65 页 · AT+CIPDNS_DEF—自定义 DNS 服务器，保存到 Flash\n- 第 66 页 · 附录 A\n- 第 67 页 · 附录 B\n- 第 68 页 · Q&A\n- 第 69 页 · Q&A",
+      "title": "AT+CWDHCPS_DEF—设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:0",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "1                                                      2                                                             3                                                          4                                                      5                                                         6\n                                            GND\n                                                                                                                                                                                                                      +3V3\n                                                                                                                                                           DP    R9       22Ω     D+\n                                                                                                                                                                                                                             R11\n                                                                                                                                                                                                                                                                  GND\n                                                                                             U6                                                                                                                                                                                                      SW1\n                                                                                                                                                           DN                     D-\n               USB1                                             GND                          1",
+      "title": "1                                                      2                                                             3  "
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:1",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "DN                     D-\n               USB1                                             GND                          1                                                                                                                                          LED2                                                     1          2\n                                                                                               GND                                                              R10       22Ω                                                1kΩ\n          13                         12                         +3V3                         2                    4                            +3V3                                                                                                                                                  TS-1101-B-W\n                                                                                                                                                                                                                                                                             GND\n                 SHELL           GND                                                           VOUT        VOUT                                                                                                       +3V3                    GL0805UR01\n                                     11         VBUS_5V         VBUS_5V                      3                                                                                                     +3V3                                                                                              C10                R13\n                                VBUS",
+      "title": "DN                     D-"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:2",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "+3V3                                                                                              C10                R13\n                                VBUS                                                           VIN                                                                U2                                                         R12\n                                     10                                                                                                                                                                                                                    PC13                                                                        RST\n                                 CC2                                                                                                                      D+     1                  8\n                                     9                                C31         C9         AMS1117-3.3                                                           UD+           V3\n    GND                                                                                                                                                   D-                               USART1_TX(PA9)                    1kΩ        LED3                                                                            10kΩ\nA                               SBU1\n                                     8     DP                                                                                      C7          C8\n                                                                                                                                                                 2",
+      "title": "+3V3                                                                                              C10                R13"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:3",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "2\n                                                                                                                                                                   UD-          RXD\n                                                                                                                                                                                    7\n                                                                                                                                                                                                                                                                                                     100nF                                   A\n                                 DP2                                                                                                                             3                  6      USART1_RX(PA10)                                 GL0805UR01\n                                     7     DN                        100nF        10uF                                             10uF        100nF               GND          TXD\n                                 DN1                                                                                                                             4                  5\n                                     6     DP                                                                                                                      RTS#         VCC\n                                 DP1\n                                     5     DN\n                                 DN2",
+      "title": "2"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:4",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "5     DN\n                                 DN2                                                                                                                              CH340N                                                                                                                                       +3V3\n                                     4                                                                                                                  GND\n                                 CC1                                                                                                                                                      C1          C6\n                                     3\n                                SBU2\n                                     2          VBUS_5V                                                                                                                                                                                                                                                        H1\n                                VBUS                                                                                                                                                    100nF         10uF\n          14                         1                                                                GND                                                                                                                                                                                                    1     2\n                 SHELL           GND",
+      "title": "5     DN"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:5",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "HELL           GND                                                                                                                                                                                                     H4                                                R15                 1 2            R14\n                                                                                                                                                                                                                                                                                   BOOT0                     3     4                 BOOT1\n                                                                                                                                                                                                                             +3V3  1                                                                           3 4\n               TYPE-C 16PIN 2MD(073)                                                                                                                                                                                                 1                                                                       5     6\n                                                                                                                                                                                                                             SWCLK 2                                                       10kΩ                5 6            10kΩ\n    GND",
+      "title": "HELL           GND                                                                                                      "
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:6",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "2\n                                                                                                                                                                                                                             SWDIO 3\n                                                                                                                                                                                                GND                                  3                                                                         PZ254V-12-6P\n                                                                                                                                                                                                                             GND   4\n                                            GND                                                                                                                                                                                      4\n                                                                                                                                                                                                                                         PZ254V-11-04P\n                     CN1\n                            2              VBUS_5V\n                          2",
+      "title": "2"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:7",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "GND\n                            1\n                          1\n                     HX-XH2.54-2PZZ\n                                          GND                                                                                                      U1\n                                                                                                                                          +3V3   1                                            48          +3V3\nB                                                                                                                                         PC13\n                                                                                                                                                    VBAT                                VDD_3\n                                                                                                                                                                                                          GND\n                                                                                                                                                                                                                                                                                                                                             B\n                                                                                                                                                 2                                            47",
+      "title": "GND"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:8",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "2                                            47\n                                                                                                       C16                                          PC13-TAMPER-RTC                     VSS_3\n                                                                                                                                          OSC32IN3                                            46\n                                                                                                                         OSC32IN                    PC14-OSC32_IN                         PB9\n                                                                                                                                          OSC32OUT\n                                                                                                                                                 4                                            45\n                                                                                                                                                    PC15-OSC32_OUT                        PB8\n                                                                                                                                          OSCIN 5                                             44          BOOT0\n                                                                                                       12pF                                         PD0-OSC_IN                          BOOT0\n                                                                                 GND",
+      "title": "2                                            47"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:9",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "GND\n                                                                                                                       X1                 OSCOUT6                                             43          PB7\n                                                                                                                                                    PD1-OSC_OUT                           PB7\n                                                                                                                       32.768kHz          RST    7                                            42          PB6                    +3V3\n                                                                                                       C15                                          NRST                                  PB6\n                                                                                                                                          GND    8                                            41\n                                 3    1                                                                                  OSC32OUT                   VSSA                                  PB5\n           GND\n                                          U9        PA0                                                                                   +3V3   9                                            40\n                                                                                                                                                    VDDA                                  PB4\n                                 4    2   ZX-QC66-7.5TP                                                                                   P",
+      "title": "GND"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:10",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "DDA                                  PB4\n                                 4    2   ZX-QC66-7.5TP                                                                                   PA0   10                                            39\n                                                                                                       12pF                                         PA0-WKUP                              PB3\n                                                                                                      C5                                  PA1   11                                            38\n                                                                                                                                                    PA1                                  PA15                         C11 C12       C13 C14\n                                                                                                                                          ESP8266RX\n                                                                                                                                                12                                            37          SWCLK\n                                                                                                                       OSCIN                        PA2                                  PA14\n                                                                                                                                          ESP8266TX\n                                                                                                                                                13                                            36          +3V3",
+      "title": "DDA                                  PB4"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:11",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "13                                            36          +3V3\n                                                                                                                                                    PA3                                 VDD_2                       100nF100nF   100nF100nF\n                                                                                                      22pF                                      14                                            35          GND\n                                                                                                                                                    PA4                                 VSS_2\n                                                                                       GND\n                                                                                                                        X2                      15                                            34          SWDIO\n                                                                                                                                                    PA5                                  PA13\n                                 3    1                                                                                 8MHz                    16                                            33\n               GND\n                                          U10       PA1                                                                                             PA6                                  PA12\n                                                                                                      C4",
+      "title": "13                                            36          +3V3"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:12",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "PA12\n                                                                                                      C4                                        17                                            32\n                                 4    2   ZX-QC66-7.5TP                                                                                             PA7                                  PA11\n                                                                                                                                                18                                            31          USART1_RX(PA10)\n                                                                                                                      OSCOUT                        PB0                                  PA10\n                                                                                                                                          ESP8266_RST\n                                                                                                                                                19                                            30          USART1_TX(PA9)\n                                                                                                                                                    PB1                                   PA9                                    GND\n                                                                                                      22pF                                BOOT1 20                                            29\n                                                                                                                                                    PB2",
+      "title": "PA12"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:13",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "PB2                                   PA8\n                                                                                                                                          USART3_TX(PB10)\n                                                                                                                                                21                                            28\n                                                                                                                                                    PB10                                 PB15\nC                                                                                                                                         USART3_RX(PB11)\n                                                                                                                                                22\n                                                                                                                                                    PB11                                 PB14\n                                                                                                                                                                                              27                                                                                                                                             C\n                                                                                                                                          GND 23                                              26",
+      "title": "PB2                                   PA8"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:14",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "GND 23                                              26\n                                                                                                                                                    VSS_1                                PB13\n                                                                                                                                          +3V3 24                                             25\n                                                                                                                                                    VDD_1                                PB12\n                                                                                                                                                      STM32F103C8T6\n                    H3                                     H2\n          USART3_TX(PB10)\n                  1                                       1\n                     1                                      1\n          USART3_RX(PB11)\n                  2                                       2\n                     2                                      2\n          GND     3                             GND       3\n                     3                                      3\n          VBUS_5V 4                             +3V3      4\n                     4                                      4\n                           PZ254V-11-04P                   PZ254V-11-04P\n\n                                                                                                                                                                                                                                                            创建日期",
+      "title": "GND 23                                              26"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:15",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "创建日期                       2026-03-27\n                                                                                                                                    原理图                                                         Schematic1                                                  更新日期                       2026-04-04\n                                                                                                                                    板子                                                            Board1                                                    图页                         STM32\n                                                                                                                                    绘制\nD                                                                                                                                                                                                                                                                                                                                            D\n                                                                                                                                    审阅                                                                                                                     ESP8266(2)\n                                                                                                                                                                                                          版本        尺寸                                                  页   1              共",
+      "title": "创建日期                       2026-03-27"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p1:16",
+      "page": 1,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "版本        尺寸                                                  页   1              共               3\n\n                                                                                                                                                                                                          V1.0        A4                                                    嘉立创EDA\n                      1                                                      2                                                             3                                                          4                                                      5                                                         6",
+      "title": "版本        尺寸                                                  页   1              共               3"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p2:0",
+      "page": 2,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "1                                                2                                    3                                         4                                     5                         6\n\nA                                                                                                                                                                                                       A\n\n                                                                              +3V3\n                                                                                                                                                     +3V3\n                                                                                                       U3\n                                                                                     R1 1kΩ\n                                                                                            ESP8266_RST\n                                                                                                     1                   22\n                                                                                                        RST         SCLK\n                                                                                                     2                   21\n                                                                                     R4 1kΩ             ADC         MOSI\n                                                                                                     3                   20\n                                                                                                        EN        GPIO10\n                                                                                                     4                   19",
+      "title": "1                                                2                                    3                                 "
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p2:1",
+      "page": 2,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "EN        GPIO10\n                                                                                                     4                   19\n                                                                                                        GPIO16     GPIO9                           R2          R3\n                            U13                                                                      5                   18\n                                                                                                        GPIO14      MISO                           5.6kΩ       5.6kΩ\n        GND                 1                                                                        6                   17\n                              GND                                                                       GPIO12       CS0      U5         MBR0520 ESP8266TX    ESP8266RX\n        +3V3                2                    4              +3V3                                 7                   16\n                              VOUT        VOUT                                                          GPIO13      TXD0\nB       VBUS_5V             3                                                            +3V3        8                   15                                                                             B\n                              VIN                                                                       VCC         RXD0\n                                                                                         GND         9                   14\n                                                                                                        GND        GPIO5      U4     MBR0520",
+      "title": "EN        GPIO10"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p2:2",
+      "page": 2,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "GND        GPIO5      U4     MBR0520\n                                                                        GND\n              C30    C29    AMS1117-3.3                                                             10                   13\n                                                                                                        GPIO15     GPIO4            R5 1kΩ\n                                                                                                                                                       +3V3\n                                                         C27    C28                     R6    1kΩ   11                   12\n                                                                                                        GPIO2      GPIO0\n             100nF   10uF                                10uF   100nF\n                                                                                                       ESP8266\n\n                                                                                                                 LED1\n                                                                                                      R7   1kΩ\n                                     GND                                                      +3V3                                 GND\n\n                                                                                                                 GL0805UR01\n\nC                                                                                                                                                                                                       C",
+      "title": "GND        GPIO5      U4     MBR0520"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p2:3",
+      "page": 2,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "C\n\n                                                                                                                                                                          创建日期         2026-04-03\n                                                                                      原理图                                      Schematic1                                 更新日期         2026-04-03\n                                                                                      板子                                         Board1                                   图页           ESP8266\n                                                                                      绘制\nD                                                                                                                                                                                                       D\n                                                                                      审阅                                                                                  ESP8266(2)\n                                                                                                                                         版本         尺寸                        页   2     共     3\n\n                                                                                                                                         V1.0         A4                          嘉立创EDA\n    1                                                2                                    3                                         4                                     5                         6",
+      "title": "C"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p3:0",
+      "page": 3,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "1               2                                                   3                                           4               5                         6\n\nA                                                                                                                                                                 A\n\n                                                        C2P\n\n                                                     C2\n                                                     1uF\n                                                        C2N\n                                                                                            U8\n                                                        C1P\n                                                                              C2P           1\n                                                                                              C2P\n        +3V3                                                                  C2N           2\n                                                     C3                                       C2N\n                                                                              C1P           3\n                                                     1uF                                      C1P\n                                                                              C1N           4\n                                                        C1N                                   C1N\n                                                                              +3V3          5\n               R16                                                                            VBAT\n                                                                                            6\n               4.7kΩ",
+      "title": "1               2                                                   3                                           4       "
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p3:1",
+      "page": 3,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "VBAT\n                                                                                            6\n               4.7kΩ                      +3V3                                                VBREF\n                                                                              GND           7\n                                                                                              VSS\nB\n          OLEDRS                                                              +3V3          8\n                                                                                              VDD\n                                                                                                                    OLED                                          B\n                                                                              OLEDRS        9\n                                                                                              RES#\n                C19                C18                                        OLEDSCL      10\n                                                    C22                                       SCL\n                4.7uF                                                         OLEDSDA      11\n                                                    4.7uF                                     SDA\n                               100nF                                                       12\n                                                                                              IREF\n                                                                                           13\n                                                                                              VCOMH",
+      "title": "VBAT"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p3:2",
+      "page": 3,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "13\n                                                                                              VCOMH\n                                                                                           14\n                                                                                              VCC\n                                                              R19\n        GND                                                           C20    C17     C21\n                                          GND                                               N087-2832TSWYG02-H14\n                            +3V3\n                                                                      2.2uF 100nF 4.7uF\n                                                              560kΩ\n\n                           R17              R18\n                           4.7kΩ            4.7kΩ\n\n                                                                      GND\n                         OLEDSCL          OLEDSDA\n\nC                  PB6              PB7                                                                                                                           C\n\n                                                                                                                                    创建日期         2026-03-27\n                                                                    原理图                                            Schematic1       更新日期         2026-04-03\n                                                                    板子                                               Board1         图页           OLED\n                                                                    绘制\nD",
+      "title": "13"
+    },
+    {
+      "id": "uploads_SCH_Schematic1_2026-05-18.pdf:p3:3",
+      "page": 3,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "text": "图页           OLED\n                                                                    绘制\nD                                                                                                                                                                 D\n                                                                    审阅                                                              ESP8266(2)\n                                                                                                                        版本     尺寸       页   3     共     3\n\n                                                                                                                        V1.0   A4           嘉立创EDA\n    1               2                                                   3                                           4               5                         6",
+      "title": "图页           OLED"
+    },
+    {
+      "id": "uploads__.xlsx:text:0",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "# Excel 通信协议解析\n\n- 源文件: _.xlsx\n- 解析器: embedded-agent protocol_spreadsheet\n- 说明: 背景色已转成显式颜色字段；代码生成时不得丢失颜色表示的数据段语义。\n- 规则: 如果颜色含义在表格备注中有说明，以备注为准；如果备注不完整，应在需求对话中确认。\n\n## 颜色图例\n\n| 颜色ID | RGB | 颜色名 | 单元格数 | 示例 |\n|---|---|---|---:|---|\n| C1 | #0070C0 | 其他颜色 | 2 | 串口通信协议；I2C通讯协议 |\n| C2 | #FFFF00 | 黄色 | 315 | 功能；包头1；包头2；长度 |\n| C3 | theme:5 | theme:5 | 1 | 自动返回 |\n\n## 协议要点\n\n| 工作表 | 行 | 颜色 | 内容 |\n|---|---:|---|---|\n| 串口通讯协议 | 1 | C1 #0070C0 其他颜色 | 串口通信协议 |\n| 串口通讯协议 | 3 |  | 备注：<br>数据帧基础格式：<br>包头1，包头2，长度，功能字，数据，校验位。<br>1.通讯协议以字节为单位（十六进制）。<br>2.数据帧的包头为0x7E 0x23，最后一位是校验位，没有结束位，结束条件为长度的值。<br>3.校验位计算方式：从包头1累加到校验位前的值，取最低一个字节。<br>4.长度的计算方式：所有字节之和。快捷计算方式：校验位的下标加1。<br>5.小端储存方式：有一部分数据是由两个或者四个字节组成，发送和接收时，低位在前，高位在后。<br>6.特殊符号解释：\\|符号表示可选择数据，XX符号表示可变化数据或者需要计算得出的数据。<br>7.带倍数解释：部分小数会被放大一定倍数传输，数值除对应的倍数就可以得到实际值。<br>8.标注黄色背景的，为单片机向上层发送数据，未标注颜色的为上层向单片机发送数据。 |\n| 串口通讯协议 | 6 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：读取底层STM32的固件版本号。<br>返回带固件版本号的协议。 |\n| 串口通讯协议 | 7 |  | 请求固件版本号 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x80 \\| 0x01 \\| 0x00 \\| 0x29 |\n| 串口通讯协议 | 9 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 主版本号 \\| 副版本号 \\| 补丁版本号 \\| checksum |\n| 串口通讯协议 | 10 | C2 #FFFF00 黄色 | 返回固件版本号 \\| 0x7E \\| 0x23 \\| 0x08 \\| 0x01 \\| XX \\| XX \\| XX \\| XX |\n| 串口通讯协议 | 14 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：参数1=0表示清除校准值，参数1=1表示开始校准。<br>参数2固定为0x5F。<br>返回校准状态的协议。 |\n| 串口通讯协议 | 15 |  | 校准IMU（陀螺仪和加速度计） \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x70 \\| 0x00\\|0x01 \\| 0x5F \\| XX |\n| 串口通讯协议 | 17 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 功能 \\| 状态 \\| checksum \\| 状态：0表示失败，1表示成功。 |\n| 串口通讯协议 | 18 | C2 #FFFF00 黄色 | 返回状态 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x81 \\| 0x70 \\| 0x00\\|0x01 \\| XX |\n| 串口通讯协议 | 21 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：参数1=0表示清除校准值，参数1=1表示开始校准。<br>参数2固定为0x5F。<br>",
+      "title": "# Excel 通信协议解析"
+    },
+    {
+      "id": "uploads__.xlsx:text:1",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "\\| 0x23 \\| 0x07 \\| 0x81 \\| 0x70 \\| 0x00\\|0x01 \\| XX |\n| 串口通讯协议 | 21 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：参数1=0表示清除校准值，参数1=1表示开始校准。<br>参数2固定为0x5F。<br>返回校准状态的协议。 |\n| 串口通讯协议 | 22 |  | 校准磁力计 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x71 \\| 0x00\\|0x01 \\| 0x5F \\| XX |\n| 串口通讯协议 | 24 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 功能 \\| 状态 \\| checksum \\| 状态：0表示失败，1表示成功。 |\n| 串口通讯协议 | 25 | C2 #FFFF00 黄色 | 返回状态 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x81 \\| 0x71 \\| 0x00\\|0x01 \\| XX |\n| 串口通讯协议 | 29 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| 参数3 \\| checksum \\| 备注：参数1和参数2组合表示当前温度的100倍。T_100=(参数2<<8)\\|参数1<br>参数3固定为0x5F。<br>返回校准状态的协议。 |\n| 串口通讯协议 | 30 |  | 校准温度 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x73 \\| XX \\| XX \\| 0x5F \\| XX |\n| 串口通讯协议 | 32 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 功能 \\| 状态 \\| checksum \\| 状态：0表示失败，1表示成功。 |\n| 串口通讯协议 | 33 | C2 #FFFF00 黄色 | 返回状态 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x81 \\| 0x73 \\| 0x00\\|0x01 \\| XX |\n| 串口通讯协议 | 37 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：参数1表示设置输出频率，单位是Hz，取值范围为10~100。<br>参数2固定为0x5F。<br>无返回。 |\n| 串口通讯协议 | 38 |  | 设置数据输出频率 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x60 \\| XX \\| 0x5F \\| XX |\n| 串口通讯协议 | 41 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：参数1表示算法类型，只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。<br>参数2固定为0x5F。<br>无返回。 |\n| 串口通讯协议 | 42 |  | 设置算法类型 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0x61 \\| 0x06\\|0x09 \\| 0x5F \\| XX |\n| 串口通讯协议 | 45 |  | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| 参数1 \\| 参数2 \\| checksum \\| 备注：参数1表示算法类型，只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。<br>参数2固定为0x5F。<br>无返回。 |\n| 串口通讯协议 | 46 |  | 重置用户数据 \\| 0x7E \\| 0x23 \\| 0x07 \\| 0xA0 \\| 0x01 \\| 0x5F \\| 0xA8 |\n| 串口通讯协议 | 50 | C3 theme:5 theme:5 | 自动返回 \\| 备注：默认返回频率为25Hz，可通过设置数据输出频率协议修改为10~100Hz。 |\n| 串口通讯协议 | 52 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| ACCEL_X \\| ACC",
+      "title": "\\| 0x23 \\| 0x07 \\| 0x81 \\| 0x70 \\| 0x00\\|0x01 \\| XX |"
+    },
+    {
+      "id": "uploads__.xlsx:text:2",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "5F \\| 0xA8 |\n| 串口通讯协议 | 50 | C3 theme:5 theme:5 | 自动返回 \\| 备注：默认返回频率为25Hz，可通过设置数据输出频率协议修改为10~100Hz。 |\n| 串口通讯协议 | 52 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| ACCEL_X \\| ACCEL_Y \\| ACCEL_Z \\| GYRO_X \\| GYRO_Y \\| GYRO_Z \\| MAG_X \\| MAG_Y \\| MAG_Z \\| checksum \\| 十六进制原始数据,数值解析参考：ACCEL_X=(ACCEL_X_H<<8)\\|ACCEL_X_L<br>ACCEL缩放比例为16/32767.0，GYRO缩放比例为(2000/32767.0)*(pi/180.0)，MAG缩放比例为800/32767.0。 |\n| 串口通讯协议 | 53 | C2 #FFFF00 黄色 | 返回原始数据 \\| 0x7E \\| 0x23 \\| 0x17 \\| 0x04 \\| ACCEL_X_L \\| ACCEL_X_H \\| ACCEL_Y_L \\| ACCEL_Y_H \\| ACCEL_Z_L \\| ACCEL_Z_H \\| GYRO_X_L \\| GYRO_X_H \\| GYRO_Y_L \\| GYRO_Y_H \\| GYRO_Z_L \\| GYRO_Z_H \\| MAG_X_L \\| MAG_X_H \\| MAG_Y_L \\| MAG_Y_H \\| MAG_Z_L \\| MAG_Z_H \\| XX |\n| 串口通讯协议 | 56 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| Q0 \\| Q1 \\| Q2 \\| Q3 \\| checksum \\| 小数的四元数，其中Q0表示w,Q1,Q2,Q3表示x,y,z<br>数值解析参考：<br>Q0=(Q0_4<<24)\\|(Q0_3<<16)\\|(Q0_2<<8)\\|Q0_1 |\n| 串口通讯协议 | 57 | C2 #FFFF00 黄色 | 返回四元数 \\| 0x7E \\| 0x23 \\| 0x15 \\| 0x16 \\| Q0_1 \\| Q0_2 \\| Q0_3 \\| Q0_4 \\| Q1_1 \\| Q1_2 \\| Q1_3 \\| Q1_4 \\| Q2_1 \\| Q2_2 \\| Q2_3 \\| Q2_4 \\| Q3_1 \\| Q3_2 \\| Q3_3 \\| Q3_4 \\| XX |\n| 串口通讯协议 | 60 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| ROLL \\| PITCH \\| YAW \\| checksum \\| 小数的欧拉角，其中包括roll，pitch，yaw，单位是弧度<br>数值解析参考：<br>ROLL=(R_4<<24)\\|(R_3<<16)\\|(R_2<<8)\\|R_1 |\n| 串口通讯协议 | 61 | C2 #FFFF00 黄色 | 返回四元数 \\| 0x7E \\| 0x23 \\| 0x11 \\| 0x26 \\| R_1 \\| R_2 \\| R_3 \\| R_4 \\| P_1 \\| P_2 \\| P_3 \\| P_4 \\| Y_1 \\| Y_2 \\| Y_3 \\| Y_4 \\| XX |\n| 串口通讯协议 | 64 | C2 #FFFF00 黄色 | 功能 \\| 包头1 \\| 包头2 \\| 长度 \\| 功能字 \\| height \\| temperature \\| pressure \\| pressure_contrast \\| checksum \\| 小数的气压计数据，其中包括height：表示与开机时的相对高度，单位是米，temperature：表示温度，单位是摄氏度，pressure：表示气压值，单位是帕，pressure_contrast：表示开机时的参考气压值，单位是帕。<br>数值解析参考：<br>height=(H_4<<24)\\|(H_3<<16)\\|(H_2<<8)\\|H_1<br>注意：只有十轴才有此数据。 |\n| 串口通讯协议 | 65 | C2 #FFFF00 黄",
+      "title": "5F \\| 0xA8 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:3",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "erature：表示温度，单位是摄氏度，pressure：表示气压值，单位是帕，pressure_contrast：表示开机时的参考气压值，单位是帕。<br>数值解析参考：<br>height=(H_4<<24)\\|(H_3<<16)\\|(H_2<<8)\\|H_1<br>注意：只有十轴才有此数据。 |\n| 串口通讯协议 | 65 | C2 #FFFF00 黄色 | 返回四元数 \\| 0x7E \\| 0x23 \\| 0x15 \\| 0x32 \\| H_1 \\| H_2 \\| H_3 \\| H_4 \\| T_1 \\| T_2 \\| T_3 \\| T_4 \\| P_1 \\| P_2 \\| P_3 \\| P_4 \\| C_1 \\| C_2 \\| C_3 \\| C_4 \\| XX |\n| I2C通讯协议 | 2 |  | 备注：<br>1.I2C从机地址：0x23<br>2.I2C时钟速度：100Khz<br>3.I2C支持连续读取数据，自动增加寄存器地址。例如读取版本只需要从0x01寄存器连续读出三个数据即可。<br>4.如果数据由多个字节组成，请以小端方式解析。 |\n| I2C通讯协议 | 8 |  | 4 \\| 0x04 \\| 只读 \\| ACCEL_X_L \\| int16 \\| 加速度计原始数据 |\n| I2C通讯协议 | 14 |  | 10 \\| 0x0A \\| 只读 \\| GYRO_X_L \\| int16 \\| 陀螺仪原始数据 |\n| I2C通讯协议 | 20 |  | 16 \\| 0x10 \\| 只读 \\| MAG_X_L \\| int16 \\| 磁力计原始数据 |\n| I2C通讯协议 | 39 |  | 35 \\| 0x23 \\| 只读 \\| QUAT_Z_1 |\n| I2C通讯协议 | 76 |  | 112 \\| 0x70 \\| 读、写 \\| CALIB_IMU \\| uint8 \\| 校准陀螺仪和加速度计 \\| 数值为1开始校准，数值为0清除校准数据 |\n\n## 工作表：串口通讯协议\n\n- 尺寸: A1:AC224\n- 有效单元格: 504\n\n### 合并单元格\n\n- A3:M3\n- A50:O50\n- P50:V50\n- F52:G52\n- H52:I52\n- J52:K52\n- L52:M52\n- N52:O52\n- P52:Q52\n- R52:S52\n- T52:U52\n- V52:W52\n- F56:I56\n- J56:M56\n- N56:Q56\n- R56:U56\n- F60:I60\n- J60:M60\n- N60:Q60\n- F64:I64\n- J64:M64\n- N64:Q64\n- R64:U64\n- P6:V8\n- P14:V16\n- P17:V19\n- P29:V31\n- P21:V23\n- P24:V26\n- P32:V34\n- P37:V39\n- P41:V43\n- Y52:AC54\n- W56:AA58\n- S60:W62\n- W64:AA66\n- P45:V47\n- A1:O2\n\n### 逐行协议内容\n\n#### 第 1 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A1 | C1 #0070C0 其他颜色 | 串口通信协议<br><br>合并范围: A1:O2 |\n\n#### 第 3 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A3 | - | 备注：<br>数据帧基础格式：<br>包头1，包头2，长度，功能字，数据，校验位。<br>1.通讯协议以字节为单位（十六进制）。<br>2.数据帧的包头为0x7E 0x23，最后一位是校验位，没有结束位，结束条件为长度的值。<br>3.校验位计算方式：从包头1累加到校验位前的值，取最低一个字节。<br>4.长度的计算方式：所有字节之和。快捷计算方式：校验位的下标加1。<br>5.小端储存方式：有一部分数据是由两个或者四个字节组成，发送和接收时，低位在前，高位在后。<br>6.特殊符号解释：\\|符号表示可选择数据，XX符号表示可变化数据或者需要计算得出的数据。<br>7.带倍数解释：部分小数会被放大一定倍数传输，数值除对应的倍数就可以得到实际值。<br>8.标注黄色背景的，为单片机向上层发送数",
+      "title": "erature：表示温度，单位是摄氏度，pressure：表示气压值，单位是帕，pressure_contrast：表示开机时的参考气压值，单位是帕。<br>数值解析参考：<br>height=(H_4<<24)\\|(H_3<<16)\\|("
+    },
+    {
+      "id": "uploads__.xlsx:text:4",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "捷计算方式：校验位的下标加1。<br>5.小端储存方式：有一部分数据是由两个或者四个字节组成，发送和接收时，低位在前，高位在后。<br>6.特殊符号解释：\\|符号表示可选择数据，XX符号表示可变化数据或者需要计算得出的数据。<br>7.带倍数解释：部分小数会被放大一定倍数传输，数值除对应的倍数就可以得到实际值。<br>8.标注黄色背景的，为单片机向上层发送数据，未标注颜色的为上层向单片机发送数据。<br><br>合并范围: A3:M3 |\n\n#### 第 6 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A6 | - | 功能 |\n| B6 | - | 包头1 |\n| C6 | - | 包头2 |\n| D6 | - | 长度 |\n| E6 | - | 功能字 |\n| F6 | - | 参数1 |\n| G6 | - | 参数2 |\n| H6 | - | checksum |\n| P6 | - | 备注：读取底层STM32的固件版本号。<br>返回带固件版本号的协议。<br><br>合并范围: P6:V8 |\n\n#### 第 7 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A7 | - | 请求固件版本号 |\n| B7 | - | 0x7E |\n| C7 | - | 0x23 |\n| D7 | - | 0x07 |\n| E7 | - | 0x80 |\n| F7 | - | 0x01 |\n| G7 | - | 0x00 |\n| H7 | - | 0x29 |\n\n#### 第 8 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A8 | - | 下标 |\n| B8 | - | 0 |\n| C8 | - | 1 |\n| D8 | - | 2 |\n| E8 | - | 3 |\n| F8 | - | 4 |\n| G8 | - | 5 |\n| H8 | - | 6 |\n\n#### 第 9 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A9 | C2 #FFFF00 黄色 | 功能 |\n| B9 | C2 #FFFF00 黄色 | 包头1 |\n| C9 | C2 #FFFF00 黄色 | 包头2 |\n| D9 | C2 #FFFF00 黄色 | 长度 |\n| E9 | C2 #FFFF00 黄色 | 功能字 |\n| F9 | C2 #FFFF00 黄色 | 主版本号 |\n| G9 | C2 #FFFF00 黄色 | 副版本号 |\n| H9 | C2 #FFFF00 黄色 | 补丁版本号 |\n| I9 | C2 #FFFF00 黄色 | checksum |\n\n#### 第 10 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A10 | C2 #FFFF00 黄色 | 返回固件版本号 |\n| B10 | C2 #FFFF00 黄色 | 0x7E |\n| C10 | C2 #FFFF00 黄色 | 0x23 |\n| D10 | C2 #FFFF00 黄色 | 0x08 |\n| E10 | C2 #FFFF00 黄色 | 0x01 |\n| F10 | C2 #FFFF00 黄色 | XX |\n| G10 | C2 #FFFF00 黄色 | XX |\n| H10 | C2 #FFFF00 黄色 | XX |\n| I10 | C2 #FFFF00 黄色 | XX |\n\n#### 第 11 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A11 | C2 #FFFF00 黄色 | 下标 |\n| B11 | C2 #FFFF00 黄色 | 0 |\n| C11 | C2 #FFFF00 黄色 | 1 |\n| D11 | C2 #FFFF00 黄色 | 2 |\n| E11 | C2 #FFFF00 黄色 | 3 |\n| F11 | C2 #FFFF00 黄色 | 4 |\n| G11 | C2 #FFFF00 黄色 | 5 |\n| H11 | C2 #FFFF00 黄色 | 6 |\n| I11 | C2 #FFFF00 黄色 | 7 |\n\n#### 第 14 行\n\n| 单元格 | 颜色 | 内容 |\n|---",
+      "title": "捷计算方式：校验位的下标加1。<br>5.小端储存方式：有一部分数据是由两个或者四个字节组成，发送和接收时，低位在前，高位在后。<br>6.特殊符号解释：\\|符号表示可选择数据，XX符号表示可变化数据或者需要计算得出的数据。<br>7.带倍"
+    },
+    {
+      "id": "uploads__.xlsx:text:5",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "2 |\n| E11 | C2 #FFFF00 黄色 | 3 |\n| F11 | C2 #FFFF00 黄色 | 4 |\n| G11 | C2 #FFFF00 黄色 | 5 |\n| H11 | C2 #FFFF00 黄色 | 6 |\n| I11 | C2 #FFFF00 黄色 | 7 |\n\n#### 第 14 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A14 | - | 功能 |\n| B14 | - | 包头1 |\n| C14 | - | 包头2 |\n| D14 | - | 长度 |\n| E14 | - | 功能字 |\n| F14 | - | 参数1 |\n| G14 | - | 参数2 |\n| H14 | - | checksum |\n| P14 | - | 备注：参数1=0表示清除校准值，参数1=1表示开始校准。<br>参数2固定为0x5F。<br>返回校准状态的协议。<br><br>合并范围: P14:V16 |\n\n#### 第 15 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A15 | - | 校准IMU（陀螺仪和加速度计） |\n| B15 | - | 0x7E |\n| C15 | - | 0x23 |\n| D15 | - | 0x07 |\n| E15 | - | 0x70 |\n| F15 | - | 0x00\\|0x01 |\n| G15 | - | 0x5F |\n| H15 | - | XX |\n\n#### 第 16 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A16 | - | 下标 |\n| B16 | - | 0 |\n| C16 | - | 1 |\n| D16 | - | 2 |\n| E16 | - | 3 |\n| F16 | - | 4 |\n| G16 | - | 5 |\n| H16 | - | 6 |\n\n#### 第 17 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A17 | C2 #FFFF00 黄色 | 功能 |\n| B17 | C2 #FFFF00 黄色 | 包头1 |\n| C17 | C2 #FFFF00 黄色 | 包头2 |\n| D17 | C2 #FFFF00 黄色 | 长度 |\n| E17 | C2 #FFFF00 黄色 | 功能字 |\n| F17 | C2 #FFFF00 黄色 | 功能 |\n| G17 | C2 #FFFF00 黄色 | 状态 |\n| H17 | C2 #FFFF00 黄色 | checksum |\n| P17 | - | 状态：0表示失败，1表示成功。<br><br>合并范围: P17:V19 |\n\n#### 第 18 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A18 | C2 #FFFF00 黄色 | 返回状态 |\n| B18 | C2 #FFFF00 黄色 | 0x7E |\n| C18 | C2 #FFFF00 黄色 | 0x23 |\n| D18 | C2 #FFFF00 黄色 | 0x07 |\n| E18 | C2 #FFFF00 黄色 | 0x81 |\n| F18 | C2 #FFFF00 黄色 | 0x70 |\n| G18 | C2 #FFFF00 黄色 | 0x00\\|0x01 |\n| H18 | C2 #FFFF00 黄色 | XX |\n\n#### 第 19 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A19 | C2 #FFFF00 黄色 | 下标 |\n| B19 | C2 #FFFF00 黄色 | 0 |\n| C19 | C2 #FFFF00 黄色 | 1 |\n| D19 | C2 #FFFF00 黄色 | 2 |\n| E19 | C2 #FFFF00 黄色 | 3 |\n| F19 | C2 #FFFF00 黄色 | 4 |\n| G19 | C2 #FFFF00 黄色 | 5 |\n| H19 | C2 #FFFF00 黄色 | 6 |\n\n#### 第 21 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A21 | - | 功能 |\n| B21 | - |",
+      "title": "2 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:6",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "C2 #FFFF00 黄色 | 3 |\n| F19 | C2 #FFFF00 黄色 | 4 |\n| G19 | C2 #FFFF00 黄色 | 5 |\n| H19 | C2 #FFFF00 黄色 | 6 |\n\n#### 第 21 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A21 | - | 功能 |\n| B21 | - | 包头1 |\n| C21 | - | 包头2 |\n| D21 | - | 长度 |\n| E21 | - | 功能字 |\n| F21 | - | 参数1 |\n| G21 | - | 参数2 |\n| H21 | - | checksum |\n| P21 | - | 备注：参数1=0表示清除校准值，参数1=1表示开始校准。<br>参数2固定为0x5F。<br>返回校准状态的协议。<br><br>合并范围: P21:V23 |\n\n#### 第 22 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A22 | - | 校准磁力计 |\n| B22 | - | 0x7E |\n| C22 | - | 0x23 |\n| D22 | - | 0x07 |\n| E22 | - | 0x71 |\n| F22 | - | 0x00\\|0x01 |\n| G22 | - | 0x5F |\n| H22 | - | XX |\n\n#### 第 23 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A23 | - | 下标 |\n| B23 | - | 0 |\n| C23 | - | 1 |\n| D23 | - | 2 |\n| E23 | - | 3 |\n| F23 | - | 4 |\n| G23 | - | 5 |\n| H23 | - | 6 |\n\n#### 第 24 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A24 | C2 #FFFF00 黄色 | 功能 |\n| B24 | C2 #FFFF00 黄色 | 包头1 |\n| C24 | C2 #FFFF00 黄色 | 包头2 |\n| D24 | C2 #FFFF00 黄色 | 长度 |\n| E24 | C2 #FFFF00 黄色 | 功能字 |\n| F24 | C2 #FFFF00 黄色 | 功能 |\n| G24 | C2 #FFFF00 黄色 | 状态 |\n| H24 | C2 #FFFF00 黄色 | checksum |\n| P24 | - | 状态：0表示失败，1表示成功。<br><br>合并范围: P24:V26 |\n\n#### 第 25 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A25 | C2 #FFFF00 黄色 | 返回状态 |\n| B25 | C2 #FFFF00 黄色 | 0x7E |\n| C25 | C2 #FFFF00 黄色 | 0x23 |\n| D25 | C2 #FFFF00 黄色 | 0x07 |\n| E25 | C2 #FFFF00 黄色 | 0x81 |\n| F25 | C2 #FFFF00 黄色 | 0x71 |\n| G25 | C2 #FFFF00 黄色 | 0x00\\|0x01 |\n| H25 | C2 #FFFF00 黄色 | XX |\n\n#### 第 26 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A26 | C2 #FFFF00 黄色 | 下标 |\n| B26 | C2 #FFFF00 黄色 | 0 |\n| C26 | C2 #FFFF00 黄色 | 1 |\n| D26 | C2 #FFFF00 黄色 | 2 |\n| E26 | C2 #FFFF00 黄色 | 3 |\n| F26 | C2 #FFFF00 黄色 | 4 |\n| G26 | C2 #FFFF00 黄色 | 5 |\n| H26 | C2 #FFFF00 黄色 | 6 |\n\n#### 第 29 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A29 | - | 功能 |\n| B29 | - | 包头1 |\n| C29 | - | 包头2 |\n| D29 | - | 长度 |\n| E29 |",
+      "title": "C2 #FFFF00 黄色 | 3 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:7",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "| G26 | C2 #FFFF00 黄色 | 5 |\n| H26 | C2 #FFFF00 黄色 | 6 |\n\n#### 第 29 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A29 | - | 功能 |\n| B29 | - | 包头1 |\n| C29 | - | 包头2 |\n| D29 | - | 长度 |\n| E29 | - | 功能字 |\n| F29 | - | 参数1 |\n| G29 | - | 参数2 |\n| H29 | - | 参数3 |\n| I29 | - | checksum |\n| P29 | - | 备注：参数1和参数2组合表示当前温度的100倍。T_100=(参数2<<8)\\|参数1<br>参数3固定为0x5F。<br>返回校准状态的协议。<br><br>合并范围: P29:V31 |\n\n#### 第 30 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A30 | - | 校准温度 |\n| B30 | - | 0x7E |\n| C30 | - | 0x23 |\n| D30 | - | 0x07 |\n| E30 | - | 0x73 |\n| F30 | - | XX |\n| G30 | - | XX |\n| H30 | - | 0x5F |\n| I30 | - | XX |\n\n#### 第 31 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A31 | - | 下标 |\n| B31 | - | 0 |\n| C31 | - | 1 |\n| D31 | - | 2 |\n| E31 | - | 3 |\n| F31 | - | 4 |\n| G31 | - | 5 |\n| H31 | - | 6 |\n| I31 | - | 7 |\n\n#### 第 32 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A32 | C2 #FFFF00 黄色 | 功能 |\n| B32 | C2 #FFFF00 黄色 | 包头1 |\n| C32 | C2 #FFFF00 黄色 | 包头2 |\n| D32 | C2 #FFFF00 黄色 | 长度 |\n| E32 | C2 #FFFF00 黄色 | 功能字 |\n| F32 | C2 #FFFF00 黄色 | 功能 |\n| G32 | C2 #FFFF00 黄色 | 状态 |\n| H32 | C2 #FFFF00 黄色 | checksum |\n| P32 | - | 状态：0表示失败，1表示成功。<br><br>合并范围: P32:V34 |\n\n#### 第 33 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A33 | C2 #FFFF00 黄色 | 返回状态 |\n| B33 | C2 #FFFF00 黄色 | 0x7E |\n| C33 | C2 #FFFF00 黄色 | 0x23 |\n| D33 | C2 #FFFF00 黄色 | 0x07 |\n| E33 | C2 #FFFF00 黄色 | 0x81 |\n| F33 | C2 #FFFF00 黄色 | 0x73 |\n| G33 | C2 #FFFF00 黄色 | 0x00\\|0x01 |\n| H33 | C2 #FFFF00 黄色 | XX |\n\n#### 第 34 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A34 | C2 #FFFF00 黄色 | 下标 |\n| B34 | C2 #FFFF00 黄色 | 0 |\n| C34 | C2 #FFFF00 黄色 | 1 |\n| D34 | C2 #FFFF00 黄色 | 2 |\n| E34 | C2 #FFFF00 黄色 | 3 |\n| F34 | C2 #FFFF00 黄色 | 4 |\n| G34 | C2 #FFFF00 黄色 | 5 |\n| H34 | C2 #FFFF00 黄色 | 6 |\n\n#### 第 37 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A37 | - | 功能 |\n| B37 | - | 包头1 |\n| C37 | - | 包头2 |\n| D37 | - | 长度 |",
+      "title": "| G26 | C2 #FFFF00 黄色 | 5 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:8",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "色 | 4 |\n| G34 | C2 #FFFF00 黄色 | 5 |\n| H34 | C2 #FFFF00 黄色 | 6 |\n\n#### 第 37 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A37 | - | 功能 |\n| B37 | - | 包头1 |\n| C37 | - | 包头2 |\n| D37 | - | 长度 |\n| E37 | - | 功能字 |\n| F37 | - | 参数1 |\n| G37 | - | 参数2 |\n| H37 | - | checksum |\n| P37 | - | 备注：参数1表示设置输出频率，单位是Hz，取值范围为10~100。<br>参数2固定为0x5F。<br>无返回。<br><br>合并范围: P37:V39 |\n\n#### 第 38 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A38 | - | 设置数据输出频率 |\n| B38 | - | 0x7E |\n| C38 | - | 0x23 |\n| D38 | - | 0x07 |\n| E38 | - | 0x60 |\n| F38 | - | XX |\n| G38 | - | 0x5F |\n| H38 | - | XX |\n\n#### 第 39 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A39 | - | 下标 |\n| B39 | - | 0 |\n| C39 | - | 1 |\n| D39 | - | 2 |\n| E39 | - | 3 |\n| F39 | - | 4 |\n| G39 | - | 5 |\n| H39 | - | 6 |\n\n#### 第 41 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A41 | - | 功能 |\n| B41 | - | 包头1 |\n| C41 | - | 包头2 |\n| D41 | - | 长度 |\n| E41 | - | 功能字 |\n| F41 | - | 参数1 |\n| G41 | - | 参数2 |\n| H41 | - | checksum |\n| P41 | - | 备注：参数1表示算法类型，只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。<br>参数2固定为0x5F。<br>无返回。<br><br>合并范围: P41:V43 |\n\n#### 第 42 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A42 | - | 设置算法类型 |\n| B42 | - | 0x7E |\n| C42 | - | 0x23 |\n| D42 | - | 0x07 |\n| E42 | - | 0x61 |\n| F42 | - | 0x06\\|0x09 |\n| G42 | - | 0x5F |\n| H42 | - | XX |\n\n#### 第 43 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A43 | - | 下标 |\n| B43 | - | 0 |\n| C43 | - | 1 |\n| D43 | - | 2 |\n| E43 | - | 3 |\n| F43 | - | 4 |\n| G43 | - | 5 |\n| H43 | - | 6 |\n\n#### 第 45 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A45 | - | 功能 |\n| B45 | - | 包头1 |\n| C45 | - | 包头2 |\n| D45 | - | 长度 |\n| E45 | - | 功能字 |\n| F45 | - | 参数1 |\n| G45 | - | 参数2 |\n| H45 | - | checksum |\n| P45 | - | 备注：参数1表示算法类型，只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。<br>参数2固定为0x5F。<br>无返回。<br><br>合并范围: P45:V47 |\n\n#### 第 46 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A46 | - | 重置用户数据 |\n| B46 | - | 0x7E |\n| C46 | - |",
+      "title": "色 | 4 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:9",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。<br>参数2固定为0x5F。<br>无返回。<br><br>合并范围: P45:V47 |\n\n#### 第 46 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A46 | - | 重置用户数据 |\n| B46 | - | 0x7E |\n| C46 | - | 0x23 |\n| D46 | - | 0x07 |\n| E46 | - | 0xA0 |\n| F46 | - | 0x01 |\n| G46 | - | 0x5F |\n| H46 | - | 0xA8 |\n\n#### 第 47 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A47 | - | 下标 |\n| B47 | - | 0 |\n| C47 | - | 1 |\n| D47 | - | 2 |\n| E47 | - | 3 |\n| F47 | - | 4 |\n| G47 | - | 5 |\n| H47 | - | 6 |\n\n#### 第 50 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A50 | C3 theme:5 theme:5 | 自动返回<br><br>合并范围: A50:O50 |\n| P50 | - | 备注：默认返回频率为25Hz，可通过设置数据输出频率协议修改为10~100Hz。<br><br>合并范围: P50:V50 |\n\n#### 第 52 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A52 | C2 #FFFF00 黄色 | 功能 |\n| B52 | C2 #FFFF00 黄色 | 包头1 |\n| C52 | C2 #FFFF00 黄色 | 包头2 |\n| D52 | C2 #FFFF00 黄色 | 长度 |\n| E52 | C2 #FFFF00 黄色 | 功能字 |\n| F52 | C2 #FFFF00 黄色 | ACCEL_X<br><br>合并范围: F52:G52 |\n| H52 | C2 #FFFF00 黄色 | ACCEL_Y<br><br>合并范围: H52:I52 |\n| J52 | C2 #FFFF00 黄色 | ACCEL_Z<br><br>合并范围: J52:K52 |\n| L52 | C2 #FFFF00 黄色 | GYRO_X<br><br>合并范围: L52:M52 |\n| N52 | C2 #FFFF00 黄色 | GYRO_Y<br><br>合并范围: N52:O52 |\n| P52 | C2 #FFFF00 黄色 | GYRO_Z<br><br>合并范围: P52:Q52 |\n| R52 | C2 #FFFF00 黄色 | MAG_X<br><br>合并范围: R52:S52 |\n| T52 | C2 #FFFF00 黄色 | MAG_Y<br><br>合并范围: T52:U52 |\n| V52 | C2 #FFFF00 黄色 | MAG_Z<br><br>合并范围: V52:W52 |\n| X52 | C2 #FFFF00 黄色 | checksum |\n| Y52 | - | 十六进制原始数据,数值解析参考：ACCEL_X=(ACCEL_X_H<<8)\\|ACCEL_X_L<br>ACCEL缩放比例为16/32767.0，GYRO缩放比例为(2000/32767.0)*(pi/180.0)，MAG缩放比例为800/32767.0。<br><br>合并范围: Y52:AC54 |\n\n#### 第 53 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A53 | C2 #FFFF00 黄色 | 返回原始数据 |\n| B53 | C2 #FFFF00 黄色 | 0x7E |\n| C53 | C2 #FFFF00 黄色 | 0x23 |\n| D53 | C2 #FFFF00 黄色 | 0x17 |\n| E53 | C2 #FFFF00 黄色 | 0x04 |\n| F53 | C2 #FFFF00 黄色 | ACCEL_X_L |\n| G53 | C2 #FFFF00 黄色 | ACCEL_X_H |\n| H53 |",
+      "title": "只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。<br>参数2固定为0x5F。<br>无返回。<br><br>合并范围: P45:V47 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:10",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "0x7E |\n| C53 | C2 #FFFF00 黄色 | 0x23 |\n| D53 | C2 #FFFF00 黄色 | 0x17 |\n| E53 | C2 #FFFF00 黄色 | 0x04 |\n| F53 | C2 #FFFF00 黄色 | ACCEL_X_L |\n| G53 | C2 #FFFF00 黄色 | ACCEL_X_H |\n| H53 | C2 #FFFF00 黄色 | ACCEL_Y_L |\n| I53 | C2 #FFFF00 黄色 | ACCEL_Y_H |\n| J53 | C2 #FFFF00 黄色 | ACCEL_Z_L |\n| K53 | C2 #FFFF00 黄色 | ACCEL_Z_H |\n| L53 | C2 #FFFF00 黄色 | GYRO_X_L |\n| M53 | C2 #FFFF00 黄色 | GYRO_X_H |\n| N53 | C2 #FFFF00 黄色 | GYRO_Y_L |\n| O53 | C2 #FFFF00 黄色 | GYRO_Y_H |\n| P53 | C2 #FFFF00 黄色 | GYRO_Z_L |\n| Q53 | C2 #FFFF00 黄色 | GYRO_Z_H |\n| R53 | C2 #FFFF00 黄色 | MAG_X_L |\n| S53 | C2 #FFFF00 黄色 | MAG_X_H |\n| T53 | C2 #FFFF00 黄色 | MAG_Y_L |\n| U53 | C2 #FFFF00 黄色 | MAG_Y_H |\n| V53 | C2 #FFFF00 黄色 | MAG_Z_L |\n| W53 | C2 #FFFF00 黄色 | MAG_Z_H |\n| X53 | C2 #FFFF00 黄色 | XX |\n\n#### 第 54 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A54 | C2 #FFFF00 黄色 | 下标 |\n| B54 | C2 #FFFF00 黄色 | 0 |\n| C54 | C2 #FFFF00 黄色 | 1 |\n| D54 | C2 #FFFF00 黄色 | 2 |\n| E54 | C2 #FFFF00 黄色 | 3 |\n| F54 | C2 #FFFF00 黄色 | 4 |\n| G54 | C2 #FFFF00 黄色 | 5 |\n| H54 | C2 #FFFF00 黄色 | 6 |\n| I54 | C2 #FFFF00 黄色 | 7 |\n| J54 | C2 #FFFF00 黄色 | 8 |\n| K54 | C2 #FFFF00 黄色 | 9 |\n| L54 | C2 #FFFF00 黄色 | 10 |\n| M54 | C2 #FFFF00 黄色 | 11 |\n| N54 | C2 #FFFF00 黄色 | 12 |\n| O54 | C2 #FFFF00 黄色 | 13 |\n| P54 | C2 #FFFF00 黄色 | 14 |\n| Q54 | C2 #FFFF00 黄色 | 15 |\n| R54 | C2 #FFFF00 黄色 | 16 |\n| S54 | C2 #FFFF00 黄色 | 17 |\n| T54 | C2 #FFFF00 黄色 | 18 |\n| U54 | C2 #FFFF00 黄色 | 19 |\n| V54 | C2 #FFFF00 黄色 | 20 |\n| W54 | C2 #FFFF00 黄色 | 21 |\n| X54 | C2 #FFFF00 黄色 | 22 |\n\n#### 第 56 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A56 | C2 #FFFF00 黄色 | 功能 |\n| B56 | C2 #FFFF00 黄色 | 包头1 |\n| C56 | C2 #FFFF00 黄色 | 包头2 |\n| D56 | C2 #FFFF00 黄色 | 长度 |\n| E56 | C2 #FFFF00 黄色 | 功能字 |\n| F56 | C2 #FFFF00 黄色 | Q0<br><br>合并范围: F56:I56 |\n| J56 | C2 #FFFF00 黄色 | Q1<br><br>合并范围: J56:M56 |\n| N56 | C2 #FF",
+      "title": "0x7E |"
+    },
+    {
+      "id": "uploads__.xlsx:text:11",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "包头2 |\n| D56 | C2 #FFFF00 黄色 | 长度 |\n| E56 | C2 #FFFF00 黄色 | 功能字 |\n| F56 | C2 #FFFF00 黄色 | Q0<br><br>合并范围: F56:I56 |\n| J56 | C2 #FFFF00 黄色 | Q1<br><br>合并范围: J56:M56 |\n| N56 | C2 #FFFF00 黄色 | Q2<br><br>合并范围: N56:Q56 |\n| R56 | C2 #FFFF00 黄色 | Q3<br><br>合并范围: R56:U56 |\n| V56 | C2 #FFFF00 黄色 | checksum |\n| W56 | - | 小数的四元数，其中Q0表示w,Q1,Q2,Q3表示x,y,z<br>数值解析参考：<br>Q0=(Q0_4<<24)\\|(Q0_3<<16)\\|(Q0_2<<8)\\|Q0_1<br><br>合并范围: W56:AA58 |\n\n#### 第 57 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A57 | C2 #FFFF00 黄色 | 返回四元数 |\n| B57 | C2 #FFFF00 黄色 | 0x7E |\n| C57 | C2 #FFFF00 黄色 | 0x23 |\n| D57 | C2 #FFFF00 黄色 | 0x15 |\n| E57 | C2 #FFFF00 黄色 | 0x16 |\n| F57 | C2 #FFFF00 黄色 | Q0_1 |\n| G57 | C2 #FFFF00 黄色 | Q0_2 |\n| H57 | C2 #FFFF00 黄色 | Q0_3 |\n| I57 | C2 #FFFF00 黄色 | Q0_4 |\n| J57 | C2 #FFFF00 黄色 | Q1_1 |\n| K57 | C2 #FFFF00 黄色 | Q1_2 |\n| L57 | C2 #FFFF00 黄色 | Q1_3 |\n| M57 | C2 #FFFF00 黄色 | Q1_4 |\n| N57 | C2 #FFFF00 黄色 | Q2_1 |\n| O57 | C2 #FFFF00 黄色 | Q2_2 |\n| P57 | C2 #FFFF00 黄色 | Q2_3 |\n| Q57 | C2 #FFFF00 黄色 | Q2_4 |\n| R57 | C2 #FFFF00 黄色 | Q3_1 |\n| S57 | C2 #FFFF00 黄色 | Q3_2 |\n| T57 | C2 #FFFF00 黄色 | Q3_3 |\n| U57 | C2 #FFFF00 黄色 | Q3_4 |\n| V57 | C2 #FFFF00 黄色 | XX |\n\n#### 第 58 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A58 | C2 #FFFF00 黄色 | 下标 |\n| B58 | C2 #FFFF00 黄色 | 0 |\n| C58 | C2 #FFFF00 黄色 | 1 |\n| D58 | C2 #FFFF00 黄色 | 2 |\n| E58 | C2 #FFFF00 黄色 | 3 |\n| F58 | C2 #FFFF00 黄色 | 4 |\n| G58 | C2 #FFFF00 黄色 | 5 |\n| H58 | C2 #FFFF00 黄色 | 6 |\n| I58 | C2 #FFFF00 黄色 | 7 |\n| J58 | C2 #FFFF00 黄色 | 8 |\n| K58 | C2 #FFFF00 黄色 | 9 |\n| L58 | C2 #FFFF00 黄色 | 10 |\n| M58 | C2 #FFFF00 黄色 | 11 |\n| N58 | C2 #FFFF00 黄色 | 12 |\n| O58 | C2 #FFFF00 黄色 | 13 |\n| P58 | C2 #FFFF00 黄色 | 14 |\n| Q58 | C2 #FFFF00 黄色 | 15 |\n| R58 | C2 #FFFF00 黄色 | 16 |\n| S58 | C2 #FFFF00 黄色 | 17 |\n| T58 | C2 #FFFF00 黄色 | 18 |\n| U58 | C2 #FFFF00 黄色 | 19 |\n| V",
+      "title": "包头2 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:12",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "|\n| P58 | C2 #FFFF00 黄色 | 14 |\n| Q58 | C2 #FFFF00 黄色 | 15 |\n| R58 | C2 #FFFF00 黄色 | 16 |\n| S58 | C2 #FFFF00 黄色 | 17 |\n| T58 | C2 #FFFF00 黄色 | 18 |\n| U58 | C2 #FFFF00 黄色 | 19 |\n| V58 | C2 #FFFF00 黄色 | 20 |\n\n#### 第 60 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A60 | C2 #FFFF00 黄色 | 功能 |\n| B60 | C2 #FFFF00 黄色 | 包头1 |\n| C60 | C2 #FFFF00 黄色 | 包头2 |\n| D60 | C2 #FFFF00 黄色 | 长度 |\n| E60 | C2 #FFFF00 黄色 | 功能字 |\n| F60 | C2 #FFFF00 黄色 | ROLL<br><br>合并范围: F60:I60 |\n| J60 | C2 #FFFF00 黄色 | PITCH<br><br>合并范围: J60:M60 |\n| N60 | C2 #FFFF00 黄色 | YAW<br><br>合并范围: N60:Q60 |\n| R60 | C2 #FFFF00 黄色 | checksum |\n| S60 | - | 小数的欧拉角，其中包括roll，pitch，yaw，单位是弧度<br>数值解析参考：<br>ROLL=(R_4<<24)\\|(R_3<<16)\\|(R_2<<8)\\|R_1<br><br>合并范围: S60:W62 |\n\n#### 第 61 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A61 | C2 #FFFF00 黄色 | 返回四元数 |\n| B61 | C2 #FFFF00 黄色 | 0x7E |\n| C61 | C2 #FFFF00 黄色 | 0x23 |\n| D61 | C2 #FFFF00 黄色 | 0x11 |\n| E61 | C2 #FFFF00 黄色 | 0x26 |\n| F61 | C2 #FFFF00 黄色 | R_1 |\n| G61 | C2 #FFFF00 黄色 | R_2 |\n| H61 | C2 #FFFF00 黄色 | R_3 |\n| I61 | C2 #FFFF00 黄色 | R_4 |\n| J61 | C2 #FFFF00 黄色 | P_1 |\n| K61 | C2 #FFFF00 黄色 | P_2 |\n| L61 | C2 #FFFF00 黄色 | P_3 |\n| M61 | C2 #FFFF00 黄色 | P_4 |\n| N61 | C2 #FFFF00 黄色 | Y_1 |\n| O61 | C2 #FFFF00 黄色 | Y_2 |\n| P61 | C2 #FFFF00 黄色 | Y_3 |\n| Q61 | C2 #FFFF00 黄色 | Y_4 |\n| R61 | C2 #FFFF00 黄色 | XX |\n\n#### 第 62 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A62 | C2 #FFFF00 黄色 | 下标 |\n| B62 | C2 #FFFF00 黄色 | 0 |\n| C62 | C2 #FFFF00 黄色 | 1 |\n| D62 | C2 #FFFF00 黄色 | 2 |\n| E62 | C2 #FFFF00 黄色 | 3 |\n| F62 | C2 #FFFF00 黄色 | 4 |\n| G62 | C2 #FFFF00 黄色 | 5 |\n| H62 | C2 #FFFF00 黄色 | 6 |\n| I62 | C2 #FFFF00 黄色 | 7 |\n| J62 | C2 #FFFF00 黄色 | 8 |\n| K62 | C2 #FFFF00 黄色 | 9 |\n| L62 | C2 #FFFF00 黄色 | 10 |\n| M62 | C2 #FFFF00 黄色 | 11 |\n| N62 | C2 #FFFF00 黄色 | 12 |\n| O62 | C2 #FFFF00 黄色 | 13 |\n| P62 | C2 #FFFF00 黄色 | 1",
+      "title": "|"
+    },
+    {
+      "id": "uploads__.xlsx:text:13",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "0 黄色 | 8 |\n| K62 | C2 #FFFF00 黄色 | 9 |\n| L62 | C2 #FFFF00 黄色 | 10 |\n| M62 | C2 #FFFF00 黄色 | 11 |\n| N62 | C2 #FFFF00 黄色 | 12 |\n| O62 | C2 #FFFF00 黄色 | 13 |\n| P62 | C2 #FFFF00 黄色 | 14 |\n| Q62 | C2 #FFFF00 黄色 | 15 |\n| R62 | C2 #FFFF00 黄色 | 16 |\n\n#### 第 64 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A64 | C2 #FFFF00 黄色 | 功能 |\n| B64 | C2 #FFFF00 黄色 | 包头1 |\n| C64 | C2 #FFFF00 黄色 | 包头2 |\n| D64 | C2 #FFFF00 黄色 | 长度 |\n| E64 | C2 #FFFF00 黄色 | 功能字 |\n| F64 | C2 #FFFF00 黄色 | height<br><br>合并范围: F64:I64 |\n| J64 | C2 #FFFF00 黄色 | temperature<br><br>合并范围: J64:M64 |\n| N64 | C2 #FFFF00 黄色 | pressure<br><br>合并范围: N64:Q64 |\n| R64 | C2 #FFFF00 黄色 | pressure_contrast<br><br>合并范围: R64:U64 |\n| V64 | C2 #FFFF00 黄色 | checksum |\n| W64 | - | 小数的气压计数据，其中包括height：表示与开机时的相对高度，单位是米，temperature：表示温度，单位是摄氏度，pressure：表示气压值，单位是帕，pressure_contrast：表示开机时的参考气压值，单位是帕。<br>数值解析参考：<br>height=(H_4<<24)\\|(H_3<<16)\\|(H_2<<8)\\|H_1<br>注意：只有十轴才有此数据。<br><br>合并范围: W64:AA66 |\n\n#### 第 65 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A65 | C2 #FFFF00 黄色 | 返回四元数 |\n| B65 | C2 #FFFF00 黄色 | 0x7E |\n| C65 | C2 #FFFF00 黄色 | 0x23 |\n| D65 | C2 #FFFF00 黄色 | 0x15 |\n| E65 | C2 #FFFF00 黄色 | 0x32 |\n| F65 | C2 #FFFF00 黄色 | H_1 |\n| G65 | C2 #FFFF00 黄色 | H_2 |\n| H65 | C2 #FFFF00 黄色 | H_3 |\n| I65 | C2 #FFFF00 黄色 | H_4 |\n| J65 | C2 #FFFF00 黄色 | T_1 |\n| K65 | C2 #FFFF00 黄色 | T_2 |\n| L65 | C2 #FFFF00 黄色 | T_3 |\n| M65 | C2 #FFFF00 黄色 | T_4 |\n| N65 | C2 #FFFF00 黄色 | P_1 |\n| O65 | C2 #FFFF00 黄色 | P_2 |\n| P65 | C2 #FFFF00 黄色 | P_3 |\n| Q65 | C2 #FFFF00 黄色 | P_4 |\n| R65 | C2 #FFFF00 黄色 | C_1 |\n| S65 | C2 #FFFF00 黄色 | C_2 |\n| T65 | C2 #FFFF00 黄色 | C_3 |\n| U65 | C2 #FFFF00 黄色 | C_4 |\n| V65 | C2 #FFFF00 黄色 | XX |\n\n#### 第 66 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A66 | C2 #FFFF00 黄色 | 下标 |\n| B66 | C2 #FFFF00 黄色 | 0 |\n| C66 | C2 #FFFF00 黄色 | 1 |\n| D66 | C2 #FFFF00 黄色 | 2",
+      "title": "0 黄色 | 8 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:14",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "| C2 #FFFF00 黄色 | XX |\n\n#### 第 66 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A66 | C2 #FFFF00 黄色 | 下标 |\n| B66 | C2 #FFFF00 黄色 | 0 |\n| C66 | C2 #FFFF00 黄色 | 1 |\n| D66 | C2 #FFFF00 黄色 | 2 |\n| E66 | C2 #FFFF00 黄色 | 3 |\n| F66 | C2 #FFFF00 黄色 | 4 |\n| G66 | C2 #FFFF00 黄色 | 5 |\n| H66 | C2 #FFFF00 黄色 | 6 |\n| I66 | C2 #FFFF00 黄色 | 7 |\n| J66 | C2 #FFFF00 黄色 | 8 |\n| K66 | C2 #FFFF00 黄色 | 9 |\n| L66 | C2 #FFFF00 黄色 | 10 |\n| M66 | C2 #FFFF00 黄色 | 11 |\n| N66 | C2 #FFFF00 黄色 | 12 |\n| O66 | C2 #FFFF00 黄色 | 13 |\n| P66 | C2 #FFFF00 黄色 | 14 |\n| Q66 | C2 #FFFF00 黄色 | 15 |\n| R66 | C2 #FFFF00 黄色 | 16 |\n| S66 | C2 #FFFF00 黄色 | 17 |\n| T66 | C2 #FFFF00 黄色 | 18 |\n| U66 | C2 #FFFF00 黄色 | 19 |\n| V66 | C2 #FFFF00 黄色 | 20 |\n\n## 工作表：I2C通讯协议\n\n- 尺寸: A1:I79\n- 有效单元格: 333\n\n### 合并单元格\n\n- A1:I1\n- A2:I2\n- E8:E9\n- E10:E11\n- E12:E13\n- E14:E15\n- E16:E17\n- E18:E19\n- E20:E21\n- E22:E23\n- E24:E25\n- E26:E29\n- E30:E33\n- E34:E37\n- E38:E41\n- E42:E45\n- E46:E49\n- E50:E53\n- E54:E57\n- E58:E61\n- E62:E65\n- E66:E69\n- E78:E79\n- F5:F7\n- F8:F13\n- F14:F19\n- F20:F25\n- F26:F41\n- F42:F53\n- F54:F57\n- F58:F61\n- F62:F65\n- F66:F69\n- F78:F79\n- G78:G79\n\n### 逐行协议内容\n\n#### 第 1 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A1 | C1 #0070C0 其他颜色 | I2C通讯协议<br><br>合并范围: A1:I1 |\n\n#### 第 2 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A2 | - | 备注：<br>1.I2C从机地址：0x23<br>2.I2C时钟速度：100Khz<br>3.I2C支持连续读取数据，自动增加寄存器地址。例如读取版本只需要从0x01寄存器连续读出三个数据即可。<br>4.如果数据由多个字节组成，请以小端方式解析。<br><br>合并范围: A2:I2 |\n\n#### 第 4 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A4 | - | 寄存器（十进制表示） |\n| B4 | - | 寄存器（十六进制表示） |\n| C4 | - | 读写操作 |\n| D4 | - | 寄存器名称 |\n| E4 | - | 数据类型 |\n| F4 | - | 功能 |\n| G4 | - | 备注 |\n\n#### 第 5 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A5 | - | 1 |\n| B5 | - | 0x01 |\n| C5 | - | 只读 |\n| D5 | - | VERSION_H |\n| E5 | - | uint8 |\n| F5 | - | 版本号<br><br>合并范围: F5:F7 |\n\n#### 第 6 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|-",
+      "title": "| C2 #FFFF00 黄色 | XX |"
+    },
+    {
+      "id": "uploads__.xlsx:text:15",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "--|---|---|\n| A5 | - | 1 |\n| B5 | - | 0x01 |\n| C5 | - | 只读 |\n| D5 | - | VERSION_H |\n| E5 | - | uint8 |\n| F5 | - | 版本号<br><br>合并范围: F5:F7 |\n\n#### 第 6 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A6 | - | 2 |\n| B6 | - | 0x02 |\n| C6 | - | 只读 |\n| D6 | - | VERSION_M |\n| E6 | - | uint8 |\n\n#### 第 7 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A7 | - | 3 |\n| B7 | - | 0x03 |\n| C7 | - | 只读 |\n| D7 | - | VERSION_L |\n| E7 | - | uint8 |\n\n#### 第 8 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A8 | - | 4 |\n| B8 | - | 0x04 |\n| C8 | - | 只读 |\n| D8 | - | ACCEL_X_L |\n| E8 | - | int16<br><br>合并范围: E8:E9 |\n| F8 | - | 加速度计原始数据<br><br>合并范围: F8:F13 |\n\n#### 第 9 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A9 | - | 5 |\n| B9 | - | 0x05 |\n| C9 | - | 只读 |\n| D9 | - | ACCEL_X_H |\n\n#### 第 10 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A10 | - | 6 |\n| B10 | - | 0x06 |\n| C10 | - | 只读 |\n| D10 | - | ACCEL_Y_L |\n| E10 | - | int16<br><br>合并范围: E10:E11 |\n\n#### 第 11 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A11 | - | 7 |\n| B11 | - | 0x07 |\n| C11 | - | 只读 |\n| D11 | - | ACCEL_Y_H |\n\n#### 第 12 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A12 | - | 8 |\n| B12 | - | 0x08 |\n| C12 | - | 只读 |\n| D12 | - | ACCEL_Z_L |\n| E12 | - | int16<br><br>合并范围: E12:E13 |\n\n#### 第 13 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A13 | - | 9 |\n| B13 | - | 0x09 |\n| C13 | - | 只读 |\n| D13 | - | ACCEL_Z_H |\n\n#### 第 14 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A14 | - | 10 |\n| B14 | - | 0x0A |\n| C14 | - | 只读 |\n| D14 | - | GYRO_X_L |\n| E14 | - | int16<br><br>合并范围: E14:E15 |\n| F14 | - | 陀螺仪原始数据<br><br>合并范围: F14:F19 |\n\n#### 第 15 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A15 | - | 11 |\n| B15 | - | 0x0B |\n| C15 | - | 只读 |\n| D15 | - | GYRO_X_H |\n\n#### 第 16 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A16 | - | 12 |\n| B16 | - | 0x0C |\n| C16 | - | 只读 |\n| D16 | - | GYRO_Y_L |\n| E16 | - | int16<br><br>合并范围: E16:E17 |\n\n#### 第 17 行",
+      "title": "--|---|---|"
+    },
+    {
+      "id": "uploads__.xlsx:text:16",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "|\n\n#### 第 16 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A16 | - | 12 |\n| B16 | - | 0x0C |\n| C16 | - | 只读 |\n| D16 | - | GYRO_Y_L |\n| E16 | - | int16<br><br>合并范围: E16:E17 |\n\n#### 第 17 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A17 | - | 13 |\n| B17 | - | 0x0D |\n| C17 | - | 只读 |\n| D17 | - | GYRO_Y_H |\n\n#### 第 18 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A18 | - | 14 |\n| B18 | - | 0x0E |\n| C18 | - | 只读 |\n| D18 | - | GYRO_Z_L |\n| E18 | - | int16<br><br>合并范围: E18:E19 |\n\n#### 第 19 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A19 | - | 15 |\n| B19 | - | 0x0F |\n| C19 | - | 只读 |\n| D19 | - | GYRO_Z_H |\n\n#### 第 20 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A20 | - | 16 |\n| B20 | - | 0x10 |\n| C20 | - | 只读 |\n| D20 | - | MAG_X_L |\n| E20 | - | int16<br><br>合并范围: E20:E21 |\n| F20 | - | 磁力计原始数据<br><br>合并范围: F20:F25 |\n\n#### 第 21 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A21 | - | 17 |\n| B21 | - | 0x11 |\n| C21 | - | 只读 |\n| D21 | - | MAG_X_H |\n\n#### 第 22 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A22 | - | 18 |\n| B22 | - | 0x12 |\n| C22 | - | 只读 |\n| D22 | - | MAG_Y_L |\n| E22 | - | int16<br><br>合并范围: E22:E23 |\n\n#### 第 23 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A23 | - | 19 |\n| B23 | - | 0x13 |\n| C23 | - | 只读 |\n| D23 | - | MAG_Y_H |\n\n#### 第 24 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A24 | - | 20 |\n| B24 | - | 0x14 |\n| C24 | - | 只读 |\n| D24 | - | MAG_Z_L |\n| E24 | - | int16<br><br>合并范围: E24:E25 |\n\n#### 第 25 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A25 | - | 21 |\n| B25 | - | 0x15 |\n| C25 | - | 只读 |\n| D25 | - | MAG_Z_H |\n\n#### 第 26 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A26 | - | 22 |\n| B26 | - | 0x16 |\n| C26 | - | 只读 |\n| D26 | - | QUAT_W |\n| E26 | - | float<br><br>合并范围: E26:E29 |\n| F26 | - | 四元数<br><br>合并范围: F26:F41 |\n\n#### 第 27 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A27 | - | 23 |\n| B27 | - | 0x17 |\n| C27 | - | 只读 |\n| D27 | - | QUAT_W_1 |\n\n#### 第 28 行",
+      "title": "|"
+    },
+    {
+      "id": "uploads__.xlsx:text:17",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "E29 |\n| F26 | - | 四元数<br><br>合并范围: F26:F41 |\n\n#### 第 27 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A27 | - | 23 |\n| B27 | - | 0x17 |\n| C27 | - | 只读 |\n| D27 | - | QUAT_W_1 |\n\n#### 第 28 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A28 | - | 24 |\n| B28 | - | 0x18 |\n| C28 | - | 只读 |\n| D28 | - | QUAT_W_2 |\n\n#### 第 29 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A29 | - | 25 |\n| B29 | - | 0x19 |\n| C29 | - | 只读 |\n| D29 | - | QUAT_W_3 |\n\n#### 第 30 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A30 | - | 26 |\n| B30 | - | 0x1A |\n| C30 | - | 只读 |\n| D30 | - | QUAT_X |\n| E30 | - | float<br><br>合并范围: E30:E33 |\n\n#### 第 31 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A31 | - | 27 |\n| B31 | - | 0x1B |\n| C31 | - | 只读 |\n| D31 | - | QUAT_X_1 |\n\n#### 第 32 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A32 | - | 28 |\n| B32 | - | 0x1C |\n| C32 | - | 只读 |\n| D32 | - | QUAT_X_2 |\n\n#### 第 33 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A33 | - | 29 |\n| B33 | - | 0x1D |\n| C33 | - | 只读 |\n| D33 | - | QUAT_X_3 |\n\n#### 第 34 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A34 | - | 30 |\n| B34 | - | 0x1E |\n| C34 | - | 只读 |\n| D34 | - | QUAT_Y |\n| E34 | - | float<br><br>合并范围: E34:E37 |\n\n#### 第 35 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A35 | - | 31 |\n| B35 | - | 0x1F |\n| C35 | - | 只读 |\n| D35 | - | QUAT_Y_1 |\n\n#### 第 36 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A36 | - | 32 |\n| B36 | - | 0x20 |\n| C36 | - | 只读 |\n| D36 | - | QUAT_Y_2 |\n\n#### 第 37 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A37 | - | 33 |\n| B37 | - | 0x21 |\n| C37 | - | 只读 |\n| D37 | - | QUAT_Y_3 |\n\n#### 第 38 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A38 | - | 34 |\n| B38 | - | 0x22 |\n| C38 | - | 只读 |\n| D38 | - | QUAT_Z |\n| E38 | - | float<br><br>合并范围: E38:E41 |\n\n#### 第 39 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A39 | - | 35 |\n| B39 | - | 0x23 |\n| C39 | - | 只读 |\n| D39 | - | QUAT_Z_1 |\n\n#### 第 40 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A40",
+      "title": "E29 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:18",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "E41 |\n\n#### 第 39 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A39 | - | 35 |\n| B39 | - | 0x23 |\n| C39 | - | 只读 |\n| D39 | - | QUAT_Z_1 |\n\n#### 第 40 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A40 | - | 36 |\n| B40 | - | 0x24 |\n| C40 | - | 只读 |\n| D40 | - | QUAT_Z_2 |\n\n#### 第 41 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A41 | - | 37 |\n| B41 | - | 0x25 |\n| C41 | - | 只读 |\n| D41 | - | QUAT_Z_3 |\n\n#### 第 42 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A42 | - | 38 |\n| B42 | - | 0x26 |\n| C42 | - | 只读 |\n| D42 | - | EULER_ROLL |\n| E42 | - | float<br><br>合并范围: E42:E45 |\n| F42 | - | 欧拉角<br><br>合并范围: F42:F53 |\n\n#### 第 43 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A43 | - | 39 |\n| B43 | - | 0x27 |\n| C43 | - | 只读 |\n| D43 | - | EULER_ROLL_1 |\n\n#### 第 44 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A44 | - | 40 |\n| B44 | - | 0x28 |\n| C44 | - | 只读 |\n| D44 | - | EULER_ROLL_2 |\n\n#### 第 45 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A45 | - | 41 |\n| B45 | - | 0x29 |\n| C45 | - | 只读 |\n| D45 | - | EULER_ROLL_3 |\n\n#### 第 46 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A46 | - | 42 |\n| B46 | - | 0x2A |\n| C46 | - | 只读 |\n| D46 | - | EULER_PITCH |\n| E46 | - | float<br><br>合并范围: E46:E49 |\n\n#### 第 47 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A47 | - | 43 |\n| B47 | - | 0x2B |\n| C47 | - | 只读 |\n| D47 | - | EULER_PITCH_1 |\n\n#### 第 48 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A48 | - | 44 |\n| B48 | - | 0x2C |\n| C48 | - | 只读 |\n| D48 | - | EULER_PITCH_2 |\n\n#### 第 49 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A49 | - | 45 |\n| B49 | - | 0x2D |\n| C49 | - | 只读 |\n| D49 | - | EULER_PITCH_3 |\n\n#### 第 50 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A50 | - | 46 |\n| B50 | - | 0x2E |\n| C50 | - | 只读 |\n| D50 | - | EULER_YAW |\n| E50 | - | float<br><br>合并范围: E50:E53 |\n\n#### 第 51 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A51 | - | 47 |\n| B51 | - | 0x2F |\n| C51 | - | 只读 |\n| D51 | - | EULER_YAW_1 |\n\n#### 第 52",
+      "title": "E41 |"
+    },
+    {
+      "id": "uploads__.xlsx:text:19",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "W |\n| E50 | - | float<br><br>合并范围: E50:E53 |\n\n#### 第 51 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A51 | - | 47 |\n| B51 | - | 0x2F |\n| C51 | - | 只读 |\n| D51 | - | EULER_YAW_1 |\n\n#### 第 52 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A52 | - | 48 |\n| B52 | - | 0x30 |\n| C52 | - | 只读 |\n| D52 | - | EULER_YAW_2 |\n\n#### 第 53 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A53 | - | 49 |\n| B53 | - | 0x31 |\n| C53 | - | 只读 |\n| D53 | - | EULER_YAW_3 |\n\n#### 第 54 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A54 | - | 50 |\n| B54 | - | 0x32 |\n| C54 | - | 只读 |\n| D54 | - | BARO_HEIGHT |\n| E54 | - | float<br><br>合并范围: E54:E57 |\n| F54 | - | 相对高度<br><br>合并范围: F54:F57 |\n\n#### 第 55 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A55 | - | 51 |\n| B55 | - | 0x33 |\n| C55 | - | 只读 |\n| D55 | - | BARO_HEIGHT_1 |\n\n#### 第 56 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A56 | - | 52 |\n| B56 | - | 0x34 |\n| C56 | - | 只读 |\n| D56 | - | BARO_HEIGHT_2 |\n\n#### 第 57 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A57 | - | 53 |\n| B57 | - | 0x35 |\n| C57 | - | 只读 |\n| D57 | - | BARO_HEIGHT_3 |\n\n#### 第 58 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A58 | - | 54 |\n| B58 | - | 0x36 |\n| C58 | - | 只读 |\n| D58 | - | BARO_TEMPERATURE |\n| E58 | - | float<br><br>合并范围: E58:E61 |\n| F58 | - | 温度<br><br>合并范围: F58:F61 |\n\n#### 第 59 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A59 | - | 55 |\n| B59 | - | 0x37 |\n| C59 | - | 只读 |\n| D59 | - | BARO_TEMPERATURE_1 |\n\n#### 第 60 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A60 | - | 56 |\n| B60 | - | 0x38 |\n| C60 | - | 只读 |\n| D60 | - | BARO_TEMPERATURE_2 |\n\n#### 第 61 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A61 | - | 57 |\n| B61 | - | 0x39 |\n| C61 | - | 只读 |\n| D61 | - | BARO_TEMPERATURE_3 |\n\n#### 第 62 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A62 | - | 58 |\n| B62 | - | 0x3A |\n| C62 | - | 只读 |\n| D62 | - | BARO_PRESSURE |\n| E62 | - | float<br><br>合并范围: E62:E65 |\n| F62 | - | 气压值<br><",
+      "title": "W |"
+    },
+    {
+      "id": "uploads__.xlsx:text:20",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "62 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A62 | - | 58 |\n| B62 | - | 0x3A |\n| C62 | - | 只读 |\n| D62 | - | BARO_PRESSURE |\n| E62 | - | float<br><br>合并范围: E62:E65 |\n| F62 | - | 气压值<br><br>合并范围: F62:F65 |\n\n#### 第 63 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A63 | - | 59 |\n| B63 | - | 0x3B |\n| C63 | - | 只读 |\n| D63 | - | BARO_PRESSURE_1 |\n\n#### 第 64 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A64 | - | 60 |\n| B64 | - | 0x3C |\n| C64 | - | 只读 |\n| D64 | - | BARO_PRESSURE_2 |\n\n#### 第 65 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A65 | - | 61 |\n| B65 | - | 0x3D |\n| C65 | - | 只读 |\n| D65 | - | BARO_PRESSURE_3 |\n\n#### 第 66 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A66 | - | 62 |\n| B66 | - | 0x3E |\n| C66 | - | 只读 |\n| D66 | - | BARO_PRESSURE_CONTRAST |\n| E66 | - | float<br><br>合并范围: E66:E69 |\n| F66 | - | 开机时的参考气压值<br><br>合并范围: F66:F69 |\n\n#### 第 67 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A67 | - | 63 |\n| B67 | - | 0x3F |\n| C67 | - | 只读 |\n| D67 | - | BARO_PRESSURE_CONTRAST1 |\n\n#### 第 68 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A68 | - | 64 |\n| B68 | - | 0x40 |\n| C68 | - | 只读 |\n| D68 | - | BARO_PRESSURE_CONTRAST_2 |\n\n#### 第 69 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A69 | - | 65 |\n| B69 | - | 0x41 |\n| C69 | - | 只读 |\n| D69 | - | BARO_PRESSURE_CONTRAST_3 |\n\n#### 第 73 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A73 | - | 97 |\n| B73 | - | 0x61 |\n| C73 | - | 读、写 |\n| D73 | - | ALGO_TYPE |\n| E73 | - | uint8 |\n| F73 | - | 算法类型 |\n\n#### 第 76 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A76 | - | 112 |\n| B76 | - | 0x70 |\n| C76 | - | 读、写 |\n| D76 | - | CALIB_IMU |\n| E76 | - | uint8 |\n| F76 | - | 校准陀螺仪和加速度计 |\n| G76 | - | 数值为1开始校准，数值为0清除校准数据 |\n\n#### 第 77 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A77 | - | 113 |\n| B77 | - | 0x71 |\n| C77 | - | 读、写 |\n| D77 | - | CALIB_MAG |\n| E77 | - | uint8 |\n| F77 | - | 校准磁力计 |\n| G77 | - | 数值为1开始校准，数值为0清除校准数据 |\n\n#### 第 78 行",
+      "title": "62 行"
+    },
+    {
+      "id": "uploads__.xlsx:text:21",
+      "page": null,
+      "path": "uploads/_.xlsx",
+      "text": "|---|---|---|\n| A77 | - | 113 |\n| B77 | - | 0x71 |\n| C77 | - | 读、写 |\n| D77 | - | CALIB_MAG |\n| E77 | - | uint8 |\n| F77 | - | 校准磁力计 |\n| G77 | - | 数值为1开始校准，数值为0清除校准数据 |\n\n#### 第 78 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A78 | - | 115 |\n| B78 | - | 0x73 |\n| C78 | - | 读、写 |\n| D78 | - | CALIB_TEMP |\n| E78 | - | uint16<br><br>合并范围: E78:E79 |\n| F78 | - | 校准温度<br><br>合并范围: F78:F79 |\n| G78 | - | 数值为实际温度乘100<br><br>合并范围: G78:G79 |\n\n#### 第 79 行\n\n| 单元格 | 颜色 | 内容 |\n|---|---|---|\n| A79 | - | 116 |\n| B79 | - | 0x74 |\n| C79 | - | 不可读写 |\n| D79 | - | CALIB_TEMP_H |",
+      "title": "|---|---|---|"
+    }
+  ],
+  "digest": "1c4c4d7472f84634506dec2ac442dbab68a2afa111285ab13c901426bcee7aff",
+  "document_index_path": "derived/document_index.json",
+  "documents": [
+    {
+      "bytes": 5375,
+      "kind": "binary",
+      "notes": [
+        "不支持的文件类型"
+      ],
+      "path": "open_code_agent.sh",
+      "route": "skipped",
+      "sha256": "fb3428718686cf59ec1f5941b1b0842b946b108aa8b366b88fe92ffebc26e49a",
+      "text_chars": 0,
+      "text_chunks": 0,
+      "vision_pages": 0
+    },
+    {
+      "bytes": 647,
+      "kind": "binary",
+      "notes": [
+        "不支持的文件类型"
+      ],
+      "path": "open_validation_terminal.sh",
+      "route": "skipped",
+      "sha256": "bc20f1ff601dea759d8122046da2cafdbd7afeacca29465ba5456bf3c3157b33",
+      "text_chars": 0,
+      "text_chunks": 0,
+      "vision_pages": 0
+    },
+    {
+      "bytes": 13284,
+      "kind": "text",
+      "notes": [],
+      "path": "derived/selected_manuals.md",
+      "route": "text_deepseek",
+      "sha256": "cdd15199719393d64bfc4bc74556b6a1106b3194a2480feeb765286b093d4224",
+      "text_chars": 11043,
+      "text_chunks": 7,
+      "vision_pages": 0
+    },
+    {
+      "bytes": 343493,
+      "kind": "visual_doc",
+      "notes": [],
+      "page_count": 3,
+      "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+      "route": "pdf_text_deepseek_plus_visual_kimi",
+      "sha256": "11736601ba53c423a3ca15a2765ef6dbef5ce03d8f520b977dc033cd4df0df72",
+      "text_chars": 39910,
+      "text_chunks": 25,
+      "vision_pages": 3
+    },
+    {
+      "bytes": 30499,
+      "color_count": 3,
+      "kind": "spreadsheet_protocol",
+      "notes": [],
+      "parsed_outputs": {
+        "manifest": "derived/protocol_spreadsheets/uploads__.xlsx/protocol_spreadsheet.protocol.json",
+        "markdown": "derived/protocol_spreadsheets/uploads__.xlsx/protocol_spreadsheet.protocol.md"
+      },
+      "path": "uploads/_.xlsx",
+      "protocol_highlights": [
+        {
+          "colors": [
+            "C1 #0070C0 其他颜色"
+          ],
+          "refs": [
+            "A1"
+          ],
+          "row": 1,
+          "sheet": "串口通讯协议",
+          "text": "串口通信协议"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A3"
+          ],
+          "row": 3,
+          "sheet": "串口通讯协议",
+          "text": "备注：\n数据帧基础格式：\n包头1，包头2，长度，功能字，数据，校验位。\n1.通讯协议以字节为单位（十六进制）。\n2.数据帧的包头为0x7E 0x23，最后一位是校验位，没有结束位，结束条件为长度的值。\n3.校验位计算方式：从包头1累加到校验位前的值，取最低一个字节。\n4.长度的计算方式：所有字节之和。快捷计算方式：校验位的下标加1。\n5.小端储存方式：有一部分数据是由两个或者四个字节组成，发送和接收时，低位在前，高位在后。\n6.特殊符号解释：|符号表示可选择数据，XX符号表示可变化数据或者需要计算得出的数据。\n7.带倍数解释：部分小数会被放大一定倍数传输，数值除对应的倍数就可以得到实际值。\n8.标注黄色背景的，为单片机向上层发送数据，未标注颜色的为上层向单片机发送数据。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A6",
+            "B6",
+            "C6",
+            "D6",
+            "E6",
+            "F6",
+            "G6",
+            "H6",
+            "P6"
+          ],
+          "row": 6,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | checksum | 备注：读取底层STM32的固件版本号。\n返回带固件版本号的协议。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A7",
+            "B7",
+            "C7",
+            "D7",
+            "E7",
+            "F7",
+            "G7",
+            "H7"
+          ],
+          "row": 7,
+          "sheet": "串口通讯协议",
+          "text": "请求固件版本号 | 0x7E | 0x23 | 0x07 | 0x80 | 0x01 | 0x00 | 0x29"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A9",
+            "B9",
+            "C9",
+            "D9",
+            "E9",
+            "F9",
+            "G9",
+            "H9",
+            "I9"
+          ],
+          "row": 9,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 主版本号 | 副版本号 | 补丁版本号 | checksum"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A10",
+            "B10",
+            "C10",
+            "D10",
+            "E10",
+            "F10",
+            "G10",
+            "H10",
+            "I10"
+          ],
+          "row": 10,
+          "sheet": "串口通讯协议",
+          "text": "返回固件版本号 | 0x7E | 0x23 | 0x08 | 0x01 | XX | XX | XX | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A14",
+            "B14",
+            "C14",
+            "D14",
+            "E14",
+            "F14",
+            "G14",
+            "H14",
+            "P14"
+          ],
+          "row": 14,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | checksum | 备注：参数1=0表示清除校准值，参数1=1表示开始校准。\n参数2固定为0x5F。\n返回校准状态的协议。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A15",
+            "B15",
+            "C15",
+            "D15",
+            "E15",
+            "F15",
+            "G15",
+            "H15"
+          ],
+          "row": 15,
+          "sheet": "串口通讯协议",
+          "text": "校准IMU（陀螺仪和加速度计） | 0x7E | 0x23 | 0x07 | 0x70 | 0x00|0x01 | 0x5F | XX"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A17",
+            "B17",
+            "C17",
+            "D17",
+            "E17",
+            "F17",
+            "G17",
+            "H17",
+            "P17"
+          ],
+          "row": 17,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 功能 | 状态 | checksum | 状态：0表示失败，1表示成功。"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A18",
+            "B18",
+            "C18",
+            "D18",
+            "E18",
+            "F18",
+            "G18",
+            "H18"
+          ],
+          "row": 18,
+          "sheet": "串口通讯协议",
+          "text": "返回状态 | 0x7E | 0x23 | 0x07 | 0x81 | 0x70 | 0x00|0x01 | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A21",
+            "B21",
+            "C21",
+            "D21",
+            "E21",
+            "F21",
+            "G21",
+            "H21",
+            "P21"
+          ],
+          "row": 21,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | checksum | 备注：参数1=0表示清除校准值，参数1=1表示开始校准。\n参数2固定为0x5F。\n返回校准状态的协议。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A22",
+            "B22",
+            "C22",
+            "D22",
+            "E22",
+            "F22",
+            "G22",
+            "H22"
+          ],
+          "row": 22,
+          "sheet": "串口通讯协议",
+          "text": "校准磁力计 | 0x7E | 0x23 | 0x07 | 0x71 | 0x00|0x01 | 0x5F | XX"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A24",
+            "B24",
+            "C24",
+            "D24",
+            "E24",
+            "F24",
+            "G24",
+            "H24",
+            "P24"
+          ],
+          "row": 24,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 功能 | 状态 | checksum | 状态：0表示失败，1表示成功。"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A25",
+            "B25",
+            "C25",
+            "D25",
+            "E25",
+            "F25",
+            "G25",
+            "H25"
+          ],
+          "row": 25,
+          "sheet": "串口通讯协议",
+          "text": "返回状态 | 0x7E | 0x23 | 0x07 | 0x81 | 0x71 | 0x00|0x01 | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A29",
+            "B29",
+            "C29",
+            "D29",
+            "E29",
+            "F29",
+            "G29",
+            "H29",
+            "I29",
+            "P29"
+          ],
+          "row": 29,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | 参数3 | checksum | 备注：参数1和参数2组合表示当前温度的100倍。T_100=(参数2<<8)|参数1\n参数3固定为0x5F。\n返回校准状态的协议。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A30",
+            "B30",
+            "C30",
+            "D30",
+            "E30",
+            "F30",
+            "G30",
+            "H30",
+            "I30"
+          ],
+          "row": 30,
+          "sheet": "串口通讯协议",
+          "text": "校准温度 | 0x7E | 0x23 | 0x07 | 0x73 | XX | XX | 0x5F | XX"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A32",
+            "B32",
+            "C32",
+            "D32",
+            "E32",
+            "F32",
+            "G32",
+            "H32",
+            "P32"
+          ],
+          "row": 32,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 功能 | 状态 | checksum | 状态：0表示失败，1表示成功。"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A33",
+            "B33",
+            "C33",
+            "D33",
+            "E33",
+            "F33",
+            "G33",
+            "H33"
+          ],
+          "row": 33,
+          "sheet": "串口通讯协议",
+          "text": "返回状态 | 0x7E | 0x23 | 0x07 | 0x81 | 0x73 | 0x00|0x01 | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A37",
+            "B37",
+            "C37",
+            "D37",
+            "E37",
+            "F37",
+            "G37",
+            "H37",
+            "P37"
+          ],
+          "row": 37,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | checksum | 备注：参数1表示设置输出频率，单位是Hz，取值范围为10~100。\n参数2固定为0x5F。\n无返回。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A38",
+            "B38",
+            "C38",
+            "D38",
+            "E38",
+            "F38",
+            "G38",
+            "H38"
+          ],
+          "row": 38,
+          "sheet": "串口通讯协议",
+          "text": "设置数据输出频率 | 0x7E | 0x23 | 0x07 | 0x60 | XX | 0x5F | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A41",
+            "B41",
+            "C41",
+            "D41",
+            "E41",
+            "F41",
+            "G41",
+            "H41",
+            "P41"
+          ],
+          "row": 41,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | checksum | 备注：参数1表示算法类型，只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。\n参数2固定为0x5F。\n无返回。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A42",
+            "B42",
+            "C42",
+            "D42",
+            "E42",
+            "F42",
+            "G42",
+            "H42"
+          ],
+          "row": 42,
+          "sheet": "串口通讯协议",
+          "text": "设置算法类型 | 0x7E | 0x23 | 0x07 | 0x61 | 0x06|0x09 | 0x5F | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A45",
+            "B45",
+            "C45",
+            "D45",
+            "E45",
+            "F45",
+            "G45",
+            "H45",
+            "P45"
+          ],
+          "row": 45,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | 参数1 | 参数2 | checksum | 备注：参数1表示算法类型，只有九轴或者十轴模块才可以切换算法类型，六轴算法传入6，九轴算法传入9。\n参数2固定为0x5F。\n无返回。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A46",
+            "B46",
+            "C46",
+            "D46",
+            "E46",
+            "F46",
+            "G46",
+            "H46"
+          ],
+          "row": 46,
+          "sheet": "串口通讯协议",
+          "text": "重置用户数据 | 0x7E | 0x23 | 0x07 | 0xA0 | 0x01 | 0x5F | 0xA8"
+        },
+        {
+          "colors": [
+            "C3 theme:5 theme:5"
+          ],
+          "refs": [
+            "A50",
+            "P50"
+          ],
+          "row": 50,
+          "sheet": "串口通讯协议",
+          "text": "自动返回 | 备注：默认返回频率为25Hz，可通过设置数据输出频率协议修改为10~100Hz。"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A52",
+            "B52",
+            "C52",
+            "D52",
+            "E52",
+            "F52",
+            "H52",
+            "J52",
+            "L52",
+            "N52",
+            "P52",
+            "R52",
+            "T52",
+            "V52",
+            "X52",
+            "Y52"
+          ],
+          "row": 52,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | ACCEL_X | ACCEL_Y | ACCEL_Z | GYRO_X | GYRO_Y | GYRO_Z | MAG_X | MAG_Y | MAG_Z | checksum | 十六进制原始数据,数值解析参考：ACCEL_X=(ACCEL_X_H<<8)|ACCEL_X_L\nACCEL缩放比例为16/32767.0，GYRO缩放比例为(2000/32767.0)*(pi/180.0)，MAG缩放比例为800/32767.0。"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A53",
+            "B53",
+            "C53",
+            "D53",
+            "E53",
+            "F53",
+            "G53",
+            "H53",
+            "I53",
+            "J53",
+            "K53",
+            "L53",
+            "M53",
+            "N53",
+            "O53",
+            "P53",
+            "Q53",
+            "R53",
+            "S53",
+            "T53",
+            "U53",
+            "V53",
+            "W53",
+            "X53"
+          ],
+          "row": 53,
+          "sheet": "串口通讯协议",
+          "text": "返回原始数据 | 0x7E | 0x23 | 0x17 | 0x04 | ACCEL_X_L | ACCEL_X_H | ACCEL_Y_L | ACCEL_Y_H | ACCEL_Z_L | ACCEL_Z_H | GYRO_X_L | GYRO_X_H | GYRO_Y_L | GYRO_Y_H | GYRO_Z_L | GYRO_Z_H | MAG_X_L | MAG_X_H | MAG_Y_L | MAG_Y_H | MAG_Z_L | MAG_Z_H | XX"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A56",
+            "B56",
+            "C56",
+            "D56",
+            "E56",
+            "F56",
+            "J56",
+            "N56",
+            "R56",
+            "V56",
+            "W56"
+          ],
+          "row": 56,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | Q0 | Q1 | Q2 | Q3 | checksum | 小数的四元数，其中Q0表示w,Q1,Q2,Q3表示x,y,z\n数值解析参考：\nQ0=(Q0_4<<24)|(Q0_3<<16)|(Q0_2<<8)|Q0_1"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A57",
+            "B57",
+            "C57",
+            "D57",
+            "E57",
+            "F57",
+            "G57",
+            "H57",
+            "I57",
+            "J57",
+            "K57",
+            "L57",
+            "M57",
+            "N57",
+            "O57",
+            "P57",
+            "Q57",
+            "R57",
+            "S57",
+            "T57",
+            "U57",
+            "V57"
+          ],
+          "row": 57,
+          "sheet": "串口通讯协议",
+          "text": "返回四元数 | 0x7E | 0x23 | 0x15 | 0x16 | Q0_1 | Q0_2 | Q0_3 | Q0_4 | Q1_1 | Q1_2 | Q1_3 | Q1_4 | Q2_1 | Q2_2 | Q2_3 | Q2_4 | Q3_1 | Q3_2 | Q3_3 | Q3_4 | XX"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A60",
+            "B60",
+            "C60",
+            "D60",
+            "E60",
+            "F60",
+            "J60",
+            "N60",
+            "R60",
+            "S60"
+          ],
+          "row": 60,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | ROLL | PITCH | YAW | checksum | 小数的欧拉角，其中包括roll，pitch，yaw，单位是弧度\n数值解析参考：\nROLL=(R_4<<24)|(R_3<<16)|(R_2<<8)|R_1"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A61",
+            "B61",
+            "C61",
+            "D61",
+            "E61",
+            "F61",
+            "G61",
+            "H61",
+            "I61",
+            "J61",
+            "K61",
+            "L61",
+            "M61",
+            "N61",
+            "O61",
+            "P61",
+            "Q61",
+            "R61"
+          ],
+          "row": 61,
+          "sheet": "串口通讯协议",
+          "text": "返回四元数 | 0x7E | 0x23 | 0x11 | 0x26 | R_1 | R_2 | R_3 | R_4 | P_1 | P_2 | P_3 | P_4 | Y_1 | Y_2 | Y_3 | Y_4 | XX"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A64",
+            "B64",
+            "C64",
+            "D64",
+            "E64",
+            "F64",
+            "J64",
+            "N64",
+            "R64",
+            "V64",
+            "W64"
+          ],
+          "row": 64,
+          "sheet": "串口通讯协议",
+          "text": "功能 | 包头1 | 包头2 | 长度 | 功能字 | height | temperature | pressure | pressure_contrast | checksum | 小数的气压计数据，其中包括height：表示与开机时的相对高度，单位是米，temperature：表示温度，单位是摄氏度，pressure：表示气压值，单位是帕，pressure_contrast：表示开机时的参考气压值，单位是帕。\n数值解析参考：\nheight=(H_4<<24)|(H_3<<16)|(H_2<<8)|H_1\n注意：只有十轴才有此数据。"
+        },
+        {
+          "colors": [
+            "C2 #FFFF00 黄色"
+          ],
+          "refs": [
+            "A65",
+            "B65",
+            "C65",
+            "D65",
+            "E65",
+            "F65",
+            "G65",
+            "H65",
+            "I65",
+            "J65",
+            "K65",
+            "L65",
+            "M65",
+            "N65",
+            "O65",
+            "P65",
+            "Q65",
+            "R65",
+            "S65",
+            "T65",
+            "U65",
+            "V65"
+          ],
+          "row": 65,
+          "sheet": "串口通讯协议",
+          "text": "返回四元数 | 0x7E | 0x23 | 0x15 | 0x32 | H_1 | H_2 | H_3 | H_4 | T_1 | T_2 | T_3 | T_4 | P_1 | P_2 | P_3 | P_4 | C_1 | C_2 | C_3 | C_4 | XX"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A2"
+          ],
+          "row": 2,
+          "sheet": "I2C通讯协议",
+          "text": "备注：\n1.I2C从机地址：0x23\n2.I2C时钟速度：100Khz\n3.I2C支持连续读取数据，自动增加寄存器地址。例如读取版本只需要从0x01寄存器连续读出三个数据即可。\n4.如果数据由多个字节组成，请以小端方式解析。"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A8",
+            "B8",
+            "C8",
+            "D8",
+            "E8",
+            "F8"
+          ],
+          "row": 8,
+          "sheet": "I2C通讯协议",
+          "text": "4 | 0x04 | 只读 | ACCEL_X_L | int16 | 加速度计原始数据"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A14",
+            "B14",
+            "C14",
+            "D14",
+            "E14",
+            "F14"
+          ],
+          "row": 14,
+          "sheet": "I2C通讯协议",
+          "text": "10 | 0x0A | 只读 | GYRO_X_L | int16 | 陀螺仪原始数据"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A20",
+            "B20",
+            "C20",
+            "D20",
+            "E20",
+            "F20"
+          ],
+          "row": 20,
+          "sheet": "I2C通讯协议",
+          "text": "16 | 0x10 | 只读 | MAG_X_L | int16 | 磁力计原始数据"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A39",
+            "B39",
+            "C39",
+            "D39"
+          ],
+          "row": 39,
+          "sheet": "I2C通讯协议",
+          "text": "35 | 0x23 | 只读 | QUAT_Z_1"
+        },
+        {
+          "colors": [],
+          "refs": [
+            "A76",
+            "B76",
+            "C76",
+            "D76",
+            "E76",
+            "F76",
+            "G76"
+          ],
+          "row": 76,
+          "sheet": "I2C通讯协议",
+          "text": "112 | 0x70 | 读、写 | CALIB_IMU | uint8 | 校准陀螺仪和加速度计 | 数值为1开始校准，数值为0清除校准数据"
+        }
+      ],
+      "route": "spreadsheet_protocol",
+      "sha256": "333c2d0264e290dcc5afcc6208f6fba83a9e14fe0b6fe713152e30edc122a138",
+      "sheet_count": 2,
+      "text_chars": 34571,
+      "text_chunks": 22,
+      "vision_pages": 0
+    }
+  ],
+  "module_knowledge_path": "derived/module_knowledge.md",
+  "routing": {
+    "document_count": 5,
+    "kimi_visual_page_count": 3,
+    "text_chunk_count": 54,
+    "warnings": []
+  },
+  "schema_version": 6,
+  "vision_pages": [
+    {
+      "image_path": "derived/vision_pages/SCH_Schematic1_2026-05-18_262c8214_p1.png",
+      "page": 1,
+      "reason": "文件名包含原理图/电路图关键词",
+      "source_path": "uploads/SCH_Schematic1_2026-05-18.pdf"
+    },
+    {
+      "image_path": "derived/vision_pages/SCH_Schematic1_2026-05-18_262c8214_p2.png",
+      "page": 2,
+      "reason": "文件名包含原理图/电路图关键词",
+      "source_path": "uploads/SCH_Schematic1_2026-05-18.pdf"
+    },
+    {
+      "image_path": "derived/vision_pages/SCH_Schematic1_2026-05-18_262c8214_p3.png",
+      "page": 3,
+      "reason": "文件名包含原理图/电路图关键词",
+      "source_path": "uploads/SCH_Schematic1_2026-05-18.pdf"
+    }
+  ]
+}

@@ -1,0 +1,477 @@
+ARM GAS  /tmp/ccnC6INO.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"i2c.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/i2c.c"
+  18              		.section	.text.MX_I2C2_Init,"ax",%progbits
+  19              		.align	1
+  20              		.global	MX_I2C2_Init
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	MX_I2C2_Init:
+  26              	.LFB65:
+   1:Core/Src/i2c.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/i2c.c **** /**
+   3:Core/Src/i2c.c ****   ******************************************************************************
+   4:Core/Src/i2c.c ****   * @file    i2c.c
+   5:Core/Src/i2c.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/i2c.c ****   *          of the I2C instances.
+   7:Core/Src/i2c.c ****   ******************************************************************************
+   8:Core/Src/i2c.c ****   * @attention
+   9:Core/Src/i2c.c ****   *
+  10:Core/Src/i2c.c ****   * Copyright (c) 2026 STMicroelectronics.
+  11:Core/Src/i2c.c ****   * All rights reserved.
+  12:Core/Src/i2c.c ****   *
+  13:Core/Src/i2c.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/i2c.c ****   * in the root directory of this software component.
+  15:Core/Src/i2c.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/i2c.c ****   *
+  17:Core/Src/i2c.c ****   ******************************************************************************
+  18:Core/Src/i2c.c ****   */
+  19:Core/Src/i2c.c **** /* USER CODE END Header */
+  20:Core/Src/i2c.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/i2c.c **** #include "i2c.h"
+  22:Core/Src/i2c.c **** 
+  23:Core/Src/i2c.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/i2c.c **** 
+  25:Core/Src/i2c.c **** /* USER CODE END 0 */
+  26:Core/Src/i2c.c **** 
+  27:Core/Src/i2c.c **** I2C_HandleTypeDef hi2c2;
+  28:Core/Src/i2c.c **** 
+  29:Core/Src/i2c.c **** /* I2C2 init function */
+  30:Core/Src/i2c.c **** void MX_I2C2_Init(void)
+  31:Core/Src/i2c.c **** {
+  27              		.loc 1 31 1 view -0
+ARM GAS  /tmp/ccnC6INO.s 			page 2
+
+
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31 0000 08B5     		push	{r3, lr}
+  32              	.LCFI0:
+  33              		.cfi_def_cfa_offset 8
+  34              		.cfi_offset 3, -8
+  35              		.cfi_offset 14, -4
+  32:Core/Src/i2c.c **** 
+  33:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_Init 0 */
+  34:Core/Src/i2c.c **** 
+  35:Core/Src/i2c.c ****   /* USER CODE END I2C2_Init 0 */
+  36:Core/Src/i2c.c **** 
+  37:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_Init 1 */
+  38:Core/Src/i2c.c **** 
+  39:Core/Src/i2c.c ****   /* USER CODE END I2C2_Init 1 */
+  40:Core/Src/i2c.c ****   hi2c2.Instance = I2C2;
+  36              		.loc 1 40 3 view .LVU1
+  37              		.loc 1 40 18 is_stmt 0 view .LVU2
+  38 0002 0B48     		ldr	r0, .L5
+  39 0004 0B4B     		ldr	r3, .L5+4
+  40 0006 0360     		str	r3, [r0]
+  41:Core/Src/i2c.c ****   hi2c2.Init.ClockSpeed = 100000;
+  41              		.loc 1 41 3 is_stmt 1 view .LVU3
+  42              		.loc 1 41 25 is_stmt 0 view .LVU4
+  43 0008 0B4B     		ldr	r3, .L5+8
+  44 000a 4360     		str	r3, [r0, #4]
+  42:Core/Src/i2c.c ****   hi2c2.Init.DutyCycle = I2C_DUTYCYCLE_2;
+  45              		.loc 1 42 3 is_stmt 1 view .LVU5
+  46              		.loc 1 42 24 is_stmt 0 view .LVU6
+  47 000c 0023     		movs	r3, #0
+  48 000e 8360     		str	r3, [r0, #8]
+  43:Core/Src/i2c.c ****   hi2c2.Init.OwnAddress1 = 0;
+  49              		.loc 1 43 3 is_stmt 1 view .LVU7
+  50              		.loc 1 43 26 is_stmt 0 view .LVU8
+  51 0010 C360     		str	r3, [r0, #12]
+  44:Core/Src/i2c.c ****   hi2c2.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+  52              		.loc 1 44 3 is_stmt 1 view .LVU9
+  53              		.loc 1 44 29 is_stmt 0 view .LVU10
+  54 0012 4FF48042 		mov	r2, #16384
+  55 0016 0261     		str	r2, [r0, #16]
+  45:Core/Src/i2c.c ****   hi2c2.Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+  56              		.loc 1 45 3 is_stmt 1 view .LVU11
+  57              		.loc 1 45 30 is_stmt 0 view .LVU12
+  58 0018 4361     		str	r3, [r0, #20]
+  46:Core/Src/i2c.c ****   hi2c2.Init.OwnAddress2 = 0;
+  59              		.loc 1 46 3 is_stmt 1 view .LVU13
+  60              		.loc 1 46 26 is_stmt 0 view .LVU14
+  61 001a 8361     		str	r3, [r0, #24]
+  47:Core/Src/i2c.c ****   hi2c2.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+  62              		.loc 1 47 3 is_stmt 1 view .LVU15
+  63              		.loc 1 47 30 is_stmt 0 view .LVU16
+  64 001c C361     		str	r3, [r0, #28]
+  48:Core/Src/i2c.c ****   hi2c2.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
+  65              		.loc 1 48 3 is_stmt 1 view .LVU17
+  66              		.loc 1 48 28 is_stmt 0 view .LVU18
+  67 001e 0362     		str	r3, [r0, #32]
+ARM GAS  /tmp/ccnC6INO.s 			page 3
+
+
+  49:Core/Src/i2c.c ****   if (HAL_I2C_Init(&hi2c2) != HAL_OK)
+  68              		.loc 1 49 3 is_stmt 1 view .LVU19
+  69              		.loc 1 49 7 is_stmt 0 view .LVU20
+  70 0020 FFF7FEFF 		bl	HAL_I2C_Init
+  71              	.LVL0:
+  72              		.loc 1 49 6 discriminator 1 view .LVU21
+  73 0024 00B9     		cbnz	r0, .L4
+  74              	.L1:
+  50:Core/Src/i2c.c ****   {
+  51:Core/Src/i2c.c ****     Error_Handler();
+  52:Core/Src/i2c.c ****   }
+  53:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_Init 2 */
+  54:Core/Src/i2c.c **** 
+  55:Core/Src/i2c.c ****   /* USER CODE END I2C2_Init 2 */
+  56:Core/Src/i2c.c **** 
+  57:Core/Src/i2c.c **** }
+  75              		.loc 1 57 1 view .LVU22
+  76 0026 08BD     		pop	{r3, pc}
+  77              	.L4:
+  51:Core/Src/i2c.c ****   }
+  78              		.loc 1 51 5 is_stmt 1 view .LVU23
+  79 0028 FFF7FEFF 		bl	Error_Handler
+  80              	.LVL1:
+  81              		.loc 1 57 1 is_stmt 0 view .LVU24
+  82 002c FBE7     		b	.L1
+  83              	.L6:
+  84 002e 00BF     		.align	2
+  85              	.L5:
+  86 0030 00000000 		.word	hi2c2
+  87 0034 00580040 		.word	1073764352
+  88 0038 A0860100 		.word	100000
+  89              		.cfi_endproc
+  90              	.LFE65:
+  92              		.section	.text.HAL_I2C_MspInit,"ax",%progbits
+  93              		.align	1
+  94              		.global	HAL_I2C_MspInit
+  95              		.syntax unified
+  96              		.thumb
+  97              		.thumb_func
+  99              	HAL_I2C_MspInit:
+ 100              	.LVL2:
+ 101              	.LFB66:
+  58:Core/Src/i2c.c **** 
+  59:Core/Src/i2c.c **** void HAL_I2C_MspInit(I2C_HandleTypeDef* i2cHandle)
+  60:Core/Src/i2c.c **** {
+ 102              		.loc 1 60 1 is_stmt 1 view -0
+ 103              		.cfi_startproc
+ 104              		@ args = 0, pretend = 0, frame = 24
+ 105              		@ frame_needed = 0, uses_anonymous_args = 0
+ 106              		.loc 1 60 1 is_stmt 0 view .LVU26
+ 107 0000 10B5     		push	{r4, lr}
+ 108              	.LCFI1:
+ 109              		.cfi_def_cfa_offset 8
+ 110              		.cfi_offset 4, -8
+ 111              		.cfi_offset 14, -4
+ 112 0002 86B0     		sub	sp, sp, #24
+ 113              	.LCFI2:
+ARM GAS  /tmp/ccnC6INO.s 			page 4
+
+
+ 114              		.cfi_def_cfa_offset 32
+  61:Core/Src/i2c.c **** 
+  62:Core/Src/i2c.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 115              		.loc 1 62 3 is_stmt 1 view .LVU27
+ 116              		.loc 1 62 20 is_stmt 0 view .LVU28
+ 117 0004 0023     		movs	r3, #0
+ 118 0006 0293     		str	r3, [sp, #8]
+ 119 0008 0393     		str	r3, [sp, #12]
+ 120 000a 0493     		str	r3, [sp, #16]
+ 121 000c 0593     		str	r3, [sp, #20]
+  63:Core/Src/i2c.c ****   if(i2cHandle->Instance==I2C2)
+ 122              		.loc 1 63 3 is_stmt 1 view .LVU29
+ 123              		.loc 1 63 15 is_stmt 0 view .LVU30
+ 124 000e 0268     		ldr	r2, [r0]
+ 125              		.loc 1 63 5 view .LVU31
+ 126 0010 154B     		ldr	r3, .L11
+ 127 0012 9A42     		cmp	r2, r3
+ 128 0014 01D0     		beq	.L10
+ 129              	.LVL3:
+ 130              	.L7:
+  64:Core/Src/i2c.c ****   {
+  65:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_MspInit 0 */
+  66:Core/Src/i2c.c **** 
+  67:Core/Src/i2c.c ****   /* USER CODE END I2C2_MspInit 0 */
+  68:Core/Src/i2c.c **** 
+  69:Core/Src/i2c.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+  70:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+  71:Core/Src/i2c.c ****     PB10     ------> I2C2_SCL
+  72:Core/Src/i2c.c ****     PB11     ------> I2C2_SDA
+  73:Core/Src/i2c.c ****     */
+  74:Core/Src/i2c.c ****     GPIO_InitStruct.Pin = GPIO_PIN_10|GPIO_PIN_11;
+  75:Core/Src/i2c.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+  76:Core/Src/i2c.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+  77:Core/Src/i2c.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  78:Core/Src/i2c.c **** 
+  79:Core/Src/i2c.c ****     /* I2C2 clock enable */
+  80:Core/Src/i2c.c ****     __HAL_RCC_I2C2_CLK_ENABLE();
+  81:Core/Src/i2c.c **** 
+  82:Core/Src/i2c.c ****     /* I2C2 interrupt Init */
+  83:Core/Src/i2c.c ****     HAL_NVIC_SetPriority(I2C2_EV_IRQn, 4, 0);
+  84:Core/Src/i2c.c ****     HAL_NVIC_EnableIRQ(I2C2_EV_IRQn);
+  85:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_MspInit 1 */
+  86:Core/Src/i2c.c **** 
+  87:Core/Src/i2c.c ****   /* USER CODE END I2C2_MspInit 1 */
+  88:Core/Src/i2c.c ****   }
+  89:Core/Src/i2c.c **** }
+ 131              		.loc 1 89 1 view .LVU32
+ 132 0016 06B0     		add	sp, sp, #24
+ 133              	.LCFI3:
+ 134              		.cfi_remember_state
+ 135              		.cfi_def_cfa_offset 8
+ 136              		@ sp needed
+ 137 0018 10BD     		pop	{r4, pc}
+ 138              	.LVL4:
+ 139              	.L10:
+ 140              	.LCFI4:
+ 141              		.cfi_restore_state
+ARM GAS  /tmp/ccnC6INO.s 			page 5
+
+
+  69:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 142              		.loc 1 69 5 is_stmt 1 view .LVU33
+ 143              	.LBB2:
+  69:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 144              		.loc 1 69 5 view .LVU34
+  69:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 145              		.loc 1 69 5 view .LVU35
+ 146 001a 144C     		ldr	r4, .L11+4
+ 147 001c A369     		ldr	r3, [r4, #24]
+ 148 001e 43F00803 		orr	r3, r3, #8
+ 149 0022 A361     		str	r3, [r4, #24]
+  69:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 150              		.loc 1 69 5 view .LVU36
+ 151 0024 A369     		ldr	r3, [r4, #24]
+ 152 0026 03F00803 		and	r3, r3, #8
+ 153 002a 0093     		str	r3, [sp]
+  69:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 154              		.loc 1 69 5 view .LVU37
+ 155 002c 009B     		ldr	r3, [sp]
+ 156              	.LBE2:
+  69:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 157              		.loc 1 69 5 view .LVU38
+  74:Core/Src/i2c.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+ 158              		.loc 1 74 5 view .LVU39
+  74:Core/Src/i2c.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_OD;
+ 159              		.loc 1 74 25 is_stmt 0 view .LVU40
+ 160 002e 4FF44063 		mov	r3, #3072
+ 161 0032 0293     		str	r3, [sp, #8]
+  75:Core/Src/i2c.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+ 162              		.loc 1 75 5 is_stmt 1 view .LVU41
+  75:Core/Src/i2c.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+ 163              		.loc 1 75 26 is_stmt 0 view .LVU42
+ 164 0034 1223     		movs	r3, #18
+ 165 0036 0393     		str	r3, [sp, #12]
+  76:Core/Src/i2c.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 166              		.loc 1 76 5 is_stmt 1 view .LVU43
+  76:Core/Src/i2c.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 167              		.loc 1 76 27 is_stmt 0 view .LVU44
+ 168 0038 0323     		movs	r3, #3
+ 169 003a 0593     		str	r3, [sp, #20]
+  77:Core/Src/i2c.c **** 
+ 170              		.loc 1 77 5 is_stmt 1 view .LVU45
+ 171 003c 02A9     		add	r1, sp, #8
+ 172 003e 0C48     		ldr	r0, .L11+8
+ 173              	.LVL5:
+  77:Core/Src/i2c.c **** 
+ 174              		.loc 1 77 5 is_stmt 0 view .LVU46
+ 175 0040 FFF7FEFF 		bl	HAL_GPIO_Init
+ 176              	.LVL6:
+  80:Core/Src/i2c.c **** 
+ 177              		.loc 1 80 5 is_stmt 1 view .LVU47
+ 178              	.LBB3:
+  80:Core/Src/i2c.c **** 
+ 179              		.loc 1 80 5 view .LVU48
+  80:Core/Src/i2c.c **** 
+ 180              		.loc 1 80 5 view .LVU49
+ 181 0044 E369     		ldr	r3, [r4, #28]
+ARM GAS  /tmp/ccnC6INO.s 			page 6
+
+
+ 182 0046 43F48003 		orr	r3, r3, #4194304
+ 183 004a E361     		str	r3, [r4, #28]
+  80:Core/Src/i2c.c **** 
+ 184              		.loc 1 80 5 view .LVU50
+ 185 004c E369     		ldr	r3, [r4, #28]
+ 186 004e 03F48003 		and	r3, r3, #4194304
+ 187 0052 0193     		str	r3, [sp, #4]
+  80:Core/Src/i2c.c **** 
+ 188              		.loc 1 80 5 view .LVU51
+ 189 0054 019B     		ldr	r3, [sp, #4]
+ 190              	.LBE3:
+  80:Core/Src/i2c.c **** 
+ 191              		.loc 1 80 5 view .LVU52
+  83:Core/Src/i2c.c ****     HAL_NVIC_EnableIRQ(I2C2_EV_IRQn);
+ 192              		.loc 1 83 5 view .LVU53
+ 193 0056 0022     		movs	r2, #0
+ 194 0058 0421     		movs	r1, #4
+ 195 005a 2120     		movs	r0, #33
+ 196 005c FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 197              	.LVL7:
+  84:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_MspInit 1 */
+ 198              		.loc 1 84 5 view .LVU54
+ 199 0060 2120     		movs	r0, #33
+ 200 0062 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 201              	.LVL8:
+ 202              		.loc 1 89 1 is_stmt 0 view .LVU55
+ 203 0066 D6E7     		b	.L7
+ 204              	.L12:
+ 205              		.align	2
+ 206              	.L11:
+ 207 0068 00580040 		.word	1073764352
+ 208 006c 00100240 		.word	1073876992
+ 209 0070 000C0140 		.word	1073810432
+ 210              		.cfi_endproc
+ 211              	.LFE66:
+ 213              		.section	.text.HAL_I2C_MspDeInit,"ax",%progbits
+ 214              		.align	1
+ 215              		.global	HAL_I2C_MspDeInit
+ 216              		.syntax unified
+ 217              		.thumb
+ 218              		.thumb_func
+ 220              	HAL_I2C_MspDeInit:
+ 221              	.LVL9:
+ 222              	.LFB67:
+  90:Core/Src/i2c.c **** 
+  91:Core/Src/i2c.c **** void HAL_I2C_MspDeInit(I2C_HandleTypeDef* i2cHandle)
+  92:Core/Src/i2c.c **** {
+ 223              		.loc 1 92 1 is_stmt 1 view -0
+ 224              		.cfi_startproc
+ 225              		@ args = 0, pretend = 0, frame = 0
+ 226              		@ frame_needed = 0, uses_anonymous_args = 0
+  93:Core/Src/i2c.c **** 
+  94:Core/Src/i2c.c ****   if(i2cHandle->Instance==I2C2)
+ 227              		.loc 1 94 3 view .LVU57
+ 228              		.loc 1 94 15 is_stmt 0 view .LVU58
+ 229 0000 0268     		ldr	r2, [r0]
+ 230              		.loc 1 94 5 view .LVU59
+ARM GAS  /tmp/ccnC6INO.s 			page 7
+
+
+ 231 0002 0C4B     		ldr	r3, .L20
+ 232 0004 9A42     		cmp	r2, r3
+ 233 0006 00D0     		beq	.L19
+ 234 0008 7047     		bx	lr
+ 235              	.L19:
+  92:Core/Src/i2c.c **** 
+ 236              		.loc 1 92 1 view .LVU60
+ 237 000a 10B5     		push	{r4, lr}
+ 238              	.LCFI5:
+ 239              		.cfi_def_cfa_offset 8
+ 240              		.cfi_offset 4, -8
+ 241              		.cfi_offset 14, -4
+  95:Core/Src/i2c.c ****   {
+  96:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_MspDeInit 0 */
+  97:Core/Src/i2c.c **** 
+  98:Core/Src/i2c.c ****   /* USER CODE END I2C2_MspDeInit 0 */
+  99:Core/Src/i2c.c ****     /* Peripheral clock disable */
+ 100:Core/Src/i2c.c ****     __HAL_RCC_I2C2_CLK_DISABLE();
+ 242              		.loc 1 100 5 is_stmt 1 view .LVU61
+ 243 000c 0A4A     		ldr	r2, .L20+4
+ 244 000e D369     		ldr	r3, [r2, #28]
+ 245 0010 23F48003 		bic	r3, r3, #4194304
+ 246 0014 D361     		str	r3, [r2, #28]
+ 101:Core/Src/i2c.c **** 
+ 102:Core/Src/i2c.c ****     /**I2C2 GPIO Configuration
+ 103:Core/Src/i2c.c ****     PB10     ------> I2C2_SCL
+ 104:Core/Src/i2c.c ****     PB11     ------> I2C2_SDA
+ 105:Core/Src/i2c.c ****     */
+ 106:Core/Src/i2c.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_10);
+ 247              		.loc 1 106 5 view .LVU62
+ 248 0016 094C     		ldr	r4, .L20+8
+ 249 0018 4FF48061 		mov	r1, #1024
+ 250 001c 2046     		mov	r0, r4
+ 251              	.LVL10:
+ 252              		.loc 1 106 5 is_stmt 0 view .LVU63
+ 253 001e FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 254              	.LVL11:
+ 107:Core/Src/i2c.c **** 
+ 108:Core/Src/i2c.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_11);
+ 255              		.loc 1 108 5 is_stmt 1 view .LVU64
+ 256 0022 4FF40061 		mov	r1, #2048
+ 257 0026 2046     		mov	r0, r4
+ 258 0028 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 259              	.LVL12:
+ 109:Core/Src/i2c.c **** 
+ 110:Core/Src/i2c.c ****     /* I2C2 interrupt Deinit */
+ 111:Core/Src/i2c.c ****     HAL_NVIC_DisableIRQ(I2C2_EV_IRQn);
+ 260              		.loc 1 111 5 view .LVU65
+ 261 002c 2120     		movs	r0, #33
+ 262 002e FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 263              	.LVL13:
+ 112:Core/Src/i2c.c ****   /* USER CODE BEGIN I2C2_MspDeInit 1 */
+ 113:Core/Src/i2c.c **** 
+ 114:Core/Src/i2c.c ****   /* USER CODE END I2C2_MspDeInit 1 */
+ 115:Core/Src/i2c.c ****   }
+ 116:Core/Src/i2c.c **** }
+ 264              		.loc 1 116 1 is_stmt 0 view .LVU66
+ARM GAS  /tmp/ccnC6INO.s 			page 8
+
+
+ 265 0032 10BD     		pop	{r4, pc}
+ 266              	.L21:
+ 267              		.align	2
+ 268              	.L20:
+ 269 0034 00580040 		.word	1073764352
+ 270 0038 00100240 		.word	1073876992
+ 271 003c 000C0140 		.word	1073810432
+ 272              		.cfi_endproc
+ 273              	.LFE67:
+ 275              		.global	hi2c2
+ 276              		.section	.bss.hi2c2,"aw",%nobits
+ 277              		.align	2
+ 280              	hi2c2:
+ 281 0000 00000000 		.space	84
+ 281      00000000 
+ 281      00000000 
+ 281      00000000 
+ 281      00000000 
+ 282              		.text
+ 283              	.Letext0:
+ 284              		.file 2 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 285              		.file 3 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 286              		.file 4 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+ 287              		.file 5 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 288              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+ 289              		.file 7 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_i2c.h"
+ 290              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h"
+ 291              		.file 9 "Core/Inc/i2c.h"
+ 292              		.file 10 "Core/Inc/main.h"
+ARM GAS  /tmp/ccnC6INO.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 i2c.c
+     /tmp/ccnC6INO.s:19     .text.MX_I2C2_Init:00000000 $t
+     /tmp/ccnC6INO.s:25     .text.MX_I2C2_Init:00000000 MX_I2C2_Init
+     /tmp/ccnC6INO.s:86     .text.MX_I2C2_Init:00000030 $d
+     /tmp/ccnC6INO.s:280    .bss.hi2c2:00000000 hi2c2
+     /tmp/ccnC6INO.s:93     .text.HAL_I2C_MspInit:00000000 $t
+     /tmp/ccnC6INO.s:99     .text.HAL_I2C_MspInit:00000000 HAL_I2C_MspInit
+     /tmp/ccnC6INO.s:207    .text.HAL_I2C_MspInit:00000068 $d
+     /tmp/ccnC6INO.s:214    .text.HAL_I2C_MspDeInit:00000000 $t
+     /tmp/ccnC6INO.s:220    .text.HAL_I2C_MspDeInit:00000000 HAL_I2C_MspDeInit
+     /tmp/ccnC6INO.s:269    .text.HAL_I2C_MspDeInit:00000034 $d
+     /tmp/ccnC6INO.s:277    .bss.hi2c2:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_I2C_Init
+Error_Handler
+HAL_GPIO_Init
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+HAL_GPIO_DeInit
+HAL_NVIC_DisableIRQ

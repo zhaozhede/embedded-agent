@@ -1,0 +1,98 @@
+{
+  "created_at": "2026-05-18T15:01:35Z",
+  "generated_project_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project",
+  "guided_requirements_confirmation": {
+    "confirmed_at": "2026-05-21T16:37:41+0800",
+    "digest": "a0510d1d3f94242013c3a07e849e835fce47598f3941635403a19ac7b7162739",
+    "path": "requirements.md"
+  },
+  "guided_upload_confirmations": {
+    "base": {
+      "confirmed_at": "2026-05-21T16:37:32+0800",
+      "digest": "54c35a94452c96034a9b99aeeebae141297268a4b921663d84e348db8494b026",
+      "items": [
+        {
+          "bytes": 18240503,
+          "kind": "CubeMX 工程包",
+          "path": "uploads/cubemx_project/stm32f103c8t6_esp8266_imu.zip",
+          "sha256": "f05427bd9aa1d5375e6ad544ac07e7f7089690db16100b53e84df2d54029ccfe",
+          "updated_at": 1779117280
+        }
+      ],
+      "manuals": []
+    },
+    "materials": {
+      "confirmed_at": "2026-05-21T16:37:38+0800",
+      "digest": "82b917044f27ec86d30be7b6eb1a0d71ef667e5d0520c8144d1f3f00e7bcfe14",
+      "items": [
+        {
+          "bytes": 343493,
+          "kind": "visual_doc",
+          "path": "uploads/SCH_Schematic1_2026-05-18.pdf",
+          "sha256": "11736601ba53c423a3ca15a2765ef6dbef5ce03d8f520b977dc033cd4df0df72",
+          "updated_at": 1779117349
+        },
+        {
+          "bytes": 30499,
+          "kind": "spreadsheet_protocol",
+          "path": "uploads/_.xlsx",
+          "sha256": "333c2d0264e290dcc5afcc6208f6fba83a9e14fe0b6fe713152e30edc122a138",
+          "updated_at": 1779118427
+        }
+      ],
+      "manuals": [
+        {
+          "chunk_count": 592,
+          "filename": "SSD1306.pdf",
+          "manual_id": "SSD1306_ba2b1cc2fc35",
+          "status": "parsed"
+        },
+        {
+          "chunk_count": 45,
+          "filename": "ZJY091I0400WG01.pdf",
+          "manual_id": "ZJY091I0400WG01_a7398cbb8dbd",
+          "status": "parsed"
+        },
+        {
+          "chunk_count": 85,
+          "filename": "esp8266_at_instruction_set_cn.pdf",
+          "manual_id": "esp8266_at_instruction_set_cn_c8d8397892d6",
+          "status": "parsed"
+        }
+      ]
+    }
+  },
+  "hardware_verified": true,
+  "hardware_verified_at": "2026-05-19T09:47:25Z",
+  "hardware_verified_by": "human",
+  "hardware_verified_digest": "bafaa5854ae0c97d20cd9a922604119dbc57dbbe82557175a913cb10f623ec03",
+  "manual_ids": [
+    "SSD1306_ba2b1cc2fc35",
+    "ZJY091I0400WG01_a7398cbb8dbd",
+    "esp8266_at_instruction_set_cn_c8d8397892d6"
+  ],
+  "project_base": {
+    "blockers": [],
+    "ioc_path": "stm32f103c8t6_esp8266_imu.ioc",
+    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx_project_manifest.json",
+    "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx",
+    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx",
+    "schema_version": 1,
+    "source": "cubemx",
+    "toolchain": "makefile",
+    "type": "cubemx_project",
+    "usable_as_base": true,
+    "warnings": []
+  },
+  "project_name": "stm32_imu",
+  "status": "cubemx_base_initialized",
+  "target_chip": "STM32F103C8T6",
+  "target_package": "LQFP48",
+  "target_vendor": "STMicroelectronics",
+  "template_error": "",
+  "template_name": "CubeMX 工程基座",
+  "template_status": "ready",
+  "updated_at": "2026-05-28T01:12:17Z"
+}

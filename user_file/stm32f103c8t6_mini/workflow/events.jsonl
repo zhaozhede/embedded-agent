@@ -1,0 +1,27 @@
+{"detail": "项目已创建", "time": "2026-05-27T21:42:08+0800", "title": "project_created"}
+{"detail": "CubeMX 工程基座已准备", "time": "2026-05-27T21:43:17+0800", "title": "project_base_ready"}
+{"detail": "用户确认 1 个上传文件已齐全", "time": "2026-05-27T21:43:26+0800", "title": "base_upload_confirmed"}
+{"detail": "上传 2 个项目资料", "time": "2026-05-27T21:44:00+0800", "title": "materials_uploaded"}
+{"detail": "选择 1 本手册", "time": "2026-05-27T21:44:18+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-27T21:44:18+0800", "title": "manuals_selected"}
+{"detail": "用户确认 2 个上传文件已齐全", "time": "2026-05-27T21:44:30+0800", "title": "materials_upload_confirmed"}
+{"detail": "硬件与协议资料已解析", "time": "2026-05-27T21:49:23+0800", "title": "documents_parsed"}
+{"detail": "人工核查已确认", "time": "2026-05-27T21:50:12+0800", "title": "hardware_verified"}
+{"detail": "用户确认需求文档可用于代码智能体", "time": "2026-05-27T22:08:50+0800", "title": "requirements_confirmed"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-27T22:08:50+0800", "title": "snapshot_imported"}
+{"detail": "代码智能体终端已打开。", "time": "2026-05-27T22:16:51+0800", "title": "code_agent_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-27T22:26:40+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-27T22:40:01+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-27T22:40:16+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-27T22:44:56+0800", "title": "validation_terminal_opened"}
+{"detail": "回退到 CODE_AGENT_READY，移除 4 项", "time": "2026-05-27T23:19:04+0800", "title": "rollback"}
+{"detail": "代码智能体终端已打开。", "time": "2026-05-27T23:19:36+0800", "title": "code_agent_opened"}
+{"detail": "代码智能体终端已打开。", "time": "2026-05-27T23:37:41+0800", "title": "code_agent_opened"}
+{"detail": "回退到 CODE_AGENT_READY，移除 7 项", "time": "2026-05-28T00:15:42+0800", "title": "rollback"}
+{"detail": "已请求系统打开代码智能体终端。", "time": "2026-05-28T00:15:45+0800", "title": "code_agent_opened"}
+{"detail": "回退到 CODE_AGENT_READY，移除 5 项", "time": "2026-05-28T00:39:22+0800", "title": "rollback"}
+{"detail": "已请求系统打开代码智能体终端。", "time": "2026-05-28T00:39:38+0800", "title": "code_agent_opened"}
+{"detail": "回退到 CODE_AGENT_READY，移除 3 项", "time": "2026-05-28T00:54:45+0800", "title": "rollback"}
+{"detail": "已请求系统打开代码智能体终端。", "time": "2026-05-28T00:54:47+0800", "title": "code_agent_opened"}
+{"detail": "已请求系统打开验证终端并执行 make help。", "time": "2026-05-28T08:47:17+0800", "title": "validation_terminal_opened"}
+{"detail": "已请求系统打开代码智能体终端。", "time": "2026-05-28T14:51:35+0800", "title": "code_agent_opened"}

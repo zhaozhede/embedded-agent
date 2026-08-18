@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-05-20T23:06:17+0800",
+  "detail": "人工核查已确认",
+  "event": "hardware_verified",
+  "outputs": [
+    "project.json:hardware_verified"
+  ],
+  "step_id": "HARDWARE_REVIEW_REQUIRED",
+  "step_index": 4,
+  "updated_at": "2026-05-20T23:06:17+0800"
+}

@@ -1,0 +1,85 @@
+{
+  "created_at": "2026-05-27T13:42:08Z",
+  "generated_project_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/stm32_project",
+  "guided_requirements_confirmation": {
+    "confirmed_at": "2026-05-27T22:08:50+0800",
+    "digest": "ee5ad6b72e4348c50e8a91953e5559dc7a7c26ea9f9232112368788189481236",
+    "path": "requirements.md"
+  },
+  "guided_upload_confirmations": {
+    "base": {
+      "confirmed_at": "2026-05-27T21:43:26+0800",
+      "digest": "c922e63d93e228f2277ebf866e19fbeb0c661cdfc3df4cafaa9009838fc011eb",
+      "items": [
+        {
+          "bytes": 619504,
+          "kind": "CubeMX 工程包",
+          "path": "uploads/cubemx_project/100ask_stm32f103_mini.zip",
+          "sha256": "5fe85da8421eff24fbec7d45dc4c0b7d8d8d0948077f649898110534db0db174",
+          "updated_at": 1779889397
+        }
+      ],
+      "manuals": []
+    },
+    "materials": {
+      "confirmed_at": "2026-05-27T21:44:30+0800",
+      "digest": "b40024717a6c053b03b38d4ce82abea20baa36de8733951243f75afc74abde75",
+      "items": [
+        {
+          "bytes": 115123,
+          "kind": "visual_doc",
+          "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+          "sha256": "82a1d8738ef1923d9012d3286035bf0c58b6496e5ee955a6b6deac3a13255e77",
+          "updated_at": 1779889439
+        },
+        {
+          "bytes": 133548,
+          "kind": "visual_doc",
+          "path": "uploads/100ASK_STM32F103_MINI__1779889439.pdf",
+          "sha256": "d2e2d972fe7098788ad8aa019766a64eeed2b4a21b3d975fffbdd2fd2afd4d58",
+          "updated_at": 1779889439
+        }
+      ],
+      "manuals": [
+        {
+          "chunk_count": 85,
+          "filename": "esp8266_at_instruction_set_cn.pdf",
+          "manual_id": "esp8266_at_instruction_set_cn_c8d8397892d6",
+          "status": "parsed"
+        }
+      ]
+    }
+  },
+  "hardware_verified": true,
+  "hardware_verified_at": "2026-05-27T13:50:12Z",
+  "hardware_verified_by": "human",
+  "hardware_verified_digest": "c698d785295918950d6e930317b125e6e8b0eccb7e0ba6e66b971642e8d6696d",
+  "hardware_verified_digest_version": 2,
+  "manual_ids": [
+    "esp8266_at_instruction_set_cn_c8d8397892d6"
+  ],
+  "project_base": {
+    "blockers": [],
+    "ioc_path": "100ask_stm32f103_mini.ioc",
+    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx_project_manifest.json",
+    "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
+    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
+    "schema_version": 1,
+    "source": "cubemx",
+    "toolchain": "makefile",
+    "type": "cubemx_project",
+    "usable_as_base": true,
+    "warnings": []
+  },
+  "project_name": "stm32f103c8t6_mini",
+  "status": "cubemx_base_initialized",
+  "target_chip": "STM32F103C8T6",
+  "target_package": "LQFP48",
+  "target_vendor": "STMicroelectronics",
+  "template_error": "",
+  "template_name": "CubeMX 工程基座",
+  "template_status": "ready",
+  "updated_at": "2026-05-27T16:54:47Z"
+}

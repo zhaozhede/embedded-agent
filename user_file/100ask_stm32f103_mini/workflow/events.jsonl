@@ -1,0 +1,63 @@
+{"detail": "项目已创建", "time": "2026-05-19T18:53:59+0800", "title": "project_created"}
+{"detail": "CubeMX 工程基座已准备", "time": "2026-05-19T19:01:12+0800", "title": "project_base_ready"}
+{"detail": "上传 2 个项目资料", "time": "2026-05-19T19:23:42+0800", "title": "materials_uploaded"}
+{"detail": "回退到 BASE_REQUIRED，移除 10 项", "time": "2026-05-19T19:37:57+0800", "title": "rollback"}
+{"detail": "CubeMX 工程基座已准备", "time": "2026-05-19T19:38:17+0800", "title": "project_base_ready"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T19:51:44+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T19:51:44+0800", "title": "manuals_selected"}
+{"detail": "回退到 MATERIALS_REQUIRED，移除 4 项", "time": "2026-05-19T19:51:59+0800", "title": "rollback"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T19:52:00+0800", "title": "snapshot_imported"}
+{"detail": "用户确认 1 个上传文件已齐全", "time": "2026-05-19T20:13:47+0800", "title": "base_upload_confirmed"}
+{"detail": "上传 2 个项目资料", "time": "2026-05-19T20:31:14+0800", "title": "materials_uploaded"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:35:11+0800", "title": "manuals_selected"}
+{"detail": "选择 0 本手册", "time": "2026-05-19T20:36:11+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:36:20+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:36:20+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:36:20+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:37:03+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:37:03+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:37:03+0800", "title": "manuals_selected"}
+{"detail": "选择 0 本手册", "time": "2026-05-19T20:38:33+0800", "title": "manuals_selected"}
+{"detail": "选择 0 本手册", "time": "2026-05-19T20:38:33+0800", "title": "manuals_selected"}
+{"detail": "选择 0 本手册", "time": "2026-05-19T20:38:33+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:38:40+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:38:40+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:38:40+0800", "title": "manuals_selected"}
+{"detail": "选择 2 本手册", "time": "2026-05-19T20:38:40+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "选择 1 本手册", "time": "2026-05-19T20:39:34+0800", "title": "manuals_selected"}
+{"detail": "用户确认 3 个上传文件已齐全", "time": "2026-05-19T20:39:51+0800", "title": "materials_upload_confirmed"}
+{"detail": "用户确认 2 个上传文件已齐全", "time": "2026-05-19T20:43:04+0800", "title": "materials_upload_confirmed"}
+{"detail": "回退到 PARSE_REQUIRED，移除 3 项", "time": "2026-05-19T22:27:39+0800", "title": "rollback"}
+{"detail": "硬件与协议资料已解析", "time": "2026-05-19T22:31:34+0800", "title": "documents_parsed"}
+{"detail": "回退到 HARDWARE_REVIEW_REQUIRED，移除 0 项", "time": "2026-05-19T23:04:52+0800", "title": "rollback"}
+{"detail": "回退到 PARSE_REQUIRED，移除 4 项", "time": "2026-05-19T23:05:08+0800", "title": "rollback"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T23:05:08+0800", "title": "snapshot_imported"}
+{"detail": "回退到 PARSE_REQUIRED，移除 4 项", "time": "2026-05-19T23:05:26+0800", "title": "rollback"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T23:05:26+0800", "title": "snapshot_imported"}
+{"detail": "回退到 PARSE_REQUIRED，移除 6 项", "time": "2026-05-19T23:17:18+0800", "title": "rollback"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T23:17:18+0800", "title": "snapshot_imported"}
+{"detail": "回退到 PARSE_REQUIRED，移除 6 项", "time": "2026-05-19T23:17:37+0800", "title": "rollback"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T23:17:37+0800", "title": "snapshot_imported"}
+{"detail": "回退到 PARSE_REQUIRED，移除 6 项", "time": "2026-05-19T23:23:13+0800", "title": "rollback"}
+{"detail": "硬件与协议资料已解析", "time": "2026-05-19T23:28:33+0800", "title": "documents_parsed"}
+{"detail": "人工核查已确认", "time": "2026-05-19T23:29:31+0800", "title": "hardware_verified"}
+{"detail": "回退到 REQUIREMENTS_REQUIRED，移除 1 项", "time": "2026-05-19T23:45:13+0800", "title": "rollback"}
+{"detail": "回退到 REQUIREMENTS_REQUIRED，移除 1 项", "time": "2026-05-20T19:50:21+0800", "title": "rollback"}
+{"detail": "开发计划草稿已整理，等待用户确认", "time": "2026-05-20T19:54:32+0800", "title": "requirements_ready"}
+{"detail": "开发计划草稿已整理，等待用户确认", "time": "2026-05-20T19:59:13+0800", "title": "requirements_ready"}
+{"detail": "用户确认需求文档可用于代码智能体", "time": "2026-05-20T19:59:23+0800", "title": "requirements_confirmed"}
+{"detail": "代码智能体终端已打开。", "time": "2026-05-20T19:59:27+0800", "title": "code_agent_opened"}
+{"detail": "人工核查已确认", "time": "2026-05-20T23:06:17+0800", "title": "hardware_verified"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-20T23:06:20+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-20T23:34:05+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-21T09:17:49+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-21T14:29:33+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-25T15:54:34+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-25T15:55:39+0800", "title": "validation_terminal_opened"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-25T15:59:42+0800", "title": "validation_terminal_opened"}

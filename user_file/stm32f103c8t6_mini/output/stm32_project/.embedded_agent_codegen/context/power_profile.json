@@ -1,0 +1,21 @@
+{
+  "allowed_low_power_modes": [],
+  "clock_restore_required_after_stop": true,
+  "debug_log_policy": "normal",
+  "default_run_clock_hz": null,
+  "forbidden_low_power_modes": [
+    "standby",
+    "shutdown"
+  ],
+  "measurement_required": false,
+  "measurement_tool": "unknown",
+  "power_goal": "normal",
+  "schema_version": 1,
+  "state_retention_required": true,
+  "supply": "unknown",
+  "target_current_run_ma": null,
+  "target_current_sleep_ua": null,
+  "unused_gpio_policy": "keep_board_default",
+  "wake_latency_ms_max": null,
+  "wake_sources": []
+}

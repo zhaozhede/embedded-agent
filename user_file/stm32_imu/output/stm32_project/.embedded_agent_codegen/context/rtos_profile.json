@@ -1,0 +1,19 @@
+{
+  "config_assert_required": false,
+  "dynamic_allocation_allowed": false,
+  "enabled": false,
+  "hal_delay_after_scheduler": "forbidden",
+  "hal_timebase": "systick",
+  "isr_api_rule": "only_from_isr_variants",
+  "malloc_failed_hook_required": false,
+  "peripheral_ownership": "baremetal_only",
+  "rtos": "none",
+  "scheduler_owns_systick": false,
+  "schema_version": 1,
+  "stack_high_watermark_report": false,
+  "stack_overflow_hook_required": false,
+  "static_allocation_required": true,
+  "tick_rate_hz_max": 1000,
+  "tickless_idle_required_for_low_power": false,
+  "watchdog_supervisor_task": false
+}

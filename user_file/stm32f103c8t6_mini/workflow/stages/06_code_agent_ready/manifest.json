@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-05-28T14:51:35+0800",
+  "detail": "已请求系统打开代码智能体终端。",
+  "event": "code_agent_opened",
+  "outputs": [
+    ".embedded_agent/code_agent_session.json",
+    "open_code_agent.sh"
+  ],
+  "step_id": "CODE_AGENT_READY",
+  "step_index": 6,
+  "updated_at": "2026-05-28T14:51:35+0800"
+}

@@ -1,0 +1,19 @@
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T17:46:18+0800", "title": "snapshot_imported"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T17:46:18+0800", "title": "snapshot_imported"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T17:46:18+0800", "title": "snapshot_imported"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T17:46:18+0800", "title": "snapshot_imported"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T17:46:18+0800", "title": "snapshot_imported"}
+{"detail": "从现有项目状态补建步骤快照", "time": "2026-05-19T17:46:18+0800", "title": "snapshot_imported"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-19T17:46:50+0800", "title": "validation_terminal_opened"}
+{"detail": "人工核查已确认", "time": "2026-05-19T17:47:25+0800", "title": "hardware_verified"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-19T17:47:45+0800", "title": "validation_terminal_opened"}
+{"detail": "代码智能体终端已打开。", "time": "2026-05-19T20:58:42+0800", "title": "code_agent_opened"}
+{"detail": "用户确认 1 个上传文件已齐全", "time": "2026-05-21T16:37:32+0800", "title": "base_upload_confirmed"}
+{"detail": "用户确认 2 个上传文件已齐全", "time": "2026-05-21T16:37:38+0800", "title": "materials_upload_confirmed"}
+{"detail": "用户确认需求文档可用于代码智能体", "time": "2026-05-21T16:37:41+0800", "title": "requirements_confirmed"}
+{"detail": "验证终端已打开，已执行 make help。", "time": "2026-05-21T16:43:06+0800", "title": "validation_terminal_opened"}
+{"detail": "回退到 CODE_AGENT_READY，移除 6 项", "time": "2026-05-28T09:12:11+0800", "title": "rollback"}
+{"detail": "已请求系统打开代码智能体终端。", "time": "2026-05-28T09:12:17+0800", "title": "code_agent_opened"}
+{"detail": "已请求系统打开验证终端并执行 make help。", "time": "2026-05-28T09:38:57+0800", "title": "validation_terminal_opened"}
+{"detail": "已请求系统打开验证终端并执行 make help。", "time": "2026-05-28T09:40:44+0800", "title": "validation_terminal_opened"}
+{"detail": "已请求系统打开代码智能体终端。", "time": "2026-05-28T10:44:08+0800", "title": "code_agent_opened"}

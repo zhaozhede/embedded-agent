@@ -1,0 +1,14 @@
+{
+  "file_count": 6,
+  "files": [
+    "Inc/board_config.h",
+    "Inc/debug_log.h",
+    "Inc/driver_api.h",
+    "Src/debug_log.c",
+    "Src/driver_api.c",
+    "embedded_agent.mk"
+  ],
+  "generated_at": "2026-05-18T23:58:14Z",
+  "rule": "这些文件由 embedded-agent 代码智能体维护，CubeMX 重新生成工程后会重新覆盖回 stm32_project。",
+  "schema_version": 1
+}

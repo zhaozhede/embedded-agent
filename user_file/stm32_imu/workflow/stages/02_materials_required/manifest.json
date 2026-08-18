@@ -1,0 +1,12 @@
+{
+  "created_at": "2026-05-21T16:37:38+0800",
+  "detail": "用户确认 2 个上传文件已齐全",
+  "event": "materials_upload_confirmed",
+  "outputs": [
+    "uploads/SCH_Schematic1_2026-05-18.pdf",
+    "uploads/_.xlsx"
+  ],
+  "step_id": "MATERIALS_REQUIRED",
+  "step_index": 2,
+  "updated_at": "2026-05-21T16:37:38+0800"
+}

@@ -1,0 +1,22 @@
+{
+  "baud": 115200,
+  "bytes_read": 3145,
+  "capture_seconds": 20.0,
+  "cwd": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project",
+  "elapsed_seconds": 20.312,
+  "max_bytes": 30000,
+  "mode": "reset_then_capture",
+  "port": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "reset": {
+    "command": "make reset",
+    "elapsed_seconds": 0.17,
+    "returncode": 0,
+    "status": "passed",
+    "stderr": "Open On-Chip Debugger 0.12.0\nLicensed under GNU GPL v2\nFor bug reports, read\n\thttp://openocd.org/doc/doxygen/bugs.html\nInfo : auto-selecting first available session transport \"hla_swd\". To override use 'transport select <transport>'.\nInfo : The selected transport took over low-level target control. The results might differ compared to plain JTAG/SWD\nInfo : clock speed 1000 kHz\nInfo : STLINK V2J37S7 (API v2) VID:PID 0483:3748\nInfo : Target voltage: 3.241661\nInfo : [stm32f1x.cpu] Cortex-M3 r1p1 processor detected\nInfo : [stm32f1x.cpu] target has 6 breakpoints, 4 watchpoints\nInfo : starting gdb server for stm32f1x.cpu on 3333\nInfo : Listening on port 3333 for gdb connections\nshutdown command invoked\n",
+    "stdout": ""
+  },
+  "status": "captured",
+  "stderr": "",
+  "stdout": "[INFO] [BOOT] 系统启动\r\n[INFO] [BOOT] STM32F103C8T6 IMU Wi-Fi 透传中继\r\n[INFO] [INIT] LED 初始化完成\r\n[INFO] [INIT] 按键初始化完成\r\n[INFO] [INIT] OLED 初始化完成\r\n[INFO] [ESP8266] 初始化完成\r\n[INFO] [INIT] ESP8266 初始化完成\r\n[INFO] [IMU] 接收已启动\r\n[INFO] [INIT] IMU 接收初始化完成\r\n[INFO] [INIT] WiFi 管理器初始化完成\r\n[INFO] [INIT] 全部初始化完成\r\n[INFO] [STATE] SystemState=1\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=78 Valid=68 Err=10 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=180 Valid=154 Err=26 Send=0\r\n[INFO] [STATE] Sys=2 WiFiStep=2 FPS= Rx=283 Valid=242 Err=41 Send=0\r\n[INFO] [ESP8266] AT 命令超时 (resp: WIFI CONNECTED)\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=376 Valid=321 Err=55 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=479 Valid=409 Err=70 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=582 Valid=497 Err=85 Send=0\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [STATE] Sys=5 WiFiStep=0 FPS= Rx=675 Valid=576 Err=99 Send=0\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=777 Valid=662 Err=115 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=879 Valid=748 Err=131 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=978 Valid=832 Err=146 Send=0\r\n[INFO] [ESP8266] AT 命令超时 (resp: AT+CWJAP=\"nova12\",\"123454321\")\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1081 Valid=920 Err=161 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1183 Valid=1006 Err=177 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1282 Valid=1090 Err=192 Send=0\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=1381 Valid=1174 Err=207 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=1483 Valid=1260 Err=223 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=1582 Valid=1344 Err=238 Send=0\r\n[INFO] [ESP8266] AT 命令超时 (resp: AT+CWJAP=\"nova12\",\"123454321\")\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1681 Valid=1429 Err=252 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1784 Valid=1517 Err=267 Send=0\r\n[INFO] [STATE] Sys=5 WiFiStep=7 FPS= Rx=1886 Valid=1603 Err=283 Send=0\r\n[INFO] [ESP8266] 硬件复位\r\n[INFO] [ESP8266] 复位释放，等待 Ready\r\n[INFO] [ESP8266] Ready 检测到\r\n[INFO] [ESP] TX: AT+CWMODE=1\r\n[INFO] [ESP] TX: AT+CWJAP=\"nova12\",\"123454321\"\r\n[INFO] [STATE] Sys=5 WiFiStep=2 FPS= Rx=1986 Valid=1689 Err=297 Send=0\r\n",
+  "target": "serial_debug"
+}

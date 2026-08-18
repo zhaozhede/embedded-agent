@@ -1,0 +1,224 @@
+{
+  "captured_at": "2026-05-19T20:43:04+0800",
+  "context": {
+    "digest": "7fc3b4a8087adf039b2ddb6e0a91ea30e71e1b39001ac34e8328d18ae538aff1",
+    "document_index": {
+      "digest": "1ff54e8a44f85c5dddd908f6bdffd920a1c90d3dec746a723d9121fc49f59304",
+      "document_index_path": "derived/document_index.json",
+      "documents": [
+        {
+          "color_count": 0,
+          "notes": [],
+          "parsed_outputs": {},
+          "path": "derived/selected_manuals.md",
+          "protocol_highlights": [],
+          "route": "text_deepseek",
+          "sheet_count": 0,
+          "text_chars": 2954,
+          "text_chunks": 2,
+          "vision_pages": 0
+        },
+        {
+          "color_count": 0,
+          "notes": [],
+          "parsed_outputs": {},
+          "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+          "protocol_highlights": [],
+          "route": "pdf_text_deepseek_plus_visual_kimi",
+          "sheet_count": 0,
+          "text_chars": 7398,
+          "text_chunks": 5,
+          "vision_pages": 1
+        },
+        {
+          "color_count": 0,
+          "notes": [],
+          "parsed_outputs": {},
+          "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+          "protocol_highlights": [],
+          "route": "pdf_text_deepseek_plus_visual_kimi",
+          "sheet_count": 0,
+          "text_chars": 34727,
+          "text_chunks": 21,
+          "vision_pages": 1
+        }
+      ],
+      "module_knowledge_path": "derived/module_knowledge.md",
+      "protocol_highlights": [],
+      "routing": {
+        "document_count": 3,
+        "kimi_visual_page_count": 2,
+        "text_chunk_count": 28,
+        "warnings": []
+      }
+    },
+    "file_count": 3,
+    "generated_at": "2026-05-19T12:39:56Z",
+    "parsed_artifacts": [],
+    "platform": {
+      "mcu_capability": {
+        "chip_pattern": "unknown",
+        "family": "",
+        "required_user_checks": [
+          "确认目标芯片、封装、Flash/RAM、启动文件和链接脚本。",
+          "确认系统时钟源、调试接口、下载方式和日志串口。"
+        ],
+        "status": "unknown",
+        "summary": "未识别 MCU 系列；代码智能体必须依赖项目资料和手册，不得套用 STM32 默认规则。",
+        "vendor": "unknown",
+        "version": 1
+      },
+      "template": {
+        "families": [],
+        "id": "",
+        "note": "当前 MCU 系列没有匹配的本地模板；需要补充模板索引和最小工程模板。",
+        "status": "missing"
+      },
+      "template_index_version": 1
+    }
+  },
+  "files": [
+    {
+      "bytes": 4503,
+      "kind": "text",
+      "path": "derived/selected_manuals.md",
+      "sha256": "71bd437e02bccc17842ff40899ff2e09ad336bae12f2ae5991b7484c3f74453f",
+      "updated_at": 1779194396
+    },
+    {
+      "bytes": 133548,
+      "kind": "visual_doc",
+      "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+      "sha256": "d2e2d972fe7098788ad8aa019766a64eeed2b4a21b3d975fffbdd2fd2afd4d58",
+      "updated_at": 1779193873
+    },
+    {
+      "bytes": 115123,
+      "kind": "visual_doc",
+      "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+      "sha256": "82a1d8738ef1923d9012d3286035bf0c58b6496e5ee955a6b6deac3a13255e77",
+      "updated_at": 1779193873
+    }
+  ],
+  "generated_project_dir": null,
+  "hardware_verification": {
+    "artifacts": [
+      {
+        "bytes": 1568,
+        "kind": "text",
+        "note": "模块资料索引，包含 Excel 协议解析摘要",
+        "path": "derived/module_knowledge.md",
+        "required": false,
+        "sha256": "83a5a49942e36fd23ee28b1db1791d04475c4c3cb29f0040f5bf57875a03a6c0",
+        "updated_at": 1779194396
+      }
+    ],
+    "digest": "56f51b35ff22faa7e078d928a60f6fea8de3f42dffd66961a038794bba3fb4b0",
+    "missing": [
+      "output/analysis/hardware_knowledge.md",
+      "output/analysis/pin_map.json",
+      "output/analysis/board_profile.json"
+    ],
+    "ready": false,
+    "verified": false,
+    "verified_at": null,
+    "verified_by": null
+  },
+  "metadata": {
+    "created_at": "2026-05-19T10:53:59Z",
+    "guided_upload_confirmations": {
+      "base": {
+        "confirmed_at": "2026-05-19T20:13:47+0800",
+        "digest": "02e26d262c3c6e3aadc57fd5166c6bf0321f437cca7ae22429f0f754970d876d",
+        "items": [
+          {
+            "bytes": 619504,
+            "kind": "CubeMX 工程包",
+            "path": "uploads/cubemx_project/100ask_stm32f103_mini.zip",
+            "sha256": "5fe85da8421eff24fbec7d45dc4c0b7d8d8d0948077f649898110534db0db174",
+            "updated_at": 1779190697
+          }
+        ],
+        "manuals": []
+      },
+      "materials": {
+        "confirmed_at": "2026-05-19T20:43:04+0800",
+        "digest": "720927029cc75299b46980536210f7f18e4a606bbf2b44d03a307d970af9173a",
+        "items": [
+          {
+            "bytes": 133548,
+            "kind": "visual_doc",
+            "path": "uploads/100ASK_STM32F103_MINI_.pdf",
+            "sha256": "d2e2d972fe7098788ad8aa019766a64eeed2b4a21b3d975fffbdd2fd2afd4d58",
+            "updated_at": 1779193873
+          },
+          {
+            "bytes": 115123,
+            "kind": "visual_doc",
+            "path": "uploads/100ASK_STM32F103_MINI__1779193873.pdf",
+            "sha256": "82a1d8738ef1923d9012d3286035bf0c58b6496e5ee955a6b6deac3a13255e77",
+            "updated_at": 1779193873
+          }
+        ],
+        "manuals": [
+          {
+            "chunk_count": 85,
+            "filename": "esp8266_at_instruction_set_cn.pdf",
+            "manual_id": "esp8266_at_instruction_set_cn_c8d8397892d6",
+            "status": "parsed"
+          }
+        ]
+      }
+    },
+    "manual_ids": [
+      "esp8266_at_instruction_set_cn_c8d8397892d6"
+    ],
+    "project_base": {
+      "blockers": [],
+      "ioc_path": "100ask_stm32f103_mini.ioc",
+      "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_ioc_summary.json",
+      "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_project_manifest.json",
+      "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+      "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+      "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+      "schema_version": 1,
+      "source": "cubemx",
+      "toolchain": "makefile",
+      "type": "cubemx_project",
+      "usable_as_base": true,
+      "warnings": []
+    },
+    "project_name": "100ask_stm32f103_mini",
+    "status": "files_uploaded",
+    "updated_at": "2026-05-19T20:43:04+0800"
+  },
+  "project_base": {
+    "blockers": [],
+    "ioc_path": "100ask_stm32f103_mini.ioc",
+    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_project_manifest.json",
+    "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
+    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+    "schema_version": 1,
+    "source": "cubemx",
+    "toolchain": "makefile",
+    "type": "cubemx_project",
+    "usable_as_base": true,
+    "warnings": []
+  },
+  "reports": {
+    "build": null,
+    "flash": null,
+    "runtime_log_gate": null,
+    "serial_debug": null,
+    "static_quality": null,
+    "verify": null
+  },
+  "requirements": {
+    "missing": [
+      "缺少结构化需求摘要"
+    ],
+    "ready": false
+  }
+}

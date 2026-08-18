@@ -1,0 +1,57 @@
+{
+  "cache_note": "这是用于 DeepSeek 上下文缓存的稳定项目前缀。模型默认用中文回答；技术标识符保持原样。语言要求：默认使用中文输出所有面向用户可见的自然语言。服务商可能把 reasoning_content / 思维链 / 推理摘要流式返回给界面；这些内容同样是用户可见内容，请尽量使用简洁中文，避免输出类似 “The user wants...” 这样的英文元分析句。如需展示推理，优先输出短句式中文推理摘要。代码、路径、芯片型号、寄存器名、引脚名、宏名、AT 命令、JSON 字段名等技术标识符保持原样。",
+  "cubemx_ioc_summary": {
+    "available": false
+  },
+  "digest": "9ce1675b07f2018bef82ec36bd2d76ce651e35053d5b389d01e85c3baf896234",
+  "document_index": {
+    "digest": "9f77280e6cf3308e31a2661362418a42b41a8480dcf9585e75fb4d417cee53a5",
+    "document_index_path": "derived/document_index.json",
+    "documents": [],
+    "module_knowledge_path": "derived/module_knowledge.md",
+    "protocol_highlights": [],
+    "routing": {
+      "document_count": 0,
+      "kimi_visual_page_count": 0,
+      "text_chunk_count": 0,
+      "warnings": []
+    }
+  },
+  "files": [],
+  "generated_at": "2026-06-11T12:37:09Z",
+  "parsed_artifacts": [],
+  "platform": {
+    "mcu_capability": {
+      "chip_pattern": "unknown",
+      "family": "",
+      "required_user_checks": [
+        "确认目标芯片、封装、Flash/RAM、启动文件和链接脚本。",
+        "确认系统时钟源、调试接口、下载方式和日志串口。"
+      ],
+      "status": "unknown",
+      "summary": "未识别 MCU 系列；代码智能体必须依赖项目资料和手册，不得套用 STM32 默认规则。",
+      "vendor": "unknown",
+      "version": 1
+    },
+    "template": {
+      "families": [],
+      "id": "",
+      "note": "当前 MCU 系列没有匹配的本地模板；需要补充模板索引和最小工程模板。",
+      "status": "missing"
+    },
+    "template_index_version": 1
+  },
+  "project_base": {
+    "ioc_summary_path": "",
+    "manifest_path": "",
+    "note": "默认推荐上传 CubeMX Makefile/CMake 工程作为基座；当前未上传可用工程，使用 embedded-agent 内置模板兜底。",
+    "path": "",
+    "project_root": "",
+    "schema_version": 1,
+    "source": "embedded-agent",
+    "toolchain": "template",
+    "type": "template"
+  },
+  "project_name": "stm32F407_project_20260611123651",
+  "snippets": []
+}

@@ -1,0 +1,2119 @@
+ARM GAS  /tmp/ccFF4PpH.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"wifi_manager.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_modules/wifi_manager.c"
+  18              		.section	.text.retry_or_error,"ax",%progbits
+  19              		.align	1
+  20              		.syntax unified
+  21              		.thumb
+  22              		.thumb_func
+  24              	retry_or_error:
+  25              	.LFB75:
+   1:Core/Src/ea_modules/wifi_manager.c **** #include "wifi_manager.h"
+   2:Core/Src/ea_modules/wifi_manager.c **** #include "bsp_esp8266.h"
+   3:Core/Src/ea_modules/wifi_manager.c **** #include "board_config.h"
+   4:Core/Src/ea_modules/wifi_manager.c **** #include "debug_log.h"
+   5:Core/Src/ea_modules/wifi_manager.c **** #include <string.h>
+   6:Core/Src/ea_modules/wifi_manager.c **** #include <stdio.h>
+   7:Core/Src/ea_modules/wifi_manager.c **** 
+   8:Core/Src/ea_modules/wifi_manager.c **** static WiFi_Step_t wifi_step = WIFI_STEP_RESET;
+   9:Core/Src/ea_modules/wifi_manager.c **** static char wifi_ip[32]   = "0.0.0.0";
+  10:Core/Src/ea_modules/wifi_manager.c **** static bool  wifi_connected = false;
+  11:Core/Src/ea_modules/wifi_manager.c **** 
+  12:Core/Src/ea_modules/wifi_manager.c **** /* 重试计数 */
+  13:Core/Src/ea_modules/wifi_manager.c **** static uint8_t retry_count = 0;
+  14:Core/Src/ea_modules/wifi_manager.c **** 
+  15:Core/Src/ea_modules/wifi_manager.c **** /* 子步骤 */
+  16:Core/Src/ea_modules/wifi_manager.c **** typedef enum {
+  17:Core/Src/ea_modules/wifi_manager.c ****     SUB_INIT,
+  18:Core/Src/ea_modules/wifi_manager.c ****     SUB_WAIT,
+  19:Core/Src/ea_modules/wifi_manager.c ****     SUB_DONE,
+  20:Core/Src/ea_modules/wifi_manager.c **** } SubStep_t;
+  21:Core/Src/ea_modules/wifi_manager.c **** 
+  22:Core/Src/ea_modules/wifi_manager.c **** static SubStep_t sub_step = SUB_INIT;
+  23:Core/Src/ea_modules/wifi_manager.c **** static uint32_t  step_start_tick = 0;
+  24:Core/Src/ea_modules/wifi_manager.c **** static bool      reconnect_requested = false;
+  25:Core/Src/ea_modules/wifi_manager.c **** 
+  26:Core/Src/ea_modules/wifi_manager.c **** /* CIPSEND 子步骤 */
+  27:Core/Src/ea_modules/wifi_manager.c **** static bool cipsend_first = true;
+  28:Core/Src/ea_modules/wifi_manager.c **** 
+  29:Core/Src/ea_modules/wifi_manager.c **** void WiFi_Init(void)
+  30:Core/Src/ea_modules/wifi_manager.c **** {
+  31:Core/Src/ea_modules/wifi_manager.c ****     wifi_step = WIFI_STEP_RESET;
+  32:Core/Src/ea_modules/wifi_manager.c ****     wifi_connected = false;
+  33:Core/Src/ea_modules/wifi_manager.c ****     retry_count = 0;
+ARM GAS  /tmp/ccFF4PpH.s 			page 2
+
+
+  34:Core/Src/ea_modules/wifi_manager.c ****     sub_step = SUB_INIT;
+  35:Core/Src/ea_modules/wifi_manager.c ****     cipsend_first = true;
+  36:Core/Src/ea_modules/wifi_manager.c ****     memset(wifi_ip, 0, sizeof(wifi_ip));
+  37:Core/Src/ea_modules/wifi_manager.c ****     strcpy(wifi_ip, "0.0.0.0");
+  38:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = false;
+  39:Core/Src/ea_modules/wifi_manager.c **** }
+  40:Core/Src/ea_modules/wifi_manager.c **** 
+  41:Core/Src/ea_modules/wifi_manager.c **** void WiFi_Reset(void)
+  42:Core/Src/ea_modules/wifi_manager.c **** {
+  43:Core/Src/ea_modules/wifi_manager.c ****     wifi_step = WIFI_STEP_RESET;
+  44:Core/Src/ea_modules/wifi_manager.c ****     wifi_connected = false;
+  45:Core/Src/ea_modules/wifi_manager.c ****     retry_count = 0;
+  46:Core/Src/ea_modules/wifi_manager.c ****     sub_step = SUB_INIT;
+  47:Core/Src/ea_modules/wifi_manager.c ****     cipsend_first = true;
+  48:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = false;
+  49:Core/Src/ea_modules/wifi_manager.c **** }
+  50:Core/Src/ea_modules/wifi_manager.c **** 
+  51:Core/Src/ea_modules/wifi_manager.c **** void WiFi_RequestReconnect(void)
+  52:Core/Src/ea_modules/wifi_manager.c **** {
+  53:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = true;
+  54:Core/Src/ea_modules/wifi_manager.c **** }
+  55:Core/Src/ea_modules/wifi_manager.c **** 
+  56:Core/Src/ea_modules/wifi_manager.c **** const char *WiFi_GetIP(void)
+  57:Core/Src/ea_modules/wifi_manager.c **** {
+  58:Core/Src/ea_modules/wifi_manager.c ****     return wifi_ip;
+  59:Core/Src/ea_modules/wifi_manager.c **** }
+  60:Core/Src/ea_modules/wifi_manager.c **** 
+  61:Core/Src/ea_modules/wifi_manager.c **** const char *WiFi_GetSSID(void)
+  62:Core/Src/ea_modules/wifi_manager.c **** {
+  63:Core/Src/ea_modules/wifi_manager.c ****     return WIFI_SSID;
+  64:Core/Src/ea_modules/wifi_manager.c **** }
+  65:Core/Src/ea_modules/wifi_manager.c **** 
+  66:Core/Src/ea_modules/wifi_manager.c **** WiFi_Step_t WiFi_GetStep(void)
+  67:Core/Src/ea_modules/wifi_manager.c **** {
+  68:Core/Src/ea_modules/wifi_manager.c ****     return wifi_step;
+  69:Core/Src/ea_modules/wifi_manager.c **** }
+  70:Core/Src/ea_modules/wifi_manager.c **** 
+  71:Core/Src/ea_modules/wifi_manager.c **** bool WiFi_IsConnected(void)
+  72:Core/Src/ea_modules/wifi_manager.c **** {
+  73:Core/Src/ea_modules/wifi_manager.c ****     return wifi_connected && (wifi_step == WIFI_STEP_RUNNING);
+  74:Core/Src/ea_modules/wifi_manager.c **** }
+  75:Core/Src/ea_modules/wifi_manager.c **** 
+  76:Core/Src/ea_modules/wifi_manager.c **** static void retry_or_error(void)
+  77:Core/Src/ea_modules/wifi_manager.c **** {
+  26              		.loc 1 77 1 view -0
+  27              		.cfi_startproc
+  28              		@ args = 0, pretend = 0, frame = 0
+  29              		@ frame_needed = 0, uses_anonymous_args = 0
+  30              		@ link register save eliminated.
+  78:Core/Src/ea_modules/wifi_manager.c ****     retry_count++;
+  31              		.loc 1 78 5 view .LVU1
+  32              		.loc 1 78 16 is_stmt 0 view .LVU2
+  33 0000 084A     		ldr	r2, .L4
+  34 0002 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+  35 0004 0133     		adds	r3, r3, #1
+  36 0006 DBB2     		uxtb	r3, r3
+  37 0008 1370     		strb	r3, [r2]
+ARM GAS  /tmp/ccFF4PpH.s 			page 3
+
+
+  79:Core/Src/ea_modules/wifi_manager.c ****     if (retry_count >= AT_CMD_RETRY_MAX) {
+  38              		.loc 1 79 5 is_stmt 1 view .LVU3
+  39              		.loc 1 79 8 is_stmt 0 view .LVU4
+  40 000a 022B     		cmp	r3, #2
+  41 000c 06D9     		bls	.L2
+  80:Core/Src/ea_modules/wifi_manager.c ****         wifi_step = WIFI_STEP_ERROR;
+  42              		.loc 1 80 9 is_stmt 1 view .LVU5
+  43              		.loc 1 80 19 is_stmt 0 view .LVU6
+  44 000e 064B     		ldr	r3, .L4+4
+  45 0010 0722     		movs	r2, #7
+  46 0012 1A70     		strb	r2, [r3]
+  81:Core/Src/ea_modules/wifi_manager.c ****         retry_count = 0;
+  47              		.loc 1 81 9 is_stmt 1 view .LVU7
+  48              		.loc 1 81 21 is_stmt 0 view .LVU8
+  49 0014 034B     		ldr	r3, .L4
+  50 0016 0022     		movs	r2, #0
+  51 0018 1A70     		strb	r2, [r3]
+  52 001a 7047     		bx	lr
+  53              	.L2:
+  82:Core/Src/ea_modules/wifi_manager.c ****     } else {
+  83:Core/Src/ea_modules/wifi_manager.c ****         sub_step = SUB_INIT;
+  54              		.loc 1 83 9 is_stmt 1 view .LVU9
+  55              		.loc 1 83 18 is_stmt 0 view .LVU10
+  56 001c 034B     		ldr	r3, .L4+8
+  57 001e 0022     		movs	r2, #0
+  58 0020 1A70     		strb	r2, [r3]
+  84:Core/Src/ea_modules/wifi_manager.c ****     }
+  85:Core/Src/ea_modules/wifi_manager.c **** }
+  59              		.loc 1 85 1 view .LVU11
+  60 0022 7047     		bx	lr
+  61              	.L5:
+  62              		.align	2
+  63              	.L4:
+  64 0024 00000000 		.word	retry_count
+  65 0028 00000000 		.word	wifi_step
+  66 002c 00000000 		.word	sub_step
+  67              		.cfi_endproc
+  68              	.LFE75:
+  70              		.section	.rodata.WiFi_Init.str1.4,"aMS",%progbits,1
+  71              		.align	2
+  72              	.LC0:
+  73 0000 302E302E 		.ascii	"0.0.0.0\000"
+  73      302E3000 
+  74              		.section	.text.WiFi_Init,"ax",%progbits
+  75              		.align	1
+  76              		.global	WiFi_Init
+  77              		.syntax unified
+  78              		.thumb
+  79              		.thumb_func
+  81              	WiFi_Init:
+  82              	.LFB68:
+  30:Core/Src/ea_modules/wifi_manager.c ****     wifi_step = WIFI_STEP_RESET;
+  83              		.loc 1 30 1 is_stmt 1 view -0
+  84              		.cfi_startproc
+  85              		@ args = 0, pretend = 0, frame = 0
+  86              		@ frame_needed = 0, uses_anonymous_args = 0
+  87 0000 38B5     		push	{r3, r4, r5, lr}
+ARM GAS  /tmp/ccFF4PpH.s 			page 4
+
+
+  88              	.LCFI0:
+  89              		.cfi_def_cfa_offset 16
+  90              		.cfi_offset 3, -16
+  91              		.cfi_offset 4, -12
+  92              		.cfi_offset 5, -8
+  93              		.cfi_offset 14, -4
+  31:Core/Src/ea_modules/wifi_manager.c ****     wifi_connected = false;
+  94              		.loc 1 31 5 view .LVU13
+  31:Core/Src/ea_modules/wifi_manager.c ****     wifi_connected = false;
+  95              		.loc 1 31 15 is_stmt 0 view .LVU14
+  96 0002 0024     		movs	r4, #0
+  97 0004 0C4B     		ldr	r3, .L8
+  98 0006 1C70     		strb	r4, [r3]
+  32:Core/Src/ea_modules/wifi_manager.c ****     retry_count = 0;
+  99              		.loc 1 32 5 is_stmt 1 view .LVU15
+  32:Core/Src/ea_modules/wifi_manager.c ****     retry_count = 0;
+ 100              		.loc 1 32 20 is_stmt 0 view .LVU16
+ 101 0008 0C4B     		ldr	r3, .L8+4
+ 102 000a 1C70     		strb	r4, [r3]
+  33:Core/Src/ea_modules/wifi_manager.c ****     sub_step = SUB_INIT;
+ 103              		.loc 1 33 5 is_stmt 1 view .LVU17
+  33:Core/Src/ea_modules/wifi_manager.c ****     sub_step = SUB_INIT;
+ 104              		.loc 1 33 17 is_stmt 0 view .LVU18
+ 105 000c 0C4B     		ldr	r3, .L8+8
+ 106 000e 1C70     		strb	r4, [r3]
+  34:Core/Src/ea_modules/wifi_manager.c ****     cipsend_first = true;
+ 107              		.loc 1 34 5 is_stmt 1 view .LVU19
+  34:Core/Src/ea_modules/wifi_manager.c ****     cipsend_first = true;
+ 108              		.loc 1 34 14 is_stmt 0 view .LVU20
+ 109 0010 0C4B     		ldr	r3, .L8+12
+ 110 0012 1C70     		strb	r4, [r3]
+  35:Core/Src/ea_modules/wifi_manager.c ****     memset(wifi_ip, 0, sizeof(wifi_ip));
+ 111              		.loc 1 35 5 is_stmt 1 view .LVU21
+  35:Core/Src/ea_modules/wifi_manager.c ****     memset(wifi_ip, 0, sizeof(wifi_ip));
+ 112              		.loc 1 35 19 is_stmt 0 view .LVU22
+ 113 0014 0C4B     		ldr	r3, .L8+16
+ 114 0016 0122     		movs	r2, #1
+ 115 0018 1A70     		strb	r2, [r3]
+  36:Core/Src/ea_modules/wifi_manager.c ****     strcpy(wifi_ip, "0.0.0.0");
+ 116              		.loc 1 36 5 is_stmt 1 view .LVU23
+ 117 001a 0C4D     		ldr	r5, .L8+20
+ 118 001c 2022     		movs	r2, #32
+ 119 001e 2146     		mov	r1, r4
+ 120 0020 2846     		mov	r0, r5
+ 121 0022 FFF7FEFF 		bl	memset
+ 122              	.LVL0:
+  37:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = false;
+ 123              		.loc 1 37 5 view .LVU24
+ 124 0026 0A4B     		ldr	r3, .L8+24
+ 125 0028 93E80300 		ldm	r3, {r0, r1}
+ 126 002c 85E80300 		stm	r5, {r0, r1}
+  38:Core/Src/ea_modules/wifi_manager.c **** }
+ 127              		.loc 1 38 5 view .LVU25
+  38:Core/Src/ea_modules/wifi_manager.c **** }
+ 128              		.loc 1 38 25 is_stmt 0 view .LVU26
+ 129 0030 084B     		ldr	r3, .L8+28
+ 130 0032 1C70     		strb	r4, [r3]
+ARM GAS  /tmp/ccFF4PpH.s 			page 5
+
+
+  39:Core/Src/ea_modules/wifi_manager.c **** 
+ 131              		.loc 1 39 1 view .LVU27
+ 132 0034 38BD     		pop	{r3, r4, r5, pc}
+ 133              	.L9:
+ 134 0036 00BF     		.align	2
+ 135              	.L8:
+ 136 0038 00000000 		.word	wifi_step
+ 137 003c 00000000 		.word	wifi_connected
+ 138 0040 00000000 		.word	retry_count
+ 139 0044 00000000 		.word	sub_step
+ 140 0048 00000000 		.word	cipsend_first
+ 141 004c 00000000 		.word	wifi_ip
+ 142 0050 00000000 		.word	.LC0
+ 143 0054 00000000 		.word	reconnect_requested
+ 144              		.cfi_endproc
+ 145              	.LFE68:
+ 147              		.section	.text.WiFi_Reset,"ax",%progbits
+ 148              		.align	1
+ 149              		.global	WiFi_Reset
+ 150              		.syntax unified
+ 151              		.thumb
+ 152              		.thumb_func
+ 154              	WiFi_Reset:
+ 155              	.LFB69:
+  42:Core/Src/ea_modules/wifi_manager.c ****     wifi_step = WIFI_STEP_RESET;
+ 156              		.loc 1 42 1 is_stmt 1 view -0
+ 157              		.cfi_startproc
+ 158              		@ args = 0, pretend = 0, frame = 0
+ 159              		@ frame_needed = 0, uses_anonymous_args = 0
+ 160              		@ link register save eliminated.
+  43:Core/Src/ea_modules/wifi_manager.c ****     wifi_connected = false;
+ 161              		.loc 1 43 5 view .LVU29
+  43:Core/Src/ea_modules/wifi_manager.c ****     wifi_connected = false;
+ 162              		.loc 1 43 15 is_stmt 0 view .LVU30
+ 163 0000 0023     		movs	r3, #0
+ 164 0002 074A     		ldr	r2, .L11
+ 165 0004 1370     		strb	r3, [r2]
+  44:Core/Src/ea_modules/wifi_manager.c ****     retry_count = 0;
+ 166              		.loc 1 44 5 is_stmt 1 view .LVU31
+  44:Core/Src/ea_modules/wifi_manager.c ****     retry_count = 0;
+ 167              		.loc 1 44 20 is_stmt 0 view .LVU32
+ 168 0006 074A     		ldr	r2, .L11+4
+ 169 0008 1370     		strb	r3, [r2]
+  45:Core/Src/ea_modules/wifi_manager.c ****     sub_step = SUB_INIT;
+ 170              		.loc 1 45 5 is_stmt 1 view .LVU33
+  45:Core/Src/ea_modules/wifi_manager.c ****     sub_step = SUB_INIT;
+ 171              		.loc 1 45 17 is_stmt 0 view .LVU34
+ 172 000a 074A     		ldr	r2, .L11+8
+ 173 000c 1370     		strb	r3, [r2]
+  46:Core/Src/ea_modules/wifi_manager.c ****     cipsend_first = true;
+ 174              		.loc 1 46 5 is_stmt 1 view .LVU35
+  46:Core/Src/ea_modules/wifi_manager.c ****     cipsend_first = true;
+ 175              		.loc 1 46 14 is_stmt 0 view .LVU36
+ 176 000e 074A     		ldr	r2, .L11+12
+ 177 0010 1370     		strb	r3, [r2]
+  47:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = false;
+ 178              		.loc 1 47 5 is_stmt 1 view .LVU37
+ARM GAS  /tmp/ccFF4PpH.s 			page 6
+
+
+  47:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = false;
+ 179              		.loc 1 47 19 is_stmt 0 view .LVU38
+ 180 0012 074A     		ldr	r2, .L11+16
+ 181 0014 0121     		movs	r1, #1
+ 182 0016 1170     		strb	r1, [r2]
+  48:Core/Src/ea_modules/wifi_manager.c **** }
+ 183              		.loc 1 48 5 is_stmt 1 view .LVU39
+  48:Core/Src/ea_modules/wifi_manager.c **** }
+ 184              		.loc 1 48 25 is_stmt 0 view .LVU40
+ 185 0018 064A     		ldr	r2, .L11+20
+ 186 001a 1370     		strb	r3, [r2]
+  49:Core/Src/ea_modules/wifi_manager.c **** 
+ 187              		.loc 1 49 1 view .LVU41
+ 188 001c 7047     		bx	lr
+ 189              	.L12:
+ 190 001e 00BF     		.align	2
+ 191              	.L11:
+ 192 0020 00000000 		.word	wifi_step
+ 193 0024 00000000 		.word	wifi_connected
+ 194 0028 00000000 		.word	retry_count
+ 195 002c 00000000 		.word	sub_step
+ 196 0030 00000000 		.word	cipsend_first
+ 197 0034 00000000 		.word	reconnect_requested
+ 198              		.cfi_endproc
+ 199              	.LFE69:
+ 201              		.section	.text.WiFi_RequestReconnect,"ax",%progbits
+ 202              		.align	1
+ 203              		.global	WiFi_RequestReconnect
+ 204              		.syntax unified
+ 205              		.thumb
+ 206              		.thumb_func
+ 208              	WiFi_RequestReconnect:
+ 209              	.LFB70:
+  52:Core/Src/ea_modules/wifi_manager.c ****     reconnect_requested = true;
+ 210              		.loc 1 52 1 is_stmt 1 view -0
+ 211              		.cfi_startproc
+ 212              		@ args = 0, pretend = 0, frame = 0
+ 213              		@ frame_needed = 0, uses_anonymous_args = 0
+ 214              		@ link register save eliminated.
+  53:Core/Src/ea_modules/wifi_manager.c **** }
+ 215              		.loc 1 53 5 view .LVU43
+  53:Core/Src/ea_modules/wifi_manager.c **** }
+ 216              		.loc 1 53 25 is_stmt 0 view .LVU44
+ 217 0000 014B     		ldr	r3, .L14
+ 218 0002 0122     		movs	r2, #1
+ 219 0004 1A70     		strb	r2, [r3]
+  54:Core/Src/ea_modules/wifi_manager.c **** 
+ 220              		.loc 1 54 1 view .LVU45
+ 221 0006 7047     		bx	lr
+ 222              	.L15:
+ 223              		.align	2
+ 224              	.L14:
+ 225 0008 00000000 		.word	reconnect_requested
+ 226              		.cfi_endproc
+ 227              	.LFE70:
+ 229              		.section	.text.WiFi_GetIP,"ax",%progbits
+ 230              		.align	1
+ARM GAS  /tmp/ccFF4PpH.s 			page 7
+
+
+ 231              		.global	WiFi_GetIP
+ 232              		.syntax unified
+ 233              		.thumb
+ 234              		.thumb_func
+ 236              	WiFi_GetIP:
+ 237              	.LFB71:
+  57:Core/Src/ea_modules/wifi_manager.c ****     return wifi_ip;
+ 238              		.loc 1 57 1 is_stmt 1 view -0
+ 239              		.cfi_startproc
+ 240              		@ args = 0, pretend = 0, frame = 0
+ 241              		@ frame_needed = 0, uses_anonymous_args = 0
+ 242              		@ link register save eliminated.
+  58:Core/Src/ea_modules/wifi_manager.c **** }
+ 243              		.loc 1 58 5 view .LVU47
+  59:Core/Src/ea_modules/wifi_manager.c **** 
+ 244              		.loc 1 59 1 is_stmt 0 view .LVU48
+ 245 0000 0048     		ldr	r0, .L17
+ 246 0002 7047     		bx	lr
+ 247              	.L18:
+ 248              		.align	2
+ 249              	.L17:
+ 250 0004 00000000 		.word	wifi_ip
+ 251              		.cfi_endproc
+ 252              	.LFE71:
+ 254              		.section	.rodata.WiFi_GetSSID.str1.4,"aMS",%progbits,1
+ 255              		.align	2
+ 256              	.LC1:
+ 257 0000 6E6F7661 		.ascii	"nova12\000"
+ 257      313200
+ 258              		.section	.text.WiFi_GetSSID,"ax",%progbits
+ 259              		.align	1
+ 260              		.global	WiFi_GetSSID
+ 261              		.syntax unified
+ 262              		.thumb
+ 263              		.thumb_func
+ 265              	WiFi_GetSSID:
+ 266              	.LFB72:
+  62:Core/Src/ea_modules/wifi_manager.c ****     return WIFI_SSID;
+ 267              		.loc 1 62 1 is_stmt 1 view -0
+ 268              		.cfi_startproc
+ 269              		@ args = 0, pretend = 0, frame = 0
+ 270              		@ frame_needed = 0, uses_anonymous_args = 0
+ 271              		@ link register save eliminated.
+  63:Core/Src/ea_modules/wifi_manager.c **** }
+ 272              		.loc 1 63 5 view .LVU50
+  64:Core/Src/ea_modules/wifi_manager.c **** 
+ 273              		.loc 1 64 1 is_stmt 0 view .LVU51
+ 274 0000 0048     		ldr	r0, .L20
+ 275 0002 7047     		bx	lr
+ 276              	.L21:
+ 277              		.align	2
+ 278              	.L20:
+ 279 0004 00000000 		.word	.LC1
+ 280              		.cfi_endproc
+ 281              	.LFE72:
+ 283              		.section	.text.WiFi_GetStep,"ax",%progbits
+ 284              		.align	1
+ARM GAS  /tmp/ccFF4PpH.s 			page 8
+
+
+ 285              		.global	WiFi_GetStep
+ 286              		.syntax unified
+ 287              		.thumb
+ 288              		.thumb_func
+ 290              	WiFi_GetStep:
+ 291              	.LFB73:
+  67:Core/Src/ea_modules/wifi_manager.c ****     return wifi_step;
+ 292              		.loc 1 67 1 is_stmt 1 view -0
+ 293              		.cfi_startproc
+ 294              		@ args = 0, pretend = 0, frame = 0
+ 295              		@ frame_needed = 0, uses_anonymous_args = 0
+ 296              		@ link register save eliminated.
+  68:Core/Src/ea_modules/wifi_manager.c **** }
+ 297              		.loc 1 68 5 view .LVU53
+  69:Core/Src/ea_modules/wifi_manager.c **** 
+ 298              		.loc 1 69 1 is_stmt 0 view .LVU54
+ 299 0000 014B     		ldr	r3, .L23
+ 300 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 301 0004 7047     		bx	lr
+ 302              	.L24:
+ 303 0006 00BF     		.align	2
+ 304              	.L23:
+ 305 0008 00000000 		.word	wifi_step
+ 306              		.cfi_endproc
+ 307              	.LFE73:
+ 309              		.section	.text.WiFi_IsConnected,"ax",%progbits
+ 310              		.align	1
+ 311              		.global	WiFi_IsConnected
+ 312              		.syntax unified
+ 313              		.thumb
+ 314              		.thumb_func
+ 316              	WiFi_IsConnected:
+ 317              	.LFB74:
+  72:Core/Src/ea_modules/wifi_manager.c ****     return wifi_connected && (wifi_step == WIFI_STEP_RUNNING);
+ 318              		.loc 1 72 1 is_stmt 1 view -0
+ 319              		.cfi_startproc
+ 320              		@ args = 0, pretend = 0, frame = 0
+ 321              		@ frame_needed = 0, uses_anonymous_args = 0
+ 322              		@ link register save eliminated.
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ 323              		.loc 1 73 5 view .LVU56
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ 324              		.loc 1 73 12 is_stmt 0 view .LVU57
+ 325 0000 064B     		ldr	r3, .L29
+ 326 0002 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ 327              		.loc 1 73 27 view .LVU58
+ 328 0004 2BB1     		cbz	r3, .L27
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ 329              		.loc 1 73 41 discriminator 1 view .LVU59
+ 330 0006 064B     		ldr	r3, .L29+4
+ 331 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ 332              		.loc 1 73 27 discriminator 1 view .LVU60
+ 333 000a 062B     		cmp	r3, #6
+ 334 000c 03D0     		beq	.L28
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ARM GAS  /tmp/ccFF4PpH.s 			page 9
+
+
+ 335              		.loc 1 73 27 discriminator 4 view .LVU61
+ 336 000e 0020     		movs	r0, #0
+ 337 0010 7047     		bx	lr
+ 338              	.L27:
+ 339 0012 0020     		movs	r0, #0
+ 340 0014 7047     		bx	lr
+ 341              	.L28:
+  73:Core/Src/ea_modules/wifi_manager.c **** }
+ 342              		.loc 1 73 27 discriminator 3 view .LVU62
+ 343 0016 0120     		movs	r0, #1
+  74:Core/Src/ea_modules/wifi_manager.c **** 
+ 344              		.loc 1 74 1 view .LVU63
+ 345 0018 7047     		bx	lr
+ 346              	.L30:
+ 347 001a 00BF     		.align	2
+ 348              	.L29:
+ 349 001c 00000000 		.word	wifi_connected
+ 350 0020 00000000 		.word	wifi_step
+ 351              		.cfi_endproc
+ 352              	.LFE74:
+ 354              		.section	.rodata.WiFi_Tick.str1.4,"aMS",%progbits,1
+ 355              		.align	2
+ 356              	.LC2:
+ 357 0000 41542B43 		.ascii	"AT+CWMODE=1\000"
+ 357      574D4F44 
+ 357      453D3100 
+ 358              		.align	2
+ 359              	.LC3:
+ 360 000c 41542B43 		.ascii	"AT+CWJAP=\"%s\",\"%s\"\000"
+ 360      574A4150 
+ 360      3D222573 
+ 360      222C2225 
+ 360      732200
+ 361 001f 00       		.align	2
+ 362              	.LC4:
+ 363 0020 31323334 		.ascii	"123454321\000"
+ 363      35343332 
+ 363      3100
+ 364 002a 0000     		.align	2
+ 365              	.LC5:
+ 366 002c 57494649 		.ascii	"WIFI CONNECTED\000"
+ 366      20434F4E 
+ 366      4E454354 
+ 366      454400
+ 367 003b 00       		.align	2
+ 368              	.LC6:
+ 369 003c 5B494E46 		.ascii	"[INFO] [WiFi] CWJAP \345\267\262\350\277\236\346\216"
+ 369      4F5D205B 
+ 369      57694669 
+ 369      5D204357 
+ 369      4A415020 
+ 370 0058 A528E8B6 		.ascii	"\245(\350\266\205\346\227\266), \347\255\211\345\276"
+ 370      85E697B6 
+ 370      292C20E7 
+ 370      AD89E5BE 
+ 371 0068 85455350 		.ascii	"\205ESP\347\251\272\351\227\262\345\220\216\350\216"
+ 371      E7A9BAE9 
+ARM GAS  /tmp/ccFF4PpH.s 			page 10
+
+
+ 371      97B2E590 
+ 371      8EE88E
+ 372 0077 B7E58F96 		.ascii	"\267\345\217\226IP\015\012\000"
+ 372      49500D0A 
+ 372      00
+ 373              		.align	2
+ 374              	.LC7:
+ 375 0080 414C5245 		.ascii	"ALREADY\000"
+ 375      41445900 
+ 376              		.align	2
+ 377              	.LC8:
+ 378 0088 5B494E46 		.ascii	"[INFO] [WiFi] CWJAP \345\267\262\350\277\236\346\216"
+ 378      4F5D205B 
+ 378      57694669 
+ 378      5D204357 
+ 378      4A415020 
+ 379 00a4 A52C20E7 		.ascii	"\245, \347\273\247\347\273\255\350\216\267\345\217\226"
+ 379      BBA7E7BB 
+ 379      ADE88EB7 
+ 379      E58F96
+ 380 00b3 49500D0A 		.ascii	"IP\015\012\000"
+ 380      00
+ 381              		.align	2
+ 382              	.LC9:
+ 383 00b8 41542B43 		.ascii	"AT+CIFSR\000"
+ 383      49465352 
+ 383      00
+ 384 00c1 000000   		.align	2
+ 385              	.LC10:
+ 386 00c4 53544149 		.ascii	"STAIP\000"
+ 386      5000
+ 387 00ca 0000     		.align	2
+ 388              	.LC11:
+ 389 00cc 3139322E 		.ascii	"192.168.43.58\000"
+ 389      3136382E 
+ 389      34332E35 
+ 389      3800
+ 390 00da 0000     		.align	2
+ 391              	.LC12:
+ 392 00dc 41542B43 		.ascii	"AT+CIPSTART=\"TCP\",\"%s\",%d\000"
+ 392      49505354 
+ 392      4152543D 
+ 392      22544350 
+ 392      222C2225 
+ 393 00f6 0000     		.align	2
+ 394              	.LC13:
+ 395 00f8 41542B43 		.ascii	"AT+CIPMODE=1\000"
+ 395      49504D4F 
+ 395      44453D31 
+ 395      00
+ 396 0105 000000   		.align	2
+ 397              	.LC14:
+ 398 0108 41542B43 		.ascii	"AT+CIPSEND\000"
+ 398      49505345 
+ 398      4E4400
+ 399 0113 00       		.align	2
+ 400              	.LC15:
+ARM GAS  /tmp/ccFF4PpH.s 			page 11
+
+
+ 401 0114 5B494E46 		.ascii	"[INFO] [WiFi] \351\200\217\344\274\240\346\250\241\345"
+ 401      4F5D205B 
+ 401      57694669 
+ 401      5D20E980 
+ 401      8FE4BCA0 
+ 402 012c BC8FE5B7 		.ascii	"\274\217\345\267\262\345\273\272\347\253\213\357\274"
+ 402      B2E5BBBA 
+ 402      E7AB8BEF 
+ 402      BC
+ 403 0139 8CE8BF90 		.ascii	"\214\350\277\220\350\241\214\344\270\255\015\012\000"
+ 403      E8A18CE4 
+ 403      B8AD0D0A 
+ 403      00
+ 404              		.section	.text.WiFi_Tick,"ax",%progbits
+ 405              		.align	1
+ 406              		.global	WiFi_Tick
+ 407              		.syntax unified
+ 408              		.thumb
+ 409              		.thumb_func
+ 411              	WiFi_Tick:
+ 412              	.LFB76:
+  86:Core/Src/ea_modules/wifi_manager.c **** 
+  87:Core/Src/ea_modules/wifi_manager.c **** void WiFi_Tick(void)
+  88:Core/Src/ea_modules/wifi_manager.c **** {
+ 413              		.loc 1 88 1 is_stmt 1 view -0
+ 414              		.cfi_startproc
+ 415              		@ args = 0, pretend = 0, frame = 128
+ 416              		@ frame_needed = 0, uses_anonymous_args = 0
+ 417 0000 70B5     		push	{r4, r5, r6, lr}
+ 418              	.LCFI1:
+ 419              		.cfi_def_cfa_offset 16
+ 420              		.cfi_offset 4, -16
+ 421              		.cfi_offset 5, -12
+ 422              		.cfi_offset 6, -8
+ 423              		.cfi_offset 14, -4
+ 424 0002 A2B0     		sub	sp, sp, #136
+ 425              	.LCFI2:
+ 426              		.cfi_def_cfa_offset 152
+  89:Core/Src/ea_modules/wifi_manager.c ****     uint32_t now = HAL_GetTick();
+ 427              		.loc 1 89 5 view .LVU65
+ 428              		.loc 1 89 20 is_stmt 0 view .LVU66
+ 429 0004 FFF7FEFF 		bl	HAL_GetTick
+ 430              	.LVL1:
+  90:Core/Src/ea_modules/wifi_manager.c **** 
+  91:Core/Src/ea_modules/wifi_manager.c ****     if (reconnect_requested) {
+ 431              		.loc 1 91 5 is_stmt 1 view .LVU67
+ 432              		.loc 1 91 9 is_stmt 0 view .LVU68
+ 433 0008 994B     		ldr	r3, .L83
+ 434 000a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 435              		.loc 1 91 8 view .LVU69
+ 436 000c 73B9     		cbnz	r3, .L68
+ 437 000e 0446     		mov	r4, r0
+  92:Core/Src/ea_modules/wifi_manager.c ****         reconnect_requested = false;
+  93:Core/Src/ea_modules/wifi_manager.c ****         WiFi_Reset();
+  94:Core/Src/ea_modules/wifi_manager.c ****         return;
+  95:Core/Src/ea_modules/wifi_manager.c ****     }
+  96:Core/Src/ea_modules/wifi_manager.c **** 
+ARM GAS  /tmp/ccFF4PpH.s 			page 12
+
+
+  97:Core/Src/ea_modules/wifi_manager.c ****     switch (wifi_step) {
+ 438              		.loc 1 97 5 is_stmt 1 view .LVU70
+ 439 0010 984B     		ldr	r3, .L83+4
+ 440 0012 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 441 0014 072B     		cmp	r3, #7
+ 442 0016 0ED8     		bhi	.L31
+ 443 0018 DFE813F0 		tbh	[pc, r3, lsl #1]
+ 444              	.L35:
+ 445 001c 0F00     		.2byte	(.L42-.L35)/2
+ 446 001e 3900     		.2byte	(.L41-.L35)/2
+ 447 0020 5C00     		.2byte	(.L40-.L35)/2
+ 448 0022 B500     		.2byte	(.L39-.L35)/2
+ 449 0024 F800     		.2byte	(.L38-.L35)/2
+ 450 0026 4E01     		.2byte	(.L37-.L35)/2
+ 451 0028 9601     		.2byte	(.L36-.L35)/2
+ 452 002a A101     		.2byte	(.L34-.L35)/2
+ 453              		.p2align 1
+ 454              	.L68:
+  92:Core/Src/ea_modules/wifi_manager.c ****         reconnect_requested = false;
+ 455              		.loc 1 92 9 view .LVU71
+  92:Core/Src/ea_modules/wifi_manager.c ****         reconnect_requested = false;
+ 456              		.loc 1 92 29 is_stmt 0 view .LVU72
+ 457 002c 904B     		ldr	r3, .L83
+ 458 002e 0022     		movs	r2, #0
+ 459 0030 1A70     		strb	r2, [r3]
+  93:Core/Src/ea_modules/wifi_manager.c ****         return;
+ 460              		.loc 1 93 9 is_stmt 1 view .LVU73
+ 461 0032 FFF7FEFF 		bl	WiFi_Reset
+ 462              	.LVL2:
+  94:Core/Src/ea_modules/wifi_manager.c ****     }
+ 463              		.loc 1 94 9 view .LVU74
+ 464              	.L31:
+  98:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_RESET:
+  99:Core/Src/ea_modules/wifi_manager.c ****         if (sub_step == SUB_INIT) {
+ 100:Core/Src/ea_modules/wifi_manager.c ****             ESP8266_HardReset();
+ 101:Core/Src/ea_modules/wifi_manager.c ****             step_start_tick = now;
+ 102:Core/Src/ea_modules/wifi_manager.c ****             sub_step = SUB_WAIT;
+ 103:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 104:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_GetState() == ESP_STATE_IDLE) {
+ 105:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_DONE;
+ 106:Core/Src/ea_modules/wifi_manager.c ****             } else if (now - step_start_tick > 5000) {
+ 107:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 108:Core/Src/ea_modules/wifi_manager.c ****             }
+ 109:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_DONE) {
+ 110:Core/Src/ea_modules/wifi_manager.c ****             retry_count = 0;
+ 111:Core/Src/ea_modules/wifi_manager.c ****             wifi_step = WIFI_STEP_SET_MODE;
+ 112:Core/Src/ea_modules/wifi_manager.c ****             sub_step = SUB_INIT;
+ 113:Core/Src/ea_modules/wifi_manager.c ****         }
+ 114:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 115:Core/Src/ea_modules/wifi_manager.c **** 
+ 116:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_SET_MODE:
+ 117:Core/Src/ea_modules/wifi_manager.c ****         if (sub_step == SUB_INIT) {
+ 118:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CWMODE=1") == ESP_RESULT_OK) {
+ 119:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 120:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 121:Core/Src/ea_modules/wifi_manager.c ****             }
+ 122:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ARM GAS  /tmp/ccFF4PpH.s 			page 13
+
+
+ 123:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 124:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 125:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 126:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_CONNECT_AP;
+ 127:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 128:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 129:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 130:Core/Src/ea_modules/wifi_manager.c ****             }
+ 131:Core/Src/ea_modules/wifi_manager.c ****         }
+ 132:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 133:Core/Src/ea_modules/wifi_manager.c **** 
+ 134:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_CONNECT_AP:
+ 135:Core/Src/ea_modules/wifi_manager.c ****         if (sub_step == SUB_INIT) {
+ 136:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 137:Core/Src/ea_modules/wifi_manager.c ****             snprintf(cmd, sizeof(cmd), "AT+CWJAP=\"%s\",\"%s\"",
+ 138:Core/Src/ea_modules/wifi_manager.c ****                      WIFI_SSID, WIFI_PASSWORD);
+ 139:Core/Src/ea_modules/wifi_manager.c ****             /* CWJAP 使用更长超时（15s），WiFi 连接 + DHCP 获取IP 可能耗时 */
+ 140:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmdTimeout(cmd, AT_CWJAP_TIMEOUT_MS) == ESP_RESULT_OK) {
+ 141:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 142:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 143:Core/Src/ea_modules/wifi_manager.c ****             }
+ 144:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 145:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 146:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 147:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 148:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_GET_IP;
+ 149:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 150:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT) {
+ 151:Core/Src/ea_modules/wifi_manager.c ****                 /* 超时时检查响应是否包含 WIFI CONNECTED（部分成功） */
+ 152:Core/Src/ea_modules/wifi_manager.c ****                 const char *resp = ESP8266_GetResponse();
+ 153:Core/Src/ea_modules/wifi_manager.c ****                 if (strstr(resp, "WIFI CONNECTED") != NULL) {
+ 154:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接(超时), 等待ESP空闲后获取IP");
+ 155:Core/Src/ea_modules/wifi_manager.c ****                     /* 等待 ESP8266 完成 DHCP 等内务，避免残留响应干扰下一条命�
+ 156:Core/Src/ea_modules/wifi_manager.c ****                     ESP8266_WaitIdle();
+ 157:Core/Src/ea_modules/wifi_manager.c ****                     retry_count = 0;
+ 158:Core/Src/ea_modules/wifi_manager.c ****                     wifi_step = WIFI_STEP_GET_IP;
+ 159:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_INIT;
+ 160:Core/Src/ea_modules/wifi_manager.c ****                 } else if (strstr(resp, "ALREADY") != NULL) {
+ 161:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接, 继续获取IP");
+ 162:Core/Src/ea_modules/wifi_manager.c ****                     ESP8266_WaitIdle();
+ 163:Core/Src/ea_modules/wifi_manager.c ****                     retry_count = 0;
+ 164:Core/Src/ea_modules/wifi_manager.c ****                     wifi_step = WIFI_STEP_GET_IP;
+ 165:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_INIT;
+ 166:Core/Src/ea_modules/wifi_manager.c ****                 } else {
+ 167:Core/Src/ea_modules/wifi_manager.c ****                     retry_or_error();
+ 168:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 169:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_ERROR) {
+ 170:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 171:Core/Src/ea_modules/wifi_manager.c ****             }
+ 172:Core/Src/ea_modules/wifi_manager.c ****         }
+ 173:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 174:Core/Src/ea_modules/wifi_manager.c **** 
+ 175:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_GET_IP:
+ 176:Core/Src/ea_modules/wifi_manager.c ****         if (sub_step == SUB_INIT) {
+ 177:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIFSR") == ESP_RESULT_OK) {
+ 178:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 179:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ARM GAS  /tmp/ccFF4PpH.s 			page 14
+
+
+ 180:Core/Src/ea_modules/wifi_manager.c ****             }
+ 181:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 182:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 183:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 184:Core/Src/ea_modules/wifi_manager.c ****                 const char *resp = ESP8266_GetResponse();
+ 185:Core/Src/ea_modules/wifi_manager.c ****                 /* 尝试解析 STAIP */
+ 186:Core/Src/ea_modules/wifi_manager.c ****                 const char *ip_ptr = strstr(resp, "STAIP");
+ 187:Core/Src/ea_modules/wifi_manager.c ****                 if (ip_ptr != NULL) {
+ 188:Core/Src/ea_modules/wifi_manager.c ****                     ip_ptr = strchr(ip_ptr, '"');
+ 189:Core/Src/ea_modules/wifi_manager.c ****                     if (ip_ptr != NULL) {
+ 190:Core/Src/ea_modules/wifi_manager.c ****                         ip_ptr++;
+ 191:Core/Src/ea_modules/wifi_manager.c ****                         const char *end = strchr(ip_ptr, '"');
+ 192:Core/Src/ea_modules/wifi_manager.c ****                         if (end != NULL) {
+ 193:Core/Src/ea_modules/wifi_manager.c ****                             size_t len = end - ip_ptr;
+ 194:Core/Src/ea_modules/wifi_manager.c ****                             if (len < sizeof(wifi_ip)) {
+ 195:Core/Src/ea_modules/wifi_manager.c ****                                 memcpy(wifi_ip, ip_ptr, len);
+ 196:Core/Src/ea_modules/wifi_manager.c ****                                 wifi_ip[len] = '\0';
+ 197:Core/Src/ea_modules/wifi_manager.c ****                             }
+ 198:Core/Src/ea_modules/wifi_manager.c ****                         }
+ 199:Core/Src/ea_modules/wifi_manager.c ****                     }
+ 200:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 201:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 202:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_TCP_CONNECT;
+ 203:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 204:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 205:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 206:Core/Src/ea_modules/wifi_manager.c ****             }
+ 207:Core/Src/ea_modules/wifi_manager.c ****         }
+ 208:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 209:Core/Src/ea_modules/wifi_manager.c **** 
+ 210:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_TCP_CONNECT:
+ 211:Core/Src/ea_modules/wifi_manager.c ****         if (sub_step == SUB_INIT) {
+ 212:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 213:Core/Src/ea_modules/wifi_manager.c ****             snprintf(cmd, sizeof(cmd), "AT+CIPSTART=\"TCP\",\"%s\",%d",
+ 214:Core/Src/ea_modules/wifi_manager.c ****                      TCP_SERVER_IP, TCP_SERVER_PORT);
+ 215:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd(cmd) == ESP_RESULT_OK) {
+ 216:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 217:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 218:Core/Src/ea_modules/wifi_manager.c ****             }
+ 219:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 220:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 221:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK || r == ESP_RESULT_CONNECT) {
+ 222:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 223:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_ENTER_TRANSPARENT;
+ 224:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 225:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 226:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 227:Core/Src/ea_modules/wifi_manager.c ****             }
+ 228:Core/Src/ea_modules/wifi_manager.c ****         }
+ 229:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 230:Core/Src/ea_modules/wifi_manager.c **** 
+ 231:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_ENTER_TRANSPARENT:
+ 232:Core/Src/ea_modules/wifi_manager.c ****         if (sub_step == SUB_INIT) {
+ 233:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIPMODE=1") == ESP_RESULT_OK) {
+ 234:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 235:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 236:Core/Src/ea_modules/wifi_manager.c ****             }
+ARM GAS  /tmp/ccFF4PpH.s 			page 15
+
+
+ 237:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 238:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 239:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 240:Core/Src/ea_modules/wifi_manager.c ****                 if (ESP8266_SendCmd("AT+CIPSEND") == ESP_RESULT_OK) {
+ 241:Core/Src/ea_modules/wifi_manager.c ****                     step_start_tick = now;
+ 242:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_DONE;
+ 243:Core/Src/ea_modules/wifi_manager.c ****                 } else {
+ 244:Core/Src/ea_modules/wifi_manager.c ****                     retry_or_error();
+ 245:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 246:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 247:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 248:Core/Src/ea_modules/wifi_manager.c ****             }
+ 249:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_DONE) {
+ 250:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 251:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 252:Core/Src/ea_modules/wifi_manager.c ****                 /* CIPSEND 返回 ">"，进入透传模式 */
+ 253:Core/Src/ea_modules/wifi_manager.c ****                 ESP8266_SetTransparentMode();
+ 254:Core/Src/ea_modules/wifi_manager.c ****                 wifi_connected = true;
+ 255:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 256:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_RUNNING;
+ 257:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 258:Core/Src/ea_modules/wifi_manager.c ****                 LOG_INFO("[WiFi] 透传模式已建立，运行中");
+ 259:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 260:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 261:Core/Src/ea_modules/wifi_manager.c ****             }
+ 262:Core/Src/ea_modules/wifi_manager.c ****         }
+ 263:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 264:Core/Src/ea_modules/wifi_manager.c **** 
+ 265:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_RUNNING:
+ 266:Core/Src/ea_modules/wifi_manager.c ****         if (!ESP8266_IsTransparent()) {
+ 267:Core/Src/ea_modules/wifi_manager.c ****             wifi_connected = false;
+ 268:Core/Src/ea_modules/wifi_manager.c ****             WiFi_RequestReconnect();
+ 269:Core/Src/ea_modules/wifi_manager.c ****         }
+ 270:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 271:Core/Src/ea_modules/wifi_manager.c **** 
+ 272:Core/Src/ea_modules/wifi_manager.c ****     case WIFI_STEP_ERROR:
+ 273:Core/Src/ea_modules/wifi_manager.c ****         if (now - step_start_tick > 3000) {
+ 274:Core/Src/ea_modules/wifi_manager.c ****             WiFi_Reset();
+ 275:Core/Src/ea_modules/wifi_manager.c ****         }
+ 276:Core/Src/ea_modules/wifi_manager.c ****         break;
+ 277:Core/Src/ea_modules/wifi_manager.c ****     }
+ 278:Core/Src/ea_modules/wifi_manager.c **** }
+ 465              		.loc 1 278 1 is_stmt 0 view .LVU75
+ 466 0036 22B0     		add	sp, sp, #136
+ 467              	.LCFI3:
+ 468              		.cfi_remember_state
+ 469              		.cfi_def_cfa_offset 16
+ 470              		@ sp needed
+ 471 0038 70BD     		pop	{r4, r5, r6, pc}
+ 472              	.LVL3:
+ 473              	.L42:
+ 474              	.LCFI4:
+ 475              		.cfi_restore_state
+  99:Core/Src/ea_modules/wifi_manager.c ****             ESP8266_HardReset();
+ 476              		.loc 1 99 9 is_stmt 1 view .LVU76
+  99:Core/Src/ea_modules/wifi_manager.c ****             ESP8266_HardReset();
+ 477              		.loc 1 99 22 is_stmt 0 view .LVU77
+ARM GAS  /tmp/ccFF4PpH.s 			page 16
+
+
+ 478 003a 8F4B     		ldr	r3, .L83+8
+ 479 003c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  99:Core/Src/ea_modules/wifi_manager.c ****             ESP8266_HardReset();
+ 480              		.loc 1 99 12 view .LVU78
+ 481 003e 63B1     		cbz	r3, .L69
+ 103:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_GetState() == ESP_STATE_IDLE) {
+ 482              		.loc 1 103 16 is_stmt 1 view .LVU79
+ 103:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_GetState() == ESP_STATE_IDLE) {
+ 483              		.loc 1 103 19 is_stmt 0 view .LVU80
+ 484 0040 012B     		cmp	r3, #1
+ 485 0042 12D0     		beq	.L70
+ 109:Core/Src/ea_modules/wifi_manager.c ****             retry_count = 0;
+ 486              		.loc 1 109 16 is_stmt 1 view .LVU81
+ 109:Core/Src/ea_modules/wifi_manager.c ****             retry_count = 0;
+ 487              		.loc 1 109 19 is_stmt 0 view .LVU82
+ 488 0044 022B     		cmp	r3, #2
+ 489 0046 F6D1     		bne	.L31
+ 110:Core/Src/ea_modules/wifi_manager.c ****             wifi_step = WIFI_STEP_SET_MODE;
+ 490              		.loc 1 110 13 is_stmt 1 view .LVU83
+ 110:Core/Src/ea_modules/wifi_manager.c ****             wifi_step = WIFI_STEP_SET_MODE;
+ 491              		.loc 1 110 25 is_stmt 0 view .LVU84
+ 492 0048 0023     		movs	r3, #0
+ 493 004a 8C4A     		ldr	r2, .L83+12
+ 494 004c 1370     		strb	r3, [r2]
+ 111:Core/Src/ea_modules/wifi_manager.c ****             sub_step = SUB_INIT;
+ 495              		.loc 1 111 13 is_stmt 1 view .LVU85
+ 111:Core/Src/ea_modules/wifi_manager.c ****             sub_step = SUB_INIT;
+ 496              		.loc 1 111 23 is_stmt 0 view .LVU86
+ 497 004e 894A     		ldr	r2, .L83+4
+ 498 0050 0121     		movs	r1, #1
+ 499 0052 1170     		strb	r1, [r2]
+ 112:Core/Src/ea_modules/wifi_manager.c ****         }
+ 500              		.loc 1 112 13 is_stmt 1 view .LVU87
+ 112:Core/Src/ea_modules/wifi_manager.c ****         }
+ 501              		.loc 1 112 22 is_stmt 0 view .LVU88
+ 502 0054 884A     		ldr	r2, .L83+8
+ 503 0056 1370     		strb	r3, [r2]
+ 504 0058 EDE7     		b	.L31
+ 505              	.L69:
+ 100:Core/Src/ea_modules/wifi_manager.c ****             step_start_tick = now;
+ 506              		.loc 1 100 13 is_stmt 1 view .LVU89
+ 507 005a FFF7FEFF 		bl	ESP8266_HardReset
+ 508              	.LVL4:
+ 101:Core/Src/ea_modules/wifi_manager.c ****             sub_step = SUB_WAIT;
+ 509              		.loc 1 101 13 view .LVU90
+ 101:Core/Src/ea_modules/wifi_manager.c ****             sub_step = SUB_WAIT;
+ 510              		.loc 1 101 29 is_stmt 0 view .LVU91
+ 511 005e 884B     		ldr	r3, .L83+16
+ 512 0060 1C60     		str	r4, [r3]
+ 102:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 513              		.loc 1 102 13 is_stmt 1 view .LVU92
+ 102:Core/Src/ea_modules/wifi_manager.c ****         } else if (sub_step == SUB_WAIT) {
+ 514              		.loc 1 102 22 is_stmt 0 view .LVU93
+ 515 0062 854B     		ldr	r3, .L83+8
+ 516 0064 0122     		movs	r2, #1
+ 517 0066 1A70     		strb	r2, [r3]
+ 518 0068 E5E7     		b	.L31
+ARM GAS  /tmp/ccFF4PpH.s 			page 17
+
+
+ 519              	.LVL5:
+ 520              	.L70:
+ 104:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_DONE;
+ 521              		.loc 1 104 13 is_stmt 1 view .LVU94
+ 104:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_DONE;
+ 522              		.loc 1 104 17 is_stmt 0 view .LVU95
+ 523 006a FFF7FEFF 		bl	ESP8266_GetState
+ 524              	.LVL6:
+ 104:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_DONE;
+ 525              		.loc 1 104 16 discriminator 1 view .LVU96
+ 526 006e 0228     		cmp	r0, #2
+ 527 0070 09D0     		beq	.L71
+ 106:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 528              		.loc 1 106 20 is_stmt 1 view .LVU97
+ 106:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 529              		.loc 1 106 28 is_stmt 0 view .LVU98
+ 530 0072 834B     		ldr	r3, .L83+16
+ 531 0074 1B68     		ldr	r3, [r3]
+ 532 0076 E31A     		subs	r3, r4, r3
+ 106:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 533              		.loc 1 106 23 view .LVU99
+ 534 0078 41F28832 		movw	r2, #5000
+ 535 007c 9342     		cmp	r3, r2
+ 536 007e DAD9     		bls	.L31
+ 107:Core/Src/ea_modules/wifi_manager.c ****             }
+ 537              		.loc 1 107 17 is_stmt 1 view .LVU100
+ 538 0080 FFF7FEFF 		bl	retry_or_error
+ 539              	.LVL7:
+ 540 0084 D7E7     		b	.L31
+ 541              	.L71:
+ 105:Core/Src/ea_modules/wifi_manager.c ****             } else if (now - step_start_tick > 5000) {
+ 542              		.loc 1 105 17 view .LVU101
+ 105:Core/Src/ea_modules/wifi_manager.c ****             } else if (now - step_start_tick > 5000) {
+ 543              		.loc 1 105 26 is_stmt 0 view .LVU102
+ 544 0086 7C4B     		ldr	r3, .L83+8
+ 545 0088 0222     		movs	r2, #2
+ 546 008a 1A70     		strb	r2, [r3]
+ 547 008c D3E7     		b	.L31
+ 548              	.LVL8:
+ 549              	.L41:
+ 117:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CWMODE=1") == ESP_RESULT_OK) {
+ 550              		.loc 1 117 9 is_stmt 1 view .LVU103
+ 117:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CWMODE=1") == ESP_RESULT_OK) {
+ 551              		.loc 1 117 22 is_stmt 0 view .LVU104
+ 552 008e 7A4B     		ldr	r3, .L83+8
+ 553 0090 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 117:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CWMODE=1") == ESP_RESULT_OK) {
+ 554              		.loc 1 117 12 view .LVU105
+ 555 0092 6BB1     		cbz	r3, .L72
+ 122:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 556              		.loc 1 122 16 is_stmt 1 view .LVU106
+ 122:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 557              		.loc 1 122 19 is_stmt 0 view .LVU107
+ 558 0094 012B     		cmp	r3, #1
+ 559 0096 CED1     		bne	.L31
+ 560              	.LBB2:
+ 123:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ARM GAS  /tmp/ccFF4PpH.s 			page 18
+
+
+ 561              		.loc 1 123 13 is_stmt 1 view .LVU108
+ 123:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 562              		.loc 1 123 30 is_stmt 0 view .LVU109
+ 563 0098 FFF7FEFF 		bl	ESP8266_GetCmdResult
+ 564              	.LVL9:
+ 124:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 565              		.loc 1 124 13 is_stmt 1 view .LVU110
+ 124:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 566              		.loc 1 124 16 is_stmt 0 view .LVU111
+ 567 009c 98B9     		cbnz	r0, .L47
+ 125:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_CONNECT_AP;
+ 568              		.loc 1 125 17 is_stmt 1 view .LVU112
+ 125:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_CONNECT_AP;
+ 569              		.loc 1 125 29 is_stmt 0 view .LVU113
+ 570 009e 0023     		movs	r3, #0
+ 571 00a0 764A     		ldr	r2, .L83+12
+ 572 00a2 1370     		strb	r3, [r2]
+ 126:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 573              		.loc 1 126 17 is_stmt 1 view .LVU114
+ 126:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 574              		.loc 1 126 27 is_stmt 0 view .LVU115
+ 575 00a4 734A     		ldr	r2, .L83+4
+ 576 00a6 0221     		movs	r1, #2
+ 577 00a8 1170     		strb	r1, [r2]
+ 127:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 578              		.loc 1 127 17 is_stmt 1 view .LVU116
+ 127:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 579              		.loc 1 127 26 is_stmt 0 view .LVU117
+ 580 00aa 734A     		ldr	r2, .L83+8
+ 581 00ac 1370     		strb	r3, [r2]
+ 582 00ae C2E7     		b	.L31
+ 583              	.LVL10:
+ 584              	.L72:
+ 127:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 585              		.loc 1 127 26 view .LVU118
+ 586              	.LBE2:
+ 118:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 587              		.loc 1 118 13 is_stmt 1 view .LVU119
+ 118:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 588              		.loc 1 118 17 is_stmt 0 view .LVU120
+ 589 00b0 7448     		ldr	r0, .L83+20
+ 590              	.LVL11:
+ 118:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 591              		.loc 1 118 17 view .LVU121
+ 592 00b2 FFF7FEFF 		bl	ESP8266_SendCmd
+ 593              	.LVL12:
+ 118:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 594              		.loc 1 118 16 discriminator 1 view .LVU122
+ 595 00b6 0028     		cmp	r0, #0
+ 596 00b8 BDD1     		bne	.L31
+ 119:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 597              		.loc 1 119 17 is_stmt 1 view .LVU123
+ 119:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 598              		.loc 1 119 33 is_stmt 0 view .LVU124
+ 599 00ba 714B     		ldr	r3, .L83+16
+ 600 00bc 1C60     		str	r4, [r3]
+ 120:Core/Src/ea_modules/wifi_manager.c ****             }
+ARM GAS  /tmp/ccFF4PpH.s 			page 19
+
+
+ 601              		.loc 1 120 17 is_stmt 1 view .LVU125
+ 120:Core/Src/ea_modules/wifi_manager.c ****             }
+ 602              		.loc 1 120 26 is_stmt 0 view .LVU126
+ 603 00be 6E4B     		ldr	r3, .L83+8
+ 604 00c0 0122     		movs	r2, #1
+ 605 00c2 1A70     		strb	r2, [r3]
+ 606 00c4 B7E7     		b	.L31
+ 607              	.LVL13:
+ 608              	.L47:
+ 609              	.LBB3:
+ 128:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 610              		.loc 1 128 20 is_stmt 1 view .LVU127
+ 128:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 611              		.loc 1 128 48 is_stmt 0 view .LVU128
+ 612 00c6 831E     		subs	r3, r0, #2
+ 613 00c8 DBB2     		uxtb	r3, r3
+ 128:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 614              		.loc 1 128 23 view .LVU129
+ 615 00ca 012B     		cmp	r3, #1
+ 616 00cc B3D8     		bhi	.L31
+ 129:Core/Src/ea_modules/wifi_manager.c ****             }
+ 617              		.loc 1 129 17 is_stmt 1 view .LVU130
+ 618 00ce FFF7FEFF 		bl	retry_or_error
+ 619              	.LVL14:
+ 129:Core/Src/ea_modules/wifi_manager.c ****             }
+ 620              		.loc 1 129 17 is_stmt 0 view .LVU131
+ 621 00d2 B0E7     		b	.L31
+ 622              	.LVL15:
+ 623              	.L40:
+ 129:Core/Src/ea_modules/wifi_manager.c ****             }
+ 624              		.loc 1 129 17 view .LVU132
+ 625              	.LBE3:
+ 135:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 626              		.loc 1 135 9 is_stmt 1 view .LVU133
+ 135:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 627              		.loc 1 135 22 is_stmt 0 view .LVU134
+ 628 00d4 684B     		ldr	r3, .L83+8
+ 629 00d6 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 135:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 630              		.loc 1 135 12 view .LVU135
+ 631 00d8 6BB1     		cbz	r3, .L73
+ 144:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 632              		.loc 1 144 16 is_stmt 1 view .LVU136
+ 144:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 633              		.loc 1 144 19 is_stmt 0 view .LVU137
+ 634 00da 012B     		cmp	r3, #1
+ 635 00dc ABD1     		bne	.L31
+ 636              	.LBB4:
+ 145:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 637              		.loc 1 145 13 is_stmt 1 view .LVU138
+ 145:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 638              		.loc 1 145 30 is_stmt 0 view .LVU139
+ 639 00de FFF7FEFF 		bl	ESP8266_GetCmdResult
+ 640              	.LVL16:
+ 146:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 641              		.loc 1 146 13 is_stmt 1 view .LVU140
+ 146:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ARM GAS  /tmp/ccFF4PpH.s 			page 20
+
+
+ 642              		.loc 1 146 16 is_stmt 0 view .LVU141
+ 643 00e2 F0B9     		cbnz	r0, .L50
+ 147:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_GET_IP;
+ 644              		.loc 1 147 17 is_stmt 1 view .LVU142
+ 147:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_GET_IP;
+ 645              		.loc 1 147 29 is_stmt 0 view .LVU143
+ 646 00e4 0023     		movs	r3, #0
+ 647 00e6 654A     		ldr	r2, .L83+12
+ 648 00e8 1370     		strb	r3, [r2]
+ 148:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 649              		.loc 1 148 17 is_stmt 1 view .LVU144
+ 148:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 650              		.loc 1 148 27 is_stmt 0 view .LVU145
+ 651 00ea 624A     		ldr	r2, .L83+4
+ 652 00ec 0321     		movs	r1, #3
+ 653 00ee 1170     		strb	r1, [r2]
+ 149:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT) {
+ 654              		.loc 1 149 17 is_stmt 1 view .LVU146
+ 149:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT) {
+ 655              		.loc 1 149 26 is_stmt 0 view .LVU147
+ 656 00f0 614A     		ldr	r2, .L83+8
+ 657 00f2 1370     		strb	r3, [r2]
+ 658 00f4 9FE7     		b	.L31
+ 659              	.LVL17:
+ 660              	.L73:
+ 149:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT) {
+ 661              		.loc 1 149 26 view .LVU148
+ 662              	.LBE4:
+ 663              	.LBB6:
+ 136:Core/Src/ea_modules/wifi_manager.c ****             snprintf(cmd, sizeof(cmd), "AT+CWJAP=\"%s\",\"%s\"",
+ 664              		.loc 1 136 13 is_stmt 1 view .LVU149
+ 137:Core/Src/ea_modules/wifi_manager.c ****                      WIFI_SSID, WIFI_PASSWORD);
+ 665              		.loc 1 137 13 view .LVU150
+ 666 00f6 02AD     		add	r5, sp, #8
+ 667 00f8 634B     		ldr	r3, .L83+24
+ 668 00fa 0093     		str	r3, [sp]
+ 669 00fc 634B     		ldr	r3, .L83+28
+ 670 00fe 644A     		ldr	r2, .L83+32
+ 671 0100 8021     		movs	r1, #128
+ 672 0102 2846     		mov	r0, r5
+ 673              	.LVL18:
+ 137:Core/Src/ea_modules/wifi_manager.c ****                      WIFI_SSID, WIFI_PASSWORD);
+ 674              		.loc 1 137 13 is_stmt 0 view .LVU151
+ 675 0104 FFF7FEFF 		bl	snprintf
+ 676              	.LVL19:
+ 140:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 677              		.loc 1 140 13 is_stmt 1 view .LVU152
+ 140:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 678              		.loc 1 140 17 is_stmt 0 view .LVU153
+ 679 0108 43F69821 		movw	r1, #15000
+ 680 010c 2846     		mov	r0, r5
+ 681 010e FFF7FEFF 		bl	ESP8266_SendCmdTimeout
+ 682              	.LVL20:
+ 140:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 683              		.loc 1 140 16 discriminator 1 view .LVU154
+ 684 0112 0028     		cmp	r0, #0
+ 685 0114 8FD1     		bne	.L31
+ARM GAS  /tmp/ccFF4PpH.s 			page 21
+
+
+ 141:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 686              		.loc 1 141 17 is_stmt 1 view .LVU155
+ 141:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 687              		.loc 1 141 33 is_stmt 0 view .LVU156
+ 688 0116 5A4B     		ldr	r3, .L83+16
+ 689 0118 1C60     		str	r4, [r3]
+ 142:Core/Src/ea_modules/wifi_manager.c ****             }
+ 690              		.loc 1 142 17 is_stmt 1 view .LVU157
+ 142:Core/Src/ea_modules/wifi_manager.c ****             }
+ 691              		.loc 1 142 26 is_stmt 0 view .LVU158
+ 692 011a 574B     		ldr	r3, .L83+8
+ 693 011c 0122     		movs	r2, #1
+ 694 011e 1A70     		strb	r2, [r3]
+ 695 0120 89E7     		b	.L31
+ 696              	.LVL21:
+ 697              	.L50:
+ 142:Core/Src/ea_modules/wifi_manager.c ****             }
+ 698              		.loc 1 142 26 view .LVU159
+ 699              	.LBE6:
+ 700              	.LBB7:
+ 150:Core/Src/ea_modules/wifi_manager.c ****                 /* 超时时检查响应是否包含 WIFI CONNECTED（部分成功） */
+ 701              		.loc 1 150 20 is_stmt 1 view .LVU160
+ 150:Core/Src/ea_modules/wifi_manager.c ****                 /* 超时时检查响应是否包含 WIFI CONNECTED（部分成功） */
+ 702              		.loc 1 150 23 is_stmt 0 view .LVU161
+ 703 0122 0228     		cmp	r0, #2
+ 704 0124 04D0     		beq	.L74
+ 169:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 705              		.loc 1 169 20 is_stmt 1 view .LVU162
+ 169:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 706              		.loc 1 169 23 is_stmt 0 view .LVU163
+ 707 0126 0328     		cmp	r0, #3
+ 708 0128 85D1     		bne	.L31
+ 170:Core/Src/ea_modules/wifi_manager.c ****             }
+ 709              		.loc 1 170 17 is_stmt 1 view .LVU164
+ 710 012a FFF7FEFF 		bl	retry_or_error
+ 711              	.LVL22:
+ 170:Core/Src/ea_modules/wifi_manager.c ****             }
+ 712              		.loc 1 170 17 is_stmt 0 view .LVU165
+ 713 012e 82E7     		b	.L31
+ 714              	.LVL23:
+ 715              	.L74:
+ 716              	.LBB5:
+ 152:Core/Src/ea_modules/wifi_manager.c ****                 if (strstr(resp, "WIFI CONNECTED") != NULL) {
+ 717              		.loc 1 152 17 is_stmt 1 view .LVU166
+ 152:Core/Src/ea_modules/wifi_manager.c ****                 if (strstr(resp, "WIFI CONNECTED") != NULL) {
+ 718              		.loc 1 152 36 is_stmt 0 view .LVU167
+ 719 0130 FFF7FEFF 		bl	ESP8266_GetResponse
+ 720              	.LVL24:
+ 152:Core/Src/ea_modules/wifi_manager.c ****                 if (strstr(resp, "WIFI CONNECTED") != NULL) {
+ 721              		.loc 1 152 36 view .LVU168
+ 722 0134 0446     		mov	r4, r0
+ 723              	.LVL25:
+ 153:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接(超时), 等待ESP空闲后获取IP");
+ 724              		.loc 1 153 17 is_stmt 1 view .LVU169
+ 153:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接(超时), 等待ESP空闲后获取IP");
+ 725              		.loc 1 153 21 is_stmt 0 view .LVU170
+ 726 0136 5749     		ldr	r1, .L83+36
+ARM GAS  /tmp/ccFF4PpH.s 			page 22
+
+
+ 727 0138 FFF7FEFF 		bl	strstr
+ 728              	.LVL26:
+ 153:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接(超时), 等待ESP空闲后获取IP");
+ 729              		.loc 1 153 20 discriminator 1 view .LVU171
+ 730 013c 68B1     		cbz	r0, .L52
+ 154:Core/Src/ea_modules/wifi_manager.c ****                     /* 等待 ESP8266 完成 DHCP 等内务，避免残留响应干扰下一条命�
+ 731              		.loc 1 154 21 is_stmt 1 view .LVU172
+ 732 013e 5648     		ldr	r0, .L83+40
+ 733 0140 FFF7FEFF 		bl	DebugLog_Printf
+ 734              	.LVL27:
+ 156:Core/Src/ea_modules/wifi_manager.c ****                     retry_count = 0;
+ 735              		.loc 1 156 21 view .LVU173
+ 736 0144 FFF7FEFF 		bl	ESP8266_WaitIdle
+ 737              	.LVL28:
+ 157:Core/Src/ea_modules/wifi_manager.c ****                     wifi_step = WIFI_STEP_GET_IP;
+ 738              		.loc 1 157 21 view .LVU174
+ 157:Core/Src/ea_modules/wifi_manager.c ****                     wifi_step = WIFI_STEP_GET_IP;
+ 739              		.loc 1 157 33 is_stmt 0 view .LVU175
+ 740 0148 0023     		movs	r3, #0
+ 741 014a 4C4A     		ldr	r2, .L83+12
+ 742 014c 1370     		strb	r3, [r2]
+ 158:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_INIT;
+ 743              		.loc 1 158 21 is_stmt 1 view .LVU176
+ 158:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_INIT;
+ 744              		.loc 1 158 31 is_stmt 0 view .LVU177
+ 745 014e 494A     		ldr	r2, .L83+4
+ 746 0150 0321     		movs	r1, #3
+ 747 0152 1170     		strb	r1, [r2]
+ 159:Core/Src/ea_modules/wifi_manager.c ****                 } else if (strstr(resp, "ALREADY") != NULL) {
+ 748              		.loc 1 159 21 is_stmt 1 view .LVU178
+ 159:Core/Src/ea_modules/wifi_manager.c ****                 } else if (strstr(resp, "ALREADY") != NULL) {
+ 749              		.loc 1 159 30 is_stmt 0 view .LVU179
+ 750 0154 484A     		ldr	r2, .L83+8
+ 751 0156 1370     		strb	r3, [r2]
+ 752 0158 6DE7     		b	.L31
+ 753              	.L52:
+ 160:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接, 继续获取IP");
+ 754              		.loc 1 160 24 is_stmt 1 view .LVU180
+ 160:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接, 继续获取IP");
+ 755              		.loc 1 160 28 is_stmt 0 view .LVU181
+ 756 015a 5049     		ldr	r1, .L83+44
+ 757 015c 2046     		mov	r0, r4
+ 758 015e FFF7FEFF 		bl	strstr
+ 759              	.LVL29:
+ 160:Core/Src/ea_modules/wifi_manager.c ****                     LOG_INFO("[WiFi] CWJAP 已连接, 继续获取IP");
+ 760              		.loc 1 160 27 discriminator 1 view .LVU182
+ 761 0162 68B1     		cbz	r0, .L53
+ 161:Core/Src/ea_modules/wifi_manager.c ****                     ESP8266_WaitIdle();
+ 762              		.loc 1 161 21 is_stmt 1 view .LVU183
+ 763 0164 4E48     		ldr	r0, .L83+48
+ 764 0166 FFF7FEFF 		bl	DebugLog_Printf
+ 765              	.LVL30:
+ 162:Core/Src/ea_modules/wifi_manager.c ****                     retry_count = 0;
+ 766              		.loc 1 162 21 view .LVU184
+ 767 016a FFF7FEFF 		bl	ESP8266_WaitIdle
+ 768              	.LVL31:
+ 163:Core/Src/ea_modules/wifi_manager.c ****                     wifi_step = WIFI_STEP_GET_IP;
+ARM GAS  /tmp/ccFF4PpH.s 			page 23
+
+
+ 769              		.loc 1 163 21 view .LVU185
+ 163:Core/Src/ea_modules/wifi_manager.c ****                     wifi_step = WIFI_STEP_GET_IP;
+ 770              		.loc 1 163 33 is_stmt 0 view .LVU186
+ 771 016e 0023     		movs	r3, #0
+ 772 0170 424A     		ldr	r2, .L83+12
+ 773 0172 1370     		strb	r3, [r2]
+ 164:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_INIT;
+ 774              		.loc 1 164 21 is_stmt 1 view .LVU187
+ 164:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_INIT;
+ 775              		.loc 1 164 31 is_stmt 0 view .LVU188
+ 776 0174 3F4A     		ldr	r2, .L83+4
+ 777 0176 0321     		movs	r1, #3
+ 778 0178 1170     		strb	r1, [r2]
+ 165:Core/Src/ea_modules/wifi_manager.c ****                 } else {
+ 779              		.loc 1 165 21 is_stmt 1 view .LVU189
+ 165:Core/Src/ea_modules/wifi_manager.c ****                 } else {
+ 780              		.loc 1 165 30 is_stmt 0 view .LVU190
+ 781 017a 3F4A     		ldr	r2, .L83+8
+ 782 017c 1370     		strb	r3, [r2]
+ 783 017e 5AE7     		b	.L31
+ 784              	.L53:
+ 167:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 785              		.loc 1 167 21 is_stmt 1 view .LVU191
+ 786 0180 FFF7FEFF 		bl	retry_or_error
+ 787              	.LVL32:
+ 788 0184 57E7     		b	.L31
+ 789              	.LVL33:
+ 790              	.L39:
+ 167:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 791              		.loc 1 167 21 is_stmt 0 view .LVU192
+ 792              	.LBE5:
+ 793              	.LBE7:
+ 176:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIFSR") == ESP_RESULT_OK) {
+ 794              		.loc 1 176 9 is_stmt 1 view .LVU193
+ 176:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIFSR") == ESP_RESULT_OK) {
+ 795              		.loc 1 176 22 is_stmt 0 view .LVU194
+ 796 0186 3C4B     		ldr	r3, .L83+8
+ 797 0188 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 176:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIFSR") == ESP_RESULT_OK) {
+ 798              		.loc 1 176 12 view .LVU195
+ 799 018a 6BB1     		cbz	r3, .L75
+ 181:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 800              		.loc 1 181 16 is_stmt 1 view .LVU196
+ 181:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 801              		.loc 1 181 19 is_stmt 0 view .LVU197
+ 802 018c 012B     		cmp	r3, #1
+ 803 018e 7FF452AF 		bne	.L31
+ 804              	.LBB8:
+ 182:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 805              		.loc 1 182 13 is_stmt 1 view .LVU198
+ 182:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 806              		.loc 1 182 30 is_stmt 0 view .LVU199
+ 807 0192 FFF7FEFF 		bl	ESP8266_GetCmdResult
+ 808              	.LVL34:
+ 183:Core/Src/ea_modules/wifi_manager.c ****                 const char *resp = ESP8266_GetResponse();
+ 809              		.loc 1 183 13 is_stmt 1 view .LVU200
+ 183:Core/Src/ea_modules/wifi_manager.c ****                 const char *resp = ESP8266_GetResponse();
+ARM GAS  /tmp/ccFF4PpH.s 			page 24
+
+
+ 810              		.loc 1 183 16 is_stmt 0 view .LVU201
+ 811 0196 98B1     		cbz	r0, .L76
+ 204:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 812              		.loc 1 204 20 is_stmt 1 view .LVU202
+ 204:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 813              		.loc 1 204 48 is_stmt 0 view .LVU203
+ 814 0198 831E     		subs	r3, r0, #2
+ 815 019a DBB2     		uxtb	r3, r3
+ 204:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 816              		.loc 1 204 23 view .LVU204
+ 817 019c 012B     		cmp	r3, #1
+ 818 019e 3FF64AAF 		bhi	.L31
+ 205:Core/Src/ea_modules/wifi_manager.c ****             }
+ 819              		.loc 1 205 17 is_stmt 1 view .LVU205
+ 820 01a2 FFF7FEFF 		bl	retry_or_error
+ 821              	.LVL35:
+ 205:Core/Src/ea_modules/wifi_manager.c ****             }
+ 822              		.loc 1 205 17 is_stmt 0 view .LVU206
+ 823 01a6 46E7     		b	.L31
+ 824              	.LVL36:
+ 825              	.L75:
+ 205:Core/Src/ea_modules/wifi_manager.c ****             }
+ 826              		.loc 1 205 17 view .LVU207
+ 827              	.LBE8:
+ 177:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 828              		.loc 1 177 13 is_stmt 1 view .LVU208
+ 177:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 829              		.loc 1 177 17 is_stmt 0 view .LVU209
+ 830 01a8 3E48     		ldr	r0, .L83+52
+ 831              	.LVL37:
+ 177:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 832              		.loc 1 177 17 view .LVU210
+ 833 01aa FFF7FEFF 		bl	ESP8266_SendCmd
+ 834              	.LVL38:
+ 177:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 835              		.loc 1 177 16 discriminator 1 view .LVU211
+ 836 01ae 0028     		cmp	r0, #0
+ 837 01b0 7FF441AF 		bne	.L31
+ 178:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 838              		.loc 1 178 17 is_stmt 1 view .LVU212
+ 178:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 839              		.loc 1 178 33 is_stmt 0 view .LVU213
+ 840 01b4 324B     		ldr	r3, .L83+16
+ 841 01b6 1C60     		str	r4, [r3]
+ 179:Core/Src/ea_modules/wifi_manager.c ****             }
+ 842              		.loc 1 179 17 is_stmt 1 view .LVU214
+ 179:Core/Src/ea_modules/wifi_manager.c ****             }
+ 843              		.loc 1 179 26 is_stmt 0 view .LVU215
+ 844 01b8 2F4B     		ldr	r3, .L83+8
+ 845 01ba 0122     		movs	r2, #1
+ 846 01bc 1A70     		strb	r2, [r3]
+ 847 01be 3AE7     		b	.L31
+ 848              	.LVL39:
+ 849              	.L76:
+ 850              	.LBB15:
+ 851              	.LBB9:
+ 184:Core/Src/ea_modules/wifi_manager.c ****                 /* 尝试解析 STAIP */
+ARM GAS  /tmp/ccFF4PpH.s 			page 25
+
+
+ 852              		.loc 1 184 17 is_stmt 1 view .LVU216
+ 184:Core/Src/ea_modules/wifi_manager.c ****                 /* 尝试解析 STAIP */
+ 853              		.loc 1 184 36 is_stmt 0 view .LVU217
+ 854 01c0 FFF7FEFF 		bl	ESP8266_GetResponse
+ 855              	.LVL40:
+ 186:Core/Src/ea_modules/wifi_manager.c ****                 if (ip_ptr != NULL) {
+ 856              		.loc 1 186 17 is_stmt 1 view .LVU218
+ 186:Core/Src/ea_modules/wifi_manager.c ****                 if (ip_ptr != NULL) {
+ 857              		.loc 1 186 38 is_stmt 0 view .LVU219
+ 858 01c4 3849     		ldr	r1, .L83+56
+ 859 01c6 FFF7FEFF 		bl	strstr
+ 860              	.LVL41:
+ 187:Core/Src/ea_modules/wifi_manager.c ****                     ip_ptr = strchr(ip_ptr, '"');
+ 861              		.loc 1 187 17 is_stmt 1 view .LVU220
+ 187:Core/Src/ea_modules/wifi_manager.c ****                     ip_ptr = strchr(ip_ptr, '"');
+ 862              		.loc 1 187 20 is_stmt 0 view .LVU221
+ 863 01ca 68B1     		cbz	r0, .L56
+ 188:Core/Src/ea_modules/wifi_manager.c ****                     if (ip_ptr != NULL) {
+ 864              		.loc 1 188 21 is_stmt 1 view .LVU222
+ 188:Core/Src/ea_modules/wifi_manager.c ****                     if (ip_ptr != NULL) {
+ 865              		.loc 1 188 30 is_stmt 0 view .LVU223
+ 866 01cc 2221     		movs	r1, #34
+ 867 01ce FFF7FEFF 		bl	strchr
+ 868              	.LVL42:
+ 189:Core/Src/ea_modules/wifi_manager.c ****                         ip_ptr++;
+ 869              		.loc 1 189 21 is_stmt 1 view .LVU224
+ 189:Core/Src/ea_modules/wifi_manager.c ****                         ip_ptr++;
+ 870              		.loc 1 189 24 is_stmt 0 view .LVU225
+ 871 01d2 0446     		mov	r4, r0
+ 872              	.LVL43:
+ 189:Core/Src/ea_modules/wifi_manager.c ****                         ip_ptr++;
+ 873              		.loc 1 189 24 view .LVU226
+ 874 01d4 40B1     		cbz	r0, .L56
+ 875              	.LBB10:
+ 190:Core/Src/ea_modules/wifi_manager.c ****                         const char *end = strchr(ip_ptr, '"');
+ 876              		.loc 1 190 25 is_stmt 1 view .LVU227
+ 190:Core/Src/ea_modules/wifi_manager.c ****                         const char *end = strchr(ip_ptr, '"');
+ 877              		.loc 1 190 31 is_stmt 0 view .LVU228
+ 878 01d6 0134     		adds	r4, r4, #1
+ 879              	.LVL44:
+ 191:Core/Src/ea_modules/wifi_manager.c ****                         if (end != NULL) {
+ 880              		.loc 1 191 25 is_stmt 1 view .LVU229
+ 191:Core/Src/ea_modules/wifi_manager.c ****                         if (end != NULL) {
+ 881              		.loc 1 191 43 is_stmt 0 view .LVU230
+ 882 01d8 2221     		movs	r1, #34
+ 883 01da 2046     		mov	r0, r4
+ 884 01dc FFF7FEFF 		bl	strchr
+ 885              	.LVL45:
+ 192:Core/Src/ea_modules/wifi_manager.c ****                             size_t len = end - ip_ptr;
+ 886              		.loc 1 192 25 is_stmt 1 view .LVU231
+ 192:Core/Src/ea_modules/wifi_manager.c ****                             size_t len = end - ip_ptr;
+ 887              		.loc 1 192 28 is_stmt 0 view .LVU232
+ 888 01e0 10B1     		cbz	r0, .L56
+ 889              	.LBB11:
+ 193:Core/Src/ea_modules/wifi_manager.c ****                             if (len < sizeof(wifi_ip)) {
+ 890              		.loc 1 193 29 is_stmt 1 view .LVU233
+ 193:Core/Src/ea_modules/wifi_manager.c ****                             if (len < sizeof(wifi_ip)) {
+ARM GAS  /tmp/ccFF4PpH.s 			page 26
+
+
+ 891              		.loc 1 193 46 is_stmt 0 view .LVU234
+ 892 01e2 051B     		subs	r5, r0, r4
+ 893              	.LVL46:
+ 194:Core/Src/ea_modules/wifi_manager.c ****                                 memcpy(wifi_ip, ip_ptr, len);
+ 894              		.loc 1 194 29 is_stmt 1 view .LVU235
+ 194:Core/Src/ea_modules/wifi_manager.c ****                                 memcpy(wifi_ip, ip_ptr, len);
+ 895              		.loc 1 194 32 is_stmt 0 view .LVU236
+ 896 01e4 1F2D     		cmp	r5, #31
+ 897 01e6 08D9     		bls	.L77
+ 898              	.LVL47:
+ 899              	.L56:
+ 194:Core/Src/ea_modules/wifi_manager.c ****                                 memcpy(wifi_ip, ip_ptr, len);
+ 900              		.loc 1 194 32 view .LVU237
+ 901              	.LBE11:
+ 902              	.LBE10:
+ 201:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_TCP_CONNECT;
+ 903              		.loc 1 201 17 is_stmt 1 view .LVU238
+ 201:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_TCP_CONNECT;
+ 904              		.loc 1 201 29 is_stmt 0 view .LVU239
+ 905 01e8 0023     		movs	r3, #0
+ 906 01ea 244A     		ldr	r2, .L83+12
+ 907 01ec 1370     		strb	r3, [r2]
+ 202:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 908              		.loc 1 202 17 is_stmt 1 view .LVU240
+ 202:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 909              		.loc 1 202 27 is_stmt 0 view .LVU241
+ 910 01ee 214A     		ldr	r2, .L83+4
+ 911 01f0 0421     		movs	r1, #4
+ 912 01f2 1170     		strb	r1, [r2]
+ 203:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 913              		.loc 1 203 17 is_stmt 1 view .LVU242
+ 203:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 914              		.loc 1 203 26 is_stmt 0 view .LVU243
+ 915 01f4 204A     		ldr	r2, .L83+8
+ 916 01f6 1370     		strb	r3, [r2]
+ 917              	.LBE9:
+ 918 01f8 1DE7     		b	.L31
+ 919              	.LVL48:
+ 920              	.L77:
+ 921              	.LBB14:
+ 922              	.LBB13:
+ 923              	.LBB12:
+ 195:Core/Src/ea_modules/wifi_manager.c ****                                 wifi_ip[len] = '\0';
+ 924              		.loc 1 195 33 is_stmt 1 view .LVU244
+ 925 01fa 2C4E     		ldr	r6, .L83+60
+ 926 01fc 2A46     		mov	r2, r5
+ 927 01fe 2146     		mov	r1, r4
+ 928 0200 3046     		mov	r0, r6
+ 929              	.LVL49:
+ 195:Core/Src/ea_modules/wifi_manager.c ****                                 wifi_ip[len] = '\0';
+ 930              		.loc 1 195 33 is_stmt 0 view .LVU245
+ 931 0202 FFF7FEFF 		bl	memcpy
+ 932              	.LVL50:
+ 196:Core/Src/ea_modules/wifi_manager.c ****                             }
+ 933              		.loc 1 196 33 is_stmt 1 view .LVU246
+ 196:Core/Src/ea_modules/wifi_manager.c ****                             }
+ 934              		.loc 1 196 46 is_stmt 0 view .LVU247
+ARM GAS  /tmp/ccFF4PpH.s 			page 27
+
+
+ 935 0206 0023     		movs	r3, #0
+ 936 0208 7355     		strb	r3, [r6, r5]
+ 937 020a EDE7     		b	.L56
+ 938              	.LVL51:
+ 939              	.L38:
+ 196:Core/Src/ea_modules/wifi_manager.c ****                             }
+ 940              		.loc 1 196 46 view .LVU248
+ 941              	.LBE12:
+ 942              	.LBE13:
+ 943              	.LBE14:
+ 944              	.LBE15:
+ 211:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 945              		.loc 1 211 9 is_stmt 1 view .LVU249
+ 211:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 946              		.loc 1 211 22 is_stmt 0 view .LVU250
+ 947 020c 1A4B     		ldr	r3, .L83+8
+ 948 020e 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 211:Core/Src/ea_modules/wifi_manager.c ****             char cmd[128];
+ 949              		.loc 1 211 12 view .LVU251
+ 950 0210 7BB1     		cbz	r3, .L78
+ 219:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 951              		.loc 1 219 16 is_stmt 1 view .LVU252
+ 219:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 952              		.loc 1 219 19 is_stmt 0 view .LVU253
+ 953 0212 012B     		cmp	r3, #1
+ 954 0214 7FF40FAF 		bne	.L31
+ 955              	.LBB16:
+ 220:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK || r == ESP_RESULT_CONNECT) {
+ 956              		.loc 1 220 13 is_stmt 1 view .LVU254
+ 220:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK || r == ESP_RESULT_CONNECT) {
+ 957              		.loc 1 220 30 is_stmt 0 view .LVU255
+ 958 0218 FFF7FEFF 		bl	ESP8266_GetCmdResult
+ 959              	.LVL52:
+ 221:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 960              		.loc 1 221 13 is_stmt 1 view .LVU256
+ 221:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 961              		.loc 1 221 16 is_stmt 0 view .LVU257
+ 962 021c F8B1     		cbz	r0, .L59
+ 221:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 963              		.loc 1 221 36 discriminator 1 view .LVU258
+ 964 021e 0528     		cmp	r0, #5
+ 965 0220 1DD0     		beq	.L59
+ 225:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 966              		.loc 1 225 20 is_stmt 1 view .LVU259
+ 225:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 967              		.loc 1 225 48 is_stmt 0 view .LVU260
+ 968 0222 831E     		subs	r3, r0, #2
+ 969 0224 DBB2     		uxtb	r3, r3
+ 225:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 970              		.loc 1 225 23 view .LVU261
+ 971 0226 012B     		cmp	r3, #1
+ 972 0228 3FF605AF 		bhi	.L31
+ 226:Core/Src/ea_modules/wifi_manager.c ****             }
+ 973              		.loc 1 226 17 is_stmt 1 view .LVU262
+ 974 022c FFF7FEFF 		bl	retry_or_error
+ 975              	.LVL53:
+ 226:Core/Src/ea_modules/wifi_manager.c ****             }
+ARM GAS  /tmp/ccFF4PpH.s 			page 28
+
+
+ 976              		.loc 1 226 17 is_stmt 0 view .LVU263
+ 977 0230 01E7     		b	.L31
+ 978              	.LVL54:
+ 979              	.L78:
+ 226:Core/Src/ea_modules/wifi_manager.c ****             }
+ 980              		.loc 1 226 17 view .LVU264
+ 981              	.LBE16:
+ 982              	.LBB17:
+ 212:Core/Src/ea_modules/wifi_manager.c ****             snprintf(cmd, sizeof(cmd), "AT+CIPSTART=\"TCP\",\"%s\",%d",
+ 983              		.loc 1 212 13 is_stmt 1 view .LVU265
+ 213:Core/Src/ea_modules/wifi_manager.c ****                      TCP_SERVER_IP, TCP_SERVER_PORT);
+ 984              		.loc 1 213 13 view .LVU266
+ 985 0232 02AD     		add	r5, sp, #8
+ 986 0234 42F2B823 		movw	r3, #8888
+ 987 0238 0093     		str	r3, [sp]
+ 988 023a 1D4B     		ldr	r3, .L83+64
+ 989 023c 1D4A     		ldr	r2, .L83+68
+ 990 023e 8021     		movs	r1, #128
+ 991 0240 2846     		mov	r0, r5
+ 992              	.LVL55:
+ 213:Core/Src/ea_modules/wifi_manager.c ****                      TCP_SERVER_IP, TCP_SERVER_PORT);
+ 993              		.loc 1 213 13 is_stmt 0 view .LVU267
+ 994 0242 FFF7FEFF 		bl	snprintf
+ 995              	.LVL56:
+ 215:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 996              		.loc 1 215 13 is_stmt 1 view .LVU268
+ 215:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 997              		.loc 1 215 17 is_stmt 0 view .LVU269
+ 998 0246 2846     		mov	r0, r5
+ 999 0248 FFF7FEFF 		bl	ESP8266_SendCmd
+ 1000              	.LVL57:
+ 215:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 1001              		.loc 1 215 16 discriminator 1 view .LVU270
+ 1002 024c 0028     		cmp	r0, #0
+ 1003 024e 7FF4F2AE 		bne	.L31
+ 216:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 1004              		.loc 1 216 17 is_stmt 1 view .LVU271
+ 216:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 1005              		.loc 1 216 33 is_stmt 0 view .LVU272
+ 1006 0252 0B4B     		ldr	r3, .L83+16
+ 1007 0254 1C60     		str	r4, [r3]
+ 217:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1008              		.loc 1 217 17 is_stmt 1 view .LVU273
+ 217:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1009              		.loc 1 217 26 is_stmt 0 view .LVU274
+ 1010 0256 084B     		ldr	r3, .L83+8
+ 1011 0258 0122     		movs	r2, #1
+ 1012 025a 1A70     		strb	r2, [r3]
+ 1013 025c EBE6     		b	.L31
+ 1014              	.LVL58:
+ 1015              	.L59:
+ 217:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1016              		.loc 1 217 26 view .LVU275
+ 1017              	.LBE17:
+ 1018              	.LBB18:
+ 222:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_ENTER_TRANSPARENT;
+ 1019              		.loc 1 222 17 is_stmt 1 view .LVU276
+ARM GAS  /tmp/ccFF4PpH.s 			page 29
+
+
+ 222:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_ENTER_TRANSPARENT;
+ 1020              		.loc 1 222 29 is_stmt 0 view .LVU277
+ 1021 025e 0023     		movs	r3, #0
+ 1022 0260 064A     		ldr	r2, .L83+12
+ 1023 0262 1370     		strb	r3, [r2]
+ 223:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 1024              		.loc 1 223 17 is_stmt 1 view .LVU278
+ 223:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 1025              		.loc 1 223 27 is_stmt 0 view .LVU279
+ 1026 0264 034A     		ldr	r2, .L83+4
+ 1027 0266 0521     		movs	r1, #5
+ 1028 0268 1170     		strb	r1, [r2]
+ 224:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 1029              		.loc 1 224 17 is_stmt 1 view .LVU280
+ 224:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 1030              		.loc 1 224 26 is_stmt 0 view .LVU281
+ 1031 026a 034A     		ldr	r2, .L83+8
+ 1032 026c 1370     		strb	r3, [r2]
+ 1033 026e E2E6     		b	.L31
+ 1034              	.L84:
+ 1035              		.align	2
+ 1036              	.L83:
+ 1037 0270 00000000 		.word	reconnect_requested
+ 1038 0274 00000000 		.word	wifi_step
+ 1039 0278 00000000 		.word	sub_step
+ 1040 027c 00000000 		.word	retry_count
+ 1041 0280 00000000 		.word	step_start_tick
+ 1042 0284 00000000 		.word	.LC2
+ 1043 0288 20000000 		.word	.LC4
+ 1044 028c 00000000 		.word	.LC1
+ 1045 0290 0C000000 		.word	.LC3
+ 1046 0294 2C000000 		.word	.LC5
+ 1047 0298 3C000000 		.word	.LC6
+ 1048 029c 80000000 		.word	.LC7
+ 1049 02a0 88000000 		.word	.LC8
+ 1050 02a4 B8000000 		.word	.LC9
+ 1051 02a8 C4000000 		.word	.LC10
+ 1052 02ac 00000000 		.word	wifi_ip
+ 1053 02b0 CC000000 		.word	.LC11
+ 1054 02b4 DC000000 		.word	.LC12
+ 1055              	.LVL59:
+ 1056              	.L37:
+ 224:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 1057              		.loc 1 224 26 view .LVU282
+ 1058              	.LBE18:
+ 232:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIPMODE=1") == ESP_RESULT_OK) {
+ 1059              		.loc 1 232 9 is_stmt 1 view .LVU283
+ 232:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIPMODE=1") == ESP_RESULT_OK) {
+ 1060              		.loc 1 232 22 is_stmt 0 view .LVU284
+ 1061 02b8 2E4B     		ldr	r3, .L85
+ 1062 02ba 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 232:Core/Src/ea_modules/wifi_manager.c ****             if (ESP8266_SendCmd("AT+CIPMODE=1") == ESP_RESULT_OK) {
+ 1063              		.loc 1 232 12 view .LVU285
+ 1064 02bc 7BB1     		cbz	r3, .L79
+ 237:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 1065              		.loc 1 237 16 is_stmt 1 view .LVU286
+ 237:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ARM GAS  /tmp/ccFF4PpH.s 			page 30
+
+
+ 1066              		.loc 1 237 19 is_stmt 0 view .LVU287
+ 1067 02be 012B     		cmp	r3, #1
+ 1068 02c0 19D0     		beq	.L80
+ 249:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 1069              		.loc 1 249 16 is_stmt 1 view .LVU288
+ 249:Core/Src/ea_modules/wifi_manager.c ****             ESP_Result_t r = ESP8266_GetCmdResult();
+ 1070              		.loc 1 249 19 is_stmt 0 view .LVU289
+ 1071 02c2 022B     		cmp	r3, #2
+ 1072 02c4 7FF4B7AE 		bne	.L31
+ 1073              	.LBB19:
+ 250:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 1074              		.loc 1 250 13 is_stmt 1 view .LVU290
+ 250:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 1075              		.loc 1 250 30 is_stmt 0 view .LVU291
+ 1076 02c8 FFF7FEFF 		bl	ESP8266_GetCmdResult
+ 1077              	.LVL60:
+ 251:Core/Src/ea_modules/wifi_manager.c ****                 /* CIPSEND 返回 ">"，进入透传模式 */
+ 1078              		.loc 1 251 13 is_stmt 1 view .LVU292
+ 251:Core/Src/ea_modules/wifi_manager.c ****                 /* CIPSEND 返回 ">"，进入透传模式 */
+ 1079              		.loc 1 251 16 is_stmt 0 view .LVU293
+ 1080 02cc 58B3     		cbz	r0, .L81
+ 259:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 1081              		.loc 1 259 20 is_stmt 1 view .LVU294
+ 259:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 1082              		.loc 1 259 48 is_stmt 0 view .LVU295
+ 1083 02ce 831E     		subs	r3, r0, #2
+ 1084 02d0 DBB2     		uxtb	r3, r3
+ 259:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 1085              		.loc 1 259 23 view .LVU296
+ 1086 02d2 012B     		cmp	r3, #1
+ 1087 02d4 3FF6AFAE 		bhi	.L31
+ 260:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1088              		.loc 1 260 17 is_stmt 1 view .LVU297
+ 1089 02d8 FFF7FEFF 		bl	retry_or_error
+ 1090              	.LVL61:
+ 260:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1091              		.loc 1 260 17 is_stmt 0 view .LVU298
+ 1092 02dc ABE6     		b	.L31
+ 1093              	.LVL62:
+ 1094              	.L79:
+ 260:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1095              		.loc 1 260 17 view .LVU299
+ 1096              	.LBE19:
+ 233:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 1097              		.loc 1 233 13 is_stmt 1 view .LVU300
+ 233:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 1098              		.loc 1 233 17 is_stmt 0 view .LVU301
+ 1099 02de 2648     		ldr	r0, .L85+4
+ 1100              	.LVL63:
+ 233:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 1101              		.loc 1 233 17 view .LVU302
+ 1102 02e0 FFF7FEFF 		bl	ESP8266_SendCmd
+ 1103              	.LVL64:
+ 233:Core/Src/ea_modules/wifi_manager.c ****                 step_start_tick = now;
+ 1104              		.loc 1 233 16 discriminator 1 view .LVU303
+ 1105 02e4 0028     		cmp	r0, #0
+ 1106 02e6 7FF4A6AE 		bne	.L31
+ARM GAS  /tmp/ccFF4PpH.s 			page 31
+
+
+ 234:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 1107              		.loc 1 234 17 is_stmt 1 view .LVU304
+ 234:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_WAIT;
+ 1108              		.loc 1 234 33 is_stmt 0 view .LVU305
+ 1109 02ea 244B     		ldr	r3, .L85+8
+ 1110 02ec 1C60     		str	r4, [r3]
+ 235:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1111              		.loc 1 235 17 is_stmt 1 view .LVU306
+ 235:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1112              		.loc 1 235 26 is_stmt 0 view .LVU307
+ 1113 02ee 214B     		ldr	r3, .L85
+ 1114 02f0 0122     		movs	r2, #1
+ 1115 02f2 1A70     		strb	r2, [r3]
+ 1116 02f4 9FE6     		b	.L31
+ 1117              	.LVL65:
+ 1118              	.L80:
+ 1119              	.LBB20:
+ 238:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 1120              		.loc 1 238 13 is_stmt 1 view .LVU308
+ 238:Core/Src/ea_modules/wifi_manager.c ****             if (r == ESP_RESULT_OK) {
+ 1121              		.loc 1 238 30 is_stmt 0 view .LVU309
+ 1122 02f6 FFF7FEFF 		bl	ESP8266_GetCmdResult
+ 1123              	.LVL66:
+ 239:Core/Src/ea_modules/wifi_manager.c ****                 if (ESP8266_SendCmd("AT+CIPSEND") == ESP_RESULT_OK) {
+ 1124              		.loc 1 239 13 is_stmt 1 view .LVU310
+ 239:Core/Src/ea_modules/wifi_manager.c ****                 if (ESP8266_SendCmd("AT+CIPSEND") == ESP_RESULT_OK) {
+ 1125              		.loc 1 239 16 is_stmt 0 view .LVU311
+ 1126 02fa 38B1     		cbz	r0, .L82
+ 246:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 1127              		.loc 1 246 20 is_stmt 1 view .LVU312
+ 246:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 1128              		.loc 1 246 48 is_stmt 0 view .LVU313
+ 1129 02fc 831E     		subs	r3, r0, #2
+ 1130 02fe DBB2     		uxtb	r3, r3
+ 246:Core/Src/ea_modules/wifi_manager.c ****                 retry_or_error();
+ 1131              		.loc 1 246 23 view .LVU314
+ 1132 0300 012B     		cmp	r3, #1
+ 1133 0302 3FF698AE 		bhi	.L31
+ 247:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1134              		.loc 1 247 17 is_stmt 1 view .LVU315
+ 1135 0306 FFF7FEFF 		bl	retry_or_error
+ 1136              	.LVL67:
+ 247:Core/Src/ea_modules/wifi_manager.c ****             }
+ 1137              		.loc 1 247 17 is_stmt 0 view .LVU316
+ 1138 030a 94E6     		b	.L31
+ 1139              	.LVL68:
+ 1140              	.L82:
+ 240:Core/Src/ea_modules/wifi_manager.c ****                     step_start_tick = now;
+ 1141              		.loc 1 240 17 is_stmt 1 view .LVU317
+ 240:Core/Src/ea_modules/wifi_manager.c ****                     step_start_tick = now;
+ 1142              		.loc 1 240 21 is_stmt 0 view .LVU318
+ 1143 030c 1C48     		ldr	r0, .L85+12
+ 1144              	.LVL69:
+ 240:Core/Src/ea_modules/wifi_manager.c ****                     step_start_tick = now;
+ 1145              		.loc 1 240 21 view .LVU319
+ 1146 030e FFF7FEFF 		bl	ESP8266_SendCmd
+ 1147              	.LVL70:
+ARM GAS  /tmp/ccFF4PpH.s 			page 32
+
+
+ 240:Core/Src/ea_modules/wifi_manager.c ****                     step_start_tick = now;
+ 1148              		.loc 1 240 20 discriminator 1 view .LVU320
+ 1149 0312 28B9     		cbnz	r0, .L64
+ 241:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_DONE;
+ 1150              		.loc 1 241 21 is_stmt 1 view .LVU321
+ 241:Core/Src/ea_modules/wifi_manager.c ****                     sub_step = SUB_DONE;
+ 1151              		.loc 1 241 37 is_stmt 0 view .LVU322
+ 1152 0314 194B     		ldr	r3, .L85+8
+ 1153 0316 1C60     		str	r4, [r3]
+ 242:Core/Src/ea_modules/wifi_manager.c ****                 } else {
+ 1154              		.loc 1 242 21 is_stmt 1 view .LVU323
+ 242:Core/Src/ea_modules/wifi_manager.c ****                 } else {
+ 1155              		.loc 1 242 30 is_stmt 0 view .LVU324
+ 1156 0318 164B     		ldr	r3, .L85
+ 1157 031a 0222     		movs	r2, #2
+ 1158 031c 1A70     		strb	r2, [r3]
+ 1159 031e 8AE6     		b	.L31
+ 1160              	.L64:
+ 244:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 1161              		.loc 1 244 21 is_stmt 1 view .LVU325
+ 1162 0320 FFF7FEFF 		bl	retry_or_error
+ 1163              	.LVL71:
+ 1164 0324 87E6     		b	.L31
+ 1165              	.LVL72:
+ 1166              	.L81:
+ 244:Core/Src/ea_modules/wifi_manager.c ****                 }
+ 1167              		.loc 1 244 21 is_stmt 0 view .LVU326
+ 1168              	.LBE20:
+ 1169              	.LBB21:
+ 253:Core/Src/ea_modules/wifi_manager.c ****                 wifi_connected = true;
+ 1170              		.loc 1 253 17 is_stmt 1 view .LVU327
+ 1171 0326 FFF7FEFF 		bl	ESP8266_SetTransparentMode
+ 1172              	.LVL73:
+ 254:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 1173              		.loc 1 254 17 view .LVU328
+ 254:Core/Src/ea_modules/wifi_manager.c ****                 retry_count = 0;
+ 1174              		.loc 1 254 32 is_stmt 0 view .LVU329
+ 1175 032a 164B     		ldr	r3, .L85+16
+ 1176 032c 0122     		movs	r2, #1
+ 1177 032e 1A70     		strb	r2, [r3]
+ 255:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_RUNNING;
+ 1178              		.loc 1 255 17 is_stmt 1 view .LVU330
+ 255:Core/Src/ea_modules/wifi_manager.c ****                 wifi_step = WIFI_STEP_RUNNING;
+ 1179              		.loc 1 255 29 is_stmt 0 view .LVU331
+ 1180 0330 0023     		movs	r3, #0
+ 1181 0332 154A     		ldr	r2, .L85+20
+ 1182 0334 1370     		strb	r3, [r2]
+ 256:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 1183              		.loc 1 256 17 is_stmt 1 view .LVU332
+ 256:Core/Src/ea_modules/wifi_manager.c ****                 sub_step = SUB_INIT;
+ 1184              		.loc 1 256 27 is_stmt 0 view .LVU333
+ 1185 0336 154A     		ldr	r2, .L85+24
+ 1186 0338 0621     		movs	r1, #6
+ 1187 033a 1170     		strb	r1, [r2]
+ 257:Core/Src/ea_modules/wifi_manager.c ****                 LOG_INFO("[WiFi] 透传模式已建立，运行中");
+ 1188              		.loc 1 257 17 is_stmt 1 view .LVU334
+ 257:Core/Src/ea_modules/wifi_manager.c ****                 LOG_INFO("[WiFi] 透传模式已建立，运行中");
+ARM GAS  /tmp/ccFF4PpH.s 			page 33
+
+
+ 1189              		.loc 1 257 26 is_stmt 0 view .LVU335
+ 1190 033c 0D4A     		ldr	r2, .L85
+ 1191 033e 1370     		strb	r3, [r2]
+ 258:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 1192              		.loc 1 258 17 is_stmt 1 view .LVU336
+ 1193 0340 1348     		ldr	r0, .L85+28
+ 1194 0342 FFF7FEFF 		bl	DebugLog_Printf
+ 1195              	.LVL74:
+ 1196 0346 76E6     		b	.L31
+ 1197              	.LVL75:
+ 1198              	.L36:
+ 258:Core/Src/ea_modules/wifi_manager.c ****             } else if (r == ESP_RESULT_TIMEOUT || r == ESP_RESULT_ERROR) {
+ 1199              		.loc 1 258 17 is_stmt 0 view .LVU337
+ 1200              	.LBE21:
+ 266:Core/Src/ea_modules/wifi_manager.c ****             wifi_connected = false;
+ 1201              		.loc 1 266 9 is_stmt 1 view .LVU338
+ 266:Core/Src/ea_modules/wifi_manager.c ****             wifi_connected = false;
+ 1202              		.loc 1 266 14 is_stmt 0 view .LVU339
+ 1203 0348 FFF7FEFF 		bl	ESP8266_IsTransparent
+ 1204              	.LVL76:
+ 266:Core/Src/ea_modules/wifi_manager.c ****             wifi_connected = false;
+ 1205              		.loc 1 266 12 discriminator 1 view .LVU340
+ 1206 034c 0028     		cmp	r0, #0
+ 1207 034e 7FF472AE 		bne	.L31
+ 267:Core/Src/ea_modules/wifi_manager.c ****             WiFi_RequestReconnect();
+ 1208              		.loc 1 267 13 is_stmt 1 view .LVU341
+ 267:Core/Src/ea_modules/wifi_manager.c ****             WiFi_RequestReconnect();
+ 1209              		.loc 1 267 28 is_stmt 0 view .LVU342
+ 1210 0352 0C4B     		ldr	r3, .L85+16
+ 1211 0354 0022     		movs	r2, #0
+ 1212 0356 1A70     		strb	r2, [r3]
+ 268:Core/Src/ea_modules/wifi_manager.c ****         }
+ 1213              		.loc 1 268 13 is_stmt 1 view .LVU343
+ 1214 0358 FFF7FEFF 		bl	WiFi_RequestReconnect
+ 1215              	.LVL77:
+ 1216 035c 6BE6     		b	.L31
+ 1217              	.LVL78:
+ 1218              	.L34:
+ 273:Core/Src/ea_modules/wifi_manager.c ****             WiFi_Reset();
+ 1219              		.loc 1 273 9 view .LVU344
+ 273:Core/Src/ea_modules/wifi_manager.c ****             WiFi_Reset();
+ 1220              		.loc 1 273 17 is_stmt 0 view .LVU345
+ 1221 035e 074B     		ldr	r3, .L85+8
+ 1222 0360 1868     		ldr	r0, [r3]
+ 1223              	.LVL79:
+ 273:Core/Src/ea_modules/wifi_manager.c ****             WiFi_Reset();
+ 1224              		.loc 1 273 17 view .LVU346
+ 1225 0362 201A     		subs	r0, r4, r0
+ 273:Core/Src/ea_modules/wifi_manager.c ****             WiFi_Reset();
+ 1226              		.loc 1 273 12 view .LVU347
+ 1227 0364 40F6B833 		movw	r3, #3000
+ 1228 0368 9842     		cmp	r0, r3
+ 1229 036a 7FF664AE 		bls	.L31
+ 274:Core/Src/ea_modules/wifi_manager.c ****         }
+ 1230              		.loc 1 274 13 is_stmt 1 view .LVU348
+ 1231 036e FFF7FEFF 		bl	WiFi_Reset
+ 1232              	.LVL80:
+ARM GAS  /tmp/ccFF4PpH.s 			page 34
+
+
+ 1233 0372 60E6     		b	.L31
+ 1234              	.L86:
+ 1235              		.align	2
+ 1236              	.L85:
+ 1237 0374 00000000 		.word	sub_step
+ 1238 0378 F8000000 		.word	.LC13
+ 1239 037c 00000000 		.word	step_start_tick
+ 1240 0380 08010000 		.word	.LC14
+ 1241 0384 00000000 		.word	wifi_connected
+ 1242 0388 00000000 		.word	retry_count
+ 1243 038c 00000000 		.word	wifi_step
+ 1244 0390 14010000 		.word	.LC15
+ 1245              		.cfi_endproc
+ 1246              	.LFE76:
+ 1248              		.section	.bss.cipsend_first,"aw",%nobits
+ 1251              	cipsend_first:
+ 1252 0000 00       		.space	1
+ 1253              		.section	.bss.reconnect_requested,"aw",%nobits
+ 1256              	reconnect_requested:
+ 1257 0000 00       		.space	1
+ 1258              		.section	.bss.step_start_tick,"aw",%nobits
+ 1259              		.align	2
+ 1262              	step_start_tick:
+ 1263 0000 00000000 		.space	4
+ 1264              		.section	.bss.sub_step,"aw",%nobits
+ 1267              	sub_step:
+ 1268 0000 00       		.space	1
+ 1269              		.section	.bss.retry_count,"aw",%nobits
+ 1272              	retry_count:
+ 1273 0000 00       		.space	1
+ 1274              		.section	.bss.wifi_connected,"aw",%nobits
+ 1277              	wifi_connected:
+ 1278 0000 00       		.space	1
+ 1279              		.section	.data.wifi_ip,"aw"
+ 1280              		.align	2
+ 1283              	wifi_ip:
+ 1284 0000 302E302E 		.ascii	"0.0.0.0\000"
+ 1284      302E3000 
+ 1285 0008 00000000 		.space	24
+ 1285      00000000 
+ 1285      00000000 
+ 1285      00000000 
+ 1285      00000000 
+ 1286              		.section	.bss.wifi_step,"aw",%nobits
+ 1289              	wifi_step:
+ 1290 0000 00       		.space	1
+ 1291              		.text
+ 1292              	.Letext0:
+ 1293              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 1294              		.file 3 "Core/Inc/ea_modules/wifi_manager.h"
+ 1295              		.file 4 "Core/Inc/ea_bsp/bsp_esp8266.h"
+ 1296              		.file 5 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stddef.h"
+ 1297              		.file 6 "/usr/include/newlib/string.h"
+ 1298              		.file 7 "/usr/include/newlib/stdio.h"
+ 1299              		.file 8 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ 1300              		.file 9 "<built-in>"
+ 1301              		.file 10 "Core/Inc/debug_log.h"
+ARM GAS  /tmp/ccFF4PpH.s 			page 35
+
+
+ARM GAS  /tmp/ccFF4PpH.s 			page 36
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 wifi_manager.c
+     /tmp/ccFF4PpH.s:19     .text.retry_or_error:00000000 $t
+     /tmp/ccFF4PpH.s:24     .text.retry_or_error:00000000 retry_or_error
+     /tmp/ccFF4PpH.s:64     .text.retry_or_error:00000024 $d
+     /tmp/ccFF4PpH.s:1272   .bss.retry_count:00000000 retry_count
+     /tmp/ccFF4PpH.s:1289   .bss.wifi_step:00000000 wifi_step
+     /tmp/ccFF4PpH.s:1267   .bss.sub_step:00000000 sub_step
+     /tmp/ccFF4PpH.s:71     .rodata.WiFi_Init.str1.4:00000000 $d
+     /tmp/ccFF4PpH.s:75     .text.WiFi_Init:00000000 $t
+     /tmp/ccFF4PpH.s:81     .text.WiFi_Init:00000000 WiFi_Init
+     /tmp/ccFF4PpH.s:136    .text.WiFi_Init:00000038 $d
+     /tmp/ccFF4PpH.s:1277   .bss.wifi_connected:00000000 wifi_connected
+     /tmp/ccFF4PpH.s:1251   .bss.cipsend_first:00000000 cipsend_first
+     /tmp/ccFF4PpH.s:1283   .data.wifi_ip:00000000 wifi_ip
+     /tmp/ccFF4PpH.s:1256   .bss.reconnect_requested:00000000 reconnect_requested
+     /tmp/ccFF4PpH.s:148    .text.WiFi_Reset:00000000 $t
+     /tmp/ccFF4PpH.s:154    .text.WiFi_Reset:00000000 WiFi_Reset
+     /tmp/ccFF4PpH.s:192    .text.WiFi_Reset:00000020 $d
+     /tmp/ccFF4PpH.s:202    .text.WiFi_RequestReconnect:00000000 $t
+     /tmp/ccFF4PpH.s:208    .text.WiFi_RequestReconnect:00000000 WiFi_RequestReconnect
+     /tmp/ccFF4PpH.s:225    .text.WiFi_RequestReconnect:00000008 $d
+     /tmp/ccFF4PpH.s:230    .text.WiFi_GetIP:00000000 $t
+     /tmp/ccFF4PpH.s:236    .text.WiFi_GetIP:00000000 WiFi_GetIP
+     /tmp/ccFF4PpH.s:250    .text.WiFi_GetIP:00000004 $d
+     /tmp/ccFF4PpH.s:255    .rodata.WiFi_GetSSID.str1.4:00000000 $d
+     /tmp/ccFF4PpH.s:259    .text.WiFi_GetSSID:00000000 $t
+     /tmp/ccFF4PpH.s:265    .text.WiFi_GetSSID:00000000 WiFi_GetSSID
+     /tmp/ccFF4PpH.s:279    .text.WiFi_GetSSID:00000004 $d
+     /tmp/ccFF4PpH.s:284    .text.WiFi_GetStep:00000000 $t
+     /tmp/ccFF4PpH.s:290    .text.WiFi_GetStep:00000000 WiFi_GetStep
+     /tmp/ccFF4PpH.s:305    .text.WiFi_GetStep:00000008 $d
+     /tmp/ccFF4PpH.s:310    .text.WiFi_IsConnected:00000000 $t
+     /tmp/ccFF4PpH.s:316    .text.WiFi_IsConnected:00000000 WiFi_IsConnected
+     /tmp/ccFF4PpH.s:349    .text.WiFi_IsConnected:0000001c $d
+     /tmp/ccFF4PpH.s:355    .rodata.WiFi_Tick.str1.4:00000000 $d
+     /tmp/ccFF4PpH.s:405    .text.WiFi_Tick:00000000 $t
+     /tmp/ccFF4PpH.s:411    .text.WiFi_Tick:00000000 WiFi_Tick
+     /tmp/ccFF4PpH.s:445    .text.WiFi_Tick:0000001c $d
+     /tmp/ccFF4PpH.s:453    .text.WiFi_Tick:0000002c $t
+     /tmp/ccFF4PpH.s:1037   .text.WiFi_Tick:00000270 $d
+     /tmp/ccFF4PpH.s:1262   .bss.step_start_tick:00000000 step_start_tick
+     /tmp/ccFF4PpH.s:1061   .text.WiFi_Tick:000002b8 $t
+     /tmp/ccFF4PpH.s:1237   .text.WiFi_Tick:00000374 $d
+     /tmp/ccFF4PpH.s:1252   .bss.cipsend_first:00000000 $d
+     /tmp/ccFF4PpH.s:1257   .bss.reconnect_requested:00000000 $d
+     /tmp/ccFF4PpH.s:1259   .bss.step_start_tick:00000000 $d
+     /tmp/ccFF4PpH.s:1268   .bss.sub_step:00000000 $d
+     /tmp/ccFF4PpH.s:1273   .bss.retry_count:00000000 $d
+     /tmp/ccFF4PpH.s:1278   .bss.wifi_connected:00000000 $d
+     /tmp/ccFF4PpH.s:1280   .data.wifi_ip:00000000 $d
+     /tmp/ccFF4PpH.s:1290   .bss.wifi_step:00000000 $d
+
+UNDEFINED SYMBOLS
+memset
+HAL_GetTick
+ESP8266_HardReset
+ARM GAS  /tmp/ccFF4PpH.s 			page 37
+
+
+ESP8266_GetState
+ESP8266_GetCmdResult
+ESP8266_SendCmd
+snprintf
+ESP8266_SendCmdTimeout
+ESP8266_GetResponse
+strstr
+DebugLog_Printf
+ESP8266_WaitIdle
+strchr
+memcpy
+ESP8266_SetTransparentMode
+ESP8266_IsTransparent

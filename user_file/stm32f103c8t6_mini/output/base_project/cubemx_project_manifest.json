@@ -1,0 +1,470 @@
+{
+  "blockers": [],
+  "cmake_files": [],
+  "file_count": 87,
+  "files": [
+    {
+      "bytes": 7427,
+      "kind": "binary",
+      "path": ".mxproject"
+    },
+    {
+      "bytes": 4875,
+      "kind": "text",
+      "path": "100ask_stm32f103_mini.ioc"
+    },
+    {
+      "bytes": 1313,
+      "kind": "text",
+      "path": "Core/Inc/gpio.h"
+    },
+    {
+      "bytes": 1345,
+      "kind": "text",
+      "path": "Core/Inc/i2c.h"
+    },
+    {
+      "bytes": 2003,
+      "kind": "text",
+      "path": "Core/Inc/main.h"
+    },
+    {
+      "bytes": 15720,
+      "kind": "text",
+      "path": "Core/Inc/stm32f1xx_hal_conf.h"
+    },
+    {
+      "bytes": 2020,
+      "kind": "text",
+      "path": "Core/Inc/stm32f1xx_it.h"
+    },
+    {
+      "bytes": 1434,
+      "kind": "text",
+      "path": "Core/Inc/usart.h"
+    },
+    {
+      "bytes": 2123,
+      "kind": "text",
+      "path": "Core/Src/gpio.c"
+    },
+    {
+      "bytes": 3156,
+      "kind": "text",
+      "path": "Core/Src/i2c.c"
+    },
+    {
+      "bytes": 5046,
+      "kind": "text",
+      "path": "Core/Src/main.c"
+    },
+    {
+      "bytes": 2319,
+      "kind": "text",
+      "path": "Core/Src/stm32f1xx_hal_msp.c"
+    },
+    {
+      "bytes": 6403,
+      "kind": "text",
+      "path": "Core/Src/stm32f1xx_it.c"
+    },
+    {
+      "bytes": 5109,
+      "kind": "text",
+      "path": "Core/Src/syscalls.c"
+    },
+    {
+      "bytes": 2986,
+      "kind": "text",
+      "path": "Core/Src/sysmem.c"
+    },
+    {
+      "bytes": 14575,
+      "kind": "text",
+      "path": "Core/Src/system_stm32f1xx.c"
+    },
+    {
+      "bytes": 5477,
+      "kind": "text",
+      "path": "Core/Src/usart.c"
+    },
+    {
+      "bytes": 842883,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+    },
+    {
+      "bytes": 10110,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f1xx.h"
+    },
+    {
+      "bytes": 1758,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Device/ST/STM32F1xx/Include/system_stm32f1xx.h"
+    },
+    {
+      "bytes": 369,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Device/ST/STM32F1xx/LICENSE.txt"
+    },
+    {
+      "bytes": 28208,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/cmsis_armcc.h"
+    },
+    {
+      "bytes": 56497,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/cmsis_armclang.h"
+    },
+    {
+      "bytes": 9014,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/cmsis_compiler.h"
+    },
+    {
+      "bytes": 62344,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/cmsis_gcc.h"
+    },
+    {
+      "bytes": 28414,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/cmsis_iccarm.h"
+    },
+    {
+      "bytes": 1716,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/cmsis_version.h"
+    },
+    {
+      "bytes": 97995,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_armv8mbl.h"
+    },
+    {
+      "bytes": 168914,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_armv8mml.h"
+    },
+    {
+      "bytes": 42208,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm0.h"
+    },
+    {
+      "bytes": 50464,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm0plus.h"
+    },
+    {
+      "bytes": 43456,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm1.h"
+    },
+    {
+      "bytes": 104628,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm23.h"
+    },
+    {
+      "bytes": 111854,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm3.h"
+    },
+    {
+      "bytes": 175600,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm33.h"
+    },
+    {
+      "bytes": 123607,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm4.h"
+    },
+    {
+      "bytes": 148588,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_cm7.h"
+    },
+    {
+      "bytes": 47249,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_sc000.h"
+    },
+    {
+      "bytes": 110523,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/core_sc300.h"
+    },
+    {
+      "bytes": 11711,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/mpu_armv7.h"
+    },
+    {
+      "bytes": 10958,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/mpu_armv8.h"
+    },
+    {
+      "bytes": 2757,
+      "kind": "text",
+      "path": "Drivers/CMSIS/Include/tz_context.h"
+    },
+    {
+      "bytes": 11558,
+      "kind": "text",
+      "path": "Drivers/CMSIS/LICENSE.txt"
+    },
+    {
+      "bytes": 237664,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h"
+    },
+    {
+      "bytes": 11091,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+    },
+    {
+      "bytes": 17067,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_cortex.h"
+    },
+    {
+      "bytes": 7425,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_def.h"
+    },
+    {
+      "bytes": 17754,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma.h"
+    },
+    {
+      "bytes": 12389,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_dma_ex.h"
+    },
+    {
+      "bytes": 11814,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_exti.h"
+    },
+    {
+      "bytes": 8820,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash.h"
+    },
+    {
+      "bytes": 36013,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h"
+    },
+    {
+      "bytes": 11876,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+    },
+    {
+      "bytes": 36048,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio_ex.h"
+    },
+    {
+      "bytes": 35641,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_i2c.h"
+    },
+    {
+      "bytes": 11533,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_pwr.h"
+    },
+    {
+      "bytes": 66691,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc.h"
+    },
+    {
+      "bytes": 99301,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_rcc_ex.h"
+    },
+    {
+      "bytes": 45654,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h"
+    },
+    {
+      "bytes": 45017,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_bus.h"
+    },
+    {
+      "bytes": 24204,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_cortex.h"
+    },
+    {
+      "bytes": 76231,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_dma.h"
+    },
+    {
+      "bytes": 31206,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_exti.h"
+    },
+    {
+      "bytes": 90429,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_gpio.h"
+    },
+    {
+      "bytes": 64570,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_i2c.h"
+    },
+    {
+      "bytes": 12582,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_pwr.h"
+    },
+    {
+      "bytes": 83977,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_rcc.h"
+    },
+    {
+      "bytes": 23460,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_system.h"
+    },
+    {
+      "bytes": 99185,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_usart.h"
+    },
+    {
+      "bytes": 8610,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_ll_utils.h"
+    },
+    {
+      "bytes": 377,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/LICENSE.txt"
+    },
+    {
+      "bytes": 20257,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c"
+    },
+    {
+      "bytes": 19261,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_cortex.c"
+    },
+    {
+      "bytes": 27418,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_dma.c"
+    },
+    {
+      "bytes": 15048,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_exti.c"
+    },
+    {
+      "bytes": 29013,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash.c"
+    },
+    {
+      "bytes": 35761,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c"
+    },
+    {
+      "bytes": 21479,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio.c"
+    },
+    {
+      "bytes": 4149,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio_ex.c"
+    },
+    {
+      "bytes": 253080,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_i2c.c"
+    },
+    {
+      "bytes": 20744,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pwr.c"
+    },
+    {
+      "bytes": 48748,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc.c"
+    },
+    {
+      "bytes": 29870,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc_ex.c"
+    },
+    {
+      "bytes": 135528,
+      "kind": "text",
+      "path": "Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c"
+    },
+    {
+      "bytes": 5522,
+      "kind": "text",
+      "path": "Makefile"
+    },
+    {
+      "bytes": 6765,
+      "kind": "text",
+      "path": "STM32F103XX_FLASH.ld"
+    },
+    {
+      "bytes": 9725,
+      "kind": "text",
+      "path": "startup_stm32f103xb.s"
+    }
+  ],
+  "generated_at": "2026-05-27T13:43:17Z",
+  "hal_conf_files": [
+    "Core/Inc/stm32f1xx_hal_conf.h"
+  ],
+  "include_roots": [
+    "Core/Inc"
+  ],
+  "ioc_files": [
+    "100ask_stm32f103_mini.ioc"
+  ],
+  "linker_files": [
+    "STM32F103XX_FLASH.ld"
+  ],
+  "makefiles": [
+    "Makefile"
+  ],
+  "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
+  "rule": "CubeMX 工程必须是 Makefile 或 CMake 工程。CubeIDE/Keil/IAR 工程若没有 Makefile/CMake，暂不作为代码生成基座。",
+  "schema_version": 1,
+  "source_roots": [
+    "Core/Src"
+  ],
+  "startup_files": [
+    "startup_stm32f103xb.s"
+  ],
+  "toolchain": "makefile",
+  "usable_as_base": true,
+  "warnings": []
+}

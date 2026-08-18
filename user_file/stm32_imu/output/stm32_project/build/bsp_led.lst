@@ -1,0 +1,473 @@
+ARM GAS  /tmp/ccyNhLgU.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"bsp_led.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_bsp/bsp_led.c"
+  18              		.section	.text.LED_Init,"ax",%progbits
+  19              		.align	1
+  20              		.global	LED_Init
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	LED_Init:
+  26              	.LFB65:
+   1:Core/Src/ea_bsp/bsp_led.c **** #include "bsp_led.h"
+   2:Core/Src/ea_bsp/bsp_led.c **** #include "board_config.h"
+   3:Core/Src/ea_bsp/bsp_led.c **** 
+   4:Core/Src/ea_bsp/bsp_led.c **** static volatile LED_Pattern_t current_pattern = LED_PATTERN_SLOW;
+   5:Core/Src/ea_bsp/bsp_led.c **** static uint32_t last_toggle_tick = 0;
+   6:Core/Src/ea_bsp/bsp_led.c **** static uint8_t led_state = 0;  /* 0=OFF, 1=ON */
+   7:Core/Src/ea_bsp/bsp_led.c **** 
+   8:Core/Src/ea_bsp/bsp_led.c **** void LED_Init(void)
+   9:Core/Src/ea_bsp/bsp_led.c **** {
+  27              		.loc 1 9 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31 0000 08B5     		push	{r3, lr}
+  32              	.LCFI0:
+  33              		.cfi_def_cfa_offset 8
+  34              		.cfi_offset 3, -8
+  35              		.cfi_offset 14, -4
+  10:Core/Src/ea_bsp/bsp_led.c ****     LED_OFF();
+  36              		.loc 1 10 5 view .LVU1
+  37 0002 0122     		movs	r2, #1
+  38 0004 4FF40051 		mov	r1, #8192
+  39 0008 0548     		ldr	r0, .L3
+  40 000a FFF7FEFF 		bl	HAL_GPIO_WritePin
+  41              	.LVL0:
+  11:Core/Src/ea_bsp/bsp_led.c ****     current_pattern  = LED_PATTERN_SLOW;
+  42              		.loc 1 11 5 view .LVU2
+  43              		.loc 1 11 22 is_stmt 0 view .LVU3
+  44 000e 054B     		ldr	r3, .L3+4
+  45 0010 0122     		movs	r2, #1
+  46 0012 1A70     		strb	r2, [r3]
+  12:Core/Src/ea_bsp/bsp_led.c ****     last_toggle_tick = 0;
+ARM GAS  /tmp/ccyNhLgU.s 			page 2
+
+
+  47              		.loc 1 12 5 is_stmt 1 view .LVU4
+  48              		.loc 1 12 22 is_stmt 0 view .LVU5
+  49 0014 0023     		movs	r3, #0
+  50 0016 044A     		ldr	r2, .L3+8
+  51 0018 1360     		str	r3, [r2]
+  13:Core/Src/ea_bsp/bsp_led.c ****     led_state        = 0;
+  52              		.loc 1 13 5 is_stmt 1 view .LVU6
+  53              		.loc 1 13 22 is_stmt 0 view .LVU7
+  54 001a 044A     		ldr	r2, .L3+12
+  55 001c 1370     		strb	r3, [r2]
+  14:Core/Src/ea_bsp/bsp_led.c **** }
+  56              		.loc 1 14 1 view .LVU8
+  57 001e 08BD     		pop	{r3, pc}
+  58              	.L4:
+  59              		.align	2
+  60              	.L3:
+  61 0020 00100140 		.word	1073811456
+  62 0024 00000000 		.word	current_pattern
+  63 0028 00000000 		.word	last_toggle_tick
+  64 002c 00000000 		.word	led_state
+  65              		.cfi_endproc
+  66              	.LFE65:
+  68              		.section	.text.LED_SetPattern,"ax",%progbits
+  69              		.align	1
+  70              		.global	LED_SetPattern
+  71              		.syntax unified
+  72              		.thumb
+  73              		.thumb_func
+  75              	LED_SetPattern:
+  76              	.LVL1:
+  77              	.LFB66:
+  15:Core/Src/ea_bsp/bsp_led.c **** 
+  16:Core/Src/ea_bsp/bsp_led.c **** void LED_SetPattern(LED_Pattern_t pattern)
+  17:Core/Src/ea_bsp/bsp_led.c **** {
+  78              		.loc 1 17 1 is_stmt 1 view -0
+  79              		.cfi_startproc
+  80              		@ args = 0, pretend = 0, frame = 0
+  81              		@ frame_needed = 0, uses_anonymous_args = 0
+  18:Core/Src/ea_bsp/bsp_led.c ****     if (pattern > LED_PATTERN_URGENT) return;
+  82              		.loc 1 18 5 view .LVU10
+  83              		.loc 1 18 8 is_stmt 0 view .LVU11
+  84 0000 0428     		cmp	r0, #4
+  85 0002 15D8     		bhi	.L8
+  17:Core/Src/ea_bsp/bsp_led.c ****     if (pattern > LED_PATTERN_URGENT) return;
+  86              		.loc 1 17 1 view .LVU12
+  87 0004 08B5     		push	{r3, lr}
+  88              	.LCFI1:
+  89              		.cfi_def_cfa_offset 8
+  90              		.cfi_offset 3, -8
+  91              		.cfi_offset 14, -4
+  19:Core/Src/ea_bsp/bsp_led.c **** 
+  20:Core/Src/ea_bsp/bsp_led.c ****     if (pattern != current_pattern) {
+  92              		.loc 1 20 5 is_stmt 1 view .LVU13
+  93              		.loc 1 20 17 is_stmt 0 view .LVU14
+  94 0006 0B4B     		ldr	r3, .L12
+  95 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  96              		.loc 1 20 8 view .LVU15
+ARM GAS  /tmp/ccyNhLgU.s 			page 3
+
+
+  97 000a 8342     		cmp	r3, r0
+  98 000c 00D1     		bne	.L11
+  99              	.LVL2:
+ 100              	.L5:
+  21:Core/Src/ea_bsp/bsp_led.c ****         current_pattern  = pattern;
+  22:Core/Src/ea_bsp/bsp_led.c ****         last_toggle_tick = HAL_GetTick();
+  23:Core/Src/ea_bsp/bsp_led.c ****         led_state        = 0;
+  24:Core/Src/ea_bsp/bsp_led.c ****         LED_OFF();
+  25:Core/Src/ea_bsp/bsp_led.c ****     }
+  26:Core/Src/ea_bsp/bsp_led.c **** }
+ 101              		.loc 1 26 1 view .LVU16
+ 102 000e 08BD     		pop	{r3, pc}
+ 103              	.LVL3:
+ 104              	.L11:
+  21:Core/Src/ea_bsp/bsp_led.c ****         current_pattern  = pattern;
+ 105              		.loc 1 21 9 is_stmt 1 view .LVU17
+  21:Core/Src/ea_bsp/bsp_led.c ****         current_pattern  = pattern;
+ 106              		.loc 1 21 26 is_stmt 0 view .LVU18
+ 107 0010 084B     		ldr	r3, .L12
+ 108 0012 1870     		strb	r0, [r3]
+  22:Core/Src/ea_bsp/bsp_led.c ****         led_state        = 0;
+ 109              		.loc 1 22 9 is_stmt 1 view .LVU19
+  22:Core/Src/ea_bsp/bsp_led.c ****         led_state        = 0;
+ 110              		.loc 1 22 28 is_stmt 0 view .LVU20
+ 111 0014 FFF7FEFF 		bl	HAL_GetTick
+ 112              	.LVL4:
+  22:Core/Src/ea_bsp/bsp_led.c ****         led_state        = 0;
+ 113              		.loc 1 22 26 discriminator 1 view .LVU21
+ 114 0018 074B     		ldr	r3, .L12+4
+ 115 001a 1860     		str	r0, [r3]
+  23:Core/Src/ea_bsp/bsp_led.c ****         LED_OFF();
+ 116              		.loc 1 23 9 is_stmt 1 view .LVU22
+  23:Core/Src/ea_bsp/bsp_led.c ****         LED_OFF();
+ 117              		.loc 1 23 26 is_stmt 0 view .LVU23
+ 118 001c 074B     		ldr	r3, .L12+8
+ 119 001e 0022     		movs	r2, #0
+ 120 0020 1A70     		strb	r2, [r3]
+  24:Core/Src/ea_bsp/bsp_led.c ****     }
+ 121              		.loc 1 24 9 is_stmt 1 view .LVU24
+ 122 0022 0122     		movs	r2, #1
+ 123 0024 4FF40051 		mov	r1, #8192
+ 124 0028 0548     		ldr	r0, .L12+12
+ 125 002a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 126              	.LVL5:
+ 127 002e EEE7     		b	.L5
+ 128              	.LVL6:
+ 129              	.L8:
+ 130              	.LCFI2:
+ 131              		.cfi_def_cfa_offset 0
+ 132              		.cfi_restore 3
+ 133              		.cfi_restore 14
+  24:Core/Src/ea_bsp/bsp_led.c ****     }
+ 134              		.loc 1 24 9 is_stmt 0 view .LVU25
+ 135 0030 7047     		bx	lr
+ 136              	.L13:
+ 137 0032 00BF     		.align	2
+ 138              	.L12:
+ARM GAS  /tmp/ccyNhLgU.s 			page 4
+
+
+ 139 0034 00000000 		.word	current_pattern
+ 140 0038 00000000 		.word	last_toggle_tick
+ 141 003c 00000000 		.word	led_state
+ 142 0040 00100140 		.word	1073811456
+ 143              		.cfi_endproc
+ 144              	.LFE66:
+ 146              		.section	.text.LED_GetPattern,"ax",%progbits
+ 147              		.align	1
+ 148              		.global	LED_GetPattern
+ 149              		.syntax unified
+ 150              		.thumb
+ 151              		.thumb_func
+ 153              	LED_GetPattern:
+ 154              	.LFB67:
+  27:Core/Src/ea_bsp/bsp_led.c **** 
+  28:Core/Src/ea_bsp/bsp_led.c **** LED_Pattern_t LED_GetPattern(void)
+  29:Core/Src/ea_bsp/bsp_led.c **** {
+ 155              		.loc 1 29 1 is_stmt 1 view -0
+ 156              		.cfi_startproc
+ 157              		@ args = 0, pretend = 0, frame = 0
+ 158              		@ frame_needed = 0, uses_anonymous_args = 0
+ 159              		@ link register save eliminated.
+  30:Core/Src/ea_bsp/bsp_led.c ****     return current_pattern;
+ 160              		.loc 1 30 5 view .LVU27
+ 161              		.loc 1 30 12 is_stmt 0 view .LVU28
+ 162 0000 014B     		ldr	r3, .L15
+ 163 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+  31:Core/Src/ea_bsp/bsp_led.c **** }
+ 164              		.loc 1 31 1 view .LVU29
+ 165 0004 7047     		bx	lr
+ 166              	.L16:
+ 167 0006 00BF     		.align	2
+ 168              	.L15:
+ 169 0008 00000000 		.word	current_pattern
+ 170              		.cfi_endproc
+ 171              	.LFE67:
+ 173              		.section	.text.LED_Tick,"ax",%progbits
+ 174              		.align	1
+ 175              		.global	LED_Tick
+ 176              		.syntax unified
+ 177              		.thumb
+ 178              		.thumb_func
+ 180              	LED_Tick:
+ 181              	.LFB68:
+  32:Core/Src/ea_bsp/bsp_led.c **** 
+  33:Core/Src/ea_bsp/bsp_led.c **** void LED_Tick(void)
+  34:Core/Src/ea_bsp/bsp_led.c **** {
+ 182              		.loc 1 34 1 is_stmt 1 view -0
+ 183              		.cfi_startproc
+ 184              		@ args = 0, pretend = 0, frame = 0
+ 185              		@ frame_needed = 0, uses_anonymous_args = 0
+ 186 0000 08B5     		push	{r3, lr}
+ 187              	.LCFI3:
+ 188              		.cfi_def_cfa_offset 8
+ 189              		.cfi_offset 3, -8
+ 190              		.cfi_offset 14, -4
+  35:Core/Src/ea_bsp/bsp_led.c ****     uint32_t now    = HAL_GetTick();
+ARM GAS  /tmp/ccyNhLgU.s 			page 5
+
+
+ 191              		.loc 1 35 5 view .LVU31
+ 192              		.loc 1 35 23 is_stmt 0 view .LVU32
+ 193 0002 FFF7FEFF 		bl	HAL_GetTick
+ 194              	.LVL7:
+  36:Core/Src/ea_bsp/bsp_led.c ****     uint32_t period = 500; /* 默认慢闪周期 */
+ 195              		.loc 1 36 5 is_stmt 1 view .LVU33
+  37:Core/Src/ea_bsp/bsp_led.c **** 
+  38:Core/Src/ea_bsp/bsp_led.c ****     switch (current_pattern) {
+ 196              		.loc 1 38 5 view .LVU34
+ 197 0006 1C4B     		ldr	r3, .L29
+ 198 0008 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 199 000a 042B     		cmp	r3, #4
+ 200 000c 21D8     		bhi	.L17
+ 201 000e DFE803F0 		tbb	[pc, r3]
+ 202              	.L20:
+ 203 0012 1A       		.byte	(.L24-.L20)/2
+ 204 0013 03       		.byte	(.L23-.L20)/2
+ 205 0014 2A       		.byte	(.L26-.L20)/2
+ 206 0015 21       		.byte	(.L21-.L20)/2
+ 207 0016 28       		.byte	(.L19-.L20)/2
+ 208 0017 00       		.p2align 1
+ 209              	.L23:
+ 210 0018 4FF4FA72 		mov	r2, #500
+ 211              	.LVL8:
+ 212              	.L22:
+  39:Core/Src/ea_bsp/bsp_led.c ****     case LED_PATTERN_OFF:
+  40:Core/Src/ea_bsp/bsp_led.c ****         LED_OFF();
+  41:Core/Src/ea_bsp/bsp_led.c ****         return;
+  42:Core/Src/ea_bsp/bsp_led.c **** 
+  43:Core/Src/ea_bsp/bsp_led.c ****     case LED_PATTERN_SLOW:
+  44:Core/Src/ea_bsp/bsp_led.c ****         period = 500;
+  45:Core/Src/ea_bsp/bsp_led.c ****         break;
+  46:Core/Src/ea_bsp/bsp_led.c **** 
+  47:Core/Src/ea_bsp/bsp_led.c ****     case LED_PATTERN_FAST:
+  48:Core/Src/ea_bsp/bsp_led.c ****         period = 200;
+  49:Core/Src/ea_bsp/bsp_led.c ****         break;
+  50:Core/Src/ea_bsp/bsp_led.c **** 
+  51:Core/Src/ea_bsp/bsp_led.c ****     case LED_PATTERN_SOLID:
+  52:Core/Src/ea_bsp/bsp_led.c ****         LED_ON();
+  53:Core/Src/ea_bsp/bsp_led.c ****         return;
+  54:Core/Src/ea_bsp/bsp_led.c **** 
+  55:Core/Src/ea_bsp/bsp_led.c ****     case LED_PATTERN_URGENT:
+  56:Core/Src/ea_bsp/bsp_led.c ****         period = 100;
+  57:Core/Src/ea_bsp/bsp_led.c ****         break;
+  58:Core/Src/ea_bsp/bsp_led.c **** 
+  59:Core/Src/ea_bsp/bsp_led.c ****     default:
+  60:Core/Src/ea_bsp/bsp_led.c ****         return;
+  61:Core/Src/ea_bsp/bsp_led.c ****     }
+  62:Core/Src/ea_bsp/bsp_led.c **** 
+  63:Core/Src/ea_bsp/bsp_led.c ****     uint32_t elapsed = now - last_toggle_tick;
+ 213              		.loc 1 63 5 view .LVU35
+ 214              		.loc 1 63 28 is_stmt 0 view .LVU36
+ 215 001c 174B     		ldr	r3, .L29+4
+ 216 001e 1B68     		ldr	r3, [r3]
+ 217              		.loc 1 63 14 view .LVU37
+ 218 0020 C31A     		subs	r3, r0, r3
+ 219              	.LVL9:
+ARM GAS  /tmp/ccyNhLgU.s 			page 6
+
+
+  64:Core/Src/ea_bsp/bsp_led.c ****     if (elapsed >= period) {
+ 220              		.loc 1 64 5 is_stmt 1 view .LVU38
+ 221              		.loc 1 64 8 is_stmt 0 view .LVU39
+ 222 0022 9A42     		cmp	r2, r3
+ 223 0024 15D8     		bhi	.L17
+  65:Core/Src/ea_bsp/bsp_led.c ****         last_toggle_tick = now;
+ 224              		.loc 1 65 9 is_stmt 1 view .LVU40
+ 225              		.loc 1 65 26 is_stmt 0 view .LVU41
+ 226 0026 154B     		ldr	r3, .L29+4
+ 227              	.LVL10:
+ 228              		.loc 1 65 26 view .LVU42
+ 229 0028 1860     		str	r0, [r3]
+ 230              	.LVL11:
+  66:Core/Src/ea_bsp/bsp_led.c ****         led_state = !led_state;
+ 231              		.loc 1 66 9 is_stmt 1 view .LVU43
+ 232              		.loc 1 66 21 is_stmt 0 view .LVU44
+ 233 002a 154A     		ldr	r2, .L29+8
+ 234              	.LVL12:
+ 235              		.loc 1 66 21 view .LVU45
+ 236 002c 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 237 002e B3FA83F3 		clz	r3, r3
+ 238 0032 5B09     		lsrs	r3, r3, #5
+ 239              		.loc 1 66 19 view .LVU46
+ 240 0034 1370     		strb	r3, [r2]
+  67:Core/Src/ea_bsp/bsp_led.c ****         if (led_state) {
+ 241              		.loc 1 67 9 is_stmt 1 view .LVU47
+ 242              		.loc 1 67 12 is_stmt 0 view .LVU48
+ 243 0036 C3B1     		cbz	r3, .L25
+  68:Core/Src/ea_bsp/bsp_led.c ****             LED_ON();
+ 244              		.loc 1 68 13 is_stmt 1 view .LVU49
+ 245 0038 0022     		movs	r2, #0
+ 246 003a 4FF40051 		mov	r1, #8192
+ 247 003e 1148     		ldr	r0, .L29+12
+ 248              	.LVL13:
+ 249              		.loc 1 68 13 is_stmt 0 view .LVU50
+ 250 0040 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 251              	.LVL14:
+ 252              		.loc 1 68 13 view .LVU51
+ 253 0044 05E0     		b	.L17
+ 254              	.LVL15:
+ 255              	.L24:
+  40:Core/Src/ea_bsp/bsp_led.c ****         return;
+ 256              		.loc 1 40 9 is_stmt 1 view .LVU52
+ 257 0046 0122     		movs	r2, #1
+ 258 0048 4FF40051 		mov	r1, #8192
+ 259 004c 0D48     		ldr	r0, .L29+12
+ 260              	.LVL16:
+  40:Core/Src/ea_bsp/bsp_led.c ****         return;
+ 261              		.loc 1 40 9 is_stmt 0 view .LVU53
+ 262 004e FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 263              	.LVL17:
+  41:Core/Src/ea_bsp/bsp_led.c **** 
+ 264              		.loc 1 41 9 is_stmt 1 view .LVU54
+ 265              	.L17:
+  69:Core/Src/ea_bsp/bsp_led.c ****         } else {
+  70:Core/Src/ea_bsp/bsp_led.c ****             LED_OFF();
+  71:Core/Src/ea_bsp/bsp_led.c ****         }
+ARM GAS  /tmp/ccyNhLgU.s 			page 7
+
+
+  72:Core/Src/ea_bsp/bsp_led.c ****     }
+  73:Core/Src/ea_bsp/bsp_led.c **** }
+ 266              		.loc 1 73 1 is_stmt 0 view .LVU55
+ 267 0052 08BD     		pop	{r3, pc}
+ 268              	.LVL18:
+ 269              	.L21:
+  52:Core/Src/ea_bsp/bsp_led.c ****         return;
+ 270              		.loc 1 52 9 is_stmt 1 view .LVU56
+ 271 0054 0022     		movs	r2, #0
+ 272 0056 4FF40051 		mov	r1, #8192
+ 273 005a 0A48     		ldr	r0, .L29+12
+ 274              	.LVL19:
+  52:Core/Src/ea_bsp/bsp_led.c ****         return;
+ 275              		.loc 1 52 9 is_stmt 0 view .LVU57
+ 276 005c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 277              	.LVL20:
+  53:Core/Src/ea_bsp/bsp_led.c **** 
+ 278              		.loc 1 53 9 is_stmt 1 view .LVU58
+ 279 0060 F7E7     		b	.L17
+ 280              	.LVL21:
+ 281              	.L19:
+  56:Core/Src/ea_bsp/bsp_led.c ****         break;
+ 282              		.loc 1 56 9 view .LVU59
+  57:Core/Src/ea_bsp/bsp_led.c **** 
+ 283              		.loc 1 57 9 view .LVU60
+  56:Core/Src/ea_bsp/bsp_led.c ****         break;
+ 284              		.loc 1 56 16 is_stmt 0 view .LVU61
+ 285 0062 6422     		movs	r2, #100
+  57:Core/Src/ea_bsp/bsp_led.c **** 
+ 286              		.loc 1 57 9 view .LVU62
+ 287 0064 DAE7     		b	.L22
+ 288              	.LVL22:
+ 289              	.L26:
+  48:Core/Src/ea_bsp/bsp_led.c ****         break;
+ 290              		.loc 1 48 16 view .LVU63
+ 291 0066 C822     		movs	r2, #200
+ 292 0068 D8E7     		b	.L22
+ 293              	.LVL23:
+ 294              	.L25:
+  70:Core/Src/ea_bsp/bsp_led.c ****         }
+ 295              		.loc 1 70 13 is_stmt 1 view .LVU64
+ 296 006a 0122     		movs	r2, #1
+ 297 006c 4FF40051 		mov	r1, #8192
+ 298 0070 0448     		ldr	r0, .L29+12
+ 299              	.LVL24:
+  70:Core/Src/ea_bsp/bsp_led.c ****         }
+ 300              		.loc 1 70 13 is_stmt 0 view .LVU65
+ 301 0072 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 302              	.LVL25:
+  70:Core/Src/ea_bsp/bsp_led.c ****         }
+ 303              		.loc 1 70 13 view .LVU66
+ 304 0076 ECE7     		b	.L17
+ 305              	.L30:
+ 306              		.align	2
+ 307              	.L29:
+ 308 0078 00000000 		.word	current_pattern
+ 309 007c 00000000 		.word	last_toggle_tick
+ARM GAS  /tmp/ccyNhLgU.s 			page 8
+
+
+ 310 0080 00000000 		.word	led_state
+ 311 0084 00100140 		.word	1073811456
+ 312              		.cfi_endproc
+ 313              	.LFE68:
+ 315              		.section	.bss.led_state,"aw",%nobits
+ 318              	led_state:
+ 319 0000 00       		.space	1
+ 320              		.section	.bss.last_toggle_tick,"aw",%nobits
+ 321              		.align	2
+ 324              	last_toggle_tick:
+ 325 0000 00000000 		.space	4
+ 326              		.section	.data.current_pattern,"aw"
+ 329              	current_pattern:
+ 330 0000 01       		.byte	1
+ 331              		.text
+ 332              	.Letext0:
+ 333              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 334              		.file 3 "Core/Inc/ea_bsp/bsp_led.h"
+ 335              		.file 4 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 336              		.file 5 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ 337              		.file 6 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal.h"
+ARM GAS  /tmp/ccyNhLgU.s 			page 9
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_led.c
+     /tmp/ccyNhLgU.s:19     .text.LED_Init:00000000 $t
+     /tmp/ccyNhLgU.s:25     .text.LED_Init:00000000 LED_Init
+     /tmp/ccyNhLgU.s:61     .text.LED_Init:00000020 $d
+     /tmp/ccyNhLgU.s:329    .data.current_pattern:00000000 current_pattern
+     /tmp/ccyNhLgU.s:324    .bss.last_toggle_tick:00000000 last_toggle_tick
+     /tmp/ccyNhLgU.s:318    .bss.led_state:00000000 led_state
+     /tmp/ccyNhLgU.s:69     .text.LED_SetPattern:00000000 $t
+     /tmp/ccyNhLgU.s:75     .text.LED_SetPattern:00000000 LED_SetPattern
+     /tmp/ccyNhLgU.s:139    .text.LED_SetPattern:00000034 $d
+     /tmp/ccyNhLgU.s:147    .text.LED_GetPattern:00000000 $t
+     /tmp/ccyNhLgU.s:153    .text.LED_GetPattern:00000000 LED_GetPattern
+     /tmp/ccyNhLgU.s:169    .text.LED_GetPattern:00000008 $d
+     /tmp/ccyNhLgU.s:174    .text.LED_Tick:00000000 $t
+     /tmp/ccyNhLgU.s:180    .text.LED_Tick:00000000 LED_Tick
+     /tmp/ccyNhLgU.s:203    .text.LED_Tick:00000012 $d
+     /tmp/ccyNhLgU.s:308    .text.LED_Tick:00000078 $d
+     /tmp/ccyNhLgU.s:319    .bss.led_state:00000000 $d
+     /tmp/ccyNhLgU.s:321    .bss.last_toggle_tick:00000000 $d
+     /tmp/ccyNhLgU.s:208    .text.LED_Tick:00000017 $d
+     /tmp/ccyNhLgU.s:208    .text.LED_Tick:00000018 $t
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
+HAL_GetTick

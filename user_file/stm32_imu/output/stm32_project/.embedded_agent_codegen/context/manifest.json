@@ -1,0 +1,91 @@
+{
+  "cache_note": "打开代码智能体时同步稳定上下文文件；OpenCode 应优先读取本 manifest 和 requirements 固定路径，避免猜测上级目录。",
+  "compat_requirements": "requirements.md",
+  "entrypoint": ".embedded_agent_codegen/context/task.md",
+  "missing_optional_sources": [],
+  "missing_required_sources": [],
+  "requirements": ".embedded_agent_codegen/context/requirements.md",
+  "schema_version": 1,
+  "written": [
+    {
+      "bytes": 8737,
+      "path": ".embedded_agent_codegen/context/requirements.md",
+      "source": "requirements.md"
+    },
+    {
+      "bytes": 74268,
+      "path": ".embedded_agent_codegen/context/project_context.json",
+      "source": "project_context.json"
+    },
+    {
+      "bytes": 13284,
+      "path": ".embedded_agent_codegen/context/selected_manuals.md",
+      "source": "derived/selected_manuals.md"
+    },
+    {
+      "bytes": 52432,
+      "path": ".embedded_agent_codegen/context/module_knowledge.md",
+      "source": "derived/module_knowledge.md"
+    },
+    {
+      "bytes": 21538,
+      "path": ".embedded_agent_codegen/context/board_profile.json",
+      "source": "output/analysis/board_profile.json"
+    },
+    {
+      "bytes": 16352,
+      "path": ".embedded_agent_codegen/context/pin_map.json",
+      "source": "output/analysis/pin_map.json"
+    },
+    {
+      "bytes": 18739,
+      "path": ".embedded_agent_codegen/context/hardware_knowledge.md",
+      "source": "output/analysis/hardware_knowledge.md"
+    },
+    {
+      "bytes": 846,
+      "path": ".embedded_agent_codegen/context/project_base.json",
+      "source": "output/base_project/project_base.json"
+    },
+    {
+      "bytes": 131903,
+      "path": ".embedded_agent_codegen/context/cubemx_project_manifest.json",
+      "source": "output/base_project/cubemx_project_manifest.json"
+    },
+    {
+      "bytes": 17091,
+      "path": ".embedded_agent_codegen/context/cubemx_ioc_summary.json",
+      "source": "output/base_project/cubemx_ioc_summary.json"
+    },
+    {
+      "bytes": 381,
+      "path": ".embedded_agent_codegen/context/agent_overlay_manifest.json",
+      "source": "output/agent_overlay/agent_overlay_manifest.json"
+    },
+    {
+      "bytes": 554,
+      "path": ".embedded_agent_codegen/context/power_profile.json",
+      "source": "project.json"
+    },
+    {
+      "bytes": 409,
+      "path": ".embedded_agent_codegen/context/resource_budget.json",
+      "source": "project.json"
+    },
+    {
+      "bytes": 607,
+      "path": ".embedded_agent_codegen/context/rtos_profile.json",
+      "source": "project.json"
+    },
+    {
+      "bytes": 376,
+      "path": ".embedded_agent_codegen/context/project_metadata.json",
+      "source": "project.json"
+    },
+    {
+      "bytes": 1023,
+      "path": ".embedded_agent_codegen/context/task.md",
+      "source": ""
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "chunks": [],
+  "digest": "9f77280e6cf3308e31a2661362418a42b41a8480dcf9585e75fb4d417cee53a5",
+  "document_index_path": "derived/document_index.json",
+  "documents": [],
+  "module_knowledge_path": "derived/module_knowledge.md",
+  "routing": {
+    "document_count": 0,
+    "kimi_visual_page_count": 0,
+    "text_chunk_count": 0,
+    "warnings": []
+  },
+  "schema_version": 6,
+  "vision_pages": []
+}

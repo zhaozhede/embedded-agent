@@ -1,0 +1,100 @@
+{
+  "captured_at": "2026-06-11T20:37:09+0800",
+  "context": {
+    "digest": "9ce1675b07f2018bef82ec36bd2d76ce651e35053d5b389d01e85c3baf896234",
+    "document_index": {
+      "digest": "9f77280e6cf3308e31a2661362418a42b41a8480dcf9585e75fb4d417cee53a5",
+      "document_index_path": "derived/document_index.json",
+      "documents": [],
+      "module_knowledge_path": "derived/module_knowledge.md",
+      "protocol_highlights": [],
+      "routing": {
+        "document_count": 0,
+        "kimi_visual_page_count": 0,
+        "text_chunk_count": 0,
+        "warnings": []
+      }
+    },
+    "file_count": 0,
+    "generated_at": "2026-06-11T12:37:09Z",
+    "parsed_artifacts": [],
+    "platform": {
+      "mcu_capability": {
+        "chip_pattern": "unknown",
+        "family": "",
+        "required_user_checks": [
+          "确认目标芯片、封装、Flash/RAM、启动文件和链接脚本。",
+          "确认系统时钟源、调试接口、下载方式和日志串口。"
+        ],
+        "status": "unknown",
+        "summary": "未识别 MCU 系列；代码智能体必须依赖项目资料和手册，不得套用 STM32 默认规则。",
+        "vendor": "unknown",
+        "version": 1
+      },
+      "template": {
+        "families": [],
+        "id": "",
+        "note": "当前 MCU 系列没有匹配的本地模板；需要补充模板索引和最小工程模板。",
+        "status": "missing"
+      },
+      "template_index_version": 1
+    }
+  },
+  "files": [],
+  "generated_project_dir": null,
+  "hardware_verification": {
+    "artifacts": [
+      {
+        "bytes": 508,
+        "kind": "text",
+        "note": "模块资料索引，包含 Excel 协议解析摘要",
+        "path": "derived/module_knowledge.md",
+        "required": false,
+        "sha256": "1e510561a4d6d6d4494e878a4a9abec089457b3e6936816dba657d8fc1e58197",
+        "updated_at": 1781181429
+      }
+    ],
+    "digest": "47ba1bf385e41fd54efed965f4339bfa11c2d216a356d695d026c8db89cbdf15",
+    "legacy_digest_migrated": false,
+    "missing": [
+      "output/analysis/hardware_knowledge.md",
+      "output/analysis/pin_map.json",
+      "output/analysis/board_profile.json"
+    ],
+    "ready": false,
+    "verified": false,
+    "verified_at": null,
+    "verified_by": null
+  },
+  "metadata": {
+    "created_at": "2026-06-11T12:37:09Z",
+    "project_name": "stm32F407_project_20260611123651",
+    "status": "created",
+    "updated_at": "2026-06-11T12:37:09Z"
+  },
+  "project_base": {
+    "ioc_summary_path": "",
+    "manifest_path": "",
+    "note": "默认推荐上传 CubeMX Makefile/CMake 工程作为基座；当前未上传可用工程，使用 embedded-agent 内置模板兜底。",
+    "path": "",
+    "project_root": "",
+    "schema_version": 1,
+    "source": "embedded-agent",
+    "toolchain": "template",
+    "type": "template"
+  },
+  "reports": {
+    "build": null,
+    "flash": null,
+    "runtime_log_gate": null,
+    "serial_debug": null,
+    "static_quality": null,
+    "verify": null
+  },
+  "requirements": {
+    "missing": [
+      "缺少结构化需求摘要"
+    ],
+    "ready": false
+  }
+}

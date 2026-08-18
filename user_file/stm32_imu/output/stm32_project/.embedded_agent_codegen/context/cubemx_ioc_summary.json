@@ -1,0 +1,520 @@
+{
+  "available": true,
+  "dma": [
+    {
+      "direction": "DMA_MEMORY_TO_PERIPH",
+      "index": "0",
+      "instance": "DMA1_Channel7",
+      "memDataAlignment": "DMA_MDATAALIGN_BYTE",
+      "memInc": "DMA_MINC_ENABLE",
+      "mode": "DMA_NORMAL",
+      "periphDataAlignment": "DMA_PDATAALIGN_BYTE",
+      "periphInc": "DMA_PINC_DISABLE",
+      "priority": "DMA_PRIORITY_LOW",
+      "request": "USART2_TX",
+      "requestParameters": "Instance,Direction,PeriphInc,MemInc,PeriphDataAlignment,MemDataAlignment,Mode,Priority"
+    },
+    {
+      "direction": "DMA_PERIPH_TO_MEMORY",
+      "index": "1",
+      "instance": "DMA1_Channel3",
+      "memDataAlignment": "DMA_MDATAALIGN_BYTE",
+      "memInc": "DMA_MINC_ENABLE",
+      "mode": "DMA_NORMAL",
+      "periphDataAlignment": "DMA_PDATAALIGN_BYTE",
+      "periphInc": "DMA_PINC_DISABLE",
+      "priority": "DMA_PRIORITY_LOW",
+      "request": "USART3_RX",
+      "requestParameters": "Instance,Direction,PeriphInc,MemInc,PeriphDataAlignment,MemDataAlignment,Mode,Priority"
+    }
+  ],
+  "generated_init": [
+    {
+      "config": {
+        "BaudRate": "115200",
+        "Mode": "UART_MODE_TX_RX",
+        "Parity": "UART_PARITY_NONE",
+        "StopBits": "UART_STOPBITS_1",
+        "WordLength": "UART_WORDLENGTH_8B"
+      },
+      "handle": "huart1",
+      "peripheral": "USART1",
+      "source": "Core/Src/usart.c"
+    },
+    {
+      "config": {
+        "BaudRate": "115200",
+        "Mode": "UART_MODE_TX_RX",
+        "Parity": "UART_PARITY_NONE",
+        "StopBits": "UART_STOPBITS_1",
+        "WordLength": "UART_WORDLENGTH_8B"
+      },
+      "handle": "huart2",
+      "peripheral": "USART2",
+      "source": "Core/Src/usart.c"
+    },
+    {
+      "config": {
+        "BaudRate": "115200",
+        "Mode": "UART_MODE_TX_RX",
+        "Parity": "UART_PARITY_NONE",
+        "StopBits": "UART_STOPBITS_1",
+        "WordLength": "UART_WORDLENGTH_8B"
+      },
+      "handle": "huart3",
+      "peripheral": "USART3",
+      "source": "Core/Src/usart.c"
+    },
+    {
+      "config": {
+        "ClockSpeed": "100000"
+      },
+      "handle": "hi2c1",
+      "peripheral": "I2C1",
+      "source": "Core/Src/i2c.c"
+    }
+  ],
+  "interesting": {
+    "Mcu.CPN": "STM32F103C8T6",
+    "Mcu.Family": "STM32F1",
+    "Mcu.IP0": "DMA",
+    "Mcu.IP1": "I2C1",
+    "Mcu.IP2": "NVIC",
+    "Mcu.IP3": "RCC",
+    "Mcu.IP4": "SYS",
+    "Mcu.IP5": "USART1",
+    "Mcu.IP6": "USART2",
+    "Mcu.IP7": "USART3",
+    "Mcu.IPNb": "8",
+    "Mcu.Name": "STM32F103C(8-B)Tx",
+    "Mcu.Package": "LQFP48",
+    "Mcu.Pin0": "PC13-TAMPER-RTC",
+    "Mcu.Pin1": "PC14-OSC32_IN",
+    "Mcu.Pin10": "PB10",
+    "Mcu.Pin11": "PB11",
+    "Mcu.Pin12": "PA9",
+    "Mcu.Pin13": "PA10",
+    "Mcu.Pin14": "PA13",
+    "Mcu.Pin15": "PA14",
+    "Mcu.Pin16": "PB6",
+    "Mcu.Pin17": "PB7",
+    "Mcu.Pin18": "VP_SYS_VS_Systick",
+    "Mcu.Pin2": "PC15-OSC32_OUT",
+    "Mcu.Pin3": "PD0-OSC_IN",
+    "Mcu.Pin4": "PD1-OSC_OUT",
+    "Mcu.Pin5": "PA0-WKUP",
+    "Mcu.Pin6": "PA1",
+    "Mcu.Pin7": "PA2",
+    "Mcu.Pin8": "PA3",
+    "Mcu.Pin9": "PB1",
+    "Mcu.PinsNb": "19",
+    "Mcu.ThirdPartyNb": "0",
+    "Mcu.UserConstants": "",
+    "Mcu.UserName": "STM32F103C8Tx",
+    "NVIC.BusFault_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.DMA1_Channel3_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true",
+    "NVIC.DMA1_Channel7_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true",
+    "NVIC.DebugMonitor_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.ForceEnableDMAVector": "true",
+    "NVIC.HardFault_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.MemoryManagement_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.NonMaskableInt_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.PendSV_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.PriorityGroup": "NVIC_PRIORITYGROUP_4",
+    "NVIC.SVCall_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "NVIC.SysTick_IRQn": "true\\:15\\:0\\:false\\:false\\:true\\:false\\:true\\:false",
+    "NVIC.USART2_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true",
+    "NVIC.UsageFault_IRQn": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false",
+    "PA0-WKUP.Locked": "true",
+    "PA0-WKUP.Signal": "GPIO_Input",
+    "PA1.Locked": "true",
+    "PA1.Signal": "GPIO_Input",
+    "PA10.Mode": "Asynchronous",
+    "PA10.Signal": "USART1_RX",
+    "PA13.Mode": "Serial_Wire",
+    "PA13.Signal": "SYS_JTMS-SWDIO",
+    "PA14.Mode": "Serial_Wire",
+    "PA14.Signal": "SYS_JTCK-SWCLK",
+    "PA2.Mode": "Asynchronous",
+    "PA2.Signal": "USART2_TX",
+    "PA3.Mode": "Asynchronous",
+    "PA3.Signal": "USART2_RX",
+    "PA9.Mode": "Asynchronous",
+    "PA9.Signal": "USART1_TX",
+    "PB1.Locked": "true",
+    "PB1.Signal": "GPIO_Output",
+    "PB10.Mode": "Asynchronous",
+    "PB10.Signal": "USART3_TX",
+    "PB11.Mode": "Asynchronous",
+    "PB11.Signal": "USART3_RX",
+    "PB6.Mode": "I2C",
+    "PB6.Signal": "I2C1_SCL",
+    "PB7.Mode": "I2C",
+    "PB7.Signal": "I2C1_SDA",
+    "PC13-TAMPER-RTC.Locked": "true",
+    "PC13-TAMPER-RTC.Signal": "GPIO_Output",
+    "PC14-OSC32_IN.Mode": "LSE-External-Oscillator",
+    "PC14-OSC32_IN.Signal": "RCC_OSC32_IN",
+    "PC15-OSC32_OUT.Mode": "LSE-External-Oscillator",
+    "PC15-OSC32_OUT.Signal": "RCC_OSC32_OUT",
+    "PD0-OSC_IN.Mode": "HSE-External-Oscillator",
+    "PD0-OSC_IN.Signal": "RCC_OSC_IN",
+    "PD1-OSC_OUT.Mode": "HSE-External-Oscillator",
+    "PD1-OSC_OUT.Signal": "RCC_OSC_OUT",
+    "ProjectManager.AskForMigrate": "true",
+    "ProjectManager.BackupPrevious": "false",
+    "ProjectManager.CompilerLinker": "GCC",
+    "ProjectManager.CompilerOptimize": "6",
+    "ProjectManager.ComputerToolchain": "false",
+    "ProjectManager.CoupleFile": "true",
+    "ProjectManager.CustomerFirmwarePackage": "",
+    "ProjectManager.DefaultFWLocation": "true",
+    "ProjectManager.DeletePrevious": "true",
+    "ProjectManager.DeviceId": "STM32F103C8Tx",
+    "ProjectManager.FirmwarePackage": "STM32Cube FW_F1 V1.8.7",
+    "ProjectManager.FreePins": "false",
+    "ProjectManager.FreePinsContext": "",
+    "ProjectManager.HalAssertFull": "false",
+    "ProjectManager.HeapSize": "0x200",
+    "ProjectManager.KeepUserCode": "true",
+    "ProjectManager.LastFirmware": "true",
+    "ProjectManager.LibraryCopy": "0",
+    "ProjectManager.MainLocation": "Core/Src",
+    "ProjectManager.NoMain": "false",
+    "ProjectManager.PreviousToolchain": "",
+    "ProjectManager.ProjectBuild": "false",
+    "ProjectManager.ProjectFileName": "stm32f103c8t6_esp8266_imu.ioc",
+    "ProjectManager.ProjectName": "stm32f103c8t6_esp8266_imu",
+    "ProjectManager.ProjectStructure": "",
+    "ProjectManager.RegisterCallBack": "",
+    "ProjectManager.StackSize": "0x400",
+    "ProjectManager.TargetToolchain": "Makefile",
+    "ProjectManager.ToolChainLocation": "",
+    "ProjectManager.UAScriptAfterPath": "",
+    "ProjectManager.UAScriptBeforePath": "",
+    "ProjectManager.UnderRoot": "false",
+    "ProjectManager.functionlistsort": "1-SystemClock_Config-RCC-false-HAL-false,2-MX_GPIO_Init-GPIO-false-HAL-true,3-MX_DMA_Init-DMA-false-HAL-true,4-MX_I2C1_Init-I2C1-false-HAL-true,5-MX_USART1_UART_Init-USART1-false-HAL-true,6-MX_USART2_UART_Init-USART2-false-HAL-true,7-MX_USART3_UART_Init-USART3-false-HAL-true",
+    "RCC.ADCFreqValue": "36000000",
+    "RCC.AHBFreq_Value": "72000000",
+    "RCC.APB1CLKDivider": "RCC_HCLK_DIV2",
+    "RCC.APB1Freq_Value": "36000000",
+    "RCC.APB1TimFreq_Value": "72000000",
+    "RCC.APB2Freq_Value": "72000000",
+    "RCC.APB2TimFreq_Value": "72000000",
+    "RCC.FCLKCortexFreq_Value": "72000000",
+    "RCC.FamilyName": "M",
+    "RCC.HCLKFreq_Value": "72000000",
+    "RCC.IPParameters": "ADCFreqValue,AHBFreq_Value,APB1CLKDivider,APB1Freq_Value,APB1TimFreq_Value,APB2Freq_Value,APB2TimFreq_Value,FCLKCortexFreq_Value,FamilyName,HCLKFreq_Value,MCOFreq_Value,PLLCLKFreq_Value,PLLMCOFreq_Value,PLLMUL,PLLSourceVirtual,SYSCLKFreq_VALUE,SYSCLKSource,TimSysFreq_Value,USBFreq_Value,VCOOutput2Freq_Value",
+    "RCC.MCOFreq_Value": "72000000",
+    "RCC.PLLCLKFreq_Value": "72000000",
+    "RCC.PLLMCOFreq_Value": "36000000",
+    "RCC.PLLMUL": "RCC_PLL_MUL9",
+    "RCC.PLLSourceVirtual": "RCC_PLLSOURCE_HSE",
+    "RCC.SYSCLKFreq_VALUE": "72000000",
+    "RCC.SYSCLKSource": "RCC_SYSCLKSOURCE_PLLCLK",
+    "RCC.TimSysFreq_Value": "72000000",
+    "RCC.USBFreq_Value": "72000000",
+    "RCC.VCOOutput2Freq_Value": "8000000",
+    "USART1.IPParameters": "VirtualMode",
+    "USART1.VirtualMode": "VM_ASYNC",
+    "USART2.IPParameters": "VirtualMode",
+    "USART2.VirtualMode": "VM_ASYNC",
+    "USART3.IPParameters": "VirtualMode",
+    "USART3.VirtualMode": "VM_ASYNC"
+  },
+  "mcu": {
+    "family": "STM32F1",
+    "name": "STM32F103C(8-B)Tx",
+    "package": "LQFP48"
+  },
+  "nvic": [
+    {
+      "enabled": true,
+      "irq": "BusFault_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "DMA1_Channel3_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true"
+    },
+    {
+      "enabled": true,
+      "irq": "DMA1_Channel7_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true"
+    },
+    {
+      "enabled": true,
+      "irq": "DebugMonitor_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "HardFault_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "MemoryManagement_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "NonMaskableInt_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "PendSV_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "SVCall_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "SysTick_IRQn",
+      "raw": "true\\:15\\:0\\:false\\:false\\:true\\:false\\:true\\:false"
+    },
+    {
+      "enabled": true,
+      "irq": "USART2_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:true\\:true"
+    },
+    {
+      "enabled": true,
+      "irq": "UsageFault_IRQn",
+      "raw": "true\\:0\\:0\\:false\\:false\\:true\\:false\\:false\\:false"
+    }
+  ],
+  "path": "stm32f103c8t6_esp8266_imu.ioc",
+  "peripherals": [
+    {
+      "config": {
+        "ClockSpeed": "100000"
+      },
+      "dma": [],
+      "name": "I2C1",
+      "nvic_enabled": false,
+      "pins": [
+        {
+          "mode": "I2C",
+          "pin": "PB6",
+          "signal": "I2C1_SCL"
+        },
+        {
+          "mode": "I2C",
+          "pin": "PB7",
+          "signal": "I2C1_SDA"
+        }
+      ]
+    },
+    {
+      "config": {
+        "BaudRate": "115200",
+        "Mode": "UART_MODE_TX_RX",
+        "Parity": "UART_PARITY_NONE",
+        "StopBits": "UART_STOPBITS_1",
+        "VirtualMode": "VM_ASYNC",
+        "WordLength": "UART_WORDLENGTH_8B"
+      },
+      "dma": [],
+      "name": "USART1",
+      "nvic_enabled": false,
+      "pins": [
+        {
+          "mode": "Asynchronous",
+          "pin": "PA10",
+          "signal": "USART1_RX"
+        },
+        {
+          "mode": "Asynchronous",
+          "pin": "PA9",
+          "signal": "USART1_TX"
+        }
+      ]
+    },
+    {
+      "config": {
+        "BaudRate": "115200",
+        "Mode": "UART_MODE_TX_RX",
+        "Parity": "UART_PARITY_NONE",
+        "StopBits": "UART_STOPBITS_1",
+        "VirtualMode": "VM_ASYNC",
+        "WordLength": "UART_WORDLENGTH_8B"
+      },
+      "dma": [
+        {
+          "direction": "DMA_MEMORY_TO_PERIPH",
+          "index": "0",
+          "instance": "DMA1_Channel7",
+          "memDataAlignment": "DMA_MDATAALIGN_BYTE",
+          "memInc": "DMA_MINC_ENABLE",
+          "mode": "DMA_NORMAL",
+          "periphDataAlignment": "DMA_PDATAALIGN_BYTE",
+          "periphInc": "DMA_PINC_DISABLE",
+          "priority": "DMA_PRIORITY_LOW",
+          "request": "USART2_TX",
+          "requestParameters": "Instance,Direction,PeriphInc,MemInc,PeriphDataAlignment,MemDataAlignment,Mode,Priority"
+        }
+      ],
+      "name": "USART2",
+      "nvic_enabled": true,
+      "pins": [
+        {
+          "mode": "Asynchronous",
+          "pin": "PA2",
+          "signal": "USART2_TX"
+        },
+        {
+          "mode": "Asynchronous",
+          "pin": "PA3",
+          "signal": "USART2_RX"
+        }
+      ]
+    },
+    {
+      "config": {
+        "BaudRate": "115200",
+        "Mode": "UART_MODE_TX_RX",
+        "Parity": "UART_PARITY_NONE",
+        "StopBits": "UART_STOPBITS_1",
+        "VirtualMode": "VM_ASYNC",
+        "WordLength": "UART_WORDLENGTH_8B"
+      },
+      "dma": [
+        {
+          "direction": "DMA_PERIPH_TO_MEMORY",
+          "index": "1",
+          "instance": "DMA1_Channel3",
+          "memDataAlignment": "DMA_MDATAALIGN_BYTE",
+          "memInc": "DMA_MINC_ENABLE",
+          "mode": "DMA_NORMAL",
+          "periphDataAlignment": "DMA_PDATAALIGN_BYTE",
+          "periphInc": "DMA_PINC_DISABLE",
+          "priority": "DMA_PRIORITY_LOW",
+          "request": "USART3_RX",
+          "requestParameters": "Instance,Direction,PeriphInc,MemInc,PeriphDataAlignment,MemDataAlignment,Mode,Priority"
+        }
+      ],
+      "name": "USART3",
+      "nvic_enabled": false,
+      "pins": [
+        {
+          "mode": "Asynchronous",
+          "pin": "PB10",
+          "signal": "USART3_TX"
+        },
+        {
+          "mode": "Asynchronous",
+          "pin": "PB11",
+          "signal": "USART3_RX"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "pin": "PA1",
+      "signal": "GPIO_Input"
+    },
+    {
+      "mode": "Asynchronous",
+      "pin": "PA10",
+      "signal": "USART1_RX"
+    },
+    {
+      "mode": "Serial_Wire",
+      "pin": "PA13",
+      "signal": "SYS_JTMS-SWDIO"
+    },
+    {
+      "mode": "Serial_Wire",
+      "pin": "PA14",
+      "signal": "SYS_JTCK-SWCLK"
+    },
+    {
+      "mode": "Asynchronous",
+      "pin": "PA2",
+      "signal": "USART2_TX"
+    },
+    {
+      "mode": "Asynchronous",
+      "pin": "PA3",
+      "signal": "USART2_RX"
+    },
+    {
+      "mode": "Asynchronous",
+      "pin": "PA9",
+      "signal": "USART1_TX"
+    },
+    {
+      "pin": "PB1",
+      "signal": "GPIO_Output"
+    },
+    {
+      "mode": "Asynchronous",
+      "pin": "PB10",
+      "signal": "USART3_TX"
+    },
+    {
+      "mode": "Asynchronous",
+      "pin": "PB11",
+      "signal": "USART3_RX"
+    },
+    {
+      "mode": "I2C",
+      "pin": "PB6",
+      "signal": "I2C1_SCL"
+    },
+    {
+      "mode": "I2C",
+      "pin": "PB7",
+      "signal": "I2C1_SDA"
+    }
+  ],
+  "project_manager": {
+    "AskForMigrate": "true",
+    "BackupPrevious": "false",
+    "CompilerLinker": "GCC",
+    "CompilerOptimize": "6",
+    "ComputerToolchain": "false",
+    "CoupleFile": "true",
+    "CustomerFirmwarePackage": "",
+    "DefaultFWLocation": "true",
+    "DeletePrevious": "true",
+    "DeviceId": "STM32F103C8Tx",
+    "FirmwarePackage": "STM32Cube FW_F1 V1.8.7",
+    "FreePins": "false",
+    "FreePinsContext": "",
+    "HalAssertFull": "false",
+    "HeapSize": "0x200",
+    "KeepUserCode": "true",
+    "LastFirmware": "true",
+    "LibraryCopy": "0",
+    "MainLocation": "Core/Src",
+    "NoMain": "false",
+    "PreviousToolchain": "",
+    "ProjectBuild": "false",
+    "ProjectFileName": "stm32f103c8t6_esp8266_imu.ioc",
+    "ProjectName": "stm32f103c8t6_esp8266_imu",
+    "ProjectStructure": "",
+    "RegisterCallBack": "",
+    "StackSize": "0x400",
+    "TargetToolchain": "Makefile",
+    "ToolChainLocation": "",
+    "UAScriptAfterPath": "",
+    "UAScriptBeforePath": "",
+    "UnderRoot": "false",
+    "functionlistsort": "1-SystemClock_Config-RCC-false-HAL-false,2-MX_GPIO_Init-GPIO-false-HAL-true,3-MX_DMA_Init-DMA-false-HAL-true,4-MX_I2C1_Init-I2C1-false-HAL-true,5-MX_USART1_UART_Init-USART1-false-HAL-true,6-MX_USART2_UART_Init-USART2-false-HAL-true,7-MX_USART3_UART_Init-USART3-false-HAL-true"
+  },
+  "schema_version": 2,
+  "summary_lines": [
+    "I2C1；配置 ClockSpeed=100000；引脚 PB6=I2C1_SCL, PB7=I2C1_SDA",
+    "USART1；配置 BaudRate=115200, Mode=UART_MODE_TX_RX, Parity=UART_PARITY_NONE, StopBits=UART_STOPBITS_1, VirtualMode=VM_ASYNC, WordLength=UART_WORDLENGTH_8B；引脚 PA10=USART1_RX, PA9=USART1_TX",
+    "USART2；配置 BaudRate=115200, Mode=UART_MODE_TX_RX, Parity=UART_PARITY_NONE, StopBits=UART_STOPBITS_1, VirtualMode=VM_ASYNC, WordLength=UART_WORDLENGTH_8B；引脚 PA2=USART2_TX, PA3=USART2_RX；DMA USART2_TX->DMA1_Channel7(DMA_MEMORY_TO_PERIPH)；NVIC 已启用",
+    "USART3；配置 BaudRate=115200, Mode=UART_MODE_TX_RX, Parity=UART_PARITY_NONE, StopBits=UART_STOPBITS_1, VirtualMode=VM_ASYNC, WordLength=UART_WORDLENGTH_8B；引脚 PB10=USART3_TX, PB11=USART3_RX；DMA USART3_RX->DMA1_Channel3(DMA_PERIPH_TO_MEMORY)"
+  ]
+}

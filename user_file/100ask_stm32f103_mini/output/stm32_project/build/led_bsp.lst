@@ -1,0 +1,280 @@
+ARM GAS  /tmp/ccFzSjzm.s 			page 1
+
+
+   1              		.cpu cortex-m3
+   2              		.arch armv7-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 1
+  12              		.eabi_attribute 18, 4
+  13              		.file	"led_bsp.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/ea_bsp/led_bsp.c"
+  18              		.section	.text.Led_Init,"ax",%progbits
+  19              		.align	1
+  20              		.global	Led_Init
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	Led_Init:
+  26              	.LFB65:
+   1:Core/Src/ea_bsp/led_bsp.c **** #include "ea_bsp/led_bsp.h"
+   2:Core/Src/ea_bsp/led_bsp.c **** #include "board_config.h"
+   3:Core/Src/ea_bsp/led_bsp.c **** 
+   4:Core/Src/ea_bsp/led_bsp.c **** static uint8_t led_state = 0;  /* 0=灭, 1=亮 */
+   5:Core/Src/ea_bsp/led_bsp.c **** 
+   6:Core/Src/ea_bsp/led_bsp.c **** void Led_Init(void)
+   7:Core/Src/ea_bsp/led_bsp.c **** {
+  27              		.loc 1 7 1 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31 0000 08B5     		push	{r3, lr}
+  32              	.LCFI0:
+  33              		.cfi_def_cfa_offset 8
+  34              		.cfi_offset 3, -8
+  35              		.cfi_offset 14, -4
+   8:Core/Src/ea_bsp/led_bsp.c ****     /* PA1 已在 CubeMX MX_GPIO_Init() 中配置为推挽输出,
+   9:Core/Src/ea_bsp/led_bsp.c ****        默认输出低电平。这里置为高电平(灭)确保初始状态正确。 */
+  10:Core/Src/ea_bsp/led_bsp.c ****     HAL_GPIO_WritePin(LED_GPIO_PORT, LED_GPIO_PIN, LED_OFF_LEVEL);
+  36              		.loc 1 10 5 view .LVU1
+  37 0002 0122     		movs	r2, #1
+  38 0004 0221     		movs	r1, #2
+  39 0006 0348     		ldr	r0, .L3
+  40 0008 FFF7FEFF 		bl	HAL_GPIO_WritePin
+  41              	.LVL0:
+  11:Core/Src/ea_bsp/led_bsp.c ****     led_state = 0;
+  42              		.loc 1 11 5 view .LVU2
+  43              		.loc 1 11 15 is_stmt 0 view .LVU3
+  44 000c 024B     		ldr	r3, .L3+4
+  45 000e 0022     		movs	r2, #0
+  46 0010 1A70     		strb	r2, [r3]
+  12:Core/Src/ea_bsp/led_bsp.c **** }
+ARM GAS  /tmp/ccFzSjzm.s 			page 2
+
+
+  47              		.loc 1 12 1 view .LVU4
+  48 0012 08BD     		pop	{r3, pc}
+  49              	.L4:
+  50              		.align	2
+  51              	.L3:
+  52 0014 00080140 		.word	1073809408
+  53 0018 00000000 		.word	led_state
+  54              		.cfi_endproc
+  55              	.LFE65:
+  57              		.section	.text.Led_On,"ax",%progbits
+  58              		.align	1
+  59              		.global	Led_On
+  60              		.syntax unified
+  61              		.thumb
+  62              		.thumb_func
+  64              	Led_On:
+  65              	.LFB66:
+  13:Core/Src/ea_bsp/led_bsp.c **** 
+  14:Core/Src/ea_bsp/led_bsp.c **** void Led_On(void)
+  15:Core/Src/ea_bsp/led_bsp.c **** {
+  66              		.loc 1 15 1 is_stmt 1 view -0
+  67              		.cfi_startproc
+  68              		@ args = 0, pretend = 0, frame = 0
+  69              		@ frame_needed = 0, uses_anonymous_args = 0
+  70 0000 08B5     		push	{r3, lr}
+  71              	.LCFI1:
+  72              		.cfi_def_cfa_offset 8
+  73              		.cfi_offset 3, -8
+  74              		.cfi_offset 14, -4
+  16:Core/Src/ea_bsp/led_bsp.c ****     HAL_GPIO_WritePin(LED_GPIO_PORT, LED_GPIO_PIN, LED_ON_LEVEL);
+  75              		.loc 1 16 5 view .LVU6
+  76 0002 0022     		movs	r2, #0
+  77 0004 0221     		movs	r1, #2
+  78 0006 0348     		ldr	r0, .L7
+  79 0008 FFF7FEFF 		bl	HAL_GPIO_WritePin
+  80              	.LVL1:
+  17:Core/Src/ea_bsp/led_bsp.c ****     led_state = 1;
+  81              		.loc 1 17 5 view .LVU7
+  82              		.loc 1 17 15 is_stmt 0 view .LVU8
+  83 000c 024B     		ldr	r3, .L7+4
+  84 000e 0122     		movs	r2, #1
+  85 0010 1A70     		strb	r2, [r3]
+  18:Core/Src/ea_bsp/led_bsp.c **** }
+  86              		.loc 1 18 1 view .LVU9
+  87 0012 08BD     		pop	{r3, pc}
+  88              	.L8:
+  89              		.align	2
+  90              	.L7:
+  91 0014 00080140 		.word	1073809408
+  92 0018 00000000 		.word	led_state
+  93              		.cfi_endproc
+  94              	.LFE66:
+  96              		.section	.text.Led_Off,"ax",%progbits
+  97              		.align	1
+  98              		.global	Led_Off
+  99              		.syntax unified
+ 100              		.thumb
+ARM GAS  /tmp/ccFzSjzm.s 			page 3
+
+
+ 101              		.thumb_func
+ 103              	Led_Off:
+ 104              	.LFB67:
+  19:Core/Src/ea_bsp/led_bsp.c **** 
+  20:Core/Src/ea_bsp/led_bsp.c **** void Led_Off(void)
+  21:Core/Src/ea_bsp/led_bsp.c **** {
+ 105              		.loc 1 21 1 is_stmt 1 view -0
+ 106              		.cfi_startproc
+ 107              		@ args = 0, pretend = 0, frame = 0
+ 108              		@ frame_needed = 0, uses_anonymous_args = 0
+ 109 0000 08B5     		push	{r3, lr}
+ 110              	.LCFI2:
+ 111              		.cfi_def_cfa_offset 8
+ 112              		.cfi_offset 3, -8
+ 113              		.cfi_offset 14, -4
+  22:Core/Src/ea_bsp/led_bsp.c ****     HAL_GPIO_WritePin(LED_GPIO_PORT, LED_GPIO_PIN, LED_OFF_LEVEL);
+ 114              		.loc 1 22 5 view .LVU11
+ 115 0002 0122     		movs	r2, #1
+ 116 0004 0221     		movs	r1, #2
+ 117 0006 0348     		ldr	r0, .L11
+ 118 0008 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 119              	.LVL2:
+  23:Core/Src/ea_bsp/led_bsp.c ****     led_state = 0;
+ 120              		.loc 1 23 5 view .LVU12
+ 121              		.loc 1 23 15 is_stmt 0 view .LVU13
+ 122 000c 024B     		ldr	r3, .L11+4
+ 123 000e 0022     		movs	r2, #0
+ 124 0010 1A70     		strb	r2, [r3]
+  24:Core/Src/ea_bsp/led_bsp.c **** }
+ 125              		.loc 1 24 1 view .LVU14
+ 126 0012 08BD     		pop	{r3, pc}
+ 127              	.L12:
+ 128              		.align	2
+ 129              	.L11:
+ 130 0014 00080140 		.word	1073809408
+ 131 0018 00000000 		.word	led_state
+ 132              		.cfi_endproc
+ 133              	.LFE67:
+ 135              		.section	.text.Led_Toggle,"ax",%progbits
+ 136              		.align	1
+ 137              		.global	Led_Toggle
+ 138              		.syntax unified
+ 139              		.thumb
+ 140              		.thumb_func
+ 142              	Led_Toggle:
+ 143              	.LFB68:
+  25:Core/Src/ea_bsp/led_bsp.c **** 
+  26:Core/Src/ea_bsp/led_bsp.c **** void Led_Toggle(void)
+  27:Core/Src/ea_bsp/led_bsp.c **** {
+ 144              		.loc 1 27 1 is_stmt 1 view -0
+ 145              		.cfi_startproc
+ 146              		@ args = 0, pretend = 0, frame = 0
+ 147              		@ frame_needed = 0, uses_anonymous_args = 0
+ 148 0000 08B5     		push	{r3, lr}
+ 149              	.LCFI3:
+ 150              		.cfi_def_cfa_offset 8
+ 151              		.cfi_offset 3, -8
+ARM GAS  /tmp/ccFzSjzm.s 			page 4
+
+
+ 152              		.cfi_offset 14, -4
+  28:Core/Src/ea_bsp/led_bsp.c ****     if (led_state) {
+ 153              		.loc 1 28 5 view .LVU16
+ 154              		.loc 1 28 9 is_stmt 0 view .LVU17
+ 155 0002 044B     		ldr	r3, .L17
+ 156 0004 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 157              		.loc 1 28 8 view .LVU18
+ 158 0006 13B1     		cbz	r3, .L14
+  29:Core/Src/ea_bsp/led_bsp.c ****         Led_Off();
+ 159              		.loc 1 29 9 is_stmt 1 view .LVU19
+ 160 0008 FFF7FEFF 		bl	Led_Off
+ 161              	.LVL3:
+ 162              	.L13:
+  30:Core/Src/ea_bsp/led_bsp.c ****     } else {
+  31:Core/Src/ea_bsp/led_bsp.c ****         Led_On();
+  32:Core/Src/ea_bsp/led_bsp.c ****     }
+  33:Core/Src/ea_bsp/led_bsp.c **** }
+ 163              		.loc 1 33 1 is_stmt 0 view .LVU20
+ 164 000c 08BD     		pop	{r3, pc}
+ 165              	.L14:
+  31:Core/Src/ea_bsp/led_bsp.c ****     }
+ 166              		.loc 1 31 9 is_stmt 1 view .LVU21
+ 167 000e FFF7FEFF 		bl	Led_On
+ 168              	.LVL4:
+ 169              		.loc 1 33 1 is_stmt 0 view .LVU22
+ 170 0012 FBE7     		b	.L13
+ 171              	.L18:
+ 172              		.align	2
+ 173              	.L17:
+ 174 0014 00000000 		.word	led_state
+ 175              		.cfi_endproc
+ 176              	.LFE68:
+ 178              		.section	.text.Led_GetState,"ax",%progbits
+ 179              		.align	1
+ 180              		.global	Led_GetState
+ 181              		.syntax unified
+ 182              		.thumb
+ 183              		.thumb_func
+ 185              	Led_GetState:
+ 186              	.LFB69:
+  34:Core/Src/ea_bsp/led_bsp.c **** 
+  35:Core/Src/ea_bsp/led_bsp.c **** uint8_t Led_GetState(void)
+  36:Core/Src/ea_bsp/led_bsp.c **** {
+ 187              		.loc 1 36 1 is_stmt 1 view -0
+ 188              		.cfi_startproc
+ 189              		@ args = 0, pretend = 0, frame = 0
+ 190              		@ frame_needed = 0, uses_anonymous_args = 0
+ 191              		@ link register save eliminated.
+  37:Core/Src/ea_bsp/led_bsp.c ****     return led_state;
+ 192              		.loc 1 37 5 view .LVU24
+  38:Core/Src/ea_bsp/led_bsp.c **** }
+ 193              		.loc 1 38 1 is_stmt 0 view .LVU25
+ 194 0000 014B     		ldr	r3, .L20
+ 195 0002 1878     		ldrb	r0, [r3]	@ zero_extendqisi2
+ 196 0004 7047     		bx	lr
+ 197              	.L21:
+ 198 0006 00BF     		.align	2
+ARM GAS  /tmp/ccFzSjzm.s 			page 5
+
+
+ 199              	.L20:
+ 200 0008 00000000 		.word	led_state
+ 201              		.cfi_endproc
+ 202              	.LFE69:
+ 204              		.section	.bss.led_state,"aw",%nobits
+ 207              	led_state:
+ 208 0000 00       		.space	1
+ 209              		.text
+ 210              	.Letext0:
+ 211              		.file 2 "/usr/lib/gcc/arm-none-eabi/14.2.1/include/stdint.h"
+ 212              		.file 3 "Drivers/CMSIS/Device/ST/STM32F1xx/Include/stm32f103xb.h"
+ 213              		.file 4 "Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_gpio.h"
+ARM GAS  /tmp/ccFzSjzm.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 led_bsp.c
+     /tmp/ccFzSjzm.s:19     .text.Led_Init:00000000 $t
+     /tmp/ccFzSjzm.s:25     .text.Led_Init:00000000 Led_Init
+     /tmp/ccFzSjzm.s:52     .text.Led_Init:00000014 $d
+     /tmp/ccFzSjzm.s:207    .bss.led_state:00000000 led_state
+     /tmp/ccFzSjzm.s:58     .text.Led_On:00000000 $t
+     /tmp/ccFzSjzm.s:64     .text.Led_On:00000000 Led_On
+     /tmp/ccFzSjzm.s:91     .text.Led_On:00000014 $d
+     /tmp/ccFzSjzm.s:97     .text.Led_Off:00000000 $t
+     /tmp/ccFzSjzm.s:103    .text.Led_Off:00000000 Led_Off
+     /tmp/ccFzSjzm.s:130    .text.Led_Off:00000014 $d
+     /tmp/ccFzSjzm.s:136    .text.Led_Toggle:00000000 $t
+     /tmp/ccFzSjzm.s:142    .text.Led_Toggle:00000000 Led_Toggle
+     /tmp/ccFzSjzm.s:174    .text.Led_Toggle:00000014 $d
+     /tmp/ccFzSjzm.s:179    .text.Led_GetState:00000000 $t
+     /tmp/ccFzSjzm.s:185    .text.Led_GetState:00000000 Led_GetState
+     /tmp/ccFzSjzm.s:200    .text.Led_GetState:00000008 $d
+     /tmp/ccFzSjzm.s:208    .bss.led_state:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
