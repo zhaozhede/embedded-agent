@@ -14,18 +14,18 @@
       "Makefile",
       "Core/Src/main.c"
     ],
-    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/agent_overlay",
+    "path": "<REPO_ROOT>/user_file/stm32_imu/output/agent_overlay",
     "status": "applied"
   },
   "model_modified": false,
   "project_base": {
     "blockers": [],
     "ioc_path": "stm32f103c8t6_esp8266_imu.ioc",
-    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx_ioc_summary.json",
-    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx_project_manifest.json",
+    "ioc_summary_path": "<REPO_ROOT>/user_file/stm32_imu/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "<REPO_ROOT>/user_file/stm32_imu/output/base_project/cubemx_project_manifest.json",
     "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
-    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx",
-    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/base_project/cubemx",
+    "path": "<REPO_ROOT>/user_file/stm32_imu/output/base_project/cubemx",
+    "project_root": "<REPO_ROOT>/user_file/stm32_imu/output/base_project/cubemx",
     "schema_version": 1,
     "source": "cubemx",
     "toolchain": "makefile",

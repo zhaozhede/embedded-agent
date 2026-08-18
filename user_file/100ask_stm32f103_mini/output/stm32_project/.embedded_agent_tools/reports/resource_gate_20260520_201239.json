@@ -1,9 +1,9 @@
 {
   "budget_path": "",
-  "elf": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/stm32_project/build/100ask_stm32f103_mini.elf",
+  "elf": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/stm32_project/build/100ask_stm32f103_mini.elf",
   "findings": [],
   "ok": true,
-  "project": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/stm32_project",
+  "project": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/stm32_project",
   "size": {
     "bss": 3716,
     "data": 108,

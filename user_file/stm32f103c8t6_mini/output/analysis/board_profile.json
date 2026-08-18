@@ -793,7 +793,7 @@
   },
   "project": {
     "name": "stm32f103c8t6_mini",
-    "root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini"
+    "root": "<REPO_ROOT>/user_file/stm32f103c8t6_mini"
   },
   "source_digest": "27e4524c0ee6f09766dc297bba7b08ee47b977e2ad8527f2c11e3148bd7ec28f",
   "sources": {

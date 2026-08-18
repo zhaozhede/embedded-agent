@@ -34,6 +34,64 @@ DEEPSEEK_API_KEY=sk-...
 .venv/bin/python
 ```
 
+## 克隆后快速上手
+
+系统依赖（Ubuntu）：
+
+```bash
+sudo apt install make git python3 python3-venv gcc-arm-none-eabi
+# 上板烧录需要（二选一）：
+sudo apt install stlink-tools        # ST-Link 烧录
+# 或 sudo apt install openocd        # OpenOCD 烧录
+```
+
+一键初始化（依赖安装、SDK 下载、芯片目录生成、OpenCode 检查）：
+
+```bash
+cp .env.example .env   # 填入 MOONSHOT_API_KEY / DEEPSEEK_API_KEY
+make setup
+```
+
+`make setup` 会按顺序执行：
+
+1. 检查系统工具链（make、arm-none-eabi-gcc、烧录工具）；
+2. 创建 `.venv` 并安装 Python 依赖（缺依赖时才重装）；
+3. 下载默认 STM32 SDK（`ST_SDK_FAMILIES` 默认 F1）并生成芯片目录 `out/stm32_catalog.json`；
+4. 检查 OpenCode 代码智能体是否可用，缺失时提示执行 `scripts/download_opencode.sh` 和 `scripts/install_opencode_source_deps.sh`。
+
+初始化完成后启动 Web 工作台：
+
+```bash
+make web
+# 打开 http://127.0.0.1:4173
+```
+
+可选：克隆后先还原示例项目中的路径占位符，让 `user_file/` 示例可直接使用：
+
+```bash
+scripts/restore_example_paths.sh
+```
+
+提交代码前可用 `make check-portable` 检查示例中是否残留本机绝对路径；发现残留时运行 `scripts/sanitize_examples.sh` 清理（会把非脚本文件中的仓库根路径替换为 `<REPO_ROOT>` 占位符）。
+
+## 示例项目说明
+
+`user_file/` 下的项目目录是实际使用示例（故意入库，用于展示完整流程产物）：
+
+| 项目 | 状态 | 说明 |
+|------|------|------|
+| `100ask_stm32f103_mini` | 完成 | 100ASK STM32F103 最小系统板：原理图解析、CubeMX 基座、生成工程、质量门禁报告 |
+| `stm32f103c8t6_mini` | 完成 | STM32F103C8T6 最小板 + ESP8266/IMU 场景（含串口验证报告） |
+| `stm32_imu` | 完成 | IMU 采集场景，含上传原理图和完整生成工程 |
+| `stm32F407_project_20260611123651` | 新建 | F407 项目占位，尚未开始解析 |
+
+说明：
+
+- `output/stm32_project/build/` 下的编译产物（`.o`/`.elf`/`.bin` 等）已从 git 移除并加入 `.gitignore`，克隆后可通过 `make all` 重建；
+- 克隆后这些示例中的绝对路径已被替换为 `<REPO_ROOT>` 占位符，运行 `scripts/restore_example_paths.sh` 可还原为当前仓库根；在 Web 工作台重新生成项目时会自动使用当前仓库路径；
+- `chat_history.jsonl`、`logs/model_calls.jsonl` 是真实需求对话与模型调用记录（不含 API Key），用于展示流程，介意隐私可自行删除；
+- 示例中记录的文件路径与模型输出摘要仅供参考，不代表当前机器上的真实工程位置。
+
 ## 常用命令
 
 ```bash
@@ -110,6 +168,8 @@ make manual-test
 - DeepSeek V4 Pro：`https://api.deepseek.com/chat/completions`，模型 `deepseek-v4-pro`，API Key 为 `DEEPSEEK_API_KEY`。
 - OpenCode 工程生成后端默认通过 `scripts/run_opencode_source_bridge.sh` 从 `tools/opencode` 源码启动 headless server，并使用 SDK 事件流驱动生成；模型默认 `deepseek/deepseek-v4-pro`，读取 `DEEPSEEK_API_KEY`。首次使用先执行 `scripts/install_opencode_source_deps.sh`。
 
+注意：`kimi-k2.6`、`deepseek-v4-pro` 是约定模型名，需要你的账号在该服务上可用，否则解析/生成会失败；API Key 只填在本地 `.env`，不会提交到 git。
+
 默认所有提示词和可见输出使用中文。DeepSeek 工具调用会明确说明调用的是本地工具，例如 `manual_search`。
 
 ## 关键目录
@@ -118,6 +178,8 @@ make manual-test
 - `embedded_driver_pipeline/web_static/`：本地 Web 前端；
 - `local-ai-pdf-parser/`：内置手册解析模块；
 - `scripts/download_stm32_sdk.sh`：主项目维护的 STM32Cube SDK 下载入口；
+- `scripts/sanitize_examples.sh` / `scripts/restore_example_paths.sh`：示例路径清理与还原（提交前清理、克隆后还原）；
+- `examples/project_config.json`：`make run` 使用的项目配置示例；
 - `manual_library/`：上传并解析后的全局手册库；
 - `user_file/`：用户项目工作区；
 - `templates/stm32/`：本地 STM32 模板基座；

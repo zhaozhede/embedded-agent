@@ -1,6 +1,6 @@
 {
   "created_at": "2026-05-19T10:53:59Z",
-  "generated_project_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/stm32_project",
+  "generated_project_dir": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/stm32_project",
   "guided_requirements_confirmation": {
     "confirmed_at": "2026-05-20T19:59:23+0800",
     "digest": "cd651665ed1ebfb5c5b914266e0ef189d571a6cd842990403b89fdb48c6d8525",
@@ -60,11 +60,11 @@
   "project_base": {
     "blockers": [],
     "ioc_path": "100ask_stm32f103_mini.ioc",
-    "ioc_summary_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_ioc_summary.json",
-    "manifest_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx_project_manifest.json",
+    "ioc_summary_path": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/base_project/cubemx_ioc_summary.json",
+    "manifest_path": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/base_project/cubemx_project_manifest.json",
     "note": "已上传可用 CubeMX Makefile/CMake 工程，工程生成阶段优先复制该工程作为 stm32_project 基座。",
-    "path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
-    "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+    "path": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
+    "project_root": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/base_project/cubemx",
     "schema_version": 1,
     "source": "cubemx",
     "toolchain": "makefile",

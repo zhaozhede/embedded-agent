@@ -79,17 +79,17 @@
         "warnings": []
       },
       "parsed_at": "2026-05-18T16:19:06Z",
-      "parsed_output_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed",
+      "parsed_output_dir": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed",
       "parsed_outputs": {
-        "chunks.jsonl": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed/chunks.jsonl",
-        "document.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.json",
-        "document.md": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.md",
-        "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.pdf_like.md",
-        "manifest.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed/manifest.json",
-        "parse_report.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/parsed/parse_report.json"
+        "chunks.jsonl": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed/chunks.jsonl",
+        "document.json": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.json",
+        "document.md": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.md",
+        "document.pdf_like.md": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.pdf_like.md",
+        "manifest.json": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed/manifest.json",
+        "parse_report.json": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/parsed/parse_report.json"
       },
       "sha256": "ba2b1cc2fc3594513130b4758ce44798bdf46f4cccb86da99e58c2daec3a6e95",
-      "source_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/SSD1306_ba2b1cc2fc35/source/original.pdf",
+      "source_path": "<REPO_ROOT>/manual_library/SSD1306_ba2b1cc2fc35/source/original.pdf",
       "status": "parsed",
       "updated_at": "2026-05-18T16:19:06Z"
     },
@@ -141,17 +141,17 @@
         "warnings": []
       },
       "parsed_at": "2026-05-18T16:30:56Z",
-      "parsed_output_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed",
+      "parsed_output_dir": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed",
       "parsed_outputs": {
-        "chunks.jsonl": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/chunks.jsonl",
-        "document.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.json",
-        "document.md": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.md",
-        "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.pdf_like.md",
-        "manifest.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/manifest.json",
-        "parse_report.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/parse_report.json"
+        "chunks.jsonl": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/chunks.jsonl",
+        "document.json": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.json",
+        "document.md": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.md",
+        "document.pdf_like.md": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.pdf_like.md",
+        "manifest.json": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/manifest.json",
+        "parse_report.json": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/parse_report.json"
       },
       "sha256": "a7398cbb8dbd8885d842629cc434b4ff188a4cf1557d26312e115ce7218eb3dd",
-      "source_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/ZJY091I0400WG01_a7398cbb8dbd/source/original.pdf",
+      "source_path": "<REPO_ROOT>/manual_library/ZJY091I0400WG01_a7398cbb8dbd/source/original.pdf",
       "status": "parsed",
       "updated_at": "2026-05-18T16:30:56Z"
     },
@@ -191,17 +191,17 @@
         "warnings": []
       },
       "parsed_at": "2026-05-16T06:15:52Z",
-      "parsed_output_dir": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed",
+      "parsed_output_dir": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed",
       "parsed_outputs": {
-        "chunks.jsonl": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/chunks.jsonl",
-        "document.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.json",
-        "document.md": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.md",
-        "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.pdf_like.md",
-        "manifest.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/manifest.json",
-        "parse_report.json": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/parse_report.json"
+        "chunks.jsonl": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/chunks.jsonl",
+        "document.json": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.json",
+        "document.md": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.md",
+        "document.pdf_like.md": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.pdf_like.md",
+        "manifest.json": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/manifest.json",
+        "parse_report.json": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/parse_report.json"
       },
       "sha256": "c8d8397892d6f79ac7e5c063a5428e1cd6859aea59d0d868bbf2c5c7eade173b",
-      "source_path": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/source/original.pdf",
+      "source_path": "<REPO_ROOT>/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/source/original.pdf",
       "status": "parsed",
       "updated_at": "2026-05-16T06:15:52Z"
     }

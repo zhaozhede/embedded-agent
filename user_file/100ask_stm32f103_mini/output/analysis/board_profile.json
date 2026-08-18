@@ -835,7 +835,7 @@
   },
   "project": {
     "name": "100ask_stm32f103_mini",
-    "root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini"
+    "root": "<REPO_ROOT>/user_file/100ask_stm32f103_mini"
   },
   "source_digest": "cb7cb31f46883d003b029f0d9e44c05cdfb686b2207531067676bcbe1318498f",
   "sources": {

@@ -538,7 +538,7 @@
       "signal": "BOOT1"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI__1779193873_385492e3_p1.png"
+  "source_image": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI__1779193873_385492e3_p1.png"
 }
 ```
 
@@ -734,7 +734,7 @@
       "signal": "GPIO"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/100ask_stm32f103_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI_f7aadc1a_p1.png"
+  "source_image": "<REPO_ROOT>/user_file/100ask_stm32f103_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI_f7aadc1a_p1.png"
 }
 ```
 

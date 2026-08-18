@@ -7,3 +7,6 @@ out/
 manual_library/
 tools/opencode/
 .tools/
+
+# 示例项目中的编译产物，可随时重建
+user_file/**/output/**/build/

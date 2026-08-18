@@ -2,7 +2,7 @@
   "baud": 115200,
   "bytes_read": 1993,
   "capture_seconds": 15.0,
-  "cwd": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project",
+  "cwd": "<REPO_ROOT>/user_file/stm32_imu/output/stm32_project",
   "elapsed_seconds": 15.223,
   "max_bytes": 20000,
   "mode": "reset_then_capture",

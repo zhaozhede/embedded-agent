@@ -455,7 +455,7 @@
   "makefiles": [
     "Makefile"
   ],
-  "project_root": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
+  "project_root": "<REPO_ROOT>/user_file/stm32f103c8t6_mini/output/base_project/cubemx",
   "rule": "CubeMX 工程必须是 Makefile 或 CMake 工程。CubeIDE/Keil/IAR 工程若没有 Makefile/CMake，暂不作为代码生成基座。",
   "schema_version": 1,
   "source_roots": [

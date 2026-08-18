@@ -30,11 +30,13 @@ ifeq ($(ST_INCLUDE_CMSIS_SVD),1)
 ST_DOWNLOAD_EXTRA += --include-cmsis-svd
 endif
 
-.PHONY: help install run index-sdk download-st-sdk download-st-sdk-all fix-st-sdk-submodules sdk-setup st-catalog resolve-chip web manual-install manual-web manual-test test compile check-keys check-kimi-key
+.PHONY: help install setup run index-sdk download-st-sdk download-st-sdk-all fix-st-sdk-submodules sdk-setup st-catalog resolve-chip web manual-install manual-web manual-test test compile check-keys check-kimi-key check-portable
 
 help:
 	@echo "可用伪指令 / Available targets:"
 	@echo "  make install    创建根目录统一虚拟环境并安装依赖 / Create the single root virtualenv and install dependencies"
+	@echo "  make setup      一键初始化：依赖、系统工具链检查、SDK 下载、OpenCode 准备 / One-shot setup: deps, toolchain check, SDK, OpenCode"
+	@echo "  make check-portable  检查 user_file 示例中是否残留本机绝对路径 / Check for machine-specific paths in examples"
 	@echo "  make run        运行 原理图 -> SDK -> 驱动 -> 编译/烧录/验证 流水线 / Run schematic -> SDK -> driver -> build/flash/verify pipeline"
 	@echo "  make index-sdk  仅索引 SDK / Index SDK only"
 	@echo "  make download-st-sdk ST_SDK_FAMILIES=F1  下载 STM32Cube SDK 和芯片数据 / Download STM32Cube SDK and chip data"
@@ -82,6 +84,32 @@ install:
 	python3 -m venv $(VENV)
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements.txt
+
+setup:
+	@echo "[1/5] 系统工具链检查 / System toolchain check"
+	@command -v make >/dev/null 2>&1 || { echo "缺少 make，请先安装：sudo apt install make" >&2; exit 1; }
+	@command -v arm-none-eabi-gcc >/dev/null 2>&1 || { echo "缺少 arm-none-eabi-gcc（STM32 构建必需），Ubuntu 安装：sudo apt install gcc-arm-none-eabi" >&2; exit 1; }
+	@command -v st-flash >/dev/null 2>&1 || command -v openocd >/dev/null 2>&1 || { echo "提示：未检测到烧录工具 st-flash/openocd，上板烧录前请安装（sudo apt install stlink-tools openocd）" >&2; }
+	@echo "[2/5] 创建虚拟环境并安装依赖 / Create venv and install deps"
+	@test -x $(VENV)/bin/python || $(MAKE) install
+	@$(PYTHON) -c "import fastapi, pymupdf, pyserial" 2>/dev/null || $(MAKE) install
+	@echo "[3/5] 下载默认 ST SDK 并生成芯片目录 / Download ST SDK and build chip catalog"
+	@$(MAKE) download-st-sdk ST_SDK_FAMILIES=$(ST_SDK_FAMILIES)
+	@$(MAKE) st-catalog
+	@echo "[4/5] 准备 OpenCode 代码智能体 / Prepare OpenCode code agent"
+	@if [ -d tools/opencode ] || [ -x .tools/bin/opencode ] || command -v opencode >/dev/null 2>&1; then \
+		echo "OpenCode 已可用 / OpenCode available"; \
+	else \
+		echo "未检测到 OpenCode，请执行：scripts/download_opencode.sh 后 scripts/install_opencode_source_deps.sh"; \
+	fi
+	@echo "[5/5] 初始化完成 / Setup done"
+	@echo "下一步 / Next: 复制 .env.example 为 .env 并填写 API Key，然后 make web"
+
+check-portable:
+	@if grep -rl '/home/' user_file --include='*.sh' --include='*.json' --include='*.md' --include='*.jsonl' 2>/dev/null; then \
+		echo "发现 user_file 中残留本机绝对路径，请先运行 scripts/sanitize_examples.sh" >&2; exit 1; \
+	fi
+	@echo "OK: user_file 示例中无本机绝对路径 / No machine-specific paths in examples"
 
 run: check-keys
 	$(PYTHON) -m embedded_driver_pipeline run --config $(CONFIG)

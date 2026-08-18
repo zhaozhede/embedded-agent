@@ -182,7 +182,7 @@
       "signal": "GPIO"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI__1779889439_ab8bb615_p1.png"
+  "source_image": "<REPO_ROOT>/user_file/stm32f103c8t6_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI__1779889439_ab8bb615_p1.png"
 }
 ```
 
@@ -692,7 +692,7 @@
       "signal": "BOOT1"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32f103c8t6_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI_c3424b37_p1.png"
+  "source_image": "<REPO_ROOT>/user_file/stm32f103c8t6_mini/output/analysis/schematic_pages/100ASK_STM32F103_MINI_c3424b37_p1.png"
 }
 ```
 

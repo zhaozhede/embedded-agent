@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}" )" && pwd)"
+EMBEDDED_AGENT_ROOT="$SCRIPT_DIR"
+while [[ ! -f "$EMBEDDED_AGENT_ROOT/Makefile" && "$EMBEDDED_AGENT_ROOT" != "/" ]]; do
+  EMBEDDED_AGENT_ROOT="$(dirname "$EMBEDDED_AGENT_ROOT")"
+done
 set -euo pipefail
-PROJECT_DIR=/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/stm32_project
-EMBEDDED_AGENT_ROOT=/home/zhao/ai_code/embedded-agent-codex_2026.5.6
-SESSION_STATE_FILE=/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/.embedded_agent/code_agent_session.json
+PROJECT_DIR="$EMBEDDED_AGENT_ROOT"/user_file/stm32_imu/output/stm32_project
+
+SESSION_STATE_FILE="$EMBEDDED_AGENT_ROOT"/user_file/stm32_imu/.embedded_agent/code_agent_session.json
 cd "$PROJECT_DIR"
 export EMBEDDED_AGENT_ROOT
 echo "[embedded-agent] STM32 工程目录：$PROJECT_DIR"

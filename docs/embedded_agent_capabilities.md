@@ -154,7 +154,7 @@ scripts/validate_opencode_embedded_minimal.sh
 
 ```bash
 cd user_file/<project_name>/output/stm32_project
-export EMBEDDED_AGENT_ROOT=/home/zhao/ai_code/embedded-agent-codex_2026.5.6
+export EMBEDDED_AGENT_ROOT=/path/to/embedded-agent
 opencode
 ```
 

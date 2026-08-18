@@ -312,7 +312,7 @@
       "signal": "LSE_OSC_OUT"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/analysis/schematic_pages/SCH_Schematic1_2026-05-18_262c8214_p1.png"
+  "source_image": "<REPO_ROOT>/user_file/stm32_imu/output/analysis/schematic_pages/SCH_Schematic1_2026-05-18_262c8214_p1.png"
 }
 ```
 
@@ -588,7 +588,7 @@
       "signal": "CS0"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/analysis/schematic_pages/SCH_Schematic1_2026-05-18_262c8214_p2.png"
+  "source_image": "<REPO_ROOT>/user_file/stm32_imu/output/analysis/schematic_pages/SCH_Schematic1_2026-05-18_262c8214_p2.png"
 }
 ```
 
@@ -655,6 +655,6 @@
       "signal": "I2C1_SDA"
     }
   ],
-  "source_image": "/home/zhao/ai_code/embedded-agent-codex_2026.5.6/user_file/stm32_imu/output/analysis/schematic_pages/SCH_Schematic1_2026-05-18_262c8214_p3.png"
+  "source_image": "<REPO_ROOT>/user_file/stm32_imu/output/analysis/schematic_pages/SCH_Schematic1_2026-05-18_262c8214_p3.png"
 }
 ```

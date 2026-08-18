@@ -1,0 +1,54 @@
+{
+  "project_name": "example_stm32f103c8t6",
+  "schematic_files": [
+    "../user_file/stm32f103c8t6_mini/uploads/100ASK_STM32F103_MINI_.pdf"
+  ],
+  "target_vendor": "st",
+  "target_chip": "STM32F103C8T6",
+  "target_package": "LQFP48",
+  "sdk_path": "auto",
+  "auto_resolve_st_sdk": true,
+  "output_dir": "../user_file/stm32f103c8t6_mini/output",
+  "st_catalog_path": "../out/stm32_catalog.json",
+  "module_docs": [],
+  "make_build": {
+    "command": "make all",
+    "timeout_seconds": 300
+  },
+  "make_reset": {
+    "command": "make reset",
+    "timeout_seconds": 60
+  },
+  "make_flash": {
+    "command": "make flash",
+    "timeout_seconds": 300
+  },
+  "make_verify": {
+    "command": "make verify",
+    "timeout_seconds": 300
+  },
+  "serial_debug": {
+    "enabled": true,
+    "port": "auto",
+    "baud": 115200,
+    "capture_seconds": 5.0,
+    "max_bytes": 20000
+  },
+  "models": {
+    "kimi_model": "kimi-k2.6",
+    "kimi_base_url": "https://api.moonshot.cn/v1",
+    "kimi_api_key_env": "MOONSHOT_API_KEY",
+    "deepseek_model": "deepseek-v4-pro",
+    "deepseek_base_url": "https://api.deepseek.com",
+    "deepseek_api_key_env": "DEEPSEEK_API_KEY"
+  },
+  "code_agent": {
+    "backend": "opencode",
+    "model": "deepseek/deepseek-v4-pro",
+    "agent": "embedded-stm32"
+  },
+  "max_repair_rounds": 2,
+  "reuse_schematic_artifacts": true,
+  "reuse_sdk_index": true,
+  "reuse_generated_project": true
+}
