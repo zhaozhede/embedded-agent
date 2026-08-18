@@ -14,6 +14,30 @@ AGENT_OVERLAY_DIR = "agent_overlay"
 AGENT_OVERLAY_MANIFEST = "agent_overlay_manifest.json"
 AGENT_MAKEFILE = "embedded_agent.mk"
 AGENT_CMAKE = "embedded_agent.cmake"
+AGENT_COMMANDS_BEGIN = "# embedded-agent managed commands begin"
+AGENT_COMMANDS_END = "# embedded-agent managed commands end"
+
+_OPENOCD_TARGET_BY_FAMILY = {
+    "C0": "target/stm32c0x.cfg",
+    "F0": "target/stm32f0x.cfg",
+    "F1": "target/stm32f1x.cfg",
+    "F2": "target/stm32f2x.cfg",
+    "F3": "target/stm32f3x.cfg",
+    "F4": "target/stm32f4x.cfg",
+    "F7": "target/stm32f7x.cfg",
+    "G0": "target/stm32g0x.cfg",
+    "G4": "target/stm32g4x.cfg",
+    "H5": "target/stm32h5x.cfg",
+    "H7": "target/stm32h7x.cfg",
+    "L0": "target/stm32l0.cfg",
+    "L1": "target/stm32l1.cfg",
+    "L4": "target/stm32l4x.cfg",
+    "L5": "target/stm32l5x.cfg",
+    "U0": "target/stm32u0x.cfg",
+    "U5": "target/stm32u5x.cfg",
+    "WB": "target/stm32wbx.cfg",
+    "WL": "target/stm32wlx.cfg",
+}
 
 _AGENT_EXACT_FILES = {
     AGENT_MAKEFILE,
@@ -147,6 +171,42 @@ def ensure_agent_integration(project_dir: Path) -> list[Path]:
     return written
 
 
+def ensure_embedded_agent_make_targets(project_dir: Path) -> list[Path]:
+    """Ensure generated STM32 projects keep embedded-agent verification commands."""
+
+    target = project_dir / AGENT_MAKEFILE
+    profile = _infer_make_command_profile(project_dir)
+    if not target.exists():
+        target.write_text(_embedded_agent_mk_text(profile), encoding="utf-8")
+        return [target]
+    text = target.read_text(encoding="utf-8", errors="ignore")
+    if AGENT_COMMANDS_BEGIN in text and AGENT_COMMANDS_END in text:
+        stripped = _strip_managed_commands(text).rstrip()
+        patched = _refresh_command_defaults(stripped, profile).rstrip() + "\n\n" + _embedded_agent_commands_block()
+        if patched != text:
+            target.write_text(patched, encoding="utf-8")
+            return [target]
+        return []
+    if _has_required_make_targets(text):
+        return []
+    stripped = _strip_managed_commands(text).rstrip()
+    patched = _refresh_command_defaults(stripped, profile).rstrip() + "\n\n" + _embedded_agent_commands_block()
+    if patched == text:
+        return []
+    target.write_text(patched, encoding="utf-8")
+    return [target]
+
+
+def ensure_embedded_agent_build_overlay(project_dir: Path) -> list[Path]:
+    """Create and connect the embedded-agent build overlay for CubeMX projects."""
+
+    written: list[Path] = []
+    written.extend(ensure_embedded_agent_make_targets(project_dir))
+    written.extend(_patch_makefile_include(project_dir))
+    written.extend(_patch_cmake_include(project_dir))
+    return written
+
+
 def _is_agent_owned_path(rel: Path) -> bool:
     rel_posix = rel.as_posix()
     if rel_posix in _AGENT_EXACT_FILES:
@@ -167,14 +227,110 @@ def _project_has_agent_code(project_dir: Path) -> bool:
 
 def _ensure_embedded_agent_mk(project_dir: Path) -> list[Path]:
     target = project_dir / AGENT_MAKEFILE
-    text = _embedded_agent_mk_text()
-    if target.exists() and target.read_text(encoding="utf-8", errors="ignore") == text:
-        return []
+    if target.exists():
+        return ensure_embedded_agent_make_targets(project_dir)
+    text = _embedded_agent_mk_text(_infer_make_command_profile(project_dir))
     target.write_text(text, encoding="utf-8")
     return [target]
 
 
-def _embedded_agent_mk_text() -> str:
+def _infer_make_command_profile(project_dir: Path) -> dict[str, str]:
+    family = _infer_stm32_family(project_dir)
+    openocd_target = _OPENOCD_TARGET_BY_FAMILY.get(family, "") if family else ""
+    return {"family": family, "openocd_target": openocd_target}
+
+
+def _infer_stm32_family(project_dir: Path) -> str:
+    text_parts: list[str] = []
+    for pattern in ("*.ioc", "Makefile", "CMakeLists.txt", ".embedded_template.json"):
+        for path in sorted(project_dir.glob(pattern)):
+            if path.is_file():
+                text_parts.append(path.read_text(encoding="utf-8", errors="ignore"))
+    text = "\n".join(text_parts)
+    if not text:
+        return ""
+
+    direct_patterns = (
+        r"(?im)^\s*(?:Mcu\.Family|PCC\.Series)\s*=\s*STM32([A-Z0-9]+)\s*$",
+        r"(?im)^\s*(?:Mcu\.CPN|Mcu\.Name|ProjectManager\.DeviceId|PCC\.PartNumber|PCC\.MCU)\s*=\s*STM32([A-Z0-9]+)",
+    )
+    for pattern in direct_patterns:
+        match = re.search(pattern, text)
+        if match:
+            family = _normalize_stm32_family(match.group(1))
+            if family:
+                return family
+
+    for match in re.finditer(r"STM32([A-Z]{1,2}[0-9]?)", text, flags=re.I):
+        family = _normalize_stm32_family(match.group(1))
+        if family:
+            return family
+    return ""
+
+
+def _normalize_stm32_family(value: str) -> str:
+    compact = re.sub(r"[^A-Za-z0-9]", "", value).upper()
+    if compact.startswith("STM32"):
+        compact = compact[5:]
+    for family in sorted(_OPENOCD_TARGET_BY_FAMILY, key=len, reverse=True):
+        if compact.startswith(family):
+            return family
+    return ""
+
+
+def _refresh_command_defaults(text: str, profile: dict[str, str]) -> str:
+    openocd_target = profile.get("openocd_target") or ""
+    if "EMBEDDED_AGENT_ELF ?=" not in text and "-include embedded_agent.local.mk" not in text:
+        return text.rstrip() + "\n\n" + _embedded_agent_command_defaults_block(openocd_target)
+    if "EMBEDDED_AGENT_OPENOCD_TARGET ?=" in text:
+        pattern = re.compile(r"(?m)^EMBEDDED_AGENT_OPENOCD_TARGET \?=.*$")
+        text = pattern.sub(f"EMBEDDED_AGENT_OPENOCD_TARGET ?= {openocd_target}", text)
+    missing_lines = []
+    if "EMBEDDED_AGENT_ELF ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_ELF ?= $(BUILD_DIR)/$(TARGET).elf")
+    if "EMBEDDED_AGENT_BIN ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_BIN ?= $(BUILD_DIR)/$(TARGET).bin")
+    if "EMBEDDED_AGENT_FLASH_ADDR ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_FLASH_ADDR ?= 0x08000000")
+    if "EMBEDDED_AGENT_OPENOCD_INTERFACE ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_OPENOCD_INTERFACE ?= interface/stlink.cfg")
+    if "EMBEDDED_AGENT_OPENOCD_TARGET ?=" not in text:
+        missing_lines.append(f"EMBEDDED_AGENT_OPENOCD_TARGET ?= {openocd_target}")
+    if "EMBEDDED_AGENT_SERIAL_PORT ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_SERIAL_PORT ?= auto")
+    if "EMBEDDED_AGENT_SERIAL_BAUD ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_SERIAL_BAUD ?= 115200")
+    if "EMBEDDED_AGENT_RESET_CMD ?=" not in text:
+        missing_lines.append("EMBEDDED_AGENT_RESET_CMD ?=")
+    if missing_lines:
+        text = text.rstrip() + "\n" + "\n".join(missing_lines) + "\n"
+    return text
+
+
+def _embedded_agent_command_defaults_block(openocd_target: str) -> str:
+    return """# 用户本地覆盖配置。需要固定烧录器、串口或验证命令时，创建 embedded_agent.local.mk。
+# 例如：
+#   EMBEDDED_AGENT_SERIAL_PORT := /dev/serial/by-id/usb-xxx
+#   EMBEDDED_AGENT_FLASH_CMD := st-flash write $(BUILD_DIR)/$(TARGET).bin 0x08000000
+-include embedded_agent.local.mk
+
+EMBEDDED_AGENT_ELF ?= $(BUILD_DIR)/$(TARGET).elf
+EMBEDDED_AGENT_BIN ?= $(BUILD_DIR)/$(TARGET).bin
+EMBEDDED_AGENT_FLASH_ADDR ?= 0x08000000
+EMBEDDED_AGENT_OPENOCD_INTERFACE ?= interface/stlink.cfg
+EMBEDDED_AGENT_OPENOCD_TARGET ?= """ + openocd_target + """
+EMBEDDED_AGENT_SERIAL_PORT ?= auto
+EMBEDDED_AGENT_SERIAL_BAUD ?= 115200
+EMBEDDED_AGENT_FLASH_CMD ?=
+EMBEDDED_AGENT_RESET_CMD ?=
+EMBEDDED_AGENT_MONITOR_CMD ?=
+EMBEDDED_AGENT_VERIFY_CMD ?=
+"""
+
+
+def _embedded_agent_mk_text(profile: dict[str, str] | None = None) -> str:
+    profile = profile or {}
+    openocd_target = profile.get("openocd_target") or ""
     return """# embedded-agent overlay begin
 # 本文件由 embedded-agent 维护，用于把 AI 生成的 BSP 和业务模块接入 CubeMX Makefile。
 # CubeMX 重新生成工程时保留本文件，并在 Makefile 中通过 -include embedded_agent.mk 接入。
@@ -205,55 +361,92 @@ C_INCLUDES += \\
 -IInc/modules
 C_DEFS += -DBOARD_ENABLE_DEBUG_LOG=$(DEBUG) -DBOARD_ENABLE_STATE_LOG=$(DEBUG)
 
-EMBEDDED_AGENT_FLASH_CMD ?=
-EMBEDDED_AGENT_MONITOR_CMD ?=
-EMBEDDED_AGENT_VERIFY_CMD ?=
+""" + _embedded_agent_command_defaults_block(openocd_target) + "\n" + _embedded_agent_commands_block() + """# embedded-agent overlay end
+"""
 
-.PHONY: help ea-help build flash monitor serial verify doctor size
+
+def _embedded_agent_commands_block() -> str:
+    return """# embedded-agent managed commands begin
+# 下面的目标由 embedded-agent 托管。代码智能体可以维护源文件清单，但不要删除本命令块。
+.DEFAULT_GOAL := all
+.PHONY: help ea-help flash reset monitor serial verify doctor size
 
 help: ea-help
 
 ea-help:
 	@echo "embedded-agent 常用命令："
 	@echo "  make all      编译 CubeMX 工程，生成 elf/bin/hex 等固件产物。"
-	@echo "  make build    兼容别名，实际依赖 make all，避免 CubeMX build 目录目标误判。"
 	@echo "  make size     显示当前固件的段大小和总大小。"
-	@echo "  make flash    按 EMBEDDED_AGENT_FLASH_CMD 烧录固件；未配置时给出提示。"
-	@echo "  make monitor  按 EMBEDDED_AGENT_MONITOR_CMD 打开串口日志；未配置时给出提示。"
+	@echo "  make flash    先编译，再自动使用 OpenOCD 或 st-flash 烧录；也可用 EMBEDDED_AGENT_FLASH_CMD 覆盖。"
+	@echo "  make reset    使用 OpenOCD 复位目标板；也可用 EMBEDDED_AGENT_RESET_CMD 覆盖。"
+	@echo "  make monitor  自动打开串口日志；也可用 EMBEDDED_AGENT_MONITOR_CMD 覆盖。"
 	@echo "  make serial   monitor 的别名。"
 	@echo "  make verify   按 EMBEDDED_AGENT_VERIFY_CMD 执行板上验证；未配置时给出提示。"
 	@echo "  make doctor   检查常见编译、烧录和调试工具是否在 PATH 中。"
 
-build: all
-
 size: $(BUILD_DIR)/$(TARGET).elf
 	$(SZ) $<
 
-flash:
-	@if [ -n "$(EMBEDDED_AGENT_FLASH_CMD)" ]; then \
-		$(EMBEDDED_AGENT_FLASH_CMD); \
-	else \
-		echo "未配置 EMBEDDED_AGENT_FLASH_CMD，无法自动烧录。"; \
-		echo "示例：make flash EMBEDDED_AGENT_FLASH_CMD='st-flash write build/$(TARGET).bin 0x08000000'"; \
-		exit 2; \
+flash: all
+	@cmd="$(EMBEDDED_AGENT_FLASH_CMD)"; \\
+	if [ -n "$$cmd" ]; then \\
+		eval "$$cmd"; \\
+	elif command -v openocd >/dev/null 2>&1 && [ -n "$(EMBEDDED_AGENT_OPENOCD_TARGET)" ]; then \\
+		openocd -f "$(EMBEDDED_AGENT_OPENOCD_INTERFACE)" -f "$(EMBEDDED_AGENT_OPENOCD_TARGET)" -c "program $(EMBEDDED_AGENT_ELF) verify reset exit"; \\
+	elif command -v st-flash >/dev/null 2>&1; then \\
+		st-flash write "$(EMBEDDED_AGENT_BIN)" "$(EMBEDDED_AGENT_FLASH_ADDR)"; \\
+	else \\
+		echo "未找到可用烧录命令。请安装 openocd/st-flash，或在 embedded_agent.local.mk 配置 EMBEDDED_AGENT_FLASH_CMD。"; \\
+		echo "示例：EMBEDDED_AGENT_FLASH_CMD := st-flash write $(BUILD_DIR)/$(TARGET).bin 0x08000000"; \\
+		exit 2; \\
+	fi
+
+reset:
+	@cmd="$(EMBEDDED_AGENT_RESET_CMD)"; \\
+	if [ -n "$$cmd" ]; then \\
+		eval "$$cmd"; \\
+	elif command -v openocd >/dev/null 2>&1 && [ -n "$(EMBEDDED_AGENT_OPENOCD_TARGET)" ]; then \\
+		openocd -f "$(EMBEDDED_AGENT_OPENOCD_INTERFACE)" -f "$(EMBEDDED_AGENT_OPENOCD_TARGET)" -c "init; reset run; shutdown"; \\
+	else \\
+		echo "未找到可用复位命令。请安装 openocd，或在 embedded_agent.local.mk 配置 EMBEDDED_AGENT_RESET_CMD。"; \\
+		exit 2; \\
 	fi
 
 monitor serial:
-	@if [ -n "$(EMBEDDED_AGENT_MONITOR_CMD)" ]; then \
-		$(EMBEDDED_AGENT_MONITOR_CMD); \
-	else \
-		echo "未配置 EMBEDDED_AGENT_MONITOR_CMD，无法自动打开串口。"; \
-		echo "示例：make monitor EMBEDDED_AGENT_MONITOR_CMD='python3 -m serial.tools.miniterm /dev/ttyUSB0 115200'"; \
-		exit 2; \
+	@cmd="$(EMBEDDED_AGENT_MONITOR_CMD)"; \\
+	if [ -n "$$cmd" ]; then \\
+		eval "$$cmd"; \\
+	else \\
+		port="$(EMBEDDED_AGENT_SERIAL_PORT)"; \\
+		if [ "$$port" = "auto" ]; then \\
+			for candidate in /dev/serial/by-id/* /dev/ttyACM* /dev/ttyUSB* /dev/cu.usb* /dev/tty.usb*; do \\
+				if [ -e "$$candidate" ]; then port="$$candidate"; break; fi; \\
+			done; \\
+		fi; \\
+		if [ -z "$$port" ] || [ "$$port" = "auto" ]; then \\
+			echo "未检测到串口。请在 embedded_agent.local.mk 配置 EMBEDDED_AGENT_SERIAL_PORT。"; \\
+			exit 2; \\
+		elif python3 -c "import serial" >/dev/null 2>&1; then \\
+			python3 -m serial.tools.miniterm "$$port" "$(EMBEDDED_AGENT_SERIAL_BAUD)"; \\
+		elif command -v picocom >/dev/null 2>&1; then \\
+			picocom -b "$(EMBEDDED_AGENT_SERIAL_BAUD)" "$$port"; \\
+		elif command -v screen >/dev/null 2>&1; then \\
+			screen "$$port" "$(EMBEDDED_AGENT_SERIAL_BAUD)"; \\
+		else \\
+			echo "找到串口 $$port，但缺少 pyserial/picocom/screen。"; \\
+			echo "建议安装项目依赖或配置 EMBEDDED_AGENT_MONITOR_CMD。"; \\
+			exit 2; \\
+		fi; \\
 	fi
 
 verify:
-	@if [ -n "$(EMBEDDED_AGENT_VERIFY_CMD)" ]; then \
-		$(EMBEDDED_AGENT_VERIFY_CMD); \
-	else \
-		echo "未配置 EMBEDDED_AGENT_VERIFY_CMD，无法执行板上验证。"; \
-		echo "可以先运行 make all，再按实际烧录器执行 make flash。"; \
-		exit 2; \
+	@cmd="$(EMBEDDED_AGENT_VERIFY_CMD)"; \\
+	if [ -n "$$cmd" ]; then \\
+		eval "$$cmd"; \\
+	else \\
+		echo "未配置 EMBEDDED_AGENT_VERIFY_CMD，无法执行板上验证。"; \\
+		echo "可以先运行 make all，再按实际烧录器执行 make flash。"; \\
+		exit 2; \\
 	fi
 
 doctor:
@@ -262,8 +455,21 @@ doctor:
 	@command -v openocd >/dev/null 2>&1 && echo "  OpenOCD: 可用" || echo "  OpenOCD: 未找到"
 	@command -v st-flash >/dev/null 2>&1 && echo "  st-flash: 可用" || echo "  st-flash: 未找到"
 	@command -v pyocd >/dev/null 2>&1 && echo "  pyOCD: 可用" || echo "  pyOCD: 未找到"
-# embedded-agent overlay end
+# embedded-agent managed commands end
 """
+
+
+def _strip_managed_commands(text: str) -> str:
+    pattern = re.compile(re.escape(AGENT_COMMANDS_BEGIN) + r".*?" + re.escape(AGENT_COMMANDS_END), re.S)
+    return pattern.sub("", text)
+
+
+def _has_required_make_targets(text: str) -> bool:
+    required = ("help", "ea-help", "flash", "reset", "monitor", "serial", "verify", "doctor", "size")
+    targets: set[str] = set()
+    for match in re.finditer(r"(?m)^([A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*)\s*:", text):
+        targets.update(match.group(1).split())
+    return all(target in targets for target in required)
 
 
 def _patch_makefile_include(project_dir: Path) -> list[Path]:

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import ProjectConfig
+from .hardware_rules import apply_hardware_topology_rules
 from .json_tools import dumps_pretty, extract_json_object
 from .llm import OpenAICompatibleClient
 from .output_layout import hardware_knowledge_path, model_calls_path, pin_map_path, raw_schematic_pages_path, schematic_pages_dir
@@ -152,8 +153,8 @@ def analyze_schematics(
                     "error": str(exc),
                 })
 
-    hardware = build_hardware_knowledge(config, raw_pages)
     pin_map = build_pin_map(config, raw_pages)
+    hardware = build_hardware_knowledge(config, raw_pages, pin_map=pin_map)
 
     hardware_path = hardware_knowledge_path(work_dir)
     pin_map_file = pin_map_path(work_dir)
@@ -191,7 +192,12 @@ def render_schematic_pages(files: tuple[Path, ...], page_dir: Path, dpi: int) ->
     return sorted(rendered)
 
 
-def build_hardware_knowledge(config: ProjectConfig, pages: list[dict[str, Any]]) -> str:
+def build_hardware_knowledge(
+    config: ProjectConfig,
+    pages: list[dict[str, Any]],
+    *,
+    pin_map: dict[str, Any] | None = None,
+) -> str:
     lines = [
         f"# 硬件知识：{config.project_name}",
         "",
@@ -212,6 +218,25 @@ def build_hardware_knowledge(config: ProjectConfig, pages: list[dict[str, Any]])
                 "```",
             ]
         )
+    if pin_map:
+        corrected_leds = [
+            item
+            for item in pin_map.get("led_circuits", [])
+            if isinstance(item, dict) and item.get("topology_rule")
+        ]
+        if corrected_leds:
+            lines.extend(
+                [
+                    "",
+                    "## 硬件拓扑规则修正",
+                    "",
+                    "以下内容由通用电路拓扑规则从原理图连接关系推断，用于覆盖模型保守输出的 unknown：",
+                    "",
+                    "```json",
+                    json.dumps(corrected_leds, ensure_ascii=False, indent=2, sort_keys=True),
+                    "```",
+                ]
+            )
     lines.append("")
     return "\n".join(lines)
 
@@ -232,7 +257,7 @@ def build_pin_map(config: ProjectConfig, pages: list[dict[str, Any]]) -> dict[st
         led_circuits.extend(_list_field(page, "led_circuits"))
         circuits.extend(_list_field(page, "circuits"))
 
-    return {
+    pin_map = {
         "target": {
             "vendor": config.target_vendor,
             "chip": config.target_chip,
@@ -244,6 +269,7 @@ def build_pin_map(config: ProjectConfig, pages: list[dict[str, Any]]) -> dict[st
         "led_circuits": _dedupe_dicts(led_circuits),
         "circuits": _dedupe_dicts(circuits),
     }
+    return apply_hardware_topology_rules(pin_map)
 
 
 def _render_pdf(source: Path, page_dir: Path, dpi: int) -> list[Path]:
@@ -320,8 +346,8 @@ def _kimi_payload(config: ProjectConfig, image_path: Path, page_index: int, imag
                     "不要枚举普通去耦电容、无 GPIO 关系的阻容细节或重复电源网络。"
                     "对于每一个连接到 MCU GPIO 的 LED，必须在 led_circuits 中明确给出 GPIO 引脚、"
                     "LED 位号、串联电阻、阳极/阴极网络、驱动极性 drive_polarity 和点亮电平 on_level。"
-                    "当 GPIO 通过 LED/电阻向 GND 供电时推断为 active_high；"
-                    "当 GPIO 从 VCC 侧灌电流时推断为 active_low。"
+                    "当拓扑为 GPIO -> 电阻/LED -> GND 时推断为 active_high；"
+                    "当拓扑为 VCC/3V3 -> LED/电阻 -> GPIO 时推断为 active_low。"
                     "如果极性不清楚，设置为 unknown，并在 open_questions 中用中文说明缺失的证据。"
                     "每个 evidence 控制在一句话内，open_questions 最多 5 条。"
                     "只返回严格 JSON，不要使用 markdown 代码块、解释性段落或额外文本。"

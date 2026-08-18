@@ -422,14 +422,14 @@ embedded_driver_pipeline/templates/stm32/
 - `Makefile` 支持：
 
 ```bash
-make build
+make all
 make flash
 make reset
 make verify
 make size
 make clean
 make help
-make clean build DEBUG=0
+make clean all DEBUG=0
 ```
 
 `DEBUG=0` 时应关闭 debug 日志和状态日志，不要求用户删除代码。
@@ -510,7 +510,7 @@ python -m embedded_driver_pipeline opencode-tool manual-search \
 ```bash
 python -m embedded_driver_pipeline opencode-tool build \
   --cwd <工程目录> \
-  --command "make build" \
+  --command "make all" \
   --timeout 300
 ```
 
@@ -649,7 +649,7 @@ make run CONFIG=examples/project_config.json
 2. SDK 索引。
 3. 工程模板初始化。
 4. 代码生成。
-5. `make build`。
+5. `make all`。
 6. 静态质量检查。
 7. `make flash`。
 8. `make verify`。
@@ -815,7 +815,7 @@ scripts/run_opencode_source_bridge.sh
 ```bash
 python -m embedded_driver_pipeline opencode-tool project-context --cwd <工程目录>
 python -m embedded_driver_pipeline opencode-tool manual-search --cwd <工程目录> --query "关键词"
-python -m embedded_driver_pipeline opencode-tool build --cwd <工程目录> --command "make build"
+python -m embedded_driver_pipeline opencode-tool build --cwd <工程目录> --command "make all"
 python -m embedded_driver_pipeline opencode-tool serial-capture --cwd <工程目录> --port auto --baud 115200 --seconds 5
 ```
 

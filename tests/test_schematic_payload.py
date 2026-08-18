@@ -128,6 +128,106 @@ class SchematicPayloadTest(unittest.TestCase):
             self.assertEqual(pin_map["led_circuits"][0]["gpio_pin"], "PA1")
             self.assertEqual(pin_map["led_circuits"][0]["drive_polarity"], "active_low")
 
+    def test_pin_map_infers_active_low_led_from_supply_to_gpio_topology(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root,
+                output_dir=root / "out",
+            )
+
+            pin_map = build_pin_map(
+                config,
+                [
+                    {
+                        "pins": [
+                            {
+                                "pin": "PA1",
+                                "signal": "User LED",
+                                "net": "LED",
+                                "circuit_role": "LED",
+                                "active_level": "unknown",
+                            }
+                        ],
+                        "led_circuits": [
+                            {
+                                "name": "User LED",
+                                "refdes": "D2",
+                                "gpio_pin": "PA1",
+                                "gpio_net": "LED",
+                                "anode_net": "3V3",
+                                "cathode_net": "LED",
+                                "series_resistor": "R22",
+                                "resistor_value": "10K",
+                                "drive_polarity": "unknown",
+                                "on_level": "unknown",
+                                "evidence": "D2 一端接 3V3，经 R22 接 LED 网络至 PA1",
+                            }
+                        ],
+                    }
+                ],
+            )
+
+            led = pin_map["led_circuits"][0]
+            self.assertEqual(led["drive_polarity"], "active_low")
+            self.assertEqual(led["on_level"], "GPIO_LOW")
+            self.assertEqual(led["topology_rule"]["rule"], "led_supply_to_gpio_sink")
+            self.assertEqual(pin_map["pins"][0]["active_level"], "low")
+
+    def test_pin_map_infers_active_high_led_from_gpio_to_ground_topology(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = ProjectConfig(
+                project_name="demo",
+                schematic_files=(),
+                target_vendor="STMicroelectronics",
+                target_chip="STM32F103C8T6",
+                target_package="LQFP48",
+                sdk_path=root,
+                output_dir=root / "out",
+            )
+
+            pin_map = build_pin_map(
+                config,
+                [
+                    {
+                        "pins": [
+                            {
+                                "pin": "PB5",
+                                "signal": "LED_RUN",
+                                "net": "LED_RUN",
+                                "circuit_role": "LED",
+                                "active_level": "unknown",
+                            }
+                        ],
+                        "led_circuits": [
+                            {
+                                "name": "RUN_LED",
+                                "refdes": "D3",
+                                "gpio_pin": "PB5",
+                                "gpio_net": "LED_RUN",
+                                "anode_net": "LED_RUN",
+                                "cathode_net": "GND",
+                                "series_resistor": "R9",
+                                "drive_polarity": "unknown",
+                                "on_level": "unknown",
+                            }
+                        ],
+                    }
+                ],
+            )
+
+            led = pin_map["led_circuits"][0]
+            self.assertEqual(led["drive_polarity"], "active_high")
+            self.assertEqual(led["on_level"], "GPIO_HIGH")
+            self.assertEqual(led["topology_rule"]["rule"], "led_gpio_source_to_ground")
+            self.assertEqual(pin_map["pins"][0]["active_level"], "high")
+
 
 if __name__ == "__main__":
     unittest.main()

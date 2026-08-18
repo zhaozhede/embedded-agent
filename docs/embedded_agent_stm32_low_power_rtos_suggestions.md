@@ -736,8 +736,8 @@ scheduler 启动后禁止 HAL_Delay。
 ### 7.1 允许的命令
 
 ```text
-make build
-make clean build
+make all
+make clean all
 make size
 make verify
 make flash
@@ -924,7 +924,7 @@ hardware_knowledge.md 存在
 ### 9.2 Build gate
 
 ```text
-make clean build DEBUG=0 通过
+make clean all DEBUG=0 通过
 无新增 warning，或 warning 有白名单和解释
 生成 build_report.json
 ```
@@ -1417,7 +1417,7 @@ RTOS 版本示例：
 
 ## B. 构建
 
-- [ ] make clean build DEBUG=0 通过
+- [ ] make clean all DEBUG=0 通过
 - [ ] make size 通过
 - [ ] map 文件已生成
 - [ ] 新增 .c 文件已进入构建

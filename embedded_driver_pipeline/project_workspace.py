@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import time
+from datetime import datetime, timezone
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -398,11 +399,22 @@ def hardware_verification_status(workspace: ProjectWorkspace) -> dict[str, Any]:
     missing = [path for path in HARDWARE_VERIFICATION_REQUIRED if path not in artifact_paths]
     digest = hardware_verification_digest(workspace, artifacts)
     metadata = read_metadata(workspace)
+    stored_digest = str(metadata.get("hardware_verified_digest") or "")
     verified = (
         not missing
         and bool(metadata.get("hardware_verified"))
-        and str(metadata.get("hardware_verified_digest") or "") == digest
+        and stored_digest == digest
     )
+    legacy_digest_migrated = False
+    if (
+        not verified
+        and not missing
+        and bool(metadata.get("hardware_verified"))
+        and not metadata.get("hardware_verified_digest_version")
+        and _legacy_hardware_verification_still_applies(workspace, artifacts, metadata)
+    ):
+        verified = True
+        legacy_digest_migrated = True
     return {
         "ready": not missing,
         "verified": verified,
@@ -411,6 +423,7 @@ def hardware_verification_status(workspace: ProjectWorkspace) -> dict[str, Any]:
         "artifacts": artifacts,
         "verified_at": metadata.get("hardware_verified_at") if verified else None,
         "verified_by": metadata.get("hardware_verified_by") if verified else None,
+        "legacy_digest_migrated": legacy_digest_migrated,
     }
 
 
@@ -427,6 +440,7 @@ def confirm_hardware_verification(workspace: ProjectWorkspace, confirm: str) -> 
             "hardware_verified_at": _now(),
             "hardware_verified_by": "human",
             "hardware_verified_digest": status["digest"],
+            "hardware_verified_digest_version": 2,
         },
     )
     return {
@@ -499,6 +513,7 @@ def _review_artifact_paths(workspace: ProjectWorkspace) -> list[tuple[str, str]]
 def hardware_verification_digest(workspace: ProjectWorkspace, artifacts: list[dict[str, Any]] | None = None) -> str:
     metadata = read_metadata(workspace)
     artifact_items = artifacts if artifacts is not None else hardware_verification_artifacts(workspace)
+    stable_artifacts = [item for item in artifact_items if item.get("required")]
     source_files = [
         {
             "path": item["path"],
@@ -511,10 +526,56 @@ def hardware_verification_digest(workspace: ProjectWorkspace, artifacts: list[di
         "target_chip": metadata.get("target_chip") or "",
         "target_package": metadata.get("target_package") or "",
         "source_files": source_files,
-        "artifacts": [{"path": item["path"], "sha256": item["sha256"]} for item in artifact_items],
+        "artifacts": [{"path": item["path"], "sha256": item["sha256"]} for item in stable_artifacts],
     }
     payload_bytes = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
     return hashlib.sha256(payload_bytes).hexdigest()
+
+
+def _legacy_hardware_verification_still_applies(
+    workspace: ProjectWorkspace,
+    artifacts: list[dict[str, Any]],
+    metadata: dict[str, Any],
+) -> bool:
+    """Keep old confirmations valid when only derived review files changed.
+
+    Older versions included optional derived files such as derived/module_knowledge.md
+    in the hardware confirmation digest. Those files may be rewritten by context
+    refreshes and should not force the user back to hardware review.
+    """
+
+    verified_at = _parse_utc_time(str(metadata.get("hardware_verified_at") or ""))
+    if verified_at is None:
+        return False
+    cutoff = verified_at.timestamp() + 1.0
+    for item in list_project_files(workspace):
+        rel = str(item.get("path") or "")
+        if not rel.startswith("uploads/"):
+            continue
+        path = workspace.root / rel
+        if path.exists() and path.stat().st_mtime > cutoff:
+            return False
+    for item in artifacts:
+        if not item.get("required"):
+            continue
+        path = workspace.root / str(item.get("path") or "")
+        if path.exists() and path.stat().st_mtime > cutoff:
+            return False
+    return True
+
+
+def _parse_utc_time(value: str) -> datetime | None:
+    if not value:
+        return None
+    try:
+        if value.endswith("Z"):
+            return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        parsed = datetime.fromisoformat(value)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc)
+    except ValueError:
+        return None
 
 
 def save_upload(workspace: ProjectWorkspace, filename: str, data: bytes) -> Path:
@@ -530,6 +591,35 @@ def save_upload(workspace: ProjectWorkspace, filename: str, data: bytes) -> Path
     update_metadata(workspace, {"status": "files_uploaded"})
     refresh_project_context(workspace)
     return target
+
+
+def delete_upload(workspace: ProjectWorkspace, relative_path: str) -> dict[str, Any]:
+    rel = Path(str(relative_path or "").strip())
+    if not rel.parts or rel.is_absolute() or ".." in rel.parts:
+        raise ValueError("invalid upload path")
+    if rel.parts[0] != "uploads":
+        raise ValueError("只能删除当前项目 uploads/ 下的资料文件")
+    if len(rel.parts) >= 2 and rel.parts[1] == "cubemx_project":
+        raise ValueError("CubeMX 工程基座请在工程基座步骤回退或重新上传，不能作为普通资料删除")
+    target = (workspace.root / rel).resolve()
+    root = workspace.root.resolve()
+    try:
+        target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("invalid upload path") from exc
+    if not target.exists() or not target.is_file():
+        raise FileNotFoundError(f"资料文件不存在：{relative_path}")
+    target.unlink()
+    current = target.parent
+    while current != workspace.uploads_dir and current != workspace.root and current.exists():
+        try:
+            current.rmdir()
+        except OSError:
+            break
+        current = current.parent
+    update_metadata(workspace, {"status": "files_updated"})
+    refresh_project_context(workspace)
+    return {"deleted": rel.as_posix()}
 
 
 def save_cubemx_project_upload(workspace: ProjectWorkspace, files: list[tuple[str, bytes]]) -> dict[str, Any]:
@@ -583,7 +673,7 @@ def _iter_workspace_input_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for current, dirnames, filenames in os.walk(root):
         rel_parts = Path(current).relative_to(root).parts
-        if rel_parts and rel_parts[0] in {"output", "logs", ".git", "__pycache__", CODE_AGENT_STATE_DIR}:
+        if rel_parts and rel_parts[0] in {"output", "logs", ".git", "__pycache__", CODE_AGENT_STATE_DIR, "workflow"}:
             dirnames[:] = []
             continue
         if len(rel_parts) >= 2 and rel_parts[:2] == ("uploads", "cubemx_project"):
@@ -592,7 +682,7 @@ def _iter_workspace_input_files(root: Path) -> list[Path]:
         dirnames[:] = [
             name
             for name in dirnames
-            if name not in {"output", "logs", ".git", "__pycache__", CODE_AGENT_STATE_DIR}
+            if name not in {"output", "logs", ".git", "__pycache__", CODE_AGENT_STATE_DIR, "workflow"}
         ]
         current_path = Path(current)
         for filename in sorted(filenames):
@@ -905,7 +995,7 @@ def write_project_config(workspace: ProjectWorkspace, catalog_path: Path) -> Pat
             "command": "openocd -f interface/stlink.cfg -f target/stm32f1x.cfg -c \"init; reset run; shutdown\""
         },
         "verify": {"command": "./scripts/smoke_verify.sh /dev/ttyUSB0 115200"},
-        "make_build": {"command": "make clean build", "timeout_seconds": 300},
+        "make_build": {"command": "make all", "timeout_seconds": 300},
         "make_reset": {"command": "make reset", "timeout_seconds": 60},
         "make_flash": {"command": "make flash", "timeout_seconds": 300},
         "make_verify": {"command": "make verify", "timeout_seconds": 300},

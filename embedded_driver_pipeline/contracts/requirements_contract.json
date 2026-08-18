@@ -15,7 +15,7 @@
     "如果 `project_base.type=template`，生成文件树至少必须包含通用工程骨架：`Inc/main.h`、`Src/main.c`、`Inc/driver_api.h`、`Src/driver_api.c`。",
     "如果 `project_base.type=cubemx_project`，生成文件树必须先说明“基于 CubeMX 工程 + embedded-agent overlay 增量修改”；CubeMX 初始化文件只做最小接入，AI 生成 BSP 和业务模块默认放入 `Core/Inc/ea_bsp/`、`Core/Src/ea_bsp/`、`Core/Inc/ea_modules/`、`Core/Src/ea_modules/`。",
     "生成文件树还必须包含 embedded-agent 通用支撑文件：`Inc/board_config.h`、`Inc/debug_log.h`、`Src/debug_log.c`、`Makefile`。",
-    "CubeMX 基座模式下，通用支撑文件优先放在 `Core/Inc`、`Core/Src`；构建增量放入 `embedded_agent.mk`，主 Makefile/CMakeLists.txt 只保留必要 include 接入，不直接维护 AI 模块源文件清单。",
+    "CubeMX 基座模式下，通用支撑文件优先放在 `Core/Inc`、`Core/Src`；构建增量放入 `embedded_agent.mk`。CubeMX 原生工程不会自带该文件，需求文件树应明确代码生成阶段需要创建并通过主 Makefile/CMakeLists.txt 最小接入，不直接维护 AI 模块源文件清单。",
     "`board_config` 只放板级配置，`debug_log` 只放可被串口/日志验证捕获的调试输出，不承载业务逻辑。",
     "`main` 只做系统初始化和主循环调度；`driver_api` 只做 embedded-agent 统一入口、业务编排和模块调用。",
     "具体功能模块必须放入模块目录；内置模板默认使用 `Inc/modules/<module>.h` + `Src/modules/<module>.c`，CubeMX 基座默认使用 `Core/Inc/ea_modules/<module>.h` + `Core/Src/ea_modules/<module>.c`。",
@@ -23,6 +23,7 @@
     "生成文件树还必须说明模块目录下每个模块文件的职责、主要接口和依赖硬件资源；Makefile 如需纳入新模块源文件也要列入修改计划。",
     "需求摘要必须记录代码风格约束：新增和修改的源码注释、接口说明、README 说明默认使用中文，技术标识符保持原样。",
     "需求摘要必须记录时间调度约束：业务延时、超时和周期任务默认使用定时器 tick 或 TIM 状态机，不规划主循环阻塞式 `HAL_Delay`。",
+    "如果需求包含按键、用户键、BOOT 键或 GPIO 输入交互，需求摘要必须记录按键非阻塞处理策略：扫描/EXTI 持续运行，事件只投递请求或更新状态，耗时动作由独立状态机执行，并输出稳定 `[BUTTON]` 日志。",
     "如果项目资料包含 Excel/表格通信协议，接口/协议/参数章节必须写清帧头、帧长、字段字节序、比例系数、校验算法、波特率、输出频率和至少 2 条样例帧/期望解析结果；已在 project_protocol_highlights 命中的事实不要重复列为待确认。",
     "不能确定的文件或功能写“待确认”，不要为了补齐树形结构而猜测具体外设。"
   ],

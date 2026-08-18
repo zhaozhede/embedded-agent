@@ -33,6 +33,21 @@ class ProjectWorkflowTest(unittest.TestCase):
         self.assertEqual(workflow["steps"][4]["status"], "current")
         self.assertEqual(workflow["steps"][5]["status"], "pending")
 
+    def test_selected_manuals_do_not_replace_project_documents(self):
+        workflow = project_workflow_state(
+            metadata={"target_chip": "STM32F103C8T6", "manual_ids": ["manual-a"]},
+            files=[],
+            context={},
+            hardware_verification={},
+            requirements={},
+            project_base={"type": "cubemx_project", "toolchain": "Makefile"},
+            generated_project_dir=None,
+        )
+
+        self.assertEqual(workflow["next_action"]["id"], "upload_materials")
+        self.assertEqual(workflow["steps"][2]["status"], "current")
+        self.assertEqual(workflow["steps"][3]["status"], "pending")
+
     def test_requirements_ready_opens_code_agent(self):
         workflow = project_workflow_state(
             metadata={"target_chip": "STM32F103C8T6"},

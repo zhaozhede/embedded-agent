@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from embedded_driver_pipeline.project_workspace import create_project, save_cubemx_project_upload
-from embedded_driver_pipeline.web_server import open_opencode_terminal, prepare_opencode_terminal_launcher
+from embedded_driver_pipeline.web_server import open_opencode_terminal, open_validation_terminal, prepare_opencode_terminal_launcher
 
 
 class OpenCodeTerminalLauncherTest(unittest.TestCase):
@@ -20,7 +20,18 @@ class OpenCodeTerminalLauncherTest(unittest.TestCase):
             (repo / "scripts").mkdir(parents=True)
             (repo / "scripts" / "run_opencode.sh").write_text("#!/usr/bin/env bash\n", encoding="utf-8")
             workspace = create_project(root / "user_file", "demo")
-            (workspace.output_dir / "stm32_project").mkdir(parents=True)
+            (workspace.root / "requirements.md").write_text("# 需求\n\n点灯并输出日志。\n", encoding="utf-8")
+            analysis_dir = workspace.output_dir / "analysis"
+            analysis_dir.mkdir(parents=True)
+            (analysis_dir / "pin_map.json").write_text('{"pins":[{"pin":"PA1","role":"LED"}]}', encoding="utf-8")
+            (analysis_dir / "hardware_knowledge.md").write_text("PA1 连接 LED。\n", encoding="utf-8")
+            (analysis_dir / "board_profile.json").write_text('{"target_chip":"STM32F103C8T6"}', encoding="utf-8")
+            project_dir = workspace.output_dir / "stm32_project"
+            project_dir.mkdir(parents=True)
+            (project_dir / "Makefile").write_text(
+                "OBJECTS = main.o\nall:\n\t@echo ok\n",
+                encoding="utf-8",
+            )
 
             result = prepare_opencode_terminal_launcher(repo, workspace)
 
@@ -35,8 +46,16 @@ class OpenCodeTerminalLauncherTest(unittest.TestCase):
             self.assertIn("state_cleared", text)
             self.assertIn("--session", text)
             self.assertIn(str(workspace.output_dir / "stm32_project"), text)
+            self.assertTrue((project_dir / "embedded_agent.mk").exists())
+            self.assertIn("-include embedded_agent.mk", (project_dir / "Makefile").read_text(encoding="utf-8"))
+            context_dir = project_dir / ".embedded_agent_codegen" / "context"
+            self.assertTrue((context_dir / "manifest.json").exists())
+            self.assertIn("点灯并输出日志", (context_dir / "requirements.md").read_text(encoding="utf-8"))
+            self.assertIn("PA1", (context_dir / "pin_map.json").read_text(encoding="utf-8"))
+            self.assertIn("embedded-agent 需求文档同步副本", (project_dir / "requirements.md").read_text(encoding="utf-8"))
             self.assertEqual(result["project_dir"], str((workspace.output_dir / "stm32_project").resolve()))
             self.assertIn(".embedded_agent/code_agent_session.json", result["session_state"])
+            self.assertIn(".embedded_agent_codegen/context/manifest.json", result["context_manifest"])
             self.assertIn("bash ", str(result["manual_command"]))
 
     def test_missing_stm32_project_is_clear_error(self):
@@ -105,17 +124,44 @@ class OpenCodeTerminalLauncherTest(unittest.TestCase):
 
             with patch.dict(os.environ, {"DISPLAY": ":1"}, clear=True), \
                 patch("embedded_driver_pipeline.web_server.shutil.which", return_value="/usr/bin/xdg-terminal-exec"), \
-                patch("embedded_driver_pipeline.web_server.subprocess.Popen") as popen:
+                patch("embedded_driver_pipeline.web_server._spawn_terminal_async") as spawn:
                 result = open_opencode_terminal(repo, workspace)
 
-            self.assertEqual(result["status"], "opened")
+            self.assertEqual(result["status"], "requested")
             self.assertEqual(result["terminal"], "/usr/bin/xdg-terminal-exec")
             command = result["terminal_command"]
             self.assertEqual(command[0], "/usr/bin/xdg-terminal-exec")
             self.assertIn(f"--dir={(workspace.output_dir / 'stm32_project').resolve()}", command)
-            self.assertIn("--hold", command)
             self.assertIn("--", command)
-            popen.assert_called_once()
+            spawn.assert_called_once()
+
+    def test_open_validation_terminal_uses_default_terminal_and_make_help_script(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            workspace = create_project(root / "user_file", "demo")
+            project_dir = workspace.output_dir / "stm32_project"
+            project_dir.mkdir(parents=True)
+            (project_dir / "Makefile").write_text(
+                "all:\n\t@echo ok\n",
+                encoding="utf-8",
+            )
+
+            with patch.dict(os.environ, {"DISPLAY": ":1"}, clear=True), \
+                patch("embedded_driver_pipeline.web_server.shutil.which", return_value="/usr/bin/xdg-terminal-exec"), \
+                patch("embedded_driver_pipeline.web_server._spawn_terminal_async") as spawn:
+                result = open_validation_terminal(workspace)
+
+            self.assertEqual(result["status"], "requested")
+            self.assertEqual(result["terminal"], "/usr/bin/xdg-terminal-exec")
+            command = result["terminal_command"]
+            self.assertEqual(command[0], "/usr/bin/xdg-terminal-exec")
+            self.assertIn(f"--dir={project_dir.resolve()}", command)
+            self.assertIn("--", command)
+            self.assertNotIn("--hold", command)
+            script = Path(str(result["script"]))
+            self.assertIn("make help", script.read_text(encoding="utf-8"))
+            self.assertNotIn("embedded_agent.mk", (project_dir / "Makefile").read_text(encoding="utf-8"))
+            spawn.assert_called_once()
 
     def test_frontend_contains_guided_code_agent_action(self):
         app_js = Path("embedded_driver_pipeline/web_static/app.js").read_text(encoding="utf-8")
@@ -125,6 +171,14 @@ class OpenCodeTerminalLauncherTest(unittest.TestCase):
         self.assertIn("runProjectWorkflowAction", app_js)
         self.assertIn("open_code_agent", app_js)
         self.assertIn("opencode-terminal", app_js)
+
+    def test_guided_frontend_binds_validation_terminal_action(self):
+        app_js = Path("embedded_driver_pipeline/web_guided_static/app.js").read_text(encoding="utf-8")
+
+        self.assertIn("function bindValidationActions", app_js)
+        self.assertIn("openValidationTerminalBtn", app_js)
+        self.assertIn("function openValidationTerminal", app_js)
+        self.assertIn("validation-terminal", app_js)
 
 
 if __name__ == "__main__":

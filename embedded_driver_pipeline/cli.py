@@ -2,18 +2,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+from .agent_overlay import ensure_embedded_agent_build_overlay
 from .config import CommandConfig, ProjectConfig, SerialDebugConfig
 from .json_tools import dumps_pretty
 from .manual_library import search_manual_chunks, search_project_manuals
 from .pipeline import run_pipeline
 from .port_guard import release_owned_web_port
+from .output_layout import latest_report_path
 from .project_workspace import hardware_facts, refresh_project_context, workspace_for
-from .runner import capture_serial_debug, capture_serial_debug_after_reset, run_make_target
+from .runner import capture_serial_debug, capture_serial_debug_after_reset, run_make_target, run_runtime_log_gate
 from .sdk_indexer import index_sdk
 from .sdk_downloader import fix_st_sdk_submodules, has_failures, run_stm32_sdk_download, summarize_results
 from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip
@@ -84,10 +87,18 @@ def main(argv: list[str] | None = None) -> int:
     context_tool.add_argument("--cwd", default=".", help="current OpenCode project directory")
     context_tool.add_argument("--max-chars", type=int, default=32000)
 
+    overlay_tool = tool_subparsers.add_parser("ensure-overlay", help="create/connect embedded_agent.mk overlay")
+    overlay_tool.add_argument("--cwd", default=".", help="current OpenCode project directory")
+
     build_tool = tool_subparsers.add_parser("build", help="run project build command and return JSON report")
     build_tool.add_argument("--cwd", default=".")
     build_tool.add_argument("--command", dest="build_command", default="make all")
     build_tool.add_argument("--timeout", type=int, default=300)
+
+    flash_tool = tool_subparsers.add_parser("flash", help="flash firmware through project Makefile")
+    flash_tool.add_argument("--cwd", default=".")
+    flash_tool.add_argument("--command", dest="flash_command", default="make flash")
+    flash_tool.add_argument("--timeout", type=int, default=300)
 
     quality_tool = tool_subparsers.add_parser("quality-gates", help="run embedded-agent source/resource/power/rtos gates")
     quality_tool.add_argument("--cwd", default=".")
@@ -101,6 +112,20 @@ def main(argv: list[str] | None = None) -> int:
     serial_tool.add_argument("--max-bytes", type=int, default=20000)
     serial_tool.add_argument("--reset-command", default="")
     serial_tool.add_argument("--reset-timeout", type=int, default=30)
+
+    runtime_tool = tool_subparsers.add_parser("runtime-validate", help="flash, reset, capture serial and validate runtime logs")
+    runtime_tool.add_argument("--cwd", default=".")
+    runtime_tool.add_argument("--no-flash", action="store_true")
+    runtime_tool.add_argument("--flash-command", default="make flash")
+    runtime_tool.add_argument("--flash-timeout", type=int, default=300)
+    runtime_tool.add_argument("--reset-command", default="make reset")
+    runtime_tool.add_argument("--reset-timeout", type=int, default=60)
+    runtime_tool.add_argument("--port", default="auto")
+    runtime_tool.add_argument("--baud", type=int, default=115200)
+    runtime_tool.add_argument("--seconds", type=float, default=8.0)
+    runtime_tool.add_argument("--max-bytes", type=int, default=30000)
+    runtime_tool.add_argument("--required-event", action="append", default=[])
+    runtime_tool.add_argument("--interaction", choices=("none", "button"), default="none")
 
     args = parser.parse_args(argv)
     try:
@@ -208,6 +233,16 @@ def _run_opencode_tool(args: argparse.Namespace) -> int:
             "parsed_artifacts": context.get("parsed_artifacts", []),
             "hardware_facts": facts,
             "recommended_files": [
+                ".embedded_agent_codegen/context/manifest.json",
+                ".embedded_agent_codegen/context/requirements.md",
+                ".embedded_agent_codegen/context/board_profile.json",
+                ".embedded_agent_codegen/context/pin_map.json",
+                ".embedded_agent_codegen/context/hardware_knowledge.md",
+                ".embedded_agent_codegen/context/selected_manuals.md",
+                ".embedded_agent_codegen/context/project_context.json",
+                "embedded_agent.mk",
+            ],
+            "workspace_source_files": [
                 "requirements.md",
                 "output/analysis/board_profile.json",
                 "output/analysis/pin_map.json",
@@ -220,6 +255,23 @@ def _run_opencode_tool(args: argparse.Namespace) -> int:
         if len(text) > max(1000, args.max_chars):
             text = text[: max(1000, args.max_chars)] + "\n...[embedded-agent project-context truncated]...\n"
         print(text)
+        return 0
+
+    if args.tool_command == "ensure-overlay":
+        cwd = Path(args.cwd).resolve()
+        written = ensure_embedded_agent_build_overlay(cwd)
+        print(
+            dumps_pretty(
+                {
+                    "tool": "ensure-overlay",
+                    "status": "ok",
+                    "cwd": str(cwd),
+                    "written": [str(path.relative_to(cwd)) if path.is_relative_to(cwd) else str(path) for path in written],
+                    "embedded_agent_mk": str(cwd / "embedded_agent.mk"),
+                    "message": "已确认 embedded_agent.mk 存在，并已让 Makefile/CMakeLists.txt 接入 overlay。",
+                }
+            )
+        )
         return 0
 
     if args.tool_command == "manual-search":
@@ -270,12 +322,28 @@ def _run_opencode_tool(args: argparse.Namespace) -> int:
             report_path,
         )
         payload = _read_json(report.path)
+        _sync_workspace_report(cwd, report.path, "build")
         print(dumps_pretty({"tool": "build", "report": str(report.path), **payload}))
+        return 0 if report.status == "passed" else 2
+
+    if args.tool_command == "flash":
+        cwd = Path(args.cwd).resolve()
+        report_path = _opencode_tool_report_path(cwd, "flash")
+        report = run_make_target(
+            "opencode_flash",
+            CommandConfig(args.flash_command, timeout_seconds=max(1, args.timeout)),
+            cwd,
+            report_path,
+        )
+        payload = _read_json(report.path)
+        _sync_workspace_report(cwd, report.path, "flash")
+        print(dumps_pretty({"tool": "flash", "report": str(report.path), **payload}))
         return 0 if report.status == "passed" else 2
 
     if args.tool_command == "quality-gates":
         cwd = Path(args.cwd).resolve()
         payload = _run_quality_gates(cwd, max(1, args.timeout))
+        _sync_workspace_payload(cwd, payload, "static_quality")
         print(dumps_pretty(payload))
         return 0 if payload["status"] == "passed" else 2
 
@@ -300,8 +368,15 @@ def _run_opencode_tool(args: argparse.Namespace) -> int:
             else capture_serial_debug(config, cwd, report_path)
         )
         payload = _read_json(report.path)
+        _sync_workspace_report(cwd, report.path, "serial_debug")
         print(dumps_pretty({"tool": "serial-capture", "report": str(report.path), **payload}))
         return 0 if report.status in {"captured", "no_data", "missing"} else 2
+
+    if args.tool_command == "runtime-validate":
+        cwd = Path(args.cwd).resolve()
+        payload = _run_runtime_validate(args, cwd)
+        print(dumps_pretty(payload))
+        return 0 if payload["status"] == "passed" else 2
 
     raise ValueError(f"unknown opencode tool command: {args.tool_command}")
 
@@ -311,6 +386,97 @@ def _opencode_tool_report_path(cwd: Path, name: str) -> Path:
     return cwd / ".embedded_agent_tools" / "reports" / f"{name}_{stamp}.json"
 
 
+def _run_runtime_validate(args: argparse.Namespace, cwd: Path) -> dict:
+    reports: dict[str, dict] = {}
+    if not args.no_flash:
+        flash_report_path = _opencode_tool_report_path(cwd, "flash")
+        flash_report = run_make_target(
+            "opencode_flash",
+            CommandConfig(args.flash_command, timeout_seconds=max(1, args.flash_timeout)),
+            cwd,
+            flash_report_path,
+        )
+        _sync_workspace_report(cwd, flash_report.path, "flash")
+        reports["flash"] = _read_json(flash_report.path)
+        if flash_report.status != "passed":
+            return {
+                "tool": "runtime-validate",
+                "status": "failed",
+                "failed_step": "flash",
+                "cwd": str(cwd),
+                "reports": reports,
+            }
+
+    capture_seconds = max(10.0 if args.interaction == "button" else 0.1, float(args.seconds))
+    serial_report_path = _opencode_tool_report_path(cwd, "serial_capture")
+    serial_config = SerialDebugConfig(
+        enabled=True,
+        port=args.port,
+        baud=args.baud,
+        capture_seconds=capture_seconds,
+        max_bytes=max(1, args.max_bytes),
+    )
+    reset_command = (
+        CommandConfig(args.reset_command, timeout_seconds=max(1, args.reset_timeout))
+        if str(args.reset_command or "").strip()
+        else None
+    )
+    serial_report = capture_serial_debug_after_reset(
+        serial_config,
+        cwd,
+        serial_report_path,
+        reset_command=reset_command,
+    )
+    _sync_workspace_report(cwd, serial_report.path, "serial_debug")
+    reports["serial_debug"] = _read_json(serial_report.path)
+
+    required_events = [str(item).strip() for item in args.required_event if str(item).strip()]
+    if not required_events:
+        required_events = ["[BOOT]", "[INIT]", "[STATE]"]
+    runtime_report_path = _opencode_tool_report_path(cwd, "runtime_log_gate")
+    runtime_report = run_runtime_log_gate(
+        serial_report.path,
+        runtime_report_path,
+        required_events=tuple(dict.fromkeys(required_events)),
+    )
+    _sync_workspace_report(cwd, runtime_report.path, "runtime_log_gate")
+    reports["runtime_log_gate"] = _read_json(runtime_report.path)
+
+    status = "passed" if serial_report.status == "captured" and runtime_report.status == "passed" else "failed"
+    return {
+        "tool": "runtime-validate",
+        "status": status,
+        "cwd": str(cwd),
+        "interaction": args.interaction,
+        "instruction": _interaction_instruction(args.interaction, capture_seconds),
+        "reports": reports,
+    }
+
+
+def _interaction_instruction(interaction: str, seconds: float) -> str:
+    if interaction == "button":
+        return f"调用本工具前应先提示用户：请在接下来的 {int(seconds)} 秒内按下并松开用户按键。"
+    return "自动烧录、复位并采集串口日志。"
+
+
+def _sync_workspace_report(cwd: Path, report_path: Path, report_name: str) -> None:
+    workspace = _infer_workspace_from_cwd(cwd)
+    if not workspace or not report_path.exists():
+        return
+    target = latest_report_path(workspace.output_dir, report_name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(report_path, target)
+
+
+def _sync_workspace_payload(cwd: Path, payload: dict, report_name: str) -> None:
+    workspace = _infer_workspace_from_cwd(cwd)
+    if not workspace:
+        return
+    target = latest_report_path(workspace.output_dir, report_name)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(dumps_pretty(payload), encoding="utf-8")
+
+
 def _run_quality_gates(cwd: Path, timeout_seconds: int) -> dict:
     repo_root = Path(__file__).resolve().parent.parent
     reports_dir = cwd / ".embedded_agent_tools" / "reports"
@@ -318,6 +484,8 @@ def _run_quality_gates(cwd: Path, timeout_seconds: int) -> dict:
     stamp = time.strftime("%Y%m%d_%H%M%S")
     gates = [
         ("source", "check_forbidden_patterns.py"),
+        ("gpio_interaction", "check_gpio_interaction.py"),
+        ("serial_protocol", "check_serial_protocol.py"),
         ("makefile", "check_makefile_sources.py"),
         ("resource", "check_resource_budget.py"),
         ("low_power", "check_low_power_rules.py"),

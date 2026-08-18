@@ -105,6 +105,37 @@ class ProjectChatTest(unittest.TestCase):
         self.assertIn("manual_search", joined)
         self.assertIn("默认波特率是9600", joined)
 
+    def test_tool_result_messages_cover_every_requested_tool_call(self):
+        tool_calls = [
+            {
+                "id": f"call-{index}",
+                "type": "function",
+                "function": {
+                    "name": "project_doc_search",
+                    "arguments": json.dumps({"query": f"query {index}", "limit": 1}),
+                },
+            }
+            for index in range(6)
+        ]
+        raw = {
+            "choices": [
+                {
+                    "message": {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": tool_calls,
+                    }
+                }
+            ]
+        }
+
+        messages = _messages_with_tool_results([], raw, None, None, tool_calls, [], None)
+        tool_messages = [message for message in messages if message.get("role") == "tool"]
+
+        self.assertEqual(len(tool_messages), 6)
+        self.assertEqual({message["tool_call_id"] for message in tool_messages}, {f"call-{index}" for index in range(6)})
+        self.assertIn("执行上限", tool_messages[-1]["content"])
+
     def test_messages_include_cubemx_ioc_summary_as_stable_fact(self):
         messages = _messages(
             "demo",
@@ -570,6 +601,56 @@ class ProjectChatTest(unittest.TestCase):
                     "### CubeMX 基座最小接入\n"
                     "- `Core/Src/main.c`：USER CODE 区调用 `Driver_Init()` 和 `Driver_Tick()`。\n"
                     "- `Core/Inc/main.h`：保留 CubeMX 主头文件。\n\n"
+                    "### 验收标准\n- 编译通过。\n"
+                    f"{REQUIREMENTS_SUMMARY_END}"
+                ),
+            )
+
+            status = requirements_summary_status(workspace)
+
+        self.assertTrue(status["ready"], status["missing"])
+
+    def test_requirements_status_accepts_cubemx_base_existing_main_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = create_project(Path(tmp) / "user_file", "demo")
+            base = workspace.output_dir / "base_project" / "cubemx"
+            (base / "Core" / "Inc").mkdir(parents=True)
+            (base / "Core" / "Src").mkdir(parents=True)
+            (base / "Core" / "Inc" / "main.h").write_text("#pragma once\n", encoding="utf-8")
+            (base / "Core" / "Src" / "main.c").write_text("int main(void){return 0;}\n", encoding="utf-8")
+            (workspace.output_dir / "base_project").mkdir(parents=True, exist_ok=True)
+            (workspace.output_dir / "base_project" / "project_base.json").write_text(
+                json.dumps(
+                    {
+                        "type": "cubemx_project",
+                        "toolchain": "makefile",
+                        "project_root": str(base),
+                        "path": str(base),
+                        "usable_as_base": True,
+                    }
+                ),
+                encoding="utf-8",
+            )
+            update_metadata(
+                workspace,
+                {
+                    "target_vendor": "STMicroelectronics",
+                    "target_chip": "STM32F103C8T6",
+                },
+            )
+            append_chat(
+                workspace,
+                "assistant",
+                (
+                    f"{REQUIREMENTS_SUMMARY_START}\n"
+                    "### 项目目标\n- A\n\n"
+                    "### 生成文件树\n"
+                    "- `Core/Src/main.c`：USER CODE 区调用 `Driver_Init()` 和 `Driver_Tick()`。\n"
+                    "- `Core/Inc/driver_api.h`：统一入口声明。\n"
+                    "- `Core/Src/driver_api.c`：统一入口实现。\n"
+                    "- `Core/Inc/ea_modules/feature_a.h`：功能接口。\n"
+                    "- `Core/Src/ea_modules/feature_a.c`：功能实现。\n"
+                    "- `embedded_agent.mk`：构建增量。\n\n"
                     "### 验收标准\n- 编译通过。\n"
                     f"{REQUIREMENTS_SUMMARY_END}"
                 ),

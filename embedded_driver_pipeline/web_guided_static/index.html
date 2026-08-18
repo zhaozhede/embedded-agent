@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>嵌入式驱动流水线</title>
+    <link rel="stylesheet" href="/guided-static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">EA</span>
+          <div>
+            <strong>嵌入式驱动流水线</strong>
+            <span>资料准备、需求整理、代码智能体入口</span>
+          </div>
+        </div>
+        <div class="topbar-status">
+          <span id="topSerialStatus" class="device-pill pending">串口：检测中</span>
+          <span id="topFlashStatus" class="device-pill pending">烧录：检测中</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="openManualLibraryBtn" type="button" class="small-action">手册库</button>
+          <button id="themeToggle" type="button" class="icon-btn" title="切换主题">◐</button>
+          <a class="ghost-link" href="/legacy">旧版界面</a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="progress-panel">
+          <div class="project-card">
+            <div class="project-title-row">
+              <span id="projectAvatar" class="project-avatar">未</span>
+              <div>
+                <strong id="projectName">未创建项目</strong>
+                <span id="projectChip">等待选择工程</span>
+              </div>
+            </div>
+            <div class="progress-meter">
+              <div class="progress-meter-head">
+                <span>总进度</span>
+                <strong id="progressPercent">0%</strong>
+              </div>
+              <div class="progress-track" aria-label="项目流程进度" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+                <div id="progressBar" class="progress-bar"></div>
+              </div>
+            </div>
+          </div>
+
+          <nav id="stepList" class="step-list" aria-label="项目流程状态"></nav>
+
+          <details class="advanced-box">
+            <summary>高级入口</summary>
+            <div class="advanced-actions">
+              <a href="/legacy">打开旧版 WebUI</a>
+              <button id="resetLocalStateBtn" type="button">重置本地界面状态</button>
+              <button id="showJsonBtn" type="button">查看界面状态 JSON</button>
+            </div>
+          </details>
+        </aside>
+
+        <section class="task-panel">
+          <div class="task-head">
+            <div>
+              <span id="stateEyebrow" class="eyebrow">状态机</span>
+              <h1 id="stateTitle">准备开始</h1>
+              <p id="stateDescription">完成当前步骤后自动进入下一阶段。</p>
+            </div>
+            <span id="stateCode" class="state-code">当前步骤</span>
+          </div>
+
+          <div id="taskBody" class="task-body"></div>
+
+          <div class="step-action">
+            <div class="step-action-buttons">
+              <button id="prevStepBtn" type="button" class="back-step-action">上一步</button>
+              <button id="nextStepBtn" type="button" class="back-step-action">下一步</button>
+              <button id="resetCurrentStepBtn" type="button" class="reset-step-action">回退到当前步骤</button>
+              <button id="primaryActionBtn" type="button" class="primary-action">开始</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="context-panel">
+          <section class="panel-section">
+            <div class="section-head">
+              <h2>当前上下文</h2>
+              <button id="openPreviewBtn" type="button" class="small-action">预览</button>
+            </div>
+            <div id="contextList" class="context-list"></div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-head">
+              <h2>事件记录</h2>
+              <span id="eventCount">0 条</span>
+            </div>
+            <div id="eventLog" class="event-log"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <dialog id="jsonDialog" class="json-dialog">
+      <div class="dialog-head">
+        <strong>界面状态 JSON</strong>
+        <button id="closeJsonBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <pre id="jsonOutput"></pre>
+    </dialog>
+
+    <dialog id="previewDialog" class="preview-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong>项目资料预览</strong>
+          <span>读取当前工程状态，不显示原始 JSON</span>
+        </div>
+        <button id="closePreviewBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="preview-layout">
+        <nav id="previewTabs" class="preview-tabs" aria-label="预览分类"></nav>
+        <section id="previewContent" class="preview-content"></section>
+      </div>
+    </dialog>
+
+    <dialog id="parseProgressDialog" class="parse-progress-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong>资料解析进度</strong>
+          <span id="parseProgressSubtitle">等待开始</span>
+        </div>
+        <button id="closeParseProgressBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="parse-progress-body">
+        <div class="parse-progress-meter">
+          <div id="parseProgressBar" class="parse-progress-bar"></div>
+        </div>
+        <div id="parseProgressSummary" class="parse-progress-summary"></div>
+        <div id="parseProgressLog" class="parse-progress-log"></div>
+      </div>
+    </dialog>
+
+    <dialog id="manualLibraryDialog" class="manual-library-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong id="manualDialogTitle">全局手册库</strong>
+          <span id="manualDialogSubtitle">所有上传位置共享同一个手册库</span>
+        </div>
+        <button id="closeManualLibraryBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="manual-dialog-body">
+        <div id="manualDialogUpload"></div>
+        <div class="manual-dialog-actions">
+          <button id="manualDialogUploadBtn" type="button" class="small-action">上传到手册库</button>
+          <button id="manualDialogSaveBtn" type="button" class="primary-action">保存到当前工程</button>
+        </div>
+        <div id="manualDialogList" class="manual-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="materialsDialog" class="manual-library-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong>选择项目资料</strong>
+          <span>只能上传当前项目资料；已上传资料可从这里删除</span>
+        </div>
+        <button id="closeMaterialsDialogBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="manual-dialog-body">
+        <div id="materialsDialogUpload"></div>
+        <div class="manual-dialog-actions">
+          <button id="materialsDialogUploadBtn" type="button" class="primary-action">上传到当前工程</button>
+        </div>
+        <div id="materialsDialogList" class="manual-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="confirmReviewDialog" class="confirm-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong>确认人工核查</strong>
+          <span>确认后才能进入需求对话</span>
+        </div>
+        <button id="closeReviewConfirmBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="confirm-body">
+        <p>请确认已核对原理图、CubeMX 配置、引脚映射、模块连接、电平极性、DMA/NVIC 和解析产物，与真实硬件一致。</p>
+        <label for="reviewConfirmInput">输入 yes 确认</label>
+        <input id="reviewConfirmInput" type="text" autocomplete="off" placeholder="yes" />
+      </div>
+      <div class="confirm-actions">
+        <button id="cancelReviewConfirmBtn" type="button" class="icon-btn">取消</button>
+        <button id="acceptReviewConfirmBtn" type="button" class="primary-action" disabled>确认</button>
+      </div>
+    </dialog>
+
+    <dialog id="confirmUploadDialog" class="confirm-dialog upload-confirm-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong id="uploadConfirmTitle">确认上传文件</strong>
+          <span id="uploadConfirmSubtitle">确认后进入下一步</span>
+        </div>
+        <button id="closeUploadConfirmBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="confirm-body">
+        <p id="uploadConfirmMessage">请确认当前已上传文件齐全，然后再次点击确认。</p>
+        <div id="uploadConfirmFiles"></div>
+      </div>
+      <div class="confirm-actions">
+        <button id="cancelUploadConfirmBtn" type="button" class="icon-btn">取消</button>
+        <button id="acceptUploadConfirmBtn" type="button" class="primary-action">确认齐全</button>
+      </div>
+    </dialog>
+
+    <dialog id="confirmResetStepDialog" class="confirm-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong id="resetStepTitle">回退到当前步骤</strong>
+          <span>清空当前步骤及其后续产物，保留前置步骤</span>
+        </div>
+        <button id="closeResetStepBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="confirm-body">
+        <p id="resetStepMessage">确认重置当前步骤吗？</p>
+        <div id="resetStepImpact" class="reset-impact-list"></div>
+        <label for="resetConfirmInput">输入 yes 确认回退</label>
+        <input id="resetConfirmInput" type="text" autocomplete="off" placeholder="yes" />
+      </div>
+      <div class="confirm-actions">
+        <button id="cancelResetStepBtn" type="button" class="icon-btn">取消</button>
+        <button id="acceptResetStepBtn" type="button" class="danger-action" disabled>确认回退</button>
+      </div>
+    </dialog>
+
+    <dialog id="confirmIterationDialog" class="confirm-dialog">
+      <div class="dialog-head">
+        <div>
+          <strong>继续迭代需求</strong>
+          <span>保留当前结果归档，回到需求对话阶段</span>
+        </div>
+        <button id="closeIterationConfirmBtn" type="button" class="icon-btn">×</button>
+      </div>
+      <div class="confirm-body">
+        <p>这会回到需求对话阶段，用于新增或调整功能。当前代码智能体状态和验证结果会从主流程中移出，真实接入后应先归档当前版本。</p>
+        <label for="iterationConfirmInput">输入 yes 确认</label>
+        <input id="iterationConfirmInput" type="text" autocomplete="off" placeholder="yes" />
+      </div>
+      <div class="confirm-actions">
+        <button id="cancelIterationConfirmBtn" type="button" class="icon-btn">取消</button>
+        <button id="acceptIterationConfirmBtn" type="button" class="primary-action" disabled>确认继续</button>
+      </div>
+    </dialog>
+
+    <script src="/guided-static/app.js"></script>
+  </body>
+</html>

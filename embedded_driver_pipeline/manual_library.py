@@ -77,6 +77,9 @@ def save_manual_upload(root: Path, filename: str, data: bytes) -> dict[str, Any]
         raise ValueError("manual upload accepts PDF files only")
     root.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256(data).hexdigest()
+    existing_by_digest = _manual_by_digest(root, digest)
+    if existing_by_digest:
+        return existing_by_digest
     manual_id = _manual_id(filename, digest)
     manual_dir = _manual_dir(root, manual_id)
     source_dir = manual_dir / "source"
@@ -103,6 +106,13 @@ def save_manual_upload(root: Path, filename: str, data: bytes) -> dict[str, Any]
     }
     _write_manual_metadata(manual_dir, metadata)
     return metadata
+
+
+def _manual_by_digest(root: Path, digest: str) -> dict[str, Any] | None:
+    for manual in list_manuals(root):
+        if manual.get("sha256") == digest:
+            return manual
+    return None
 
 
 def parse_manual(

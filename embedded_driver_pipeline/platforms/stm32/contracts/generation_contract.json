@@ -17,7 +17,7 @@
         "embedded_agent.mk",
         "Makefile"
       ],
-      "instruction": "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。CubeMX 基座模式下，AI 维护的 BSP 放入 `Core/Inc/ea_bsp/` 和 `Core/Src/ea_bsp/`，构建增量放入 `embedded_agent.mk`，不要直接维护 CubeMX Makefile 源文件清单。不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。",
+      "instruction": "读取需求文档中的生成文件树、硬件解析和 pin_map，只建立可复用板级支撑：main.h/main.c、board_config、调试日志、driver_api 骨架和构建入口。CubeMX 基座模式下，AI 维护的 BSP 放入 `Core/Inc/ea_bsp/` 和 `Core/Src/ea_bsp/`，构建增量放入 `embedded_agent.mk`；如果 CubeMX 原生工程中缺失该文件，必须创建它并让主 Makefile 最小接入 `-include embedded_agent.mk`。不要直接维护 CubeMX Makefile 源文件清单。不要在本阶段替用户决定具体业务功能模块；只把需求文档中的功能拆分原则写清楚。",
       "required_logs": ["[BOOT]", "[INIT]", "[STATE]"],
       "requires_runtime_probe": true
     },
@@ -38,7 +38,7 @@
         "embedded_agent.mk",
         "Makefile"
       ],
-      "instruction": "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。内置模板默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c`；CubeMX 基座默认使用一对 `Core/Inc/ea_modules/<module>.h` + `Core/Src/ea_modules/<module>.c`，模块名由需求语义决定。新增模块源文件后必须确认 `embedded_agent.mk` 或 Makefile 已纳入源文件；CubeMX 基座优先维护 `embedded_agent.mk`，不要直接重写 CubeMX Makefile。同时完成 `driver_api` 对外入口、业务状态机、错误处理和 `main` 主循环调度集成。不要根据开发板上存在的外设自动添加未被需求要求的功能。",
+      "instruction": "只根据 requirements.md 的结构化需求摘要、生成文件树、模块职责与接口规划实现功能模块。内置模板默认使用一对 `Inc/modules/<module>.h` + `Src/modules/<module>.c`；CubeMX 基座默认使用一对 `Core/Inc/ea_modules/<module>.h` + `Core/Src/ea_modules/<module>.c`，模块名由需求语义决定。新增模块源文件后必须确认 `embedded_agent.mk` 或 Makefile 已纳入源文件；CubeMX 基座优先维护 `embedded_agent.mk`，如果缺失必须创建并接入，且不得删除其中的 embedded-agent managed commands 托管命令块；不要直接重写 CubeMX Makefile。同时完成 `driver_api` 对外入口、业务状态机、错误处理和 `main` 主循环调度集成。不要根据开发板上存在的外设自动添加未被需求要求的功能。",
       "required_logs": ["[STATE]"],
       "requires_runtime_probe": true
     },
@@ -54,7 +54,7 @@
   "debug_logging_contract": [
     "如果需求文档明确要求调试，或 pin_map/hardware_knowledge 中存在可用调试串口，生成代码中必须接入调试日志。",
     "在 Inc/board_config.h 中声明调试通道相关宏或等价配置：实例、TX/RX 引脚、GPIO 端口、波特率。",
-    "调试日志必须有编译期开关，默认调试期开启：`BOARD_ENABLE_DEBUG_LOG` 默认 1，`Makefile` 支持 `DEBUG ?= 1` 并传入 `-DBOARD_ENABLE_DEBUG_LOG=$(DEBUG)`；用户发布构建时可执行 `make clean build DEBUG=0` 关闭日志。",
+    "调试日志必须有编译期开关，默认调试期开启：`BOARD_ENABLE_DEBUG_LOG` 默认 1，`Makefile` 支持 `DEBUG ?= 1` 并传入 `-DBOARD_ENABLE_DEBUG_LOG=$(DEBUG)`；用户发布构建时可执行 `make clean all DEBUG=0` 关闭日志。",
     "关闭调试时不得要求用户删除代码：`debug_print_init()` 必须无害返回成功，`debug_log(...)` 必须编译为空操作，调试串口初始化和字符串日志应被编译器裁掉。",
     "状态日志建议独立受 `BOARD_ENABLE_STATE_LOG` 控制，默认跟随 `BOARD_ENABLE_DEBUG_LOG`；如关闭状态日志，主循环不得残留无意义阻塞或额外串口发送。",
     "独立调试模块优先使用 `Inc/debug_log.h` + `Src/debug_log.c`；不得使用 semihosting，不得阻塞主循环。",
@@ -62,6 +62,9 @@
     "固件进入主循环前或刚进入主循环时必须立即输出一次 `[STATE]`，随后前 10 秒周期性重复输出运行摘要，避免 5 秒串口采集窗口刚好错过第一条状态日志。",
     "因为流水线会在烧录复位后再打开串口，启动早期日志可能被错过；固件进入主循环后前 10 秒应周期性重复输出运行摘要，至少包含 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。",
     "日志格式必须稳定短行，推荐形如 `[BOOT] xxx`、`[INIT] driver ok`、`[STATE] mode=running`。",
+    "如果需求包含按键/用户键/GPIO 输入交互，必须在按键事件发生时输出稳定日志，推荐 `[BUTTON] name=<key> event=<press|release|long>`，便于代码智能体自动提示用户按键并采集验证。",
+    "按键扫描、GPIO 输入轮询或 EXTI 事件处理必须作为本地输入链路持续运行，不能只放在网络已连接、协议运行态或某个外设初始化完成后的分支里；本地 LED 翻转、页面切换、启动/暂停等动作必须先本地生效，网络通知只作为附加动作。",
+    "按键事件处理函数只能投递请求、更新本地状态或切换轻量页面；禁止直接执行可能阻塞的 ESP8266 复位、AT 命令、联网、串口发送或大块显示刷新，连续短按、长按和抖动都不能卡住主循环。",
     "可恢复异常使用 `[WARN]`，致命异常才使用 `[ERROR]`；不要在普通状态日志里输出 `[FAIL]` 或 fail 字样。",
     "如果本批次暂不负责串口初始化，也必须保留接口/宏给后续批次补齐；不得完全忽略调试日志能力。"
   ],
@@ -79,18 +82,20 @@
     "如果使用 `HAL_UARTEx_ReceiveToIdle_DMA` 或空闲中断接收，必须成套检查 GPIO 复用、DMA 初始化、DMA IRQ/NVIC、USART IRQ/NVIC、`HAL_UART_IRQHandler`、`HAL_UARTEx_RxEventCallback` 和重新 arm 接收；IRQ handler 不得手动调用业务解析 callback。",
     "如果需求要求断连期间缓存数据帧，必须实现长度受控的整帧 FIFO/队列，不能只用字节环形缓冲后让发送端随意切包。",
     "通信协议来自表格或手册时，必须把帧头、长度、字段字节序、比例系数、校验算法、波特率和至少 2 条样例帧/期望解析结果写入模块注释、README 或测试说明；缺失时先提出阻塞问题，不凭经验补字段。",
-    "业务延时、超时和周期任务默认使用 `HAL_GetTick()` 差值、SysTick 定时器 tick 或必要的 TIM 状态机；禁止在主循环、协议解析、回调和 ISR 中生成阻塞式 `HAL_Delay` 或忙等延时。"
+    "业务延时、超时和周期任务默认使用 `HAL_GetTick()` 差值、SysTick 定时器 tick 或必要的 TIM 状态机；禁止在主循环、协议解析、回调和 ISR 中生成阻塞式 `HAL_Delay` 或忙等延时。",
+    "禁止在业务路径中用 `while` 忙等 DMA 计数器、UART/I2C/SPI 状态、外设 flag 或 `HAL_GetTick()` 超时；AT 命令、复位、联网、发送都必须拆成状态机步骤，每次 tick 快速返回。"
   ],
   "opencode_module_hard_requirements": [
     "只能处理当前模块，禁止提前实现后续模块。",
     "严禁修改 `ThirdParty/STM32Cube`、`AGENTS.md`、`opencode.json` 和 `.embedded_agent_codegen/`。",
     "新增 `.c` 文件时必须同步更新构建入口；CubeMX 基座模式下优先更新 `embedded_agent.mk`，不要直接维护 CubeMX Makefile 源文件清单。",
+    "CubeMX 原生工程不会自带 `embedded_agent.mk`；CubeMX 基座模式下如果缺失，必须创建并通过主 `Makefile` 的 `-include embedded_agent.mk` 接入。",
     "CubeMX Makefile 默认构建命令是 `make all`；不要把 `make build` 当作默认编译验证，因为 `build` 常常只是目录目标。",
     "本模块默认不主动运行完整构建；流水线会在所有模块结束后统一运行构建命令。只有当你新增 `.c` 文件、修改 `Makefile` 或需要确认语法时，才运行一次构建命令，禁止反复构建。",
     "调试运行摘要应在主循环早期可重复输出，避免烧录后串口打开较晚错过 `[BOOT]`、`[INIT]` 和需求相关 `[STATE]`。",
     "可恢复异常日志使用 `[WARN]`，不要输出 `[FAIL]` 或 fail 字样。",
     "新增和修改的代码必须包含必要中文注释，说明外设初始化、状态机、协议解析、错误处理和关键时序；不要写空泛注释。",
-    "所有延时、超时和周期调度必须优先使用定时器 tick 非阻塞实现；除 HAL 初始化内部依赖外，不要在业务路径新增 `HAL_Delay`。",
+    "所有延时、超时和周期调度必须优先使用定时器 tick 非阻塞实现；除 HAL 初始化内部依赖外，不要在业务路径新增 `HAL_Delay` 或 `while` 忙等超时。",
     "最终回答只需中文摘要和验证结果，不要输出完整文件。"
   ],
   "opencode_repair_strategy": [
@@ -111,6 +116,8 @@
     "串口接收缓冲不得破坏性丢弃未完成帧；没有收到完整分隔符或完整长度前，不得把已 pop 的半包清空。",
     "命令提示符类 token（例如无换行的单字符提示符）必须单独识别，不能只依赖按行解析。",
     "长度前缀数据帧必须按声明长度提取 payload，不能用 strlen 或换行来推断有效数据长度。",
+    "ESP8266 `+IPD,<link_id>,<len>:<payload>` 必须按字节流状态机处理；不能等待 `\\r\\n` 后才解析，首个携带 payload 的 `+IPD` 必须同时完成建链和业务处理。",
+    "ESP8266 `CIPMUX=1` 多连接模式下合法 `link_id` 包含 0，禁止用 0 表示无连接；使用 0xFF、负值或单独 valid 标志。",
     "命令发送阶段和数据发送阶段必须分离；只有确认设备已进入数据接收阶段后才能发送 payload。",
     "如果协议有 echo，应在初始化阶段关闭 echo，或在解析器中明确忽略 echo，避免把命令回显当作业务数据。"
   ]

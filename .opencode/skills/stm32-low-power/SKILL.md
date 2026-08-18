@@ -7,7 +7,7 @@ description: 生成或修复 STM32 低功耗工程时使用，约束 Sleep/Stop/
 
 仅当 `power_profile.power_goal` 为 `low_power` 或 `ultra_low_power` 时，把本技能作为硬约束。没有 `power_profile` 时，不要声称工程满足低功耗目标。
 
-- 先读取 `power_profile.json`、`requirements.md`、`board_profile.json`、`pin_map.json` 和 `hardware_knowledge.md`。
+- 先读取 `.embedded_agent_codegen/context/manifest.json`，再按需读取同一目录下的 `power_profile.json`、`requirements.md`、`board_profile.json`、`pin_map.json` 和 `hardware_knowledge.md`。
 - 不要在主循环、任务循环、协议解析、callback、ISR 中使用忙等或阻塞延时。
 - 低功耗模式必须说明进入条件、唤醒源、唤醒后时钟恢复、外设恢复、状态保留策略和失败回退策略。
 - 未确认唤醒源时禁止进入 Stop/Standby/Shutdown。

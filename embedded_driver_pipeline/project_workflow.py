@@ -43,7 +43,7 @@ def project_workflow_state(
     cubemx_ready = project_base.get("type") == "cubemx_project" and project_base.get("usable_as_base") is not False
     template_ready = template_status == "ready"
     base_ready = cubemx_ready or template_ready or bool(generated_project_dir)
-    has_docs = bool(files) or bool(metadata.get("manual_ids"))
+    has_docs = bool(files)
     hardware_ready = bool(hardware_verification.get("ready"))
     hardware_verified = hardware_ready and bool(hardware_verification.get("verified"))
     requirements_ready = bool(requirements.get("ready"))

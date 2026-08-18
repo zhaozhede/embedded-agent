@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>embedded-agent 新 WebUI 状态机草图</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f7f9;
+        --panel: #ffffff;
+        --text: #1e2329;
+        --muted: #667085;
+        --line: #d7dde5;
+        --accent: #1769e0;
+        --accent-soft: #e9f1ff;
+        --good: #188a42;
+        --good-soft: #e8f6ee;
+        --warn: #a86500;
+        --warn-soft: #fff4dd;
+        --bad: #b42318;
+        --bad-soft: #fff0ef;
+        --radius: 10px;
+        --shadow: 0 12px 28px rgba(20, 30, 50, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1217;
+          --panel: #171b22;
+          --text: #edf1f7;
+          --muted: #9aa4b2;
+          --line: #2a303a;
+          --accent: #6ea8ff;
+          --accent-soft: #182a46;
+          --good: #63d489;
+          --good-soft: #143222;
+          --warn: #f0b95b;
+          --warn-soft: #352612;
+          --bad: #ff8b81;
+          --bad-soft: #3a1918;
+          --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 14px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .shell {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      header {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 17px;
+      }
+
+      h3 {
+        font-size: 14px;
+      }
+
+      .subtitle {
+        max-width: 920px;
+        color: var(--muted);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.65fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-head span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .flow {
+        padding: 18px;
+      }
+
+      .flow-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .state {
+        position: relative;
+        min-height: 126px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--panel) 88%, var(--accent-soft));
+      }
+
+      .state::after {
+        content: "→";
+        position: absolute;
+        right: -14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .state:nth-child(4n)::after,
+      .state:last-child::after {
+        content: "";
+      }
+
+      .state strong {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+
+      .state p {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .state.current {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .state.done {
+        border-color: color-mix(in srgb, var(--good) 58%, var(--line));
+        background: var(--good-soft);
+      }
+
+      .state.warn {
+        border-color: color-mix(in srgb, var(--warn) 60%, var(--line));
+        background: var(--warn-soft);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .details {
+        display: grid;
+        gap: 12px;
+        padding: 16px;
+      }
+
+      .detail-card {
+        display: grid;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .detail-card h3 {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .detail-card ul {
+        display: grid;
+        gap: 4px;
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .section-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      td code {
+        color: var(--accent);
+      }
+
+      .callout {
+        padding: 14px 16px;
+        border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+        border-radius: 8px;
+        background: var(--accent-soft);
+      }
+
+      .callout strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .callout span {
+        color: var(--muted);
+      }
+
+      @media (max-width: 1100px) {
+        .layout,
+        .section-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .flow-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .state:nth-child(2n)::after {
+          content: "";
+        }
+      }
+
+      @media (max-width: 680px) {
+        .shell {
+          padding: 16px;
+        }
+
+        .flow-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .state::after {
+          content: "";
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <h1>新 WebUI 用户流程状态机草图</h1>
+        <p class="subtitle">
+          目标是重写一套面向用户的新界面，旧 WebUI 保留不删除。新界面只呈现一个主任务和一个下一步按钮，用户不需要理解内部模块、文件路径和历史按钮。
+        </p>
+      </header>
+
+      <section class="layout">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>主流程状态图</h2>
+            <span>用户视角，默认 CubeMX 工程路线</span>
+          </div>
+          <div class="flow">
+            <div class="flow-grid">
+              <article class="state current">
+                <strong>01 新建/打开项目</strong>
+                <p>用户只看到项目名、目标芯片、当前进度。没有项目时唯一动作是新建或打开。</p>
+              </article>
+              <article class="state">
+                <strong>02 准备工程基座</strong>
+                <p>推荐上传 CubeMX 压缩包。未上传时可选择内置模板兜底，但页面明确提示风险。</p>
+              </article>
+              <article class="state">
+                <strong>03 上传项目资料</strong>
+                <p>原理图、模块手册、通信协议表格、说明文档统一作为资料上传。</p>
+              </article>
+              <article class="state">
+                <strong>04 解析资料</strong>
+                <p>系统解析资料并生成硬件知识、引脚映射、协议摘要和板级画像。</p>
+              </article>
+              <article class="state warn">
+                <strong>05 人工核查</strong>
+                <p>用户确认解析结果与真实硬件一致。未确认时不能进入需求对话。</p>
+              </article>
+              <article class="state">
+                <strong>06 需求对话</strong>
+                <p>用户描述功能，AI 整理可执行 requirements.md、文件树和验收标准。</p>
+              </article>
+              <article class="state">
+                <strong>07 打开代码智能体</strong>
+                <p>进入 STM32 工程目录，恢复本工程会话，提示运行 /embedded-stm32-generate。</p>
+              </article>
+              <article class="state done">
+                <strong>08 编译/烧录/调试</strong>
+                <p>使用 make all、flash、monitor、调试修复闭环，直到真实板卡验证完成。</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-head">
+            <h2>每个状态显示什么</h2>
+            <span>页面右侧主任务卡片</span>
+          </div>
+          <div class="details">
+            <article class="detail-card">
+              <h3>状态卡片 <span class="badge">始终可见</span></h3>
+              <ul>
+                <li>当前阶段：例如“人工核查”。</li>
+                <li>为什么停在这里：例如“pin_map.json 已生成，但尚未人工确认”。</li>
+                <li>下一步按钮：只显示一个主动作。</li>
+                <li>辅助入口：只显示“查看详情/历史/高级操作”。</li>
+              </ul>
+            </article>
+            <article class="detail-card">
+              <h3>下一步按钮 <span class="badge">状态机驱动</span></h3>
+              <ul>
+                <li>没有工程基座：显示“上传 CubeMX 工程”。</li>
+                <li>没有资料：显示“上传项目资料”。</li>
+                <li>资料未解析：显示“开始解析”。</li>
+                <li>未核查：显示“人工核查解析结果”。</li>
+                <li>需求未完成：显示“进入需求对话”。</li>
+                <li>需求完成：显示“打开代码智能体”。</li>
+              </ul>
+            </article>
+            <article class="callout">
+              <strong>设计原则</strong>
+              <span>普通用户只走主流程。恢复模板、回退工程、查看 JSON、打开旧控制台等能力放进高级操作，不作为主按钮。</span>
+            </article>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>状态枚举</h2>
+            <span>后续新 WebUI 直接按这个状态渲染</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>状态 ID</th>
+                <th>进入条件</th>
+                <th>主动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>NO_PROJECT</code></td>
+                <td>未选择项目</td>
+                <td>新建项目 / 打开项目</td>
+              </tr>
+              <tr>
+                <td><code>PROJECT_CONFIG</code></td>
+                <td>项目存在，但目标芯片或封装缺失</td>
+                <td>保存项目配置</td>
+              </tr>
+              <tr>
+                <td><code>BASE_REQUIRED</code></td>
+                <td>没有 CubeMX 基座，也没有可用模板</td>
+                <td>上传 CubeMX 工程压缩包</td>
+              </tr>
+              <tr>
+                <td><code>MATERIALS_REQUIRED</code></td>
+                <td>工程基座可用，但无项目资料</td>
+                <td>上传资料</td>
+              </tr>
+              <tr>
+                <td><code>PARSE_REQUIRED</code></td>
+                <td>资料存在，但硬件解析产物不完整</td>
+                <td>开始解析资料</td>
+              </tr>
+              <tr>
+                <td><code>HARDWARE_REVIEW_REQUIRED</code></td>
+                <td>解析产物完整，但未人工确认</td>
+                <td>人工核查并输入 yes</td>
+              </tr>
+              <tr>
+                <td><code>REQUIREMENTS_REQUIRED</code></td>
+                <td>硬件已确认，但 requirements.md 不可执行</td>
+                <td>进入需求对话</td>
+              </tr>
+              <tr>
+                <td><code>CODE_AGENT_READY</code></td>
+                <td>需求文档可执行，工程目录可用</td>
+                <td>打开代码智能体</td>
+              </tr>
+              <tr>
+                <td><code>VALIDATION_REQUIRED</code></td>
+                <td>代码已生成或用户正在开发</td>
+                <td>查看编译/烧录/串口调试指令</td>
+              </tr>
+              <tr>
+                <td><code>DONE</code></td>
+                <td>构建、烧录、串口验证均通过或用户标记完成</td>
+                <td>归档项目 / 继续迭代</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>异常分支</h2>
+            <span>错误要变成下一步，而不是停在那里</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>异常</th>
+                <th>页面提示</th>
+                <th>恢复动作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CubeMX 压缩包不可用</td>
+                <td>明确列出缺失 .ioc、Makefile/CMakeLists、Core、Drivers 等项</td>
+                <td>重新上传工程基座</td>
+              </tr>
+              <tr>
+                <td>资料解析失败</td>
+                <td>显示失败文件、失败阶段、可重试原因</td>
+                <td>重新解析 / 替换资料</td>
+              </tr>
+              <tr>
+                <td>人工核查过期</td>
+                <td>提示资料或目标芯片已变化，旧确认失效</td>
+                <td>重新核查</td>
+              </tr>
+              <tr>
+                <td>需求摘要不完整</td>
+                <td>只列缺失项，例如文件树、协议参数、验收标准</td>
+                <td>回到需求对话补齐</td>
+              </tr>
+              <tr>
+                <td>代码智能体未安装</td>
+                <td>显示本项目本地安装脚本和检测结果</td>
+                <td>运行环境初始化脚本</td>
+              </tr>
+              <tr>
+                <td>构建失败</td>
+                <td>聚合编译错误、质量门结果、最近修改文件</td>
+                <td>打开代码智能体进行最小修复</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>新 WebUI 页面结构</h2>
+            <span>不复用旧页面</span>
+          </div>
+          <table>
+            <tbody>
+              <tr>
+                <th>首页</th>
+                <td>只解释这款工具能做什么，并提供“新建项目/打开项目”。</td>
+              </tr>
+              <tr>
+                <th>项目向导页</th>
+                <td>核心页面。左侧是进度和下一步，右侧是当前状态需要的表单或预览。</td>
+              </tr>
+              <tr>
+                <th>资料解析页</th>
+                <td>解析进度、解析产物预览、失败重试。可关闭，后台继续。</td>
+              </tr>
+              <tr>
+                <th>需求对话页</th>
+                <td>聊天加需求摘要预览，突出“需求是否可执行”。</td>
+              </tr>
+              <tr>
+                <th>代码智能体页</th>
+                <td>显示工程目录、启动命令、会话状态、下一条 / 命令。</td>
+              </tr>
+              <tr>
+                <th>高级维护抽屉</th>
+                <td>回退工程、恢复基座、查看 JSON、旧 WebUI 入口等都放这里。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>需要你确认的点</h2>
+            <span>确认后再写新 WebUI</span>
+          </div>
+          <div class="details">
+            <article class="detail-card">
+              <h3>默认路线</h3>
+              <ul>
+                <li>是否确认默认强推荐 CubeMX 工程，内置模板只作为兜底。</li>
+                <li>是否接受“人工核查”作为硬门禁，未 yes 不能需求对话。</li>
+                <li>代码生成是否只通过打开代码智能体，不再保留旧“生成工程”主入口。</li>
+              </ul>
+            </article>
+            <article class="detail-card">
+              <h3>旧页面处理</h3>
+              <ul>
+                <li>旧 WebUI 不删除，可放到 `/legacy` 或高级入口。</li>
+                <li>新 WebUI 使用新的静态目录和新的 JS 状态机文件。</li>
+                <li>后端 API 尽量复用，前端体验重写。</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

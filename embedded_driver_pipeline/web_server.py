@@ -8,13 +8,26 @@ import shlex
 import shutil
 import stat
 import subprocess
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .board_preflight import read_board_live_status, read_board_preflight_report, run_board_preflight
+from .agent_overlay import ensure_embedded_agent_build_overlay
+from .codegen_profiles import default_power_profile, default_resource_budget, default_rtos_profile, merged_profile
 from .json_tools import dumps_pretty
+from .guided_workflow import (
+    archive_guided_iteration,
+    confirm_guided_requirements,
+    confirm_guided_upload_step,
+    guided_workflow_state,
+    record_guided_event,
+    record_guided_stage,
+    rollback_guided_to_step,
+    set_guided_view_state,
+)
 from .manual_library import (
     delete_manual,
     list_manuals,
@@ -41,6 +54,7 @@ from .project_workspace import (
     confirm_hardware_verification,
     create_project,
     delete_project,
+    delete_upload,
     generated_stm32_cleanup_status,
     hardware_verification_status,
     list_project_files,
@@ -61,6 +75,7 @@ from .st_catalog import build_st_catalog, load_st_catalog, resolve_st_chip, sear
 
 
 STATIC_DIR = Path(__file__).resolve().parent / "web_static"
+GUIDED_STATIC_DIR = Path(__file__).resolve().parent / "web_guided_static"
 PROJECT_REPORT_NAMES = ("build", "static_quality", "flash", "serial_debug", "runtime_log_gate", "verify")
 
 
@@ -113,7 +128,11 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
         try:
             if path == "/":
+                self._serve_guided_static("index.html")
+            elif path in {"/legacy", "/legacy/"}:
                 self._serve_static("index.html")
+            elif path.startswith("/guided-static/"):
+                self._serve_guided_static(path.removeprefix("/guided-static/"))
             elif path.startswith("/static/"):
                 self._serve_static(path.removeprefix("/static/"))
             elif path == "/api/state":
@@ -167,7 +186,9 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                     self._json({"error": "project_name is required"}, status=400)
                     return
                 workspace = create_project(self.user_file_root, project_name)
-                self._json({"project": read_metadata(workspace), "state": self._project_state(workspace)}, status=201)
+                state = self._project_state(workspace)
+                record_guided_stage(workspace, "NO_PROJECT", state, event="project_created", detail="项目已创建")
+                self._json({"project": read_metadata(workspace), "state": state, "guided": guided_workflow_state(workspace, state)}, status=201)
             elif path.startswith("/api/projects/"):
                 self._project_post(path)
             elif path.startswith("/api/manuals"):
@@ -190,6 +211,17 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 project_name = unquote(parts[2])
                 result = delete_project(self.user_file_root, project_name)
                 self._json({"result": result, "projects": list_projects(self.user_file_root)})
+            elif len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "files":
+                project_name = unquote(parts[2])
+                workspace = workspace_for(self.user_file_root, project_name)
+                if not workspace.root.exists():
+                    self._json({"error": "project not found"}, status=404)
+                    return
+                query = parse_qs(parsed.query)
+                result = delete_upload(workspace, query.get("path", [""])[0])
+                state = self._project_state(workspace)
+                record_guided_stage(workspace, "MATERIALS_REQUIRED", state, event="material_deleted", detail=str(result.get("deleted") or "删除项目资料"))
+                self._json({"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
             else:
                 self._json({"error": "not found"}, status=404)
         except Exception as exc:
@@ -226,6 +258,9 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             return
         if action in {"", "state"}:
             self._json(self._project_state(workspace))
+        elif action == "guided-state":
+            state = self._project_state(workspace)
+            self._json(guided_workflow_state(workspace, state))
         elif action == "files":
             self._json({"files": list_project_files(workspace)})
         elif action == "artifact":
@@ -245,7 +280,46 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         if not workspace.root.exists():
             self._json({"error": "project not found"}, status=404)
             return
-        if action == "files":
+        if action == "guided-view":
+            payload = self._read_json_body()
+            state = self._project_state(workspace)
+            guided = set_guided_view_state(workspace, state, str(payload.get("view_state", "")))
+            self._json({"guided": guided})
+        elif action == "guided-rollback":
+            payload = self._read_json_body()
+            state = self._project_state(workspace)
+            result = rollback_guided_to_step(
+                workspace,
+                state,
+                str(payload.get("step_id", "")),
+                confirm=str(payload.get("confirm", "")),
+            )
+            new_state = self._project_state(workspace)
+            self._json({"result": result, "state": new_state, "guided": guided_workflow_state(workspace, new_state)})
+        elif action == "guided-iterate":
+            payload = self._read_json_body()
+            state = self._project_state(workspace)
+            result = archive_guided_iteration(workspace, state, confirm=str(payload.get("confirm", "")))
+            new_state = self._project_state(workspace)
+            self._json({"result": result, "state": new_state, "guided": guided_workflow_state(workspace, new_state)})
+        elif action == "guided-confirm-upload":
+            payload = self._read_json_body()
+            state = self._project_state(workspace)
+            result = confirm_guided_upload_step(
+                workspace,
+                state,
+                str(payload.get("step_id", "")),
+                confirm=str(payload.get("confirm", "")),
+            )
+            new_state = self._project_state(workspace)
+            self._json({"result": result, "state": new_state, "guided": guided_workflow_state(workspace, new_state)})
+        elif action == "requirements-confirm":
+            payload = self._read_json_body()
+            state = self._project_state(workspace)
+            result = confirm_guided_requirements(workspace, state, confirm=str(payload.get("confirm", "")))
+            new_state = self._project_state(workspace)
+            self._json({"result": result, "state": new_state, "guided": guided_workflow_state(workspace, new_state)})
+        elif action == "files":
             body = self._read_body_bytes()
             files = _multipart_files(body, self.headers.get("Content-Type", ""))
             if not files:
@@ -255,7 +329,9 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             for filename, data in files:
                 saved_path = save_upload(workspace, filename, data)
                 saved.append({"path": str(saved_path.relative_to(workspace.root)), "bytes": len(data)})
-            self._json({"saved": saved, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "MATERIALS_REQUIRED", state, event="materials_uploaded", detail=f"上传 {len(saved)} 个项目资料")
+            self._json({"saved": saved, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "cubemx-project":
             body = self._read_body_bytes()
             files = _multipart_files(body, self.headers.get("Content-Type", ""))
@@ -264,7 +340,9 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 return
             result = save_cubemx_project_upload(workspace, files)
             template_result = initialize_project_template(workspace, self.catalog_path) if result.get("project_base", {}).get("type") == "cubemx_project" else None
-            self._json({"result": result, "template": template_result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "BASE_REQUIRED", state, event="project_base_ready", detail="CubeMX 工程基座已准备")
+            self._json({"result": result, "template": template_result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "metadata":
             payload = self._read_json_body()
             allowed = {key: payload[key] for key in ("target_vendor", "target_chip", "target_package") if key in payload}
@@ -277,14 +355,19 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 except Exception as exc:
                     metadata = update_metadata(workspace, {"template_status": "failed", "template_error": str(exc)})
                     template_result = {"status": "failed", "reason": str(exc)}
-            self._json({"metadata": metadata, "template": template_result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            if template_result and str(template_result.get("status") or "") == "ready":
+                record_guided_stage(workspace, "BASE_REQUIRED", state, event="template_base_ready", detail="内置模板工程基座已准备")
+            self._json({"metadata": metadata, "template": template_result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "manuals":
             payload = self._read_json_body()
             manual_ids = [str(value) for value in payload.get("manual_ids", []) if str(value).strip()]
             metadata = update_metadata(workspace, {"manual_ids": manual_ids})
             sync_project_manuals(workspace, self.manual_root, manual_ids)
             refresh_project_context(workspace)
-            self._json({"metadata": metadata, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "MATERIALS_REQUIRED", state, event="manuals_selected", detail=f"选择 {len(manual_ids)} 本手册")
+            self._json({"metadata": metadata, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "chat":
             blocked = self._hardware_verification_block(workspace)
             if blocked:
@@ -297,7 +380,10 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 return
             self._sync_project_manual_selection(workspace)
             result = chat_with_project(workspace, message, manual_root=self.manual_root)
-            self._json({**result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            if (state.get("requirements") or {}).get("ready"):
+                record_guided_event(workspace, "requirements_ready", "开发计划草稿已整理，等待用户确认")
+            self._json({**result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "chat-stream":
             blocked = self._hardware_verification_block(workspace)
             if blocked:
@@ -311,8 +397,11 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             self._sync_project_manual_selection(workspace)
             self._project_chat_stream(workspace, message)
         elif action == "parse":
+            self._ensure_selected_manuals_parsed(workspace)
             result = parse_project_documents(workspace, self.catalog_path)
-            self._json({"result": result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "PARSE_REQUIRED", state, event="documents_parsed", detail="硬件与协议资料已解析")
+            self._json({"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "parse-stream":
             self._project_parse_stream(workspace)
         elif action == "generate":
@@ -322,7 +411,9 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 return
             self._sync_project_manual_selection(workspace)
             result = generate_project(workspace, self.catalog_path)
-            self._json({"result": result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "CODE_AGENT_READY", state, event="code_generated", detail="工程代码生成已完成")
+            self._json({"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "generate-stream":
             blocked = self._hardware_verification_block(workspace)
             if blocked:
@@ -369,11 +460,27 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             except FileNotFoundError as exc:
                 self._json({"error": str(exc)}, status=409)
                 return
-            self._json({"result": result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "CODE_AGENT_READY", state, event="code_agent_opened", detail=str(result.get("message") or "代码智能体已打开"))
+            self._json({"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
+        elif action == "validation-terminal":
+            if not _is_local_client(self.client_address[0] if self.client_address else ""):
+                self._json({"error": "只能从本机打开验证终端"}, status=403)
+                return
+            try:
+                result = open_validation_terminal(workspace)
+            except FileNotFoundError as exc:
+                self._json({"error": str(exc)}, status=409)
+                return
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "VALIDATION_REQUIRED", state, event="validation_terminal_opened", detail=str(result.get("message") or "验证终端已打开"))
+            self._json({"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "hardware-verification":
             payload = self._read_json_body()
             result = confirm_hardware_verification(workspace, str(payload.get("confirm", "")))
-            self._json({"result": result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "HARDWARE_REVIEW_REQUIRED", state, event="hardware_verified", detail="人工核查已确认")
+            self._json({"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
         elif action == "generated-project":
             payload = self._read_json_body()
             if str(payload.get("confirm", "")).strip().lower() != "yes":
@@ -502,7 +609,10 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 manual_root=self.manual_root,
                 on_stream_delta=lambda delta: send_event("delta", delta),
             )
-            send_event("done", {**result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            if (state.get("requirements") or {}).get("ready"):
+                record_guided_event(workspace, "requirements_ready", "开发计划草稿已整理，等待用户确认")
+            send_event("done", {**result, "state": state, "guided": guided_workflow_state(workspace, state)})
         except Exception as exc:
             send_event("error", {"error": str(exc)})
 
@@ -535,12 +645,15 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         heartbeat_thread.start()
 
         try:
+            self._ensure_selected_manuals_parsed(workspace, send_event=send_event)
             result = parse_project_documents_stream(
                 workspace,
                 self.catalog_path,
                 on_event=send_event,
             )
-            send_event("done", {"result": result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "PARSE_REQUIRED", state, event="documents_parsed", detail="硬件与协议资料已解析")
+            send_event("done", {"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
         except Exception as exc:
             send_event("error", {"error": str(exc)})
         finally:
@@ -618,7 +731,9 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
                 self.catalog_path,
                 on_event=send_event,
             )
-            send_event("done", {"result": result, "state": self._project_state(workspace)})
+            state = self._project_state(workspace)
+            record_guided_stage(workspace, "CODE_AGENT_READY", state, event="code_generated", detail="工程代码生成已完成")
+            send_event("done", {"result": result, "state": state, "guided": guided_workflow_state(workspace, state)})
         except Exception as exc:
             send_event("error", {"error": str(exc), "state": self._project_state(workspace)})
         finally:
@@ -640,6 +755,50 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         sync_project_manuals(workspace, self.manual_root, manual_ids)
         refresh_project_context(workspace)
 
+    def _ensure_selected_manuals_parsed(self, workspace, send_event=None) -> None:
+        metadata = read_metadata(workspace)
+        manual_ids = [str(value) for value in metadata.get("manual_ids", []) if str(value).strip()]
+        if not manual_ids:
+            return
+        for manual_id in manual_ids:
+            manual = read_manual(self.manual_root, manual_id)
+            status = str(manual.get("status") or "uploaded")
+            if status in {"parsed", "partial"}:
+                if send_event:
+                    send_event(
+                        "manual_parse_skip",
+                        {
+                            "manual_id": manual_id,
+                            "filename": manual.get("filename", manual_id),
+                            "status": status,
+                            "message": "手册已解析，复用手册库缓存",
+                        },
+                    )
+                continue
+            if send_event:
+                send_event(
+                    "manual_parse_start",
+                    {
+                        "manual_id": manual_id,
+                        "filename": manual.get("filename", manual_id),
+                        "status": status,
+                        "message": "项目解析前自动解析未解析手册",
+                    },
+                )
+            parsed = parse_manual(self.manual_root, manual_id, force=status == "failed", use_vision=True)
+            if send_event:
+                send_event(
+                    "manual_parse_done",
+                    {
+                        "manual_id": manual_id,
+                        "filename": parsed.get("filename", manual_id),
+                        "status": parsed.get("status", "parsed"),
+                        "chunk_count": parsed.get("chunk_count", 0),
+                    },
+                )
+        sync_project_manuals(workspace, self.manual_root, manual_ids)
+        refresh_project_context(workspace)
+
     def _project_state(self, workspace) -> dict[str, object]:
         summary_path = workspace.output_dir / "pipeline_summary.json"
         summary = _read_json(summary_path) if summary_path.exists() else None
@@ -653,6 +812,12 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
             stm32_project_dir = workspace.output_dir / "stm32_project"
             if stm32_project_dir.exists():
                 generated_project_dir = str(stm32_project_dir)
+        if generated_project_dir:
+            project_dir = Path(str(generated_project_dir))
+            if not project_dir.is_absolute():
+                project_dir = workspace.root / project_dir
+            if project_dir.exists() and project_dir.is_dir():
+                ensure_embedded_agent_build_overlay(project_dir)
         files = list_project_files(workspace)
         selected_manuals = selected_manuals_for_project(workspace, self.manual_root)
         hardware_verification = hardware_verification_status(workspace)
@@ -695,8 +860,14 @@ class EmbeddedDashboardHandler(BaseHTTPRequestHandler):
         }
 
     def _serve_static(self, relative: str) -> None:
-        target = (STATIC_DIR / relative).resolve()
-        if not _within(target, STATIC_DIR):
+        self._serve_static_from(STATIC_DIR, relative)
+
+    def _serve_guided_static(self, relative: str) -> None:
+        self._serve_static_from(GUIDED_STATIC_DIR, relative)
+
+    def _serve_static_from(self, root: Path, relative: str) -> None:
+        target = (root / relative).resolve()
+        if not _within(target, root):
             self.send_error(403)
             return
         if not target.exists() or not target.is_file():
@@ -812,6 +983,8 @@ def prepare_opencode_terminal_launcher(repo_root: Path, workspace) -> dict[str, 
     project_dir = (workspace.output_dir / "stm32_project").resolve()
     if not project_dir.exists() or not project_dir.is_dir():
         raise FileNotFoundError("当前项目还没有 output/stm32_project，请先初始化模板或完成工程准备。")
+    ensure_embedded_agent_build_overlay(project_dir)
+    context_manifest = _sync_code_agent_context_package(workspace, project_dir)
     run_script = (repo_root / "scripts" / "run_opencode.sh").resolve()
     if not run_script.exists():
         raise FileNotFoundError(f"未找到代码智能体启动脚本：{run_script}")
@@ -829,8 +1002,160 @@ def prepare_opencode_terminal_launcher(repo_root: Path, workspace) -> dict[str, 
         "project_dir": str(project_dir),
         "repo_root": str(repo_root),
         "session_state": str(session_state_path),
+        "context_manifest": str(context_manifest),
         "manual_command": f"bash {shlex.quote(str(script_path))}",
     }
+
+
+def _sync_code_agent_context_package(workspace, project_dir: Path) -> Path:
+    """Publish embedded-agent project facts into the STM32 project cwd.
+
+    OpenCode runs inside output/stm32_project so it can edit firmware files.
+    The confirmed requirements and parsed hardware facts live one directory
+    layer above, under the embedded-agent workspace.  This package gives the
+    code agent stable, read-only paths from its current working directory.
+    """
+
+    refresh_project_context(workspace)
+    context_dir = project_dir / ".embedded_agent_codegen" / "context"
+    context_dir.mkdir(parents=True, exist_ok=True)
+    written: list[dict[str, object]] = []
+    missing: list[str] = []
+
+    def write_text(relative: str, text: str, source: str | None = None) -> None:
+        target = context_dir / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+        written.append(
+            {
+                "path": f".embedded_agent_codegen/context/{relative}",
+                "source": source or "",
+                "bytes": len(text.encode("utf-8")),
+            }
+        )
+
+    def copy_workspace_file(source_relative: str, target_relative: str | None = None, limit: int = 180_000) -> bool:
+        source = workspace.root / source_relative
+        if not source.is_file():
+            missing.append(source_relative)
+            return False
+        write_text(target_relative or source_relative, _read_text_limited(source, limit), source_relative)
+        return True
+
+    requirements_source = workspace.root / "requirements.md"
+    if requirements_source.is_file():
+        requirements_text = _read_text_limited(requirements_source, 180_000)
+        write_text("requirements.md", requirements_text, "requirements.md")
+        _write_requirements_compat_file(project_dir / "requirements.md", requirements_text)
+    else:
+        missing.append("requirements.md")
+        missing_text = (
+            "# 需求文档尚未生成\n\n"
+            "当前 embedded-agent 项目还没有 `requirements.md`。请先回到 Web 界面完成需求对话并确认需求，"
+            "再打开代码智能体生成 STM32 工程代码。\n"
+        )
+        write_text("requirements.md", missing_text, "")
+        _write_requirements_compat_file(project_dir / "requirements.md", missing_text)
+
+    copy_workspace_file("project_context.json", "project_context.json", 220_000)
+    copy_workspace_file("derived/selected_manuals.md", "selected_manuals.md", 180_000)
+    copy_workspace_file("derived/module_knowledge.md", "module_knowledge.md", 180_000)
+    copy_workspace_file("output/analysis/board_profile.json", "board_profile.json", 120_000)
+    copy_workspace_file("output/analysis/pin_map.json", "pin_map.json", 120_000)
+    copy_workspace_file("output/analysis/hardware_knowledge.md", "hardware_knowledge.md", 220_000)
+    copy_workspace_file("output/base_project/project_base.json", "project_base.json", 80_000)
+    copy_workspace_file("output/base_project/cubemx_project_manifest.json", "cubemx_project_manifest.json", 180_000)
+    copy_workspace_file("output/base_project/cubemx_ioc_summary.json", "cubemx_ioc_summary.json", 160_000)
+    copy_workspace_file("output/agent_overlay/agent_overlay_manifest.json", "agent_overlay_manifest.json", 80_000)
+
+    metadata = read_metadata(workspace)
+    write_text("power_profile.json", dumps_pretty(merged_profile(metadata.get("power_profile"), default_power_profile())), "project.json")
+    write_text(
+        "resource_budget.json",
+        dumps_pretty(merged_profile(metadata.get("resource_budget"), default_resource_budget())),
+        "project.json",
+    )
+    write_text("rtos_profile.json", dumps_pretty(merged_profile(metadata.get("rtos_profile"), default_rtos_profile())), "project.json")
+    write_text(
+        "project_metadata.json",
+        dumps_pretty(
+            {
+                "project": workspace.name,
+                "workspace": str(workspace.root),
+                "stm32_project_dir": str(project_dir),
+                "target_vendor": metadata.get("target_vendor") or "",
+                "target_chip": metadata.get("target_chip") or "",
+                "target_package": metadata.get("target_package") or "",
+                "status": metadata.get("status") or "",
+            }
+        ),
+        "project.json",
+    )
+    write_text("task.md", _code_agent_context_task_text(), "")
+
+    manifest = {
+        "schema_version": 1,
+        "entrypoint": ".embedded_agent_codegen/context/task.md",
+        "requirements": ".embedded_agent_codegen/context/requirements.md",
+        "compat_requirements": "requirements.md",
+        "written": written,
+        "missing_optional_sources": sorted(set(path for path in missing if path != "requirements.md")),
+        "missing_required_sources": ["requirements.md"] if "requirements.md" in missing else [],
+        "cache_note": "打开代码智能体时同步稳定上下文文件；OpenCode 应优先读取本 manifest 和 requirements 固定路径，避免猜测上级目录。",
+    }
+    manifest_path = context_dir / "manifest.json"
+    manifest_path.write_text(dumps_pretty(manifest), encoding="utf-8")
+    return manifest_path
+
+
+def _write_requirements_compat_file(path: Path, requirements_text: str) -> None:
+    marker = "<!-- embedded-agent synced requirements: do not edit -->"
+    if path.exists():
+        existing = path.read_text(encoding="utf-8", errors="ignore")
+        if marker not in existing:
+            return
+    path.write_text(
+        "\n".join(
+            [
+                marker,
+                "# embedded-agent 需求文档同步副本",
+                "",
+                "本文件由 embedded-agent 在打开代码智能体时从项目根目录 `requirements.md` 同步到 STM32 工程目录。",
+                "请把它当作只读输入；需求变更应回到 Web 界面的需求对话重新确认。",
+                "",
+                requirements_text,
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+
+def _code_agent_context_task_text() -> str:
+    return "\n".join(
+        [
+            "# embedded-agent 代码智能体上下文入口",
+            "",
+            "你当前位于 `output/stm32_project`，这是可以编辑和验证的 STM32 工程目录。",
+            "项目需求、硬件解析和 CubeMX 基座摘要不在此目录原生生成，而是由 embedded-agent 同步到固定上下文包。",
+            "",
+            "读取顺序：",
+            "1. 先读 `.embedded_agent_codegen/context/manifest.json`，确认哪些上下文文件可用。",
+            "2. 再读 `.embedded_agent_codegen/context/requirements.md`，这是已确认需求、文件树和验收标准的主入口。",
+            "3. 需要硬件事实时按需读 `pin_map.json`、`hardware_knowledge.md`、`board_profile.json`、`cubemx_ioc_summary.json`。",
+            "4. 需要手册和协议资料时优先调用 `embedded_manual_search`，不要凭经验补协议字段。",
+            "",
+            "注意：工程根目录下的 `requirements.md` 只是兼容同步副本，缺失或被保留时不要把它当作唯一来源。",
+            "生成代码时只修改 STM32 工程文件、overlay/BSP/模块文件和必要 USER CODE 区，不修改 `.embedded_agent_codegen/`。",
+            "",
+        ]
+    )
+
+
+def _read_text_limited(path: Path, limit: int) -> str:
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    if len(text) <= limit:
+        return text
+    return text[:limit] + "\n...[内容已截断，请按需读取源文件]...\n"
 
 
 def open_opencode_terminal(repo_root: Path, workspace, catalog_path: Path | None = None) -> dict[str, object]:
@@ -861,30 +1186,92 @@ def open_opencode_terminal(repo_root: Path, workspace, catalog_path: Path | None
     )
     env = os.environ.copy()
     env["EMBEDDED_AGENT_ROOT"] = str(launcher["repo_root"])
-    try:
-        subprocess.Popen(
-            command,
-            cwd=str(launcher["project_dir"]),
-            env=env,
-            start_new_session=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-    except OSError as exc:
+    _spawn_terminal_async(command, Path(str(launcher["project_dir"])), env=env)
+    return {
+        **launcher,
+        "status": "requested",
+        "terminal": terminal,
+        "terminal_command": command,
+        "message": "已请求系统打开代码智能体终端。",
+    }
+
+
+def open_validation_terminal(workspace) -> dict[str, object]:
+    project_dir = (workspace.output_dir / "stm32_project").resolve()
+    if not project_dir.exists() or not project_dir.is_dir():
+        raise FileNotFoundError("当前项目还没有 output/stm32_project，请先打开代码智能体生成或恢复 STM32 工程。")
+    script_path = (workspace.root / "open_validation_terminal.sh").resolve()
+    if not _within(script_path, workspace.root):
+        raise ValueError("验证终端启动脚本路径超出项目目录")
+    script = _validation_launcher_script(project_dir)
+    script_path.write_text(script, encoding="utf-8")
+    script_path.chmod(script_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    launcher = {
+        "script": str(script_path),
+        "project_dir": str(project_dir),
+        "manual_command": f"bash {shlex.quote(str(script_path))}",
+    }
+    terminal = _find_default_terminal()
+    if not terminal:
         return {
             **launcher,
             "status": "manual",
-            "terminal": terminal,
-            "terminal_command": command,
-            "message": f"启动图形终端失败：{exc}。请手动执行 manual_command。",
+            "message": "未检测到系统默认图形终端 xdg-terminal-exec，请在系统终端中手动执行 manual_command。",
         }
+    command = _default_terminal_command(terminal, script_path, project_dir)
+    _spawn_terminal_async(command, project_dir)
     return {
         **launcher,
-        "status": "opened",
+        "status": "requested",
         "terminal": terminal,
         "terminal_command": command,
-        "message": "代码智能体终端已打开。",
+        "message": "已请求系统打开验证终端并执行 make help。",
     }
+
+
+def _spawn_terminal_async(command: list[str], cwd: Path, *, env: dict[str, str] | None = None) -> None:
+    def _run() -> None:
+        try:
+            subprocess.Popen(
+                command,
+                cwd=str(cwd),
+                env=env or os.environ.copy(),
+                start_new_session=True,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except OSError:
+            pass
+
+    thread = threading.Thread(target=_run, name="embedded-agent-terminal-launch", daemon=True)
+    thread.start()
+
+
+def _validation_launcher_script(project_dir: Path) -> str:
+    return "\n".join(
+        [
+            "#!/usr/bin/env bash",
+            "set -uo pipefail",
+            f"PROJECT_DIR={shlex.quote(str(project_dir))}",
+            'cd "$PROJECT_DIR"',
+            'echo "[embedded-agent] STM32 工程目录：$PROJECT_DIR"',
+            'echo "[embedded-agent] 先执行 make help，查看当前工程支持的验证命令。"',
+            'echo ""',
+            "if command -v make >/dev/null 2>&1; then",
+            "  make help",
+            "  status=$?",
+            "else",
+            '  echo "[embedded-agent] 未找到 make 命令，请先安装构建工具。"',
+            "  status=127",
+            "fi",
+            'echo ""',
+            'echo "[embedded-agent] make help 退出码：$status"',
+            'echo "[embedded-agent] 常用下一步：make all、make flash、make monitor。"',
+            'exec "${SHELL:-/bin/bash}"',
+            "",
+        ]
+    )
 
 
 def _opencode_launcher_script(repo_root: Path, project_dir: Path, session_state_path: Path) -> str:
@@ -897,6 +1284,9 @@ def _opencode_launcher_script(repo_root: Path, project_dir: Path, session_state_
             f"SESSION_STATE_FILE={shlex.quote(str(session_state_path))}",
             'cd "$PROJECT_DIR"',
             "export EMBEDDED_AGENT_ROOT",
+            'echo "[embedded-agent] STM32 工程目录：$PROJECT_DIR"',
+            'echo "[embedded-agent] 上下文入口：.embedded_agent_codegen/context/manifest.json"',
+            'echo "[embedded-agent] 需求入口：.embedded_agent_codegen/context/requirements.md"',
             'PYTHON="$EMBEDDED_AGENT_ROOT/.venv/bin/python"',
             'if [[ ! -x "$PYTHON" ]]; then PYTHON="$(command -v python3 || true)"; fi',
             'RUNNER="$EMBEDDED_AGENT_ROOT/scripts/run_opencode.sh"',
@@ -1046,7 +1436,9 @@ def _find_default_terminal() -> str:
 
 
 def _default_terminal_command(terminal: str, script_path: Path, project_dir: Path) -> list[str]:
-    return [terminal, f"--dir={project_dir}", "--hold", "--", str(script_path)]
+    # The launcher script ends with `exec $SHELL`, so the terminal remains open
+    # without relying on terminal-specific hold flags.
+    return [terminal, f"--dir={project_dir}", "--", str(script_path)]
 
 
 def _is_local_client(host: str) -> bool:

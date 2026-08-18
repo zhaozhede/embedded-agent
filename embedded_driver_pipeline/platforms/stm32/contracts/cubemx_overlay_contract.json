@@ -24,7 +24,9 @@
     "新增 BSP 默认放入 Core/Inc/ea_bsp/ 和 Core/Src/ea_bsp/。",
     "新增业务模块默认放入 Core/Inc/ea_modules/ 和 Core/Src/ea_modules/。",
     "统一入口默认放入 Core/Inc/driver_api.h 和 Core/Src/driver_api.c。",
+    "CubeMX 原生工程不会包含 embedded_agent.mk；如果缺失，必须创建 embedded_agent.mk，并在主 Makefile 中加入 -include embedded_agent.mk。",
     "构建增量默认放入 embedded_agent.mk，主 Makefile 只保留 -include embedded_agent.mk 这类最小接入。",
+    "embedded_agent.mk 中 embedded-agent managed commands begin/end 之间的 make help/flash/monitor/verify/doctor 等托管命令块由系统维护，AI 不得删除；AI 只维护源文件和 include 增量。",
     "不要重写 .ioc、SystemClock_Config、MX_*_Init、启动文件、链接脚本、HAL conf、Drivers/ 或 CubeMX 生成区；除非构建或需求明确要求，且必须先说明原因并保持最小 diff。",
     "main.c 只允许通过 USER CODE 区做最小接入：include driver_api.h、Driver_Init()、Driver_Tick()。",
     "重新上传 CubeMX 工程时，系统会先快照 overlay，再重建 stm32_project 并覆盖回 overlay。"

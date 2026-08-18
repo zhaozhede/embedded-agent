@@ -13,6 +13,25 @@ TEXT_SUFFIXES = {".c", ".h", ".cpp", ".hpp", ".cc", ".hh", ".s", ".S", ".ld", ".
 SKIP_DIRS = {".git", "build", "Debug", "Release", ".embedded_agent_codegen", "__pycache__"}
 VENDOR_DIRS = {"Drivers", "Middlewares", "ThirdParty", "CMSIS", "STM32Cube_FW"}
 CONTROL_WORDS = {"if", "for", "while", "switch", "return", "sizeof"}
+DECLARATION_TYPES = {
+    "bool",
+    "char",
+    "double",
+    "float",
+    "int",
+    "int8_t",
+    "int16_t",
+    "int32_t",
+    "int64_t",
+    "long",
+    "short",
+    "size_t",
+    "uint8_t",
+    "uint16_t",
+    "uint32_t",
+    "uint64_t",
+    "unsigned",
+}
 
 
 def _read_json(path: Path | None) -> dict[str, Any]:
@@ -48,6 +67,50 @@ def _line_finding(path: Path, root: Path, line_no: int, kind: str, message: str,
     }
 
 
+def _looks_like_vla_declaration(stripped: str) -> bool:
+    """Return true for obvious local array declarations with runtime-sized bounds."""
+    if "[" not in stripped or "]" not in stripped:
+        return False
+    if re.search(r"\b(?:if|for|while|switch|return|sizeof)\s*\(", stripped):
+        return False
+    match = re.search(
+        r"(?:^|[;{}])\s*(?:static\s+)?(?:const\s+)?(?:volatile\s+)?"
+        r"(?P<type>[A-Za-z_]\w*(?:\s*\*)?)\s+"
+        r"(?P<name>[A-Za-z_]\w*)\s*\[(?P<size>[^\]]+)\]\s*(?:=|;|,)",
+        stripped,
+    )
+    if not match:
+        return False
+    type_name = match.group("type").replace("*", "").strip()
+    size_expr = match.group("size").strip()
+    if type_name not in DECLARATION_TYPES and not type_name.endswith("_t"):
+        return False
+    if re.fullmatch(r"(?:0x[0-9A-Fa-f]+|\d+)", size_expr):
+        return False
+    if re.fullmatch(r"[A-Z][A-Z0-9_]*", size_expr):
+        return False
+    if "sizeof" in size_expr:
+        return False
+    return bool(re.search(r"\b[a-z_][A-Za-z0-9_]*\b", size_expr))
+
+
+def _looks_like_blocking_wait(stripped: str, context_window: str) -> bool:
+    if not re.search(r"\bwhile\s*\(", stripped):
+        return False
+    text = f"{stripped}\n{context_window}"
+    if "__HAL_DMA_GET_COUNTER" in text:
+        return True
+    if re.search(r"\bHAL_GetTick\s*\(\s*\)\s*-\s*[A-Za-z_]\w*\s*[<>=]", text):
+        return True
+    if re.search(r"\b[A-Za-z_]\w*\s*-\s*HAL_GetTick\s*\(\s*\)", text):
+        return True
+    if re.search(r"\bHAL_(UART|I2C|SPI|DMA|FLASH|RCC)_(GetState|PollFor|Transmit|Receive)\b", text):
+        return True
+    if re.search(r"\b(__HAL_[A-Z0-9_]+_GET_FLAG|LL_[A-Z0-9_]+_IsActiveFlag|LL_[A-Z0-9_]+_IsReady)\b", text):
+        return True
+    return False
+
+
 def _scan_file(path: Path, root: Path, budget: dict[str, Any]) -> list[dict[str, Any]]:
     try:
         lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
@@ -67,6 +130,7 @@ def _scan_file(path: Path, root: Path, budget: dict[str, Any]) -> list[dict[str,
 
     for idx, line in enumerate(lines, start=1):
         stripped = re.sub(r"//.*", "", line)
+        context_window = "\n".join(re.sub(r"//.*", "", item) for item in lines[idx : min(len(lines), idx + 8)])
         is_definition_line = False
         if re.match(r"\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_]\w*[\s\*]+)+([A-Za-z_]\w*)\s*\([^;]*\)\s*\{", stripped):
             match = re.match(r"\s*(?:static\s+)?(?:inline\s+)?(?:[A-Za-z_]\w*[\s\*]+)+([A-Za-z_]\w*)\s*\([^;]*\)\s*\{", stripped)
@@ -98,6 +162,8 @@ def _scan_file(path: Path, root: Path, budget: dict[str, Any]) -> list[dict[str,
             findings.append(_line_finding(path, root, idx, "printf_float", "默认禁止 printf float 支持", line))
         if re.search(r"\b(HAL_Delay)\s*\(", stripped):
             findings.append(_line_finding(path, root, idx, "blocking_delay", "禁止在生成工程中保留阻塞式 HAL_Delay", line))
+        if _looks_like_blocking_wait(stripped, context_window):
+            findings.append(_line_finding(path, root, idx, "blocking_wait", "禁止在业务路径中用 while 忙等外设、DMA、tick 超时或 HAL 状态；应改为状态机分步推进", line))
         if re.search(r"\b(TODO|FIXME|stub|fake success|假成功|空实现)\b", stripped, re.IGNORECASE):
             findings.append(_line_finding(path, root, idx, "placeholder", "禁止 TODO/FIXME/空实现/假成功占位", line))
         if re.search(r"\b(sprintf|strcpy|strcat|gets)\s*\(", stripped):
@@ -106,7 +172,7 @@ def _scan_file(path: Path, root: Path, budget: dict[str, Any]) -> list[dict[str,
             findings.append(_line_finding(path, root, idx, "blocking_in_isr", "ISR/callback 中禁止 printf 或阻塞 UART", line))
         if context == "isr" and re.search(r"\b[A-Za-z_]\w*Callback\s*\(", stripped):
             findings.append(_line_finding(path, root, idx, "manual_callback_in_isr", "IRQ handler 中不要手动调用业务/HAL callback，应交给 HAL_xxx_IRQHandler 或只投递事件", line))
-        if not vla_allowed and path.suffix in {".c", ".cpp", ".cc"} and re.search(r"\[[A-Za-z_]\w*\]\s*(?:=|;|,)", stripped):
+        if not vla_allowed and path.suffix in {".c", ".cpp", ".cc"} and _looks_like_vla_declaration(stripped):
             findings.append(_line_finding(path, root, idx, "vla_candidate", "疑似 VLA，默认禁止可变长数组", line))
 
     if not recursion_allowed:

@@ -23,8 +23,8 @@
 ## 构建
 
 - 如果使用 CubeMX 工程基座，必须确认上传工程由 CubeMX 选择 Makefile 或 CMake 生成；仅 CubeIDE/Keil/IAR 工程暂不能作为基座。
-- `make clean build DEBUG=1` 通过。
-- `make clean build DEBUG=0` 通过。
+- `make clean all DEBUG=1` 通过。
+- `make clean all DEBUG=0` 通过。
 - 所有 `Src/**/*.c` 已加入 Makefile 或被可靠 wildcard 覆盖。
 - HAL conf、HAL 源文件、include path 和实际使用模块一致。
 - 链接脚本和启动文件匹配 MCU 系列和容量。

@@ -8,7 +8,7 @@ FLASH_COMMAND ?= {{FLASH_COMMAND}}
 RESET_COMMAND ?= {{RESET_COMMAND}}
 VERIFY_COMMAND ?= {{VERIFY_COMMAND}}
 
-# 调试期开启日志；发布或容量敏感构建可执行 make clean build DEBUG=0。
+# 调试期开启日志；发布或容量敏感构建可执行 make clean all DEBUG=0。
 DEBUG ?= 1
 STATE_LOG ?= $(DEBUG)
 
@@ -50,9 +50,9 @@ S_OBJS     = $(addprefix $(BUILD_DIR)/,$(S_SOURCES:.s=.o))
 OBJS       = $(C_OBJS) $(S_OBJS)
 DEPS       = $(OBJS:.o=.d)
 
-.PHONY: all help build clean flash reset verify size
+.PHONY: all help clean flash reset verify size
 
-all: build
+all: $(BUILD_DIR)/firmware.elf $(BUILD_DIR)/firmware.bin size
 
 help:
 	@echo "嵌入式驱动工程 Makefile"
@@ -60,7 +60,7 @@ help:
 	@echo "模板: {{TEMPLATE_NAME}}"
 	@echo ""
 	@echo "常用命令:"
-	@echo "  make build   编译工程，生成 build/firmware.elf 和 build/firmware.bin，并显示固件大小。"
+	@echo "  make all     编译工程，生成 build/firmware.elf 和 build/firmware.bin，并显示固件大小。"
 	@echo "  make flash   先确保固件已编译，再执行 FLASH_COMMAND，把固件烧录到开发板。"
 	@echo "  make reset   执行 RESET_COMMAND，复位开发板并开始运行当前固件。"
 	@echo "  make verify  执行 VERIFY_COMMAND，通常用于检查串口、运行日志或板上基础验证。"
@@ -68,9 +68,8 @@ help:
 	@echo "  make clean   删除 build/，清理编译产物。"
 	@echo ""
 	@echo "可覆盖变量: CROSS_COMPILE FLASH_COMMAND RESET_COMMAND VERIFY_COMMAND"
-	@echo "调试开关: make clean build DEBUG=0 可关闭 debug_log 和状态日志"
+	@echo "调试开关: make clean all DEBUG=0 可关闭 debug_log 和状态日志"
 
-build: $(BUILD_DIR)/firmware.elf $(BUILD_DIR)/firmware.bin size
 
 $(BUILD_DIR)/firmware.elf: $(OBJS) | $(BUILD_DIR)/.dir
 	$(CC) $(LDFLAGS) -o $@ $(OBJS) $(LDLIBS)

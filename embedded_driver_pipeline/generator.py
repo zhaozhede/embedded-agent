@@ -1425,7 +1425,10 @@ def _opencode_full_project_module_plan(config: ProjectConfig, hardware_knowledge
         "- 如果 `power_profile.power_goal=normal`，不要宣称低功耗达标；如果 `rtos_profile.enabled=false`，不要自行引入 FreeRTOS 或 CMSIS-RTOS2。",
         "- 可以自主规划读取、编辑、构建、修复流程，但最终必须在当前工程目录中产出可构建工程。",
         "- CubeMX 基座模式下的构建接入方式以 cubemx_overlay_contract.json 为准。",
-        "- Makefile 至少保留 help、clean、build、flash、reset、verify 目标；具体实现可由 OpenCode 根据本地模板和 SDK 调整。",
+        "- CubeMX 原生工程不会自带 `embedded_agent.mk`；CubeMX 基座模式下若缺失，必须创建该文件，并让主 Makefile 通过 `-include embedded_agent.mk` 最小接入。",
+        "- CubeMX 基座模式下新增源文件和 include 路径优先维护 `embedded_agent.mk`，不要直接维护 CubeMX 主 Makefile 的业务源文件清单。",
+        "- `embedded_agent.mk` 中 `embedded-agent managed commands begin/end` 之间的 make help/flash/monitor/verify/doctor 等托管命令块不能删除。",
+        "- Makefile 至少保留 help、clean、all、flash、reset、verify 目标；统一使用 `make all` 作为编译入口，不再要求 `make build` 别名。",
         "- 调试串口日志保持短行稳定，覆盖启动、初始化、关键状态和错误；发布时可通过 DEBUG=0 关闭日志。",
     ]
     return "\n".join(lines)
@@ -4108,7 +4111,7 @@ Makefile 的 verify 目标中期望使用的验证命令：
 你可以调用本地工具查看工程文件、搜索代码、检索资料、应用 patch、编译工程、采集真实串口日志。
 默认必须先查看相关文件，再用 apply_patch 做最小改动；不要一次性输出完整工程。
 
-Makefile 必须提供 help、clean、build、flash、verify 目标。
+Makefile 必须提供 help、clean、all、flash、verify 目标；统一使用 `make all` 作为编译入口，不再要求 `make build` 别名。
 build 目标必须能编译生成工程，并且最终达到 0 warning。
 必须使用 ThirdParty 下已经复制好的本地厂商 SDK 文件。
 不要重新生成或改写厂商 SDK 文件；不要为了风格原因重写模板基座；只修改确实需要变化的项目特有文件，例如应用代码、板级胶水代码和模块驱动。

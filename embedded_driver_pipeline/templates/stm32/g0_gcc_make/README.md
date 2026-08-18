@@ -25,7 +25,7 @@
 ## 常用命令
 
 ```sh
-make build
+make all
 make flash
 make verify
 make clean

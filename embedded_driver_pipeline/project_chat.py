@@ -514,10 +514,20 @@ def _messages_with_tool_results(
     next_messages: list[dict[str, Any]] = list(messages)
     next_messages.append(assistant_message)
 
-    for call in tool_calls[:4]:
+    max_executed_tools = 4
+    for index, call in enumerate(tool_calls):
         function = call.get("function") or {}
         name = str(function.get("name") or "")
         tool_call_id = str(call.get("id") or f"local-search-{len(tool_results)}")
+        if index >= max_executed_tools:
+            result = {
+                "tool": name or "unknown",
+                "error": f"本轮本地工具执行上限为 {max_executed_tools} 个；此工具调用未执行。",
+                "skipped": True,
+            }
+            tool_results.append(result | {"chunk_count": 0})
+            next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": _stable_json(result)})
+            continue
         if name not in {"manual_search", "project_doc_search"}:
             content = _stable_json({"error": f"未知工具: {name}"})
             next_messages.append({"role": "tool", "tool_call_id": tool_call_id, "content": content})
@@ -617,7 +627,7 @@ def write_requirements_log(workspace: ProjectWorkspace) -> None:
                     "",
                 ]
             )
-        status = _requirements_summary_status_from_text(summary, vendor, chip)
+        status = _requirements_summary_status_from_text(summary, vendor, chip, project_base=project_base)
         if not status["ready"]:
             lines.extend(
                 [
@@ -677,10 +687,16 @@ def requirements_summary_status(workspace: ProjectWorkspace) -> dict[str, Any]:
     facts = hardware_facts(workspace)
     context = refresh_project_context(workspace)
     vendor, chip = _target_from_context(context, facts)
-    return _requirements_summary_status_from_text(summary, vendor, chip)
+    return _requirements_summary_status_from_text(summary, vendor, chip, project_base=context.get("project_base"))
 
 
-def _requirements_summary_status_from_text(summary: str, vendor: str = "", chip: str = "") -> dict[str, Any]:
+def _requirements_summary_status_from_text(
+    summary: str,
+    vendor: str = "",
+    chip: str = "",
+    *,
+    project_base: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     missing: list[str] = []
     contract = _requirements_contract(vendor, chip)
     text = summary.strip()
@@ -692,6 +708,7 @@ def _requirements_summary_status_from_text(summary: str, vendor: str = "", chip:
     if has_file_tree:
         file_tree_text = _requirements_file_tree_section(text)
         file_paths = _extract_requirements_file_tree_paths(file_tree_text or text)
+        file_paths.update(_requirements_project_base_paths(project_base))
         for group in contract["required_file_groups"]:
             path_sets = [tuple(str(path) for path in group["paths"])]
             for alternative in group.get("alternative_path_sets", []):
@@ -702,6 +719,29 @@ def _requirements_summary_status_from_text(summary: str, vendor: str = "", chip:
     if text and "验收" not in text:
         missing.append("缺少验收标准：需要说明构建、运行日志、功能验证或人工检查标准")
     return {"ready": not missing, "missing": missing}
+
+
+def _requirements_project_base_paths(project_base: dict[str, Any] | None) -> set[str]:
+    """Return CubeMX-owned files that are already present in the uploaded base project.
+
+    Requirements still need to plan embedded-agent generated files such as
+    driver_api and modules.  CubeMX-owned main files are different: they are
+    usually already present in the uploaded base and only need USER CODE hook
+    edits, so a valid CubeMX summary should not be rejected just because it did
+    not list both main.h and main.c explicitly.
+    """
+
+    if not isinstance(project_base, dict) or str(project_base.get("type") or "") != "cubemx_project":
+        return set()
+    root_text = str(project_base.get("project_root") or project_base.get("path") or "")
+    if not root_text:
+        return set()
+    root = Path(root_text)
+    paths: set[str] = set()
+    for rel in ("Core/Inc/main.h", "Core/Src/main.c"):
+        if (root / rel).exists():
+            paths.add(_normalize_requirements_path(rel))
+    return paths
 
 
 def _requirements_missing_generic_support_files(

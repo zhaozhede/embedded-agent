@@ -91,6 +91,16 @@ export const EmbeddedAgentPlugin: Plugin = async () => {
         },
       }),
 
+      embedded_ensure_overlay: tool({
+        description:
+          "确认当前 CubeMX/STM32 工程已经接入 embedded-agent overlay：创建 embedded_agent.mk，并让 Makefile/CMakeLists.txt 以最小方式包含它。CubeMX 工程开始生成代码前必须先调用。",
+        args: {},
+        async execute(_args, ctx) {
+          ctx.metadata({ title: "确认 overlay 构建入口" })
+          return formatResult("确认 overlay", await runPythonTool(ctx, ["ensure-overlay", "--cwd", ctx.directory]))
+        },
+      }),
+
       embedded_manual_search: tool({
         description:
           "检索当前 embedded-agent 项目已选择并解析过的技术手册。涉及 AT 指令、外设行为、寄存器细节、时序要求或模块协议时，必须先使用该工具，不要凭空猜测。",
@@ -136,6 +146,24 @@ export const EmbeddedAgentPlugin: Plugin = async () => {
         },
       }),
 
+      embedded_flash_project: tool({
+        description:
+          "烧录当前 STM32 工程固件。默认执行 make flash；会把烧录报告同步回 embedded-agent 当前工程 output/reports/，用于后续修复和 WebUI 回看。",
+        args: {
+          command: tool.schema.string().describe("在工程目录中执行的烧录命令，默认 make flash。").default("make flash"),
+          timeout_seconds: tool.schema.number().describe("烧录超时时间，单位秒。").default(300),
+        },
+        async execute(args, ctx) {
+          ctx.metadata({ title: `烧录固件: ${args.command}` })
+          const result = await runPythonTool(
+            ctx,
+            ["flash", "--cwd", ctx.directory, "--command", args.command, "--timeout", String(args.timeout_seconds)],
+            Math.max(1000, args.timeout_seconds * 1000 + 5000),
+          )
+          return formatResult("烧录固件", result)
+        },
+      }),
+
       embedded_quality_gates: tool({
         description:
           "运行 embedded-agent 的源码、Makefile、资源预算、低功耗和 RTOS 基础检查。构建通过后或修复完成前建议调用。",
@@ -150,6 +178,54 @@ export const EmbeddedAgentPlugin: Plugin = async () => {
             Math.max(10000, args.timeout_seconds * 1000 * 5 + 5000),
           )
           return formatResult("质量检查", result)
+        },
+      }),
+
+      embedded_runtime_validate: tool({
+        description:
+          "执行上板运行验证：可先 make flash，然后打开串口、复位目标板、采集运行日志，并检查 [BOOT]/[INIT]/[STATE] 等事件。代码生成完成后必须使用它完成自动烧录和串口验证；失败后根据报告做最小修复。",
+        args: {
+          no_flash: tool.schema.boolean().describe("是否跳过烧录。默认 false，会先执行 make flash。").default(false),
+          flash_command: tool.schema.string().describe("烧录命令。").default("make flash"),
+          flash_timeout_seconds: tool.schema.number().describe("烧录超时时间，单位秒。").default(300),
+          reset_command: tool.schema.string().describe("打开串口后执行的复位命令。").default("make reset"),
+          reset_timeout_seconds: tool.schema.number().describe("复位命令超时时间，单位秒。").default(60),
+          port: tool.schema.string().describe("串口路径，或使用 auto 自动选择。").default("auto"),
+          baud: tool.schema.number().describe("波特率。").default(115200),
+          seconds: tool.schema.number().describe("串口采集时长，单位秒。").default(8),
+          max_bytes: tool.schema.number().describe("最多采集字节数。").default(30000),
+          required_events: tool.schema.array(tool.schema.string()).describe("必须在串口日志里出现的事件，例如 [BOOT]、[INIT]、[STATE]、[BUTTON]。").default([]),
+          interaction: tool.schema.string().describe("交互类型：none 或 button。button 时调用前应先提示用户按键。").default("none"),
+        },
+        async execute(args, ctx) {
+          ctx.metadata({ title: `上板验证: ${args.no_flash ? "串口验证" : "烧录+串口验证"}` })
+          const cliArgs = [
+            "runtime-validate",
+            "--cwd",
+            ctx.directory,
+            "--flash-command",
+            args.flash_command,
+            "--flash-timeout",
+            String(args.flash_timeout_seconds),
+            "--reset-command",
+            args.reset_command,
+            "--reset-timeout",
+            String(args.reset_timeout_seconds),
+            "--port",
+            args.port || "auto",
+            "--baud",
+            String(args.baud),
+            "--seconds",
+            String(args.seconds),
+            "--max-bytes",
+            String(args.max_bytes),
+            "--interaction",
+            args.interaction || "none",
+          ]
+          if (args.no_flash) cliArgs.push("--no-flash")
+          for (const event of args.required_events || []) cliArgs.push("--required-event", event)
+          const result = await runPythonTool(ctx, cliArgs, Math.max(10000, (args.flash_timeout_seconds + args.reset_timeout_seconds + args.seconds) * 1000 + 20000))
+          return formatResult("上板运行验证", result)
         },
       }),
 

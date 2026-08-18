@@ -15,6 +15,7 @@ from embedded_driver_pipeline.project_workspace import (
     confirm_hardware_verification,
     create_project,
     delete_generated_project_outputs,
+    delete_upload,
     generated_stm32_cleanup_status,
     hardware_verification_status,
     list_project_files,
@@ -65,6 +66,24 @@ class ProjectWorkspaceTest(unittest.TestCase):
             append_repair_chat(workspace, "user", "串口没有 [STATE]")
             self.assertEqual(read_repair_chat(workspace)[-1]["content"], "串口没有 [STATE]")
             self.assertNotIn("repair_chat.jsonl", [item["path"] for item in list_project_files(workspace)])
+
+    def test_delete_upload_only_removes_project_material_files(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "delete_material")
+            save_upload(workspace, "board.txt", b"STM32F103")
+            (workspace.root / "uploads" / "cubemx_project").mkdir(parents=True)
+            (workspace.root / "uploads" / "cubemx_project" / "base.zip").write_bytes(b"base")
+
+            result = delete_upload(workspace, "uploads/board.txt")
+
+            self.assertEqual(result["deleted"], "uploads/board.txt")
+            self.assertFalse((workspace.root / "uploads" / "board.txt").exists())
+            self.assertEqual(list_project_files(workspace), [])
+            with self.assertRaises(ValueError):
+                delete_upload(workspace, "uploads/cubemx_project/base.zip")
+            with self.assertRaises(ValueError):
+                delete_upload(workspace, "requirements.md")
 
     def test_create_project_rejects_existing_non_empty_directory(self):
         with TemporaryDirectory() as tmp:
@@ -315,6 +334,26 @@ class ProjectWorkspaceTest(unittest.TestCase):
             after = hardware_verification_status(workspace)
             self.assertTrue(after["ready"])
             self.assertFalse(after["verified"])
+
+    def test_hardware_verification_ignores_derived_review_file_changes(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "user_file"
+            workspace = create_project(root, "verify_hw_derived")
+            save_upload(workspace, "schematic.txt", b"USART2 PA2 PA3")
+            hardware_knowledge_path(workspace.output_dir).parent.mkdir(parents=True, exist_ok=True)
+            hardware_knowledge_path(workspace.output_dir).write_text("USART2 PA2 PA3", encoding="utf-8")
+            pin_map_path(workspace.output_dir).write_text('{"pins":[{"pin":"PA2"}]}', encoding="utf-8")
+
+            confirmed = confirm_hardware_verification(workspace, "yes")
+            self.assertTrue(confirmed["verified"])
+
+            module_knowledge = workspace.root / "derived" / "module_knowledge.md"
+            module_knowledge.parent.mkdir(parents=True, exist_ok=True)
+            module_knowledge.write_text("刷新后的模块索引，不属于人工硬件核查门禁。", encoding="utf-8")
+
+            after = hardware_verification_status(workspace)
+            self.assertTrue(after["ready"])
+            self.assertTrue(after["verified"])
 
     def test_hardware_verification_lists_protocol_spreadsheet_outputs(self):
         with TemporaryDirectory() as tmp:

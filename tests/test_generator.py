@@ -367,7 +367,7 @@ int main(void) { return 0; }
                 self.assertIn("-DBOARD_ENABLE_DEBUG_LOG=$(DEBUG)", makefile)
                 self.assertIn("Src/debug_log.c", makefile)
                 self.assertIn("HAL_SRC = $(wildcard $(SDK_BASE)/Drivers/", makefile)
-                self.assertIn("make build   编译工程，生成 build/firmware.elf 和 build/firmware.bin", makefile)
+                self.assertIn("make all     编译工程，生成 build/firmware.elf 和 build/firmware.bin", makefile)
                 self.assertIn("make flash   先确保固件已编译，再执行 FLASH_COMMAND", makefile)
                 self.assertIn("make verify  执行 VERIFY_COMMAND", makefile)
                 self.assertIn("HAL_GetTick", main_c)

@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 from embedded_driver_pipeline.config import ProjectConfig
+from embedded_driver_pipeline.agent_overlay import ensure_embedded_agent_make_targets
 from embedded_driver_pipeline.pipeline import _runtime_required_events
 from embedded_driver_pipeline.project_flow import (
     initialize_project_template,
@@ -164,8 +165,11 @@ class ProjectFlowTest(unittest.TestCase):
             self.assertTrue((project_dir / "embedded_agent.mk").exists())
             overlay_make = (project_dir / "embedded_agent.mk").read_text(encoding="utf-8")
             self.assertIn("make all      编译 CubeMX 工程", overlay_make)
-            self.assertIn("build: all", overlay_make)
+            self.assertIn("make reset    使用 OpenOCD 复位目标板", overlay_make)
+            self.assertIn(".DEFAULT_GOAL := all", overlay_make)
+            self.assertNotIn("build: all", overlay_make)
             self.assertIn("EMBEDDED_AGENT_FLASH_CMD", overlay_make)
+            self.assertIn("EMBEDDED_AGENT_OPENOCD_TARGET ?= target/stm32f1x.cfg", overlay_make)
             makefile_text = (project_dir / "Makefile").read_text(encoding="utf-8")
             self.assertIn("-include embedded_agent.mk", makefile_text)
             self.assertLess(makefile_text.index("-include embedded_agent.mk"), makefile_text.index("OBJECTS"))
@@ -177,6 +181,30 @@ class ProjectFlowTest(unittest.TestCase):
             self.assertTrue(workspace.chat_path.exists())
             self.assertTrue((workspace.output_dir / "base_project" / "cubemx" / "Makefile").exists())
             self.assertTrue((workspace.output_dir / "agent_overlay" / "Core" / "Src" / "ea_modules" / "app_module.c").exists())
+
+    def test_embedded_agent_make_targets_are_restored_after_model_rewrite(self):
+        with TemporaryDirectory() as tmp:
+            project_dir = Path(tmp) / "stm32_project"
+            project_dir.mkdir()
+            makefile = project_dir / "embedded_agent.mk"
+            makefile.write_text(
+                "# model generated overlay\n"
+                "EA_C_SOURCES += \\\n"
+                "Core/Src/ea_modules/app.c\n"
+                "C_SOURCES += $(EA_C_SOURCES)\n",
+                encoding="utf-8",
+            )
+
+            written = ensure_embedded_agent_make_targets(project_dir)
+
+            self.assertEqual(written, [makefile])
+            text = makefile.read_text(encoding="utf-8")
+            self.assertIn("Core/Src/ea_modules/app.c", text)
+            self.assertIn("embedded-agent managed commands begin", text)
+            self.assertIn("make flash    先编译，再自动使用 OpenOCD 或 st-flash 烧录", text)
+            self.assertIn("make reset    使用 OpenOCD 复位目标板", text)
+            self.assertIn(".DEFAULT_GOAL := all", text)
+            self.assertNotIn("build: all", text)
 
     def test_reupload_cubemx_project_replaces_base_and_resets_current_project(self):
         with TemporaryDirectory() as tmp:
