@@ -1,0 +1,531 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 44,
+  "page_label": "44/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 43,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\n4.5.3.1. 硬件连接",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 1
+    },
+    {
+      "id": "text_002",
+      "text": "图 4-3. 测试 Demo 硬件连接图\n图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。\nMOSI、MTDI 管脚为 SPI MISO，MTMS 管脚为 SPI Clock，MTMO 管脚为 SPI CS 管\n脚。\n4.5.3.2. 程序介绍\nspi_master_test\n主机使用从 W0 开始的 SPI 缓冲区。\nvoid ICACHE_FLASH_ATTR spi_master_test()\n{\nSpiAttr hSpiAttr;\nhSpiAttr.bitOrder = SpiBitOrder_MSBFirst;\nhSpiAttr.speed = SpiSpeed_10MHz;\nhSpiAttr.mode = SpiMode_Master;\nhSpiAttr.subMode = SpiSubMode_0;\n// Init HSPI GPIO\nWRITE_PERI_REG(PERIPHS_IO_MUX, 0x105);\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDI_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTMS_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, 2);//configure io to\nspi mode\nESP8266 Master\nMTDI\nMTCK\nMTMS\nMTDO\nMTDI\nMTCK\nMTMS\nMTDO\nESP8266 Slave\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 3,
+      "end_line": 38
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "4.5.3.1. 硬件连接",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        72.60000610351562,
+        143.4359893798828,
+        88.00000762939453
+      ]
+    },
+    {
+      "text": "图 4-3. 测试 Demo 硬件连接图",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        272.156005859375,
+        289.9070129394531,
+        397.34600830078125,
+        302.50701904296875
+      ]
+    },
+    {
+      "text": "图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        310.6679992675781,
+        537.4559936523438,
+        326.0679931640625
+      ]
+    },
+    {
+      "text": "MOSI、MTDI 管脚为 SPI MISO，MTMS 管脚为 SPI Clock，MTMO 管脚为 SPI CS 管",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        328.5870056152344,
+        531.791015625,
+        343.98699951171875
+      ]
+    },
+    {
+      "text": "脚。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        346.5069885253906,
+        150.91600036621094,
+        361.906982421875
+      ]
+    },
+    {
+      "text": "4.5.3.2. 程序介绍",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        370.10699462890625,
+        143.4359893798828,
+        385.5069885253906
+      ]
+    },
+    {
+      "text": "spi_master_test",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        391.0749816894531,
+        209.19400024414062,
+        404.1869812011719
+      ]
+    },
+    {
+      "text": "主机使用从 W0 开始的 SPI 缓冲区。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        411.10699462890625,
+        305.5429992675781,
+        426.5069885253906
+      ]
+    },
+    {
+      "text": "void ICACHE_FLASH_ATTR spi_master_test()",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        436.427978515625,
+        371.89813232421875,
+        447.677978515625
+      ]
+    },
+    {
+      "text": "{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        455.62799072265625,
+        137.8590087890625,
+        466.87799072265625
+      ]
+    },
+    {
+      "text": "SpiAttr hSpiAttr;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        474.8280029296875,
+        257.8789978027344,
+        486.0780029296875
+      ]
+    },
+    {
+      "text": "hSpiAttr.bitOrder = SpiBitOrder_MSBFirst;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        494.0279846191406,
+        401.9031677246094,
+        505.2779846191406
+      ]
+    },
+    {
+      "text": "hSpiAttr.speed = SpiSpeed_10MHz;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        513.2279663085938,
+        347.89410400390625,
+        524.4779663085938
+      ]
+    },
+    {
+      "text": "hSpiAttr.mode = SpiMode_Master;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        532.427978515625,
+        341.8930969238281,
+        543.677978515625
+      ]
+    },
+    {
+      "text": "hSpiAttr.subMode = SpiSubMode_0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        551.6279907226562,
+        347.89410400390625,
+        562.8779907226562
+      ]
+    },
+    {
+      "text": "// Init HSPI GPIO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        590.0280151367188,
+        257.8789978027344,
+        601.2780151367188
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(PERIPHS_IO_MUX, 0x105);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        609.2279663085938,
+        383.900146484375,
+        620.4779663085938
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDI_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        628.427978515625,
+        509.9212951660156,
+        639.677978515625
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        641.6279907226562,
+        179.86599731445312,
+        652.8779907226562
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        660.8280029296875,
+        509.9212951660156,
+        672.0780029296875
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        674.0280151367188,
+        179.86599731445312,
+        685.2780151367188
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTMS_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        693.2279663085938,
+        509.9212951660156,
+        704.4779663085938
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        706.427978515625,
+        179.86599731445312,
+        717.677978515625
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        725.6279907226562,
+        509.9212951660156,
+        736.8779907226562
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        738.827880859375,
+        179.86599731445312,
+        750.077880859375
+      ]
+    },
+    {
+      "text": "ESP8266 Master",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        191.45556640625,
+        105.15442657470703,
+        255.70242309570312,
+        115.531005859375
+      ]
+    },
+    {
+      "text": "MTDI",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        258.89385986328125,
+        163.91015625,
+        278.97869873046875,
+        174.28672790527344
+      ]
+    },
+    {
+      "text": "MTCK",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        254.9806671142578,
+        174.7176513671875,
+        278.9787292480469,
+        185.09422302246094
+      ]
+    },
+    {
+      "text": "MTMS",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        254.11009216308594,
+        185.52517700195312,
+        278.97869873046875,
+        195.90176391601562
+      ]
+    },
+    {
+      "text": "MTDO",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        254.32994079589844,
+        196.33273315429688,
+        278.97869873046875,
+        206.70932006835938
+      ]
+    },
+    {
+      "text": "MTDI",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        387.581298828125,
+        163.91015625,
+        407.6661376953125,
+        174.28672790527344
+      ]
+    },
+    {
+      "text": "MTCK",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        387.581298828125,
+        174.7176513671875,
+        411.579345703125,
+        185.09422302246094
+      ]
+    },
+    {
+      "text": "MTMS",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        387.581298828125,
+        185.52517700195312,
+        412.4499206542969,
+        195.90176391601562
+      ]
+    },
+    {
+      "text": "MTDO",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        387.581298828125,
+        196.33273315429688,
+        412.2300720214844,
+        206.70932006835938
+      ]
+    },
+    {
+      "text": "ESP8266 Slave",
+      "size": 8.793709754943848,
+      "is_bold": false,
+      "bbox": [
+        412.3315734863281,
+        105.15442657470703,
+        470.9944152832031,
+        115.531005859375
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "35 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_044_001",
+      "caption": "图 4-3. 测试 Demo 硬件连接图",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_044_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_044_001.json",
+      "vision_result": {
+        "figure_id": "08fc9b341f3fd107_figure_044_001",
+        "figure_type": "other",
+        "title": "图 4-3. 测试 Demo 硬件连接图",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_044_002",
+      "caption": "图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_044_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_044_002.json",
+      "vision_result": {
+        "figure_id": "08fc9b341f3fd107_figure_044_002",
+        "figure_type": "other",
+        "title": "图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "4. SPI 模块使用说明\n4.5.3.1. 硬件连接\n\n图 4-3. 测试 Demo 硬件连接图\n图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。\nMOSI、MTDI 管脚为 SPI MISO，MTMS 管脚为 SPI Clock，MTMO 管脚为 SPI CS 管\n脚。\n4.5.3.2. 程序介绍\nspi_master_test\n主机使用从 W0 开始的 SPI 缓冲区。\nvoid ICACHE_FLASH_ATTR spi_master_test()\n{\nSpiAttr hSpiAttr;\nhSpiAttr.bitOrder = SpiBitOrder_MSBFirst;\nhSpiAttr.speed = SpiSpeed_10MHz;\nhSpiAttr.mode = SpiMode_Master;\nhSpiAttr.subMode = SpiSubMode_0;\n// Init HSPI GPIO\nWRITE_PERI_REG(PERIPHS_IO_MUX, 0x105);\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDI_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTMS_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, 2);//configure io to\nspi mode\nESP8266 Master\nMTDI\nMTCK\nMTMS\nMTDO\nMTDI\nMTCK\nMTMS\nMTDO\nESP8266 Slave\nEspressif\n/\n\n#### 图 4-3. 测试 Demo 硬件连接图\n\n#### 图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。\n",
+  "warnings": [],
+  "needs_review": false
+}

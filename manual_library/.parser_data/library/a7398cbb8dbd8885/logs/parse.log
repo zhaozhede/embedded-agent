@@ -1,0 +1,56 @@
+2026-05-19 00:19:32,883 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 1/25
+2026-05-19 00:19:32,953 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 2/25
+2026-05-19 00:19:33,000 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 3/25
+2026-05-19 00:19:33,059 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 4/25
+2026-05-19 00:19:33,102 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 5/25
+2026-05-19 00:19:33,195 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 6/25
+2026-05-19 00:19:33,255 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 7/25
+2026-05-19 00:19:33,321 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 8/25
+2026-05-19 00:19:33,392 - pipeline.a7398cbb8dbd8885 - INFO - Running page OCR for page 8: 页面包含图片，需要识别图片中的文字
+2026-05-19 00:20:14,822 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 9/25
+2026-05-19 00:20:14,886 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 10/25
+2026-05-19 00:20:14,951 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 11/25
+2026-05-19 00:20:15,014 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 12/25
+2026-05-19 00:20:15,072 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 13/25
+2026-05-19 00:20:15,166 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 14/25
+2026-05-19 00:20:15,258 - pipeline.a7398cbb8dbd8885 - INFO - Running page OCR for page 14: 页面包含图片，需要识别图片中的文字
+2026-05-19 00:20:29,560 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 15/25
+2026-05-19 00:20:29,654 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 16/25
+2026-05-19 00:20:29,701 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 17/25
+2026-05-19 00:20:29,749 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 18/25
+2026-05-19 00:20:29,807 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 19/25
+2026-05-19 00:20:29,863 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 20/25
+2026-05-19 00:20:29,925 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 21/25
+2026-05-19 00:20:30,017 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 22/25
+2026-05-19 00:20:30,110 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 23/25
+2026-05-19 00:20:30,178 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 24/25
+2026-05-19 00:20:30,242 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 25/25
+2026-05-19 00:20:30,349 - pipeline.a7398cbb8dbd8885 - INFO - Pipeline completed
+2026-05-19 00:30:24,993 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 1/25
+2026-05-19 00:30:25,013 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 2/25
+2026-05-19 00:30:25,015 - pipeline.a7398cbb8dbd8885 - INFO - Running page OCR for page 2: explicit request
+2026-05-19 00:30:36,870 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 3/25
+2026-05-19 00:30:36,886 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 4/25
+2026-05-19 00:30:36,891 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 5/25
+2026-05-19 00:30:36,927 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 6/25
+2026-05-19 00:30:36,936 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 7/25
+2026-05-19 00:30:36,942 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 8/25
+2026-05-19 00:30:36,957 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 9/25
+2026-05-19 00:30:36,961 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 10/25
+2026-05-19 00:30:36,968 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 11/25
+2026-05-19 00:30:36,975 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 12/25
+2026-05-19 00:30:36,980 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 13/25
+2026-05-19 00:30:36,988 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 14/25
+2026-05-19 00:30:36,997 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 15/25
+2026-05-19 00:30:37,000 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 16/25
+2026-05-19 00:30:37,003 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 17/25
+2026-05-19 00:30:37,005 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 18/25
+2026-05-19 00:30:37,009 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 19/25
+2026-05-19 00:30:37,013 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 20/25
+2026-05-19 00:30:37,022 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 21/25
+2026-05-19 00:30:37,052 - pipeline.a7398cbb8dbd8885 - INFO - Running page OCR for page 21: explicit request
+2026-05-19 00:30:55,202 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 22/25
+2026-05-19 00:30:55,262 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 23/25
+2026-05-19 00:30:55,269 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 24/25
+2026-05-19 00:30:55,274 - pipeline.a7398cbb8dbd8885 - INFO - Processing page 25/25
+2026-05-19 00:30:55,318 - pipeline.a7398cbb8dbd8885 - INFO - Pipeline completed

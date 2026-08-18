@@ -1,0 +1,19 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/parsed/parse_report.json"
+  },
+  "result": {
+    "figures": 23,
+    "parsed_pages": 116,
+    "total_pages": 116,
+    "vision_pages": 0
+  },
+  "sha256": "08fc9b341f3fd107d0cc0160dc6900364bcc84fb40d245ca7312362a3b62dac2",
+  "source_pdf": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266-technical_reference_cn_08fc9b341f3f/source/original.pdf"
+}

@@ -1,0 +1,1187 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 14,
+  "page_label": "14/59",
+  "section": {
+    "id": "",
+    "title": "7 PIN DESCRIPTION",
+    "path": [
+      "7 PIN DESCRIPTION"
+    ],
+    "level": 1
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 108,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 14/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "Pin Name\nType\nDescription\nD/C#\nI\nThis is Data/Command control pin. When it is pulled HIGH (i.e. connect to VDD), the data\nat D[7:0] is treated as data. When it is pulled LOW, the data at D[7:0] will be transferred\nto the command register.\nIn I2C mode, this pin acts as SA0 for slave address selection.\nWhen 3-wire serial interface is selected, this pin must be connected to VSS.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 18
+    },
+    {
+      "id": "text_003",
+      "text": "For detail relationship to MCU interface signals, please refer to the Timing Characteristics\nDiagrams: Figure 13-1 to  Figure 13-5.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 20,
+      "end_line": 21
+    },
+    {
+      "id": "text_004",
+      "text": "E (RD#)\nI\nWhen interfacing to a 6800-series microprocessor, this pin will be used as the Enable (E)\nsignal. Read/write operation is initiated when this pin is pulled HIGH (i.e. connect to VDD)\nand the chip is selected.\nWhen connecting to an 8080-series microprocessor, this pin receives the Read (RD#)\nsignal. Read operation is initiated when this pin is pulled LOW and the chip is selected.\nWhen serial interface is selected, this pin must be connected to VSS.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 30
+    },
+    {
+      "id": "text_005",
+      "text": "R/W#(WR#)\nI\nThis is read / write control input pin connecting to the MCU interface.\nWhen interfacing to a 6800-series microprocessor, this pin will be used as Read/Write\n(R/W#) selection input. Read mode will be carried out when this pin is pulled HIGH (i.e.\nconnect to VDD) and write mode when LOW.\nWhen 8080 interface mode is selected, this pin will be the Write (WR#) input. Data write\noperation is initiated when this pin is pulled LOW and the chip is selected.\nWhen serial interface is selected, this pin must be connected to VSS.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 32,
+      "end_line": 40
+    },
+    {
+      "id": "text_006",
+      "text": "D[7:0]\nIO\nThese are 8-bit bi-directional data bus to be connected to the microprocessor’s data bus.\nWhen serial interface mode is selected, D0 will be the serial clock input: SCLK; D1 will\nbe the serial data input: SDIN and D2 should be kept NC.\nWhen I2C mode is selected, D2, D1 should be tied together and serve as SDAout, SDAin in\napplication and D0 is the serial clock input, SCL.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 42,
+      "end_line": 48
+    },
+    {
+      "id": "text_007",
+      "text": "TR0-TR6\n-\nTesting reserved pins. It should be kept NC.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 50,
+      "end_line": 52
+    },
+    {
+      "id": "text_008",
+      "text": "SEG0 ~\nSEG127\nO\nThese pins provide Segment switch signals to OLED panel. These pins are VSS state when\ndisplay is OFF.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 54,
+      "end_line": 58
+    },
+    {
+      "id": "text_009",
+      "text": "COM0 ~\nCOM63\nO\nThese pins provide Common switch signals to OLED panel. They are in high impedance\nstate when display is OFF.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 60,
+      "end_line": 64
+    },
+    {
+      "id": "text_010",
+      "text": "NC\n-\nThis is dummy pin. Do not group or short NC pins together.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 66,
+      "end_line": 68
+    },
+    {
+      "id": "text_011",
+      "text": "Table 7-1 : MCU Bus Interface Pin Selection\nSSD1306\nPin Name\nI2C Interface 6800-parallel\ninterface\n(8 bit)\n8080-parallel\ninterface\n(8 bit)\n4-wire Serial\ninterface\n3-wire Serial\ninterface\nBS0\n0\n0\n0\n0\n1\nBS1\n1\n0\n1\n0\n0\nBS2\n0\n1\n1\n0\n0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 72,
+      "end_line": 102
+    },
+    {
+      "id": "text_012",
+      "text": "Note\n(1) 0 is connected to VSS\n(2) 1 is connected to VDD",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 104,
+      "end_line": 106
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 14/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Pin Name",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        61.85567855834961,
+        77.5865249633789,
+        106.39958953857422,
+        88.67866516113281
+      ]
+    },
+    {
+      "text": "Type",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        125.1319808959961,
+        77.5865249633789,
+        149.35032653808594,
+        88.67866516113281
+      ]
+    },
+    {
+      "text": "Description",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        165.62782287597656,
+        77.5865249633789,
+        217.62159729003906,
+        88.67866516113281
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        94.2118911743164,
+        86.05830383300781,
+        105.30403137207031
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.07017517089844,
+        94.2118911743164,
+        130.8968048095703,
+        105.30403137207031
+      ]
+    },
+    {
+      "text": "This is Data/Command control pin. When it is pulled HIGH (i.e. connect to VDD), the data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.52993774414062,
+        94.2118911743164,
+        533.268310546875,
+        106.03939056396484
+      ]
+    },
+    {
+      "text": "at D[7:0] is treated as data. When it is pulled LOW, the data at D[7:0] will be transferred",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60150146484375,
+        105.73490142822266,
+        533.2244262695312,
+        116.82704162597656
+      ]
+    },
+    {
+      "text": "to the command register.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.6014862060547,
+        117.19779205322266,
+        270.1270751953125,
+        128.28993225097656
+      ]
+    },
+    {
+      "text": "In I2C mode, this pin acts as SA0 for slave address selection.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.6014862060547,
+        127.36602783203125,
+        411.031005859375,
+        139.8129425048828
+      ]
+    },
+    {
+      "text": "When 3-wire serial interface is selected, this pin must be connected to VSS.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5951385498047,
+        140.17184448242188,
+        467.5049133300781,
+        151.9993438720703
+      ]
+    },
+    {
+      "text": "For detail relationship to MCU interface signals, please refer to the Timing Characteristics",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5972900390625,
+        163.15774536132812,
+        533.2385864257812,
+        174.24989318847656
+      ]
+    },
+    {
+      "text": "Diagrams: Figure 13-1 to  Figure 13-5.",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        165.5972900390625,
+        174.67184448242188,
+        328.4282531738281,
+        185.7729034423828
+      ]
+    },
+    {
+      "text": "E (RD#)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        198.13186645507812,
+        98.4850845336914,
+        209.22401428222656
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.02206420898438,
+        198.13186645507812,
+        130.85671997070312,
+        209.22401428222656
+      ]
+    },
+    {
+      "text": "When interfacing to a 6800-series microprocessor, this pin will be used as the Enable (E)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.48983764648438,
+        198.13186645507812,
+        533.1949462890625,
+        209.22401428222656
+      ]
+    },
+    {
+      "text": "signal. Read/write operation is initiated when this pin is pulled HIGH (i.e. connect to VDD)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.6070556640625,
+        209.65188598632812,
+        533.2647094726562,
+        221.47938537597656
+      ]
+    },
+    {
+      "text": "and the chip is selected.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59783935546875,
+        221.11477661132812,
+        263.3860778808594,
+        232.20692443847656
+      ]
+    },
+    {
+      "text": "When connecting to an 8080-series microprocessor, this pin receives the Read (RD#)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59783935546875,
+        232.63778686523438,
+        533.2966918945312,
+        243.7299346923828
+      ]
+    },
+    {
+      "text": "signal. Read operation is initiated when this pin is pulled LOW and the chip is selected.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5978546142578,
+        244.10067749023438,
+        520.9711303710938,
+        255.1928253173828
+      ]
+    },
+    {
+      "text": "When serial interface is selected, this pin must be connected to VSS.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5978546142578,
+        255.61184692382812,
+        438.9450378417969,
+        267.4393615722656
+      ]
+    },
+    {
+      "text": "R/W#(WR#)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        279.0718688964844,
+        116.06919860839844,
+        290.16400146484375
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.08219146728516,
+        279.0718688964844,
+        130.9228515625,
+        290.16400146484375
+      ]
+    },
+    {
+      "text": "This is read / write control input pin connecting to the MCU interface.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.55697631835938,
+        279.0718688964844,
+        451.4597473144531,
+        290.16400146484375
+      ]
+    },
+    {
+      "text": "When interfacing to a 6800-series microprocessor, this pin will be used as Read/Write",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60708618164062,
+        290.5948791503906,
+        533.229736328125,
+        301.68701171875
+      ]
+    },
+    {
+      "text": "(R/W#) selection input. Read mode will be carried out when this pin is pulled HIGH (i.e.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60708618164062,
+        302.0577697753906,
+        533.3308715820312,
+        313.14990234375
+      ]
+    },
+    {
+      "text": "connect to VDD) and write mode when LOW.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60708618164062,
+        313.5718688964844,
+        351.1168212890625,
+        325.3993835449219
+      ]
+    },
+    {
+      "text": "When 8080 interface mode is selected, this pin will be the Write (WR#) input. Data write",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59927368164062,
+        325.0347595214844,
+        533.2350463867188,
+        336.12689208984375
+      ]
+    },
+    {
+      "text": "operation is initiated when this pin is pulled LOW and the chip is selected.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5992431640625,
+        336.5577697753906,
+        466.5412292480469,
+        347.64990234375
+      ]
+    },
+    {
+      "text": "When serial interface is selected, this pin must be connected to VSS.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5992431640625,
+        348.0118713378906,
+        438.9450378417969,
+        359.8393859863281
+      ]
+    },
+    {
+      "text": "D[7:0]",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        371.47186279296875,
+        91.0221939086914,
+        382.5639953613281
+      ]
+    },
+    {
+      "text": "IO",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.05313110351562,
+        371.47186279296875,
+        138.1573028564453,
+        382.5639953613281
+      ]
+    },
+    {
+      "text": "These are 8-bit bi-directional data bus to be connected to the microprocessor’s data bus.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.53494262695312,
+        371.47186279296875,
+        533.266845703125,
+        382.5639953613281
+      ]
+    },
+    {
+      "text": "When serial interface mode is selected, D0 will be the serial clock input: SCLK; D1 will",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5970458984375,
+        382.994873046875,
+        533.2749633789062,
+        394.0870056152344
+      ]
+    },
+    {
+      "text": "be the serial data input: SDIN and D2 should be kept NC.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59703063964844,
+        394.457763671875,
+        398.5318603515625,
+        405.5498962402344
+      ]
+    },
+    {
+      "text": "When I2C mode is selected, D2, D1 should be tied together and serve as SDAout, SDAin in",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59703063964844,
+        404.6260070800781,
+        527.1423950195312,
+        417.79937744140625
+      ]
+    },
+    {
+      "text": "application and D0 is the serial clock input, SCL.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60372924804688,
+        417.43475341796875,
+        365.3805236816406,
+        428.5268859863281
+      ]
+    },
+    {
+      "text": "TR0-TR6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        440.9518737792969,
+        103.31172943115234,
+        452.04400634765625
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.11024475097656,
+        440.9518737792969,
+        130.9689483642578,
+        452.04400634765625
+      ]
+    },
+    {
+      "text": "Testing reserved pins. It should be kept NC.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60308837890625,
+        440.9518737792969,
+        344.5542907714844,
+        452.04400634765625
+      ]
+    },
+    {
+      "text": "SEG0 ~",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        464.411865234375,
+        96.22357940673828,
+        475.5039978027344
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        475.93487548828125,
+        98.3267822265625,
+        487.0270080566406
+      ]
+    },
+    {
+      "text": "O",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09622192382812,
+        464.411865234375,
+        134.84869384765625,
+        475.5039978027344
+      ]
+    },
+    {
+      "text": "These pins provide Segment switch signals to OLED panel. These pins are VSS state when",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5850372314453,
+        464.411865234375,
+        528.9228515625,
+        476.2393798828125
+      ]
+    },
+    {
+      "text": "display is OFF.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59970092773438,
+        475.93487548828125,
+        229.46617126464844,
+        487.0270080566406
+      ]
+    },
+    {
+      "text": "COM0 ~",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        499.39178466796875,
+        100.07127380371094,
+        510.4839172363281
+      ]
+    },
+    {
+      "text": "COM63",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        510.8546447753906,
+        97.17549896240234,
+        521.94677734375
+      ]
+    },
+    {
+      "text": "O",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09622192382812,
+        499.39178466796875,
+        134.84869384765625,
+        510.4839172363281
+      ]
+    },
+    {
+      "text": "These pins provide Common switch signals to OLED panel. They are in high impedance",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5850372314453,
+        499.39178466796875,
+        523.121337890625,
+        510.4839172363281
+      ]
+    },
+    {
+      "text": "state when display is OFF.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59706115722656,
+        510.8546447753906,
+        276.99639892578125,
+        521.94677734375
+      ]
+    },
+    {
+      "text": "NC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        534.3718872070312,
+        78.27676391601562,
+        545.4639892578125
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09522247314453,
+        534.3718872070312,
+        130.9589385986328,
+        545.4639892578125
+      ]
+    },
+    {
+      "text": "This is dummy pin. Do not group or short NC pins together.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59304809570312,
+        534.3718872070312,
+        408.3163757324219,
+        545.4639892578125
+      ]
+    },
+    {
+      "text": "Table 7-1 : MCU Bus Interface Pin Selection",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        201.17999267578125,
+        587.951904296875,
+        393.9516296386719,
+        599.0440063476562
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        95.87980651855469,
+        611.8897094726562,
+        164.29441833496094,
+        622.9818115234375
+      ]
+    },
+    {
+      "text": "Pin Name",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        95.87980651855469,
+        623.4126586914062,
+        140.39566040039062,
+        634.5047607421875
+      ]
+    },
+    {
+      "text": "I2C Interface 6800-parallel",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        169.2562713623047,
+        604.6060180664062,
+        291.29229736328125,
+        617.0440063476562
+      ]
+    },
+    {
+      "text": "interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        232.68234252929688,
+        617.4749145507812,
+        275.5068664550781,
+        628.5670166015625
+      ]
+    },
+    {
+      "text": "(8 bit)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        232.68234252929688,
+        628.9378051757812,
+        261.0579528808594,
+        640.0299072265625
+      ]
+    },
+    {
+      "text": "8080-parallel",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        296.038818359375,
+        605.9619140625,
+        354.6297607421875,
+        617.0540161132812
+      ]
+    },
+    {
+      "text": "interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        296.038818359375,
+        617.4849243164062,
+        336.3432922363281,
+        628.5770263671875
+      ]
+    },
+    {
+      "text": "(8 bit)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        296.038818359375,
+        628.9478149414062,
+        324.4144287109375,
+        640.0399169921875
+      ]
+    },
+    {
+      "text": "4-wire Serial",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        359.5155334472656,
+        605.971923828125,
+        416.73870849609375,
+        617.0640258789062
+      ]
+    },
+    {
+      "text": "interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        359.5155334472656,
+        617.4949340820312,
+        399.8289489746094,
+        628.5870361328125
+      ]
+    },
+    {
+      "text": "3-wire Serial",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        432.1705627441406,
+        605.971923828125,
+        489.39373779296875,
+        617.0640258789062
+      ]
+    },
+    {
+      "text": "interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        432.1705627441406,
+        617.4949340820312,
+        472.4839782714844,
+        628.5870361328125
+      ]
+    },
+    {
+      "text": "BS0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        95.87999725341797,
+        641.7719116210938,
+        115.66548156738281,
+        652.864013671875
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        169.2564697265625,
+        641.2308349609375,
+        176.80152893066406,
+        652.3229370117188
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        232.6730499267578,
+        641.7719116210938,
+        240.21810913085938,
+        652.864013671875
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        296.03350830078125,
+        641.7719116210938,
+        303.5785827636719,
+        652.864013671875
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.51422119140625,
+        641.7719116210938,
+        367.0592956542969,
+        652.864013671875
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        432.1712646484375,
+        641.2308349609375,
+        439.7163391113281,
+        652.3229370117188
+      ]
+    },
+    {
+      "text": "BS1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        95.87999725341797,
+        654.8518676757812,
+        115.66548156738281,
+        665.9439697265625
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        169.2564697265625,
+        654.3108520507812,
+        176.80152893066406,
+        665.4029541015625
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        232.6730499267578,
+        654.8518676757812,
+        240.21810913085938,
+        665.9439697265625
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        296.03350830078125,
+        654.8518676757812,
+        303.5785827636719,
+        665.9439697265625
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.51422119140625,
+        654.8518676757812,
+        367.0592956542969,
+        665.9439697265625
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        432.1712646484375,
+        654.3108520507812,
+        439.7163391113281,
+        665.4029541015625
+      ]
+    },
+    {
+      "text": "BS2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        95.87999725341797,
+        668.4119262695312,
+        115.66548156738281,
+        679.5040283203125
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        169.2564697265625,
+        667.4500122070312,
+        176.80152893066406,
+        678.5421142578125
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        232.6730499267578,
+        668.4119262695312,
+        240.21810913085938,
+        679.5040283203125
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        296.03350830078125,
+        668.4119262695312,
+        303.5785827636719,
+        679.5040283203125
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.51422119140625,
+        668.4119262695312,
+        367.0592956542969,
+        679.5040283203125
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        432.1712646484375,
+        667.3096923828125,
+        439.99688720703125,
+        678.5421142578125
+      ]
+    },
+    {
+      "text": "Note",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        89.99906921386719,
+        693.4348754882812,
+        112.5480728149414,
+        704.5269775390625
+      ]
+    },
+    {
+      "text": "(1) 0 is connected to VSS",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        90.0,
+        703.4259033203125,
+        187.06500244140625,
+        716.5992431640625
+      ]
+    },
+    {
+      "text": "(2) 1 is connected to VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        90.0,
+        715.4860229492188,
+        189.50555419921875,
+        728.6593627929688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_014_001",
+      "caption": "Figure 13-1 to  Figure 13-5.",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_014_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_014_001.json",
+      "vision_result": {
+        "status": "vision_failed",
+        "error": "[Errno 104] Connection reset by peer"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 14/59\nRev 1.0\nSSD1306\n\nPin Name\nType\nDescription\nD/C#\nI\nThis is Data/Command control pin. When it is pulled HIGH (i.e. connect to VDD), the data\nat D[7:0] is treated as data. When it is pulled LOW, the data at D[7:0] will be transferred\nto the command register.\nIn I2C mode, this pin acts as SA0 for slave address selection.\nWhen 3-wire serial interface is selected, this pin must be connected to VSS.\n\nFor detail relationship to MCU interface signals, please refer to the Timing Characteristics\nDiagrams: Figure 13-1 to  Figure 13-5.\n\nE (RD#)\nI\nWhen interfacing to a 6800-series microprocessor, this pin will be used as the Enable (E)\nsignal. Read/write operation is initiated when this pin is pulled HIGH (i.e. connect to VDD)\nand the chip is selected.\nWhen connecting to an 8080-series microprocessor, this pin receives the Read (RD#)\nsignal. Read operation is initiated when this pin is pulled LOW and the chip is selected.\nWhen serial interface is selected, this pin must be connected to VSS.\n\nR/W#(WR#)\nI\nThis is read / write control input pin connecting to the MCU interface.\nWhen interfacing to a 6800-series microprocessor, this pin will be used as Read/Write\n(R/W#) selection input. Read mode will be carried out when this pin is pulled HIGH (i.e.\nconnect to VDD) and write mode when LOW.\nWhen 8080 interface mode is selected, this pin will be the Write (WR#) input. Data write\noperation is initiated when this pin is pulled LOW and the chip is selected.\nWhen serial interface is selected, this pin must be connected to VSS.\n\nD[7:0]\nIO\nThese are 8-bit bi-directional data bus to be connected to the microprocessor’s data bus.\nWhen serial interface mode is selected, D0 will be the serial clock input: SCLK; D1 will\nbe the serial data input: SDIN and D2 should be kept NC.\nWhen I2C mode is selected, D2, D1 should be tied together and serve as SDAout, SDAin in\napplication and D0 is the serial clock input, SCL.\n\nTR0-TR6\n-\nTesting reserved pins. It should be kept NC.\n\nSEG0 ~\nSEG127\nO\nThese pins provide Segment switch signals to OLED panel. These pins are VSS state when\ndisplay is OFF.\n\nCOM0 ~\nCOM63\nO\nThese pins provide Common switch signals to OLED panel. They are in high impedance\nstate when display is OFF.\n\nNC\n-\nThis is dummy pin. Do not group or short NC pins together.\n\nTable 7-1 : MCU Bus Interface Pin Selection\nSSD1306\nPin Name\nI2C Interface 6800-parallel\ninterface\n(8 bit)\n8080-parallel\ninterface\n(8 bit)\n4-wire Serial\ninterface\n3-wire Serial\ninterface\nBS0\n0\n0\n0\n0\n1\nBS1\n1\n0\n1\n0\n0\nBS2\n0\n1\n1\n0\n0\n\nNote\n(1) 0 is connected to VSS\n(2) 1 is connected to VDD\n\n#### Figure 13-1 to  Figure 13-5.\n",
+  "warnings": [],
+  "needs_review": false
+}

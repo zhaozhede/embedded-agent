@@ -1,0 +1,428 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 30,
+  "page_label": "30/69",
+  "section": {
+    "id": "",
+    "title": "AT+CWLAPOPT—设置 CWLAP 指令的属性",
+    "path": [
+      "AT+CWLAPOPT—设置 CWLAP 指令的属性"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 37,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. Wi-Fi 功能 AT 指令\n4.2.5.\nAT+CWLAPOPT—设置 CWLAP 指令的属性\n设置指令\nAT+CWLAPOPT=<sort_enable>,<mask>\n响应\nOK\n参数说明\n•\n<sort_enable>：指令 AT+CWLAP 的扫描结果是否按照信号强度 RSSI 值排序：\n‣ 0：不不排序\n‣ 1：为根据 RSSI 排序\n•\n<mask>：对应 bit 若为 1，则指令 AT+CWLAP 的扫描结果显示相关属性，对应 bit 若为 0，则不不显\n示。具体如下：\n‣ bit 0：设置 AT+CWLAP 的扫描结果是否显示 <ecn>\n‣ bit 1：设置 AT+CWLAP 的扫描结果是否显示 <ssid>\n‣ bit 2：设置 AT+CWLAP 的扫描结果是否显示 <rssi>\n‣ bit 3：设置 AT+CWLAP 的扫描结果是否显示 <mac>\n‣ bit 4：设置 AT+CWLAP 的扫描结果是否显示 <channel>\n‣ bit 5：设置 AT+CWLAP 的扫描结果是否显示 <freq offset>\n‣ bit 6：设置 AT+CWLAP 的扫描结果是否显示 <freq calibration>\n‣ bit 7：设置 AT+CWLAP 的扫描结果是否显示 <pairwise_cipher>\n‣ bit 8：设置 AT+CWLAP 的扫描结果是否显示 <group_cipher>\n‣ bit 9：设置 AT+CWLAP 的扫描结果是否显示 <bgn>\n‣ bit 10：设置 AT+CWLAP 的扫描结果是否显示 <wps>\n示例例\nAT+CWLAPOPT=1,2047\n第⼀一个参数为 1，表示后续如果使⽤用 AT+CWLAP 指令，扫描结果将按照信号强度 RSSI 值排序；\n第⼆二个参数为 2047，即 0x7FF，表示 <mask> 的相关 bit 全部置为 1，后续如果使⽤用 AT+CWLAP 指\n令，扫描结果将显示所有参数。\nEspressif\n/!",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 36
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "4. Wi-Fi 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        490.9335021972656,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "4.2.5.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        76.30000305175781,
+        58.02400207519531,
+        90.60399627685547
+      ]
+    },
+    {
+      "text": "AT+CWLAPOPT—设置 CWLAP 指令的属性",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        75.27999877929688,
+        308.239990234375,
+        92.08000183105469
+      ]
+    },
+    {
+      "text": "设置指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.0,
+        111.45999908447266,
+        161.0,
+        124.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWLAPOPT=<sort_enable>,<mask>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        114.30500030517578,
+        334.0,
+        123.71900177001953
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        134.0,
+        138.4600067138672,
+        152.0,
+        151.05999755859375
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        140.30499267578125,
+        199.0,
+        149.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.0,
+        266.4599914550781,
+        161.0,
+        279.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        161.16729736328125,
+        194.0500030517578,
+        170.7252960205078
+      ]
+    },
+    {
+      "text": "<sort_enable>：指令 AT+CWLAP 的扫描结果是否按照信号强度 RSSI 值排序：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        202.0,
+        159.4600067138672,
+        508.35101318359375,
+        172.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 0：不不排序",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        179.4600067138672,
+        255.0019989013672,
+        192.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 1：为根据 RSSI 排序",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        192.4600067138672,
+        297.3470153808594,
+        205.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        213.16729736328125,
+        194.0500030517578,
+        222.7252960205078
+      ]
+    },
+    {
+      "text": "<mask>：对应 bit 若为 1，则指令 AT+CWLAP 的扫描结果显示相关属性，对应 bit 若为 0，则不不显",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        202.0,
+        211.4600067138672,
+        575.0140380859375,
+        224.05999755859375
+      ]
+    },
+    {
+      "text": "示。具体如下：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        202.0,
+        224.4600067138672,
+        267.50201416015625,
+        237.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 0：设置 AT+CWLAP 的扫描结果是否显示 <ecn>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        243.4600067138672,
+        421.14202880859375,
+        256.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 1：设置 AT+CWLAP 的扫描结果是否显示 <ssid>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        256.4599914550781,
+        425.64202880859375,
+        269.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 2：设置 AT+CWLAP 的扫描结果是否显示 <rssi>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        270.4599914550781,
+        425.64202880859375,
+        283.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 3：设置 AT+CWLAP 的扫描结果是否显示 <mac>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        283.4599914550781,
+        421.14202880859375,
+        296.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 4：设置 AT+CWLAP 的扫描结果是否显示 <channel>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        296.4599914550781,
+        441.1400146484375,
+        309.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 5：设置 AT+CWLAP 的扫描结果是否显示 <freq offset>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        309.4599914550781,
+        459.1400146484375,
+        322.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 6：设置 AT+CWLAP 的扫描结果是否显示 <freq calibration>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        323.4599914550781,
+        481.6400146484375,
+        336.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 7：设置 AT+CWLAP 的扫描结果是否显示 <pairwise_cipher>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        336.4599914550781,
+        477.1400146484375,
+        349.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 8：设置 AT+CWLAP 的扫描结果是否显示 <group_cipher>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        349.4599914550781,
+        463.6400146484375,
+        362.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 9：设置 AT+CWLAP 的扫描结果是否显示 <bgn>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        362.4599914550781,
+        423.1400146484375,
+        375.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit 10：设置 AT+CWLAP 的扫描结果是否显示 <wps>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        376.4599914550781,
+        423.1400146484375,
+        389.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        134.0,
+        422.4599914550781,
+        152.0,
+        435.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWLAPOPT=1,2047",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        398.30499267578125,
+        275.5,
+        407.718994140625
+      ]
+    },
+    {
+      "text": "第⼀一个参数为 1，表示后续如果使⽤用 AT+CWLAP 指令，扫描结果将按照信号强度 RSSI 值排序；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        414.4599914550781,
+        561.85302734375,
+        427.05999755859375
+      ]
+    },
+    {
+      "text": "第⼆二个参数为 2047，即 0x7FF，表示 <mask> 的相关 bit 全部置为 1，后续如果使⽤用 AT+CWLAP 指",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        435.4599914550781,
+        564.5169677734375,
+        448.05999755859375
+      ]
+    },
+    {
+      "text": "令，扫描结果将显示所有参数。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        190.0,
+        449.4599914550781,
+        316.0,
+        462.05999755859375
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        307.4499816894531,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "23 62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        319.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. Wi-Fi 功能 AT 指令\n4.2.5.\nAT+CWLAPOPT—设置 CWLAP 指令的属性\n设置指令\nAT+CWLAPOPT=<sort_enable>,<mask>\n响应\nOK\n参数说明\n•\n<sort_enable>：指令 AT+CWLAP 的扫描结果是否按照信号强度 RSSI 值排序：\n‣ 0：不不排序\n‣ 1：为根据 RSSI 排序\n•\n<mask>：对应 bit 若为 1，则指令 AT+CWLAP 的扫描结果显示相关属性，对应 bit 若为 0，则不不显\n示。具体如下：\n‣ bit 0：设置 AT+CWLAP 的扫描结果是否显示 <ecn>\n‣ bit 1：设置 AT+CWLAP 的扫描结果是否显示 <ssid>\n‣ bit 2：设置 AT+CWLAP 的扫描结果是否显示 <rssi>\n‣ bit 3：设置 AT+CWLAP 的扫描结果是否显示 <mac>\n‣ bit 4：设置 AT+CWLAP 的扫描结果是否显示 <channel>\n‣ bit 5：设置 AT+CWLAP 的扫描结果是否显示 <freq offset>\n‣ bit 6：设置 AT+CWLAP 的扫描结果是否显示 <freq calibration>\n‣ bit 7：设置 AT+CWLAP 的扫描结果是否显示 <pairwise_cipher>\n‣ bit 8：设置 AT+CWLAP 的扫描结果是否显示 <group_cipher>\n‣ bit 9：设置 AT+CWLAP 的扫描结果是否显示 <bgn>\n‣ bit 10：设置 AT+CWLAP 的扫描结果是否显示 <wps>\n示例例\nAT+CWLAPOPT=1,2047\n第⼀一个参数为 1，表示后续如果使⽤用 AT+CWLAP 指令，扫描结果将按照信号强度 RSSI 值排序；\n第⼆二个参数为 2047，即 0x7FF，表示 <mask> 的相关 bit 全部置为 1，后续如果使⽤用 AT+CWLAP 指\n令，扫描结果将显示所有参数。\nEspressif\n/!\n",
+  "warnings": [],
+  "needs_review": false
+}

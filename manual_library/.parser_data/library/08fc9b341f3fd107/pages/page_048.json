@@ -1,0 +1,534 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 48,
+  "page_label": "48/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "code",
+  "needs_vision": false,
+  "raw_line_count": 44,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\nSpiIntInfo spiInt;\nspiInt.src = (SpiIntSrc_TransDone\n| SpiIntSrc_WrStaDone\n|SpiIntSrc_RdStaDone\n|SpiIntSrc_WrBufDone\n|SpiIntSrc_RdBufDone);\nspiInt.isrFunc = spi_slave_isr_sta;\nSPIIntCfg(SpiNum_HSPI, &spiInt);\n// SHOWSPIREG(SpiNum_HSPI);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 9
+    },
+    {
+      "id": "text_002",
+      "text": "SPISlaveRecvData(SpiNum_HSPI);\nuint32_t sndData[8] = { 0 };\nsndData[0] = 0x35343332;\nsndData[1] = 0x39383736;\nsndData[2] = 0x3d3c3b3a;\nsndData[3] = 0x11103f3e;\nsndData[4] = 0x15141312;\nsndData[5] = 0x19181716;\nsndData[6] = 0x1d1c1b1a;\nsndData[7] = 0x21201f1e;\n// write 8 word (32 byte) data to SPI buffer W8~W15\nSPISlaveSendData(SpiNum_HSPI, sndData, 8);\n// set the value of status register\nWRITE_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI), 0x8A);\nWRITE_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI), 0x83);\n}\nspi_slave_isr_sta",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 11,
+      "end_line": 27
+    },
+    {
+      "id": "text_003",
+      "text": "uint32 regvalue;\nuint32 statusW, statusR, counter;\nif (READ_PERI_REG(0x3ff00020)&BIT4) {\n//following 3 lines is to clear isr signal\nCLEAR_PERI_REG_MASK(SPI_SLAVE(SpiNum_SPI), 0x3ff);\n} else if (READ_PERI_REG(0x3ff00020)&BIT7) { //bit7 is for\nhspi isr,\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 31,
+      "end_line": 39
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "SpiIntInfo spiInt;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        263.8800048828125,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "spiInt.src = (SpiIntSrc_TransDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        359.8961181640625,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "| SpiIntSrc_WrStaDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        311.8880615234375,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "|SpiIntSrc_RdStaDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        131.60198974609375,
+        305.8870544433594,
+        142.85198974609375
+      ]
+    },
+    {
+      "text": "|SpiIntSrc_WrBufDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        150.802001953125,
+        305.8870544433594,
+        162.052001953125
+      ]
+    },
+    {
+      "text": "|SpiIntSrc_RdBufDone);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        170.00201416015625,
+        311.8880615234375,
+        181.25201416015625
+      ]
+    },
+    {
+      "text": "spiInt.isrFunc = spi_slave_isr_sta;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        189.20196533203125,
+        365.8971252441406,
+        200.45196533203125
+      ]
+    },
+    {
+      "text": "SPIIntCfg(SpiNum_HSPI, &spiInt);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        208.4019775390625,
+        347.89410400390625,
+        219.6519775390625
+      ]
+    },
+    {
+      "text": "// SHOWSPIREG(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        227.60198974609375,
+        317.8890686035156,
+        238.85198974609375
+      ]
+    },
+    {
+      "text": "SPISlaveRecvData(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        266.00201416015625,
+        335.89208984375,
+        277.25201416015625
+      ]
+    },
+    {
+      "text": "uint32_t sndData[8] = { 0 };",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        285.20196533203125,
+        323.89007568359375,
+        296.45196533203125
+      ]
+    },
+    {
+      "text": "sndData[0] = 0x35343332;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        304.4019775390625,
+        299.88604736328125,
+        315.6519775390625
+      ]
+    },
+    {
+      "text": "sndData[1] = 0x39383736;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        323.60198974609375,
+        299.88604736328125,
+        334.85198974609375
+      ]
+    },
+    {
+      "text": "sndData[2] = 0x3d3c3b3a;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        342.802001953125,
+        299.88604736328125,
+        354.052001953125
+      ]
+    },
+    {
+      "text": "sndData[3] = 0x11103f3e;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        362.0019836425781,
+        299.88604736328125,
+        373.2519836425781
+      ]
+    },
+    {
+      "text": "sndData[4] = 0x15141312;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        381.2019958496094,
+        299.88604736328125,
+        392.4519958496094
+      ]
+    },
+    {
+      "text": "sndData[5] = 0x19181716;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        400.4019775390625,
+        299.88604736328125,
+        411.6519775390625
+      ]
+    },
+    {
+      "text": "sndData[6] = 0x1d1c1b1a;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        419.60198974609375,
+        299.88604736328125,
+        430.85198974609375
+      ]
+    },
+    {
+      "text": "sndData[7] = 0x21201f1e;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        438.802001953125,
+        299.88604736328125,
+        450.052001953125
+      ]
+    },
+    {
+      "text": "// write 8 word (32 byte) data to SPI buffer W8~W15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        458.0019836425781,
+        437.9092102050781,
+        469.2519836425781
+      ]
+    },
+    {
+      "text": "SPISlaveSendData(SpiNum_HSPI, sndData, 8);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        477.2019958496094,
+        383.900146484375,
+        488.4519958496094
+      ]
+    },
+    {
+      "text": "// set the value of status register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        496.4019775390625,
+        341.8930969238281,
+        507.6519775390625
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI), 0x8A);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        515.6019897460938,
+        449.9112243652344,
+        526.8519897460938
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI), 0x83);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        534.802001953125,
+        449.9112243652344,
+        546.052001953125
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        554.0020141601562,
+        137.8590087890625,
+        565.2520141601562
+      ]
+    },
+    {
+      "text": "spi_slave_isr_sta",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        575.26904296875,
+        214.51800537109375,
+        588.3810424804688
+      ]
+    },
+    {
+      "text": "// SPI interrupt callback function.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        596.7019653320312,
+        341.8930969238281,
+        607.9519653320312
+      ]
+    },
+    {
+      "text": "void spi_slave_isr_sta(void *para)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        615.9019775390625,
+        335.89208984375,
+        627.1519775390625
+      ]
+    },
+    {
+      "text": "{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        635.1019897460938,
+        137.8590087890625,
+        646.3519897460938
+      ]
+    },
+    {
+      "text": "uint32 regvalue;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        654.302001953125,
+        251.87799072265625,
+        665.552001953125
+      ]
+    },
+    {
+      "text": "uint32 statusW, statusR, counter;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        673.5020141601562,
+        353.8951110839844,
+        684.7520141601562
+      ]
+    },
+    {
+      "text": "if (READ_PERI_REG(0x3ff00020)&BIT4) {",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        692.7019653320312,
+        377.8991394042969,
+        703.9519653320312
+      ]
+    },
+    {
+      "text": "//following 3 lines is to clear isr signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        711.9019775390625,
+        431.908203125,
+        723.1519775390625
+      ]
+    },
+    {
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(SpiNum_SPI), 0x3ff);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        731.1019897460938,
+        479.916259765625,
+        742.3519897460938
+      ]
+    },
+    {
+      "text": "} else if (READ_PERI_REG(0x3ff00020)&BIT7) { //bit7 is for",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        750.3023071289062,
+        503.9202880859375,
+        761.5523071289062
+      ]
+    },
+    {
+      "text": "hspi isr,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        763.5023193359375,
+        185.86700439453125,
+        774.7523193359375
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "39 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "// SPI interrupt callback function. \nvoid spi_slave_isr_sta(void *para) \n{ ",
+      "start_line": 28,
+      "end_line": 30
+    }
+  ],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\nSpiIntInfo spiInt;\nspiInt.src = (SpiIntSrc_TransDone\n| SpiIntSrc_WrStaDone\n|SpiIntSrc_RdStaDone\n|SpiIntSrc_WrBufDone\n|SpiIntSrc_RdBufDone);\nspiInt.isrFunc = spi_slave_isr_sta;\nSPIIntCfg(SpiNum_HSPI, &spiInt);\n// SHOWSPIREG(SpiNum_HSPI);\n\nSPISlaveRecvData(SpiNum_HSPI);\nuint32_t sndData[8] = { 0 };\nsndData[0] = 0x35343332;\nsndData[1] = 0x39383736;\nsndData[2] = 0x3d3c3b3a;\nsndData[3] = 0x11103f3e;\nsndData[4] = 0x15141312;\nsndData[5] = 0x19181716;\nsndData[6] = 0x1d1c1b1a;\nsndData[7] = 0x21201f1e;\n// write 8 word (32 byte) data to SPI buffer W8~W15\nSPISlaveSendData(SpiNum_HSPI, sndData, 8);\n// set the value of status register\nWRITE_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI), 0x8A);\nWRITE_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI), 0x83);\n}\nspi_slave_isr_sta\n\nuint32 regvalue;\nuint32 statusW, statusR, counter;\nif (READ_PERI_REG(0x3ff00020)&BIT4) {\n//following 3 lines is to clear isr signal\nCLEAR_PERI_REG_MASK(SPI_SLAVE(SpiNum_SPI), 0x3ff);\n} else if (READ_PERI_REG(0x3ff00020)&BIT7) { //bit7 is for\nhspi isr,\nEspressif\n/\n\n```c\n// SPI interrupt callback function. \nvoid spi_slave_isr_sta(void *para) \n{ \n```\n",
+  "warnings": [],
+  "needs_review": false
+}

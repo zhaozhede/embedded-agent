@@ -1,0 +1,511 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 98,
+  "page_label": "98/116",
+  "section": {
+    "id": "",
+    "title": "自定义通道",
+    "path": [
+      "PWM 接口说明",
+      "自定义通道"
+    ],
+    "level": 2
+  },
+  "page_type": "code",
+  "needs_vision": false,
+  "raw_line_count": 41,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "12. PWM 接口说明\n12.3. 自定义通道\n用户还可以增加 PWM 通道，如需增加 GPIO4 为 PWM 输出的第四通道，设置步骤如\n下所示。\n1. 修改初始化参数。\nuint32 io_info[][3]={\n{PWM_0_OUT_IO_MUX,PWM_0_OUT_IO_FUNC,PWM_0_OUT_IO_NUM},\n{PWM_1_OUT_IO_MUX,PWM_1_OUT_IO_FUNC,PWM_1_OUT_IO_NUM},\n{PWM_2_OUT_IO_MUX,PWM_2_OUT_IO_FUNC,PWM_2_OUT_IO_NUM},\n{PWM_3_OUT_IO_MUX,PWM_3_OUT_IO_FUNC,PWM_3_OUT_IO_NUM}，\n{PWM_4_OUT_IO_MUX,PWM_4_OUT_IO_FUNC,PWM_4_OUT_IO_NUM},\n};\npwm_init(light_param.pwm_period, light_param.pwm_duty,\nPWM_CHANNEL,io_info);\n2. 修改 user_light.h 文件。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 14
+    },
+    {
+      "id": "text_002",
+      "text": "调用\nPWM 相关参数设置完成后，需要调用 pwm_start() 才起作用。\n返回值\n无\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 31,
+      "end_line": 36
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "12. PWM 接口说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        458.10198974609375,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "12.3. 自定义通道",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        136.32003784179688,
+        180.82598876953125,
+        158.72003173828125
+      ]
+    },
+    {
+      "text": "用户还可以增加 PWM 通道，如需增加 GPIO4 为 PWM 输出的第四通道，设置步骤如",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        170.51998901367188,
+        535.8720092773438,
+        185.9199981689453
+      ]
+    },
+    {
+      "text": "下所示。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        188.43899536132812,
+        172.91600036621094,
+        203.83900451660156
+      ]
+    },
+    {
+      "text": "1. 修改初始化参数。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        212.03897094726562,
+        245.26300048828125,
+        227.43898010253906
+      ]
+    },
+    {
+      "text": "uint32 io_info[][3]={",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        235.44097900390625,
+        257.8789978027344,
+        246.69097900390625
+      ]
+    },
+    {
+      "text": "{PWM_0_OUT_IO_MUX,PWM_0_OUT_IO_FUNC,PWM_0_OUT_IO_NUM},",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        254.6409912109375,
+        479.916259765625,
+        265.8909912109375
+      ]
+    },
+    {
+      "text": "{PWM_1_OUT_IO_MUX,PWM_1_OUT_IO_FUNC,PWM_1_OUT_IO_NUM},",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        273.84100341796875,
+        479.916259765625,
+        285.09100341796875
+      ]
+    },
+    {
+      "text": "{PWM_2_OUT_IO_MUX,PWM_2_OUT_IO_FUNC,PWM_2_OUT_IO_NUM},",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        293.041015625,
+        479.916259765625,
+        304.291015625
+      ]
+    },
+    {
+      "text": "{PWM_3_OUT_IO_MUX,PWM_3_OUT_IO_FUNC,PWM_3_OUT_IO_NUM}，",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        312.4889831542969,
+        483.91400146484375,
+        326.4889831542969
+      ]
+    },
+    {
+      "text": "{PWM_4_OUT_IO_MUX,PWM_4_OUT_IO_FUNC,PWM_4_OUT_IO_NUM},",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        335.0409851074219,
+        479.916259765625,
+        346.2909851074219
+      ]
+    },
+    {
+      "text": "};",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        354.2409973144531,
+        167.86399841308594,
+        365.4909973144531
+      ]
+    },
+    {
+      "text": "pwm_init(light_param.pwm_period, light_param.pwm_duty,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        373.44097900390625,
+        455.9122314453125,
+        384.69097900390625
+      ]
+    },
+    {
+      "text": "PWM_CHANNEL,io_info);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        386.6409912109375,
+        257.8789978027344,
+        397.8909912109375
+      ]
+    },
+    {
+      "text": "2. 修改 user_light.h 文件。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        408.9389953613281,
+        277.0530090332031,
+        424.3389892578125
+      ]
+    },
+    {
+      "text": "#define PWM_0_OUT_IO_MUX PERIPHS_IO_MUX_MTDI_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        432.6600036621094,
+        407.9041748046875,
+        443.9100036621094
+      ]
+    },
+    {
+      "text": "#define PWM_0_OUT_IO_NUM 12",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        451.8599853515625,
+        293.8850402832031,
+        463.1099853515625
+      ]
+    },
+    {
+      "text": "#define PWM_0_OUT_IO_FUNC FUNC_GPIO12",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        471.05999755859375,
+        353.8951110839844,
+        482.30999755859375
+      ]
+    },
+    {
+      "text": "#define PWM_1_OUT_IO_MUX PERIPHS_IO_MUX_MTDO_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        490.2599792480469,
+        407.9041748046875,
+        501.5099792480469
+      ]
+    },
+    {
+      "text": "#define PWM_1_OUT_IO_NUM 15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        509.46002197265625,
+        293.8850402832031,
+        520.7100219726562
+      ]
+    },
+    {
+      "text": "#define PWM_1_OUT_IO_FUNC FUNC_GPIO15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        528.6599731445312,
+        353.8951110839844,
+        539.9099731445312
+      ]
+    },
+    {
+      "text": "#define PWM_2_OUT_IO_MUX PERIPHS_IO_MUX_MTCK_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        547.8599853515625,
+        407.9041748046875,
+        559.1099853515625
+      ]
+    },
+    {
+      "text": "#define PWM_2_OUT_IO_NUM 13",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        567.0599975585938,
+        293.8850402832031,
+        578.3099975585938
+      ]
+    },
+    {
+      "text": "#define PWM_2_OUT_IO_FUN CFUNC_GPIO13",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        586.260009765625,
+        353.8951110839844,
+        597.510009765625
+      ]
+    },
+    {
+      "text": "#define PWM_3_OUT_IO_MUX PERIPHS_IO_MUX_GPIO4_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        605.4600219726562,
+        413.9051818847656,
+        616.7100219726562
+      ]
+    },
+    {
+      "text": "#define PWM_3_OUT_IO_NUM 4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        624.6599731445312,
+        287.884033203125,
+        635.9099731445312
+      ]
+    },
+    {
+      "text": "#define PWM_3_OUT_IO_FUNC FUNC_GPIO4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        643.8599853515625,
+        347.89410400390625,
+        655.1099853515625
+      ]
+    },
+    {
+      "text": "#define PWM_4_OUT_IO_MUX PERIPHS_IO_MUX_GPIO5_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        663.0599975585938,
+        413.9051818847656,
+        674.3099975585938
+      ]
+    },
+    {
+      "text": "#define PWM_4_OUT_IO_NUM 5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        682.260009765625,
+        287.884033203125,
+        693.510009765625
+      ]
+    },
+    {
+      "text": "#define PWM_4_OUT_IO_FUNC FUNC_GPIO5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        701.4600219726562,
+        347.89410400390625,
+        712.7100219726562
+      ]
+    },
+    {
+      "text": "#define PWM_CHANNEL 5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        720.6599731445312,
+        257.8789978027344,
+        731.9099731445312
+      ]
+    },
+    {
+      "text": "调用",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        77.6500015258789,
+        147.85800170898438,
+        90.25
+      ]
+    },
+    {
+      "text": "PWM 相关参数设置完成后，需要调用 pwm_start() 才起作用。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        176.59800720214844,
+        77.6500015258789,
+        441.53302001953125,
+        90.25
+      ]
+    },
+    {
+      "text": "返回值",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        100.71402740478516,
+        156.85800170898438,
+        113.31402587890625
+      ]
+    },
+    {
+      "text": "无",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        176.59800720214844,
+        100.71402740478516,
+        185.59800720214844,
+        113.31402587890625
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "89 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "12.3. 自定义通道",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        136.32003784179688,
+        180.82598876953125,
+        158.72003173828125
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "#define PWM_0_OUT_IO_MUX PERIPHS_IO_MUX_MTDI_U \n#define PWM_0_OUT_IO_NUM 12 \n#define PWM_0_OUT_IO_FUNC FUNC_GPIO12 \n#define PWM_1_OUT_IO_MUX PERIPHS_IO_MUX_MTDO_U \n#define PWM_1_OUT_IO_NUM 15 \n#define PWM_1_OUT_IO_FUNC FUNC_GPIO15 \n#define PWM_2_OUT_IO_MUX PERIPHS_IO_MUX_MTCK_U \n#define PWM_2_OUT_IO_NUM 13 \n#define PWM_2_OUT_IO_FUN CFUNC_GPIO13 \n#define PWM_3_OUT_IO_MUX PERIPHS_IO_MUX_GPIO4_U \n#define PWM_3_OUT_IO_NUM 4 \n#define PWM_3_OUT_IO_FUNC FUNC_GPIO4 \n#define PWM_4_OUT_IO_MUX PERIPHS_IO_MUX_GPIO5_U \n#define PWM_4_OUT_IO_NUM 5 \n#define PWM_4_OUT_IO_FUNC FUNC_GPIO5 \n#define PWM_CHANNEL 5 ",
+      "start_line": 15,
+      "end_line": 30
+    }
+  ],
+  "figures": [],
+  "markdown": "12. PWM 接口说明\n12.3. 自定义通道\n用户还可以增加 PWM 通道，如需增加 GPIO4 为 PWM 输出的第四通道，设置步骤如\n下所示。\n1. 修改初始化参数。\nuint32 io_info[][3]={\n{PWM_0_OUT_IO_MUX,PWM_0_OUT_IO_FUNC,PWM_0_OUT_IO_NUM},\n{PWM_1_OUT_IO_MUX,PWM_1_OUT_IO_FUNC,PWM_1_OUT_IO_NUM},\n{PWM_2_OUT_IO_MUX,PWM_2_OUT_IO_FUNC,PWM_2_OUT_IO_NUM},\n{PWM_3_OUT_IO_MUX,PWM_3_OUT_IO_FUNC,PWM_3_OUT_IO_NUM}，\n{PWM_4_OUT_IO_MUX,PWM_4_OUT_IO_FUNC,PWM_4_OUT_IO_NUM},\n};\npwm_init(light_param.pwm_period, light_param.pwm_duty,\nPWM_CHANNEL,io_info);\n2. 修改 user_light.h 文件。\n\n调用\nPWM 相关参数设置完成后，需要调用 pwm_start() 才起作用。\n返回值\n无\nEspressif\n/\n\n```c\n#define PWM_0_OUT_IO_MUX PERIPHS_IO_MUX_MTDI_U \n#define PWM_0_OUT_IO_NUM 12 \n#define PWM_0_OUT_IO_FUNC FUNC_GPIO12 \n#define PWM_1_OUT_IO_MUX PERIPHS_IO_MUX_MTDO_U \n#define PWM_1_OUT_IO_NUM 15 \n#define PWM_1_OUT_IO_FUNC FUNC_GPIO15 \n#define PWM_2_OUT_IO_MUX PERIPHS_IO_MUX_MTCK_U \n#define PWM_2_OUT_IO_NUM 13 \n#define PWM_2_OUT_IO_FUN CFUNC_GPIO13 \n#define PWM_3_OUT_IO_MUX PERIPHS_IO_MUX_GPIO4_U \n#define PWM_3_OUT_IO_NUM 4 \n#define PWM_3_OUT_IO_FUNC FUNC_GPIO4 \n#define PWM_4_OUT_IO_MUX PERIPHS_IO_MUX_GPIO5_U \n#define PWM_4_OUT_IO_NUM 5 \n#define PWM_4_OUT_IO_FUNC FUNC_GPIO5 \n#define PWM_CHANNEL 5 \n```\n",
+  "warnings": [],
+  "needs_review": false
+}

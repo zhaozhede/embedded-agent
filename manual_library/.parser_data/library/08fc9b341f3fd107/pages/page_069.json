@@ -1,0 +1,482 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 69,
+  "page_label": "69/116",
+  "section": {
+    "id": "",
+    "title": "ESP8266 SPI 从机 API 函数说明",
+    "path": [
+      "SPI 透传协议（双线）",
+      "ESP8266 SPI 从机 API 函数说明"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 57,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "7. SPI 透传协议（双线）",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "spi_data[4*idx+1] =\n(recv_data>>8)&0xff;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 5
+    },
+    {
+      "id": "text_003",
+      "text": "spi_data[4*idx+2] =\n(recv_data>>16)&0xff;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_004",
+      "text": "spi_data[4*idx+3] =\n(recv_data>>24)&0xff;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 15
+    },
+    {
+      "id": "text_005",
+      "text": "idx++;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 19
+    },
+    {
+      "id": "text_006",
+      "text": "}",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 23
+    },
+    {
+      "id": "text_007",
+      "text": "system_os_post(USER_TASK_PRIO_1,MOSI,0);//\n投送接收完成消息",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 27
+    },
+    {
+      "id": "text_008",
+      "text": "GPIO_OUTPUT_SET(0, 1);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 30,
+      "end_line": 30
+    },
+    {
+      "id": "text_009",
+      "text": "//GPIO0置1",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 34,
+      "end_line": 34
+    },
+    {
+      "id": "text_010",
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),\nSPI_SLV_WR_BUF_DONE_EN);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 37,
+      "end_line": 38
+    },
+    {
+      "id": "text_011",
+      "text": "//主机读取，从机发送处理程序",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 41,
+      "end_line": 41
+    },
+    {
+      "id": "text_012",
+      "text": "if(regvalue&SPI_SLV_RD_BUF_DONE){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 43
+    },
+    {
+      "id": "text_013",
+      "text": "GPIO_OUTPUT_SET(2, 0);\t //GPIO2清0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 46,
+      "end_line": 46
+    },
+    {
+      "id": "text_014",
+      "text": "}\n}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit7 表示I2S中断\n}\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 48,
+      "end_line": 52
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "7. SPI 透传协议（双线）",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        432.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "spi_data[4*idx+1] =",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        74.00202178955078,
+        425.87713623046875,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "(recv_data>>8)&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        87.20197296142578,
+        251.87799072265625,
+        98.45197296142578
+      ]
+    },
+    {
+      "text": "spi_data[4*idx+2] =",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        106.40198516845703,
+        425.87713623046875,
+        117.65198516845703
+      ]
+    },
+    {
+      "text": "(recv_data>>16)&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        119.60199737548828,
+        257.8789978027344,
+        130.85198974609375
+      ]
+    },
+    {
+      "text": "spi_data[4*idx+3] =",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        138.802001953125,
+        425.87713623046875,
+        150.052001953125
+      ]
+    },
+    {
+      "text": "(recv_data>>24)&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        152.00201416015625,
+        257.8789978027344,
+        163.25201416015625
+      ]
+    },
+    {
+      "text": "idx++;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        171.20196533203125,
+        347.8640441894531,
+        182.45196533203125
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        190.4019775390625,
+        245.8590087890625,
+        201.6519775390625
+      ]
+    },
+    {
+      "text": "system_os_post(USER_TASK_PRIO_1,MOSI,0);//",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        209.60198974609375,
+        521.8992919921875,
+        220.85198974609375
+      ]
+    },
+    {
+      "text": "投送接收完成消息",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        223.05001831054688,
+        211.85800170898438,
+        237.05001831054688
+      ]
+    },
+    {
+      "text": "GPIO_OUTPUT_SET(0, 1);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        245.60198974609375,
+        419.8580017089844,
+        256.85198974609375
+      ]
+    },
+    {
+      "text": "//GPIO0置1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        259.0500183105469,
+        189.8657989501953,
+        273.0500183105469
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        281.60198974609375,
+        485.89324951171875,
+        292.85198974609375
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE_EN);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        294.802001953125,
+        275.88201904296875,
+        306.052001953125
+      ]
+    },
+    {
+      "text": "//主机读取，从机发送处理程序",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        314.2499694824219,
+        345.8599853515625,
+        328.2499694824219
+      ]
+    },
+    {
+      "text": "if(regvalue&SPI_SLV_RD_BUF_DONE){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        336.802001953125,
+        407.89215087890625,
+        348.052001953125
+      ]
+    },
+    {
+      "text": "GPIO_OUTPUT_SET(2, 0);\t //GPIO2清0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        356.25,
+        477.8659973144531,
+        370.25
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        378.802001953125,
+        209.8590087890625,
+        390.052001953125
+      ]
+    },
+    {
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit7 表示I2S中断",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        398.25,
+        507.9129943847656,
+        412.25
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        440.0019836425781,
+        161.86300659179688,
+        451.2519836425781
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "60 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "7. SPI 透传协议（双线）\n\nspi_data[4*idx+1] =\n(recv_data>>8)&0xff;\n\nspi_data[4*idx+2] =\n(recv_data>>16)&0xff;\n\nspi_data[4*idx+3] =\n(recv_data>>24)&0xff;\n\nidx++;\n\n}\n\nsystem_os_post(USER_TASK_PRIO_1,MOSI,0);//\n投送接收完成消息\n\nGPIO_OUTPUT_SET(0, 1);\n\n//GPIO0置1\n\nSET_PERI_REG_MASK(SPI_SLAVE(HSPI),\nSPI_SLV_WR_BUF_DONE_EN);\n\n//主机读取，从机发送处理程序\n\nif(regvalue&SPI_SLV_RD_BUF_DONE){\n\nGPIO_OUTPUT_SET(2, 0);\t //GPIO2清0\n\n}\n}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit7 表示I2S中断\n}\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

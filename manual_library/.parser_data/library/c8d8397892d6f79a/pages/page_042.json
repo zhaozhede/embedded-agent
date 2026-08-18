@@ -1,0 +1,721 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 42,
+  "page_label": "42/69",
+  "section": {
+    "id": "",
+    "title": "AT+CWSTARTSMART—开启 SmartConfig",
+    "path": [
+      "AT+CWSTARTSMART—开启 SmartConfig"
+    ],
+    "level": 1
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 60,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. Wi-Fi 功能 AT 指令\n4.2.24. AT+CWSTARTSMART—开启 SmartConﬁg\n响应\n+CIPAP_DEF:<ip>\n+CIPAP_DEF:<gateway>\n+CIPAP_DEF:<netmask>\nOK\nOK\n参数说明\n•\n<ip>：字符串串，ESP8266 SoftAP 的 IP 地址\n•\n[<gateway>]：⽹网关\n•\n[<netmask>]：⼦子⽹网掩码\n注意\n•\n本设置保存到 Flash ⽤用户参数区。\n•\n⽬目前仅⽀支持 C 类 IP 地址。\n•\n本设置指令与设置 DHCP 的指令（AT+CWDHCP 系列列）互相影响：\n‣ 设置静态 IP，则 DHCP 关闭；\n‣ 设置使能 DHCP，则静态 IP ⽆无效；\n‣ 以最后的设置为准。\n示例例\nAT+CIPAP_DEF=\"192.168.5.1\",\"192.168.5.1\",\"255.255.255.0\"\n指令\n执⾏行行指令：\nAT+CWSTARTSMART\n功能：开启 SmartConﬁg。\n（SmartConﬁg 类型为 ESP-\nTOUCH+AirKiss）\n设置指令：\nAT+CWSTARTSMART=<type>\n功能：开启某指定类型的 SmartConﬁg。\n响应\nOK\n参数说明\n<type>：\n‣ 1：ESP-TOUCH\n‣ 2：AirKiss\n‣ 3：ESP-TOUCH+AirKiss\n说明\nSmartConﬁg 连接过程中的提示信息如下：",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 45
+    },
+    {
+      "id": "text_002",
+      "text": "ssid:<AP's SSID>\npassword:<AP's password>\n// ESP8266 will try to connect to the AP\nWIFI CONNECTED\nWIFI GOT IP\nsmartconﬁg connected wiﬁ       // if the connection failed, it will prompt \"smartconﬁg connect\nfail\"\nEspressif",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 48,
+      "end_line": 59
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "4. Wi-Fi 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        490.9335021972656,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "4.2.24. AT+CWSTARTSMART—开启 SmartConﬁg",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        346.2799987792969,
+        303.3800048828125,
+        363.0799865722656
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        99.45999908447266,
+        165.0,
+        112.05999755859375
+      ]
+    },
+    {
+      "text": "+CIPAP_DEF:<ip>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        77.30500030517578,
+        288.0,
+        86.71900177001953
+      ]
+    },
+    {
+      "text": "+CIPAP_DEF:<gateway>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        94.30500030517578,
+        310.5,
+        103.71900177001953
+      ]
+    },
+    {
+      "text": "+CIPAP_DEF:<netmask>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        111.30500030517578,
+        310.5,
+        120.71900177001953
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        128.30499267578125,
+        225.0,
+        137.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        103.30500030517578,
+        397.0,
+        112.71900177001953
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        138.0,
+        165.4600067138672,
+        174.0,
+        178.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        148.16729736328125,
+        220.0500030517578,
+        157.7252960205078
+      ]
+    },
+    {
+      "text": "<ip>：字符串串，ESP8266 SoftAP 的 IP 地址",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        146.4600067138672,
+        401.8800048828125,
+        159.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        168.16729736328125,
+        220.0500030517578,
+        177.7252960205078
+      ]
+    },
+    {
+      "text": "[<gateway>]：⽹网关",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        167.4600067138672,
+        307.00201416015625,
+        180.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        189.16729736328125,
+        220.0500030517578,
+        198.7252960205078
+      ]
+    },
+    {
+      "text": "[<netmask>]：⼦子⽹网掩码",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        187.4600067138672,
+        322.5,
+        200.05999755859375
+      ]
+    },
+    {
+      "text": "注意",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        249.4600067138672,
+        165.0,
+        262.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        210.16729736328125,
+        220.0500030517578,
+        219.7252960205078
+      ]
+    },
+    {
+      "text": "本设置保存到 Flash ⽤用户参数区。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        208.4600067138672,
+        363.8370361328125,
+        221.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        229.16729736328125,
+        220.0500030517578,
+        238.7252960205078
+      ]
+    },
+    {
+      "text": "⽬目前仅⽀支持 C 类 IP 地址。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        228.4600067138672,
+        335.5140075683594,
+        241.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        249.16729736328125,
+        220.0500030517578,
+        258.7253112792969
+      ]
+    },
+    {
+      "text": "本设置指令与设置 DHCP 的指令（AT+CWDHCP 系列列）互相影响：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        247.4600067138672,
+        483.0150146484375,
+        260.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 设置静态 IP，则 DHCP 关闭；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        227.0,
+        266.4599914550781,
+        361.1830139160156,
+        279.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 设置使能 DHCP，则静态 IP ⽆无效；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        227.0,
+        279.4599914550781,
+        379.1830139160156,
+        293.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 以最后的设置为准。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        227.0,
+        293.4599914550781,
+        319.0,
+        306.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        314.4599914550781,
+        165.0,
+        327.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPAP_DEF=\"192.168.5.1\",\"192.168.5.1\",\"255.255.255.0\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        316.30499267578125,
+        468.0,
+        325.718994140625
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        410.4599914550781,
+        166.0,
+        423.05999755859375
+      ]
+    },
+    {
+      "text": "执⾏行行指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        378.4599914550781,
+        264.50201416015625,
+        391.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSTARTSMART",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        398.30499267578125,
+        289.0,
+        407.718994140625
+      ]
+    },
+    {
+      "text": "功能：开启 SmartConﬁg。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        415.4599914550781,
+        322.0119934082031,
+        428.05999755859375
+      ]
+    },
+    {
+      "text": "（SmartConﬁg 类型为 ESP-",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        430.4599914550781,
+        326.5209655761719,
+        443.05999755859375
+      ]
+    },
+    {
+      "text": "TOUCH+AirKiss）",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        444.4599914550781,
+        288.2349853515625,
+        457.05999755859375
+      ]
+    },
+    {
+      "text": "设置指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        392.4599914550781,
+        435.50201416015625,
+        405.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSTARTSMART=<type>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        412.30499267578125,
+        491.5,
+        421.718994140625
+      ]
+    },
+    {
+      "text": "功能：开启某指定类型的 SmartConﬁg。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        429.4599914550781,
+        547.011962890625,
+        442.05999755859375
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        466.4599914550781,
+        166.0,
+        479.05999755859375
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        468.30499267578125,
+        226.0,
+        477.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        139.0,
+        509.4599914550781,
+        175.0,
+        522.0599975585938
+      ]
+    },
+    {
+      "text": "<type>：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        487.4599914550781,
+        255.5019989013672,
+        500.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 1：ESP-TOUCH",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        507.4599914550781,
+        293.5190124511719,
+        520.0599975585938
+      ]
+    },
+    {
+      "text": "‣ 2：AirKiss",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        521.4600219726562,
+        269.3270263671875,
+        534.0599975585938
+      ]
+    },
+    {
+      "text": "‣ 3：ESP-TOUCH+AirKiss",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        534.4600219726562,
+        322.74200439453125,
+        547.0599975585938
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        627.4600219726562,
+        166.0,
+        640.0599975585938
+      ]
+    },
+    {
+      "text": "SmartConﬁg 连接过程中的提示信息如下：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        555.4600219726562,
+        387.5140075683594,
+        568.0599975585938
+      ]
+    },
+    {
+      "text": "smartconﬁg type: <type>      // AIRKISS, ESPTOUCH or UNKNOWN",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        575.2969970703125,
+        483.8680114746094,
+        585.9169921875
+      ]
+    },
+    {
+      "text": "smart get wiﬁ info                  // got SSID and password",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        592.2969970703125,
+        433.39599609375,
+        602.9169921875
+      ]
+    },
+    {
+      "text": "ssid:<AP's SSID>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        609.2969970703125,
+        288.4690246582031,
+        619.9169921875
+      ]
+    },
+    {
+      "text": "password:<AP's password>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        626.2969970703125,
+        334.4950256347656,
+        636.9169921875
+      ]
+    },
+    {
+      "text": "// ESP8266 will try to connect to the AP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        643.2969970703125,
+        373.72601318359375,
+        653.9169921875
+      ]
+    },
+    {
+      "text": "WIFI CONNECTED",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        660.2969970703125,
+        292.8520202636719,
+        670.9169921875
+      ]
+    },
+    {
+      "text": "WIFI GOT IP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        677.2969970703125,
+        267.5080261230469,
+        687.9169921875
+      ]
+    },
+    {
+      "text": "smartconﬁg connected wiﬁ       // if the connection failed, it will prompt \"smartconﬁg connect",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        694.2969970703125,
+        575.5779418945312,
+        704.9169921875
+      ]
+    },
+    {
+      "text": "fail\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        705.2969970703125,
+        230.66200256347656,
+        715.9169921875
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        318.57000732421875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "35",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        304.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "4.2.24. AT+CWSTARTSMART—开启 SmartConﬁg",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        346.2799987792969,
+        303.3800048828125,
+        363.0799865722656
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "smartconﬁg type: <type>",
+          "// AIRKISS, ESPTOUCH or UNKNOWN"
+        ],
+        [
+          "smart get wiﬁ info",
+          "// got SSID and password"
+        ]
+      ],
+      "start_line": 46,
+      "end_line": 47
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. Wi-Fi 功能 AT 指令\n4.2.24. AT+CWSTARTSMART—开启 SmartConﬁg\n响应\n+CIPAP_DEF:<ip>\n+CIPAP_DEF:<gateway>\n+CIPAP_DEF:<netmask>\nOK\nOK\n参数说明\n•\n<ip>：字符串串，ESP8266 SoftAP 的 IP 地址\n•\n[<gateway>]：⽹网关\n•\n[<netmask>]：⼦子⽹网掩码\n注意\n•\n本设置保存到 Flash ⽤用户参数区。\n•\n⽬目前仅⽀支持 C 类 IP 地址。\n•\n本设置指令与设置 DHCP 的指令（AT+CWDHCP 系列列）互相影响：\n‣ 设置静态 IP，则 DHCP 关闭；\n‣ 设置使能 DHCP，则静态 IP ⽆无效；\n‣ 以最后的设置为准。\n示例例\nAT+CIPAP_DEF=\"192.168.5.1\",\"192.168.5.1\",\"255.255.255.0\"\n指令\n执⾏行行指令：\nAT+CWSTARTSMART\n功能：开启 SmartConﬁg。\n（SmartConﬁg 类型为 ESP-\nTOUCH+AirKiss）\n设置指令：\nAT+CWSTARTSMART=<type>\n功能：开启某指定类型的 SmartConﬁg。\n响应\nOK\n参数说明\n<type>：\n‣ 1：ESP-TOUCH\n‣ 2：AirKiss\n‣ 3：ESP-TOUCH+AirKiss\n说明\nSmartConﬁg 连接过程中的提示信息如下：\n\nssid:<AP's SSID>\npassword:<AP's password>\n// ESP8266 will try to connect to the AP\nWIFI CONNECTED\nWIFI GOT IP\nsmartconﬁg connected wiﬁ       // if the connection failed, it will prompt \"smartconﬁg connect\nfail\"\nEspressif\n\n| smartconﬁg type: <type> | // AIRKISS, ESPTOUCH or UNKNOWN |\n| --- | --- |\n| smart get wiﬁ info | // got SSID and password |\n",
+  "warnings": [],
+  "needs_review": false
+}

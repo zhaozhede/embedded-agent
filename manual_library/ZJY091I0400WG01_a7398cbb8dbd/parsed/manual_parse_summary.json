@@ -1,0 +1,20 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/parse_report.json"
+  },
+  "result": {
+    "figures": 0,
+    "page_ocr_pages": 4,
+    "parsed_pages": 25,
+    "total_pages": 25,
+    "vision_pages": 0
+  },
+  "sha256": "a7398cbb8dbd8885d842629cc434b4ff188a4cf1557d26312e115ce7218eb3dd",
+  "source_pdf": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/source/original.pdf"
+}

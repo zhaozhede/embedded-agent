@@ -1,0 +1,111 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 57,
+  "page_label": "57/59",
+  "section": {
+    "id": "",
+    "title": "15.1 SSD1306TR1 Detail Dimension",
+    "path": [
+      "15  PACKAGE INFORMATION",
+      "15.1 SSD1306TR1 Detail Dimension"
+    ],
+    "level": 2
+  },
+  "page_type": "unknown",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 67,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 57/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 57/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "P 57/59\nSep 2007\n\nSolomon Systech\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,692 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 49,
+  "page_label": "49/69",
+  "section": {
+    "id": "",
+    "title": "AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接",
+    "path": [
+      "AT+CIPSTART—建立 TCP 连接，UDP 传输或 SSL 连接"
+    ],
+    "level": 1
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 56,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "5. TCP/IP 功能 AT 指令\n5.2.3.\nAT+CIPSTART—建⽴立 TCP 连接，UDP 传输或 SSL 连接\n示例例",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 4
+    },
+    {
+      "id": "text_002",
+      "text": "建⽴立 TCP 连接\n设置指令\nTCP 单连接 (AT+CIPMUX=0) 时：\nAT+CIPSTART=<type>,<remote\nIP>,<remote port>[,<TCP keep\nalive>]\nTCP 多连接 (AT+CIPMUX=1) 时：\nAT+CIPSTART=<link ID>,<type>,<remote\nIP>,<remote port>[,<TCP keep alive>]\n响应\nOK\n或\nERROR\n如果连接已经存在，则返回\nALREADY CONNECTED\n参数说明\n• <link ID>：⽹网络连接 ID (0 ~ 4)，⽤用于多连接的情况\n• <type>：字符串串参数，连接类型，\"TCP\"，\"UDP\"或\"SSL\"\n• <remote IP>：字符串串参数，远端 IP 地址\n• <remote port>：远端端⼝口号\n• [<TCP keep alive>]：TCP keep-alive 侦测时间，默认关闭此功能\n‣ 0：关闭 TCP keep-alive 功能\n‣ 1 ~ 7200：侦测时间，单位为 1s\n示例例\nAT+CIPSTART=\"TCP\",\"iot.espressif.cn\",8000\nAT+CIPSTART=\"TCP\",\"192.168.101.110\",1000\n详细请参考 ESP8266 AT 指令使⽤用示例例。\n建⽴立 UDP 传输\n设置指令\n单连接模式 (AT+CIPMUX=0) 时：\nAT+CIPSTART=<type>,<remote\nIP>,<remote port>[,(<UDP local\nport>),(<UDP mode>)]\n多连接模式 (AT+CIPMUX=1) 时：\nAT+CIPSTART=<link ID>,<type>,<remote\nIP>,<remote port>[,(<UDP local port>),\n(<UDP mode>)]\n响应\nOK\n或\nERROR\n如果连接已经存在，则返回：\nALREADY CONNECTED\nEspressif",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 8,
+      "end_line": 55
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "5. TCP/IP 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        482.26348876953125,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "5.2.3.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        138.3000030517578,
+        58.02400207519531,
+        152.60400390625
+      ]
+    },
+    {
+      "text": "AT+CIPSTART—建⽴立 TCP 连接，UDP 传输或 SSL 连接",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        137.27999877929688,
+        372.9320068359375,
+        154.0800018310547
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        150.0,
+        89.45999908447266,
+        168.0,
+        102.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWMODE=1                       // set Station mode",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        77.30500030517578,
+        465.0,
+        86.71900177001953
+      ]
+    },
+    {
+      "text": "AT+CWJAP=\"SSID\",\"password\"        // access to the internet",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        93.30500030517578,
+        492.0,
+        102.71900177001953
+      ]
+    },
+    {
+      "text": "AT+CIPDOMAIN=\"iot.espressif.cn\"   // DNS function",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        109.30500030517578,
+        442.5,
+        118.71900177001953
+      ]
+    },
+    {
+      "text": "建⽴立 TCP 连接",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        311.0,
+        173.4600067138672,
+        369.8420104980469,
+        186.05999755859375
+      ]
+    },
+    {
+      "text": "设置指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        142.0,
+        218.4600067138672,
+        178.0,
+        231.05999755859375
+      ]
+    },
+    {
+      "text": "TCP 单连接 (AT+CIPMUX=0) 时：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        199.4600067138672,
+        348.85601806640625,
+        212.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=<type>,<remote",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        220.30499267578125,
+        344.5,
+        229.718994140625
+      ]
+    },
+    {
+      "text": "IP>,<remote port>[,<TCP keep",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        231.30499267578125,
+        353.5,
+        240.718994140625
+      ]
+    },
+    {
+      "text": "alive>]",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        242.30499267578125,
+        254.5,
+        251.718994140625
+      ]
+    },
+    {
+      "text": "TCP 多连接 (AT+CIPMUX=1) 时：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        205.4600067138672,
+        513.8560180664062,
+        218.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=<link ID>,<type>,<remote",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        226.30499267578125,
+        554.5,
+        235.718994140625
+      ]
+    },
+    {
+      "text": "IP>,<remote port>[,<TCP keep alive>]",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        237.30499267578125,
+        550.0,
+        246.718994140625
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        151.0,
+        295.4599914550781,
+        169.0,
+        308.05999755859375
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        259.2969970703125,
+        234.5019989013672,
+        269.9169921875
+      ]
+    },
+    {
+      "text": "或",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        277.4599914550781,
+        234.5019989013672,
+        290.05999755859375
+      ]
+    },
+    {
+      "text": "ERROR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        298.30499267578125,
+        250.0,
+        307.718994140625
+      ]
+    },
+    {
+      "text": "如果连接已经存在，则返回",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        314.4599914550781,
+        335.5,
+        327.05999755859375
+      ]
+    },
+    {
+      "text": "ALREADY CONNECTED",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        335.30499267578125,
+        299.5,
+        344.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        142.0,
+        406.4599914550781,
+        178.0,
+        419.05999755859375
+      ]
+    },
+    {
+      "text": "• <link ID>：⽹网络连接 ID (0 ~ 4)，⽤用于多连接的情况",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        353.4599914550781,
+        440.91900634765625,
+        366.05999755859375
+      ]
+    },
+    {
+      "text": "• <type>：字符串串参数，连接类型，\"TCP\"，\"UDP\"或\"SSL\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        372.4599914550781,
+        457.00201416015625,
+        385.05999755859375
+      ]
+    },
+    {
+      "text": "• <remote IP>：字符串串参数，远端 IP 地址",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        391.4599914550781,
+        397.67401123046875,
+        404.05999755859375
+      ]
+    },
+    {
+      "text": "• <remote port>：远端端⼝口号",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        411.4599914550781,
+        349.00201416015625,
+        424.05999755859375
+      ]
+    },
+    {
+      "text": "• [<TCP keep alive>]：TCP keep-alive 侦测时间，默认关闭此功能",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        430.4599914550781,
+        495.6930236816406,
+        443.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 0：关闭 TCP keep-alive 功能",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        449.4599914550781,
+        359.69500732421875,
+        462.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 1 ~ 7200：侦测时间，单位为 1s",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        462.4599914550781,
+        372.8349914550781,
+        475.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        151.0,
+        500.4599914550781,
+        169.0,
+        513.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=\"TCP\",\"iot.espressif.cn\",8000",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        484.30499267578125,
+        412.0,
+        493.718994140625
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=\"TCP\",\"192.168.101.110\",1000",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        501.30499267578125,
+        407.5,
+        510.718994140625
+      ]
+    },
+    {
+      "text": "详细请参考 ESP8266 AT 指令使⽤用示例例。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        223.0,
+        518.4600219726562,
+        385.0899963378906,
+        531.0599975585938
+      ]
+    },
+    {
+      "text": "建⽴立 UDP 传输",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        311.0,
+        553.4600219726562,
+        371.00299072265625,
+        566.0599975585938
+      ]
+    },
+    {
+      "text": "设置指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        142.0,
+        598.4600219726562,
+        178.0,
+        611.0599975585938
+      ]
+    },
+    {
+      "text": "单连接模式 (AT+CIPMUX=0) 时：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        579.4600219726562,
+        348.3440246582031,
+        592.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=<type>,<remote",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        600.3049926757812,
+        345.5,
+        609.718994140625
+      ]
+    },
+    {
+      "text": "IP>,<remote port>[,(<UDP local",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        611.3049926757812,
+        363.5,
+        620.718994140625
+      ]
+    },
+    {
+      "text": "port>),(<UDP mode>)]",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        622.3049926757812,
+        314.0,
+        631.718994140625
+      ]
+    },
+    {
+      "text": "多连接模式 (AT+CIPMUX=1) 时：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        579.4600219726562,
+        512.343994140625,
+        592.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=<link ID>,<type>,<remote",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        600.3049926757812,
+        554.5,
+        609.718994140625
+      ]
+    },
+    {
+      "text": "IP>,<remote port>[,(<UDP local port>),",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        611.3049926757812,
+        559.0,
+        620.718994140625
+      ]
+    },
+    {
+      "text": "(<UDP mode>)]",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        622.3049926757812,
+        446.5,
+        631.718994140625
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        151.0,
+        675.4600219726562,
+        169.0,
+        688.0599975585938
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        639.2969970703125,
+        235.5019989013672,
+        649.9169921875
+      ]
+    },
+    {
+      "text": "或",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        657.4600219726562,
+        235.5019989013672,
+        670.0599975585938
+      ]
+    },
+    {
+      "text": "ERROR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        677.2969970703125,
+        249.0019989013672,
+        687.9169921875
+      ]
+    },
+    {
+      "text": "如果连接已经存在，则返回：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        694.4600219726562,
+        343.50201416015625,
+        707.0599975585938
+      ]
+    },
+    {
+      "text": "ALREADY CONNECTED",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        224.0,
+        715.3049926757812,
+        300.5,
+        724.718994140625
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        318.57000732421875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "42",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        304.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "5.2.3.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        138.3000030517578,
+        58.02400207519531,
+        152.60400390625
+      ]
+    },
+    {
+      "text": "AT+CIPSTART—建⽴立 TCP 连接，UDP 传输或 SSL 连接",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        137.27999877929688,
+        372.9320068359375,
+        154.0800018310547
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "AT+CWMODE=1",
+          "// set Station mode"
+        ],
+        [
+          "AT+CWJAP=\"SSID\",\"password\"",
+          "// access to the internet"
+        ],
+        [
+          "AT+CIPDOMAIN=\"iot.espressif.cn\"",
+          "// DNS function"
+        ]
+      ],
+      "start_line": 5,
+      "end_line": 7
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "5. TCP/IP 功能 AT 指令\n5.2.3.\nAT+CIPSTART—建⽴立 TCP 连接，UDP 传输或 SSL 连接\n示例例\n\n建⽴立 TCP 连接\n设置指令\nTCP 单连接 (AT+CIPMUX=0) 时：\nAT+CIPSTART=<type>,<remote\nIP>,<remote port>[,<TCP keep\nalive>]\nTCP 多连接 (AT+CIPMUX=1) 时：\nAT+CIPSTART=<link ID>,<type>,<remote\nIP>,<remote port>[,<TCP keep alive>]\n响应\nOK\n或\nERROR\n如果连接已经存在，则返回\nALREADY CONNECTED\n参数说明\n• <link ID>：⽹网络连接 ID (0 ~ 4)，⽤用于多连接的情况\n• <type>：字符串串参数，连接类型，\"TCP\"，\"UDP\"或\"SSL\"\n• <remote IP>：字符串串参数，远端 IP 地址\n• <remote port>：远端端⼝口号\n• [<TCP keep alive>]：TCP keep-alive 侦测时间，默认关闭此功能\n‣ 0：关闭 TCP keep-alive 功能\n‣ 1 ~ 7200：侦测时间，单位为 1s\n示例例\nAT+CIPSTART=\"TCP\",\"iot.espressif.cn\",8000\nAT+CIPSTART=\"TCP\",\"192.168.101.110\",1000\n详细请参考 ESP8266 AT 指令使⽤用示例例。\n建⽴立 UDP 传输\n设置指令\n单连接模式 (AT+CIPMUX=0) 时：\nAT+CIPSTART=<type>,<remote\nIP>,<remote port>[,(<UDP local\nport>),(<UDP mode>)]\n多连接模式 (AT+CIPMUX=1) 时：\nAT+CIPSTART=<link ID>,<type>,<remote\nIP>,<remote port>[,(<UDP local port>),\n(<UDP mode>)]\n响应\nOK\n或\nERROR\n如果连接已经存在，则返回：\nALREADY CONNECTED\nEspressif\n\n| AT+CWMODE=1 | // set Station mode |\n| --- | --- |\n| AT+CWJAP=\"SSID\",\"password\" | // access to the internet |\n| AT+CIPDOMAIN=\"iot.espressif.cn\" | // DNS function |\n",
+  "warnings": [],
+  "needs_review": false
+}

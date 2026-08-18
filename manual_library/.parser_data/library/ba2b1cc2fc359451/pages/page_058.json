@@ -1,0 +1,206 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 58,
+  "page_label": "58/59",
+  "section": {
+    "id": "",
+    "title": "15.2 SSD1306Z Die Tray Information",
+    "path": [
+      "15  PACKAGE INFORMATION",
+      "15.2 SSD1306Z Die Tray Information"
+    ],
+    "level": 2
+  },
+  "page_type": "figure",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 18,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 58/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "15.2 SSD1306Z Die Tray Information\nFigure 15-2 : SSD1306Z die tray information",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 58/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "15.2 SSD1306Z Die Tray Information",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        254.14088439941406,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Figure 15-2 : SSD1306Z die tray information",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        210.05999755859375,
+        95.12071228027344,
+        384.87152099609375,
+        105.08370971679688
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "15.2 SSD1306Z Die Tray Information",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        254.14088439941406,
+        85.7517318725586
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_058_001",
+      "caption": "Figure 15-2 : SSD1306Z die tray information",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_058_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_058_001.json",
+      "vision_result": {
+        "figure_id": "Figure 15-2",
+        "figure_type": "other",
+        "title": "SSD1306Z 晶圆托盘信息",
+        "protocol": "",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "托盘型号": "NH30-272X39-16",
+          "总容量": "240",
+          "阵列规格_X方向": "8",
+          "阵列规格_Y方向": "30",
+          "尺寸_L1_毫米": "76.00±0.10",
+          "尺寸_L2_毫米": "68.10±0.10",
+          "尺寸_L3_毫米": "68.20±0.10",
+          "厚度_T_毫米": "4.20±0.05",
+          "步距_SX_毫米": "8.95",
+          "步距_SY_毫米": "6.10",
+          "对角步距_S_毫米": "10.83",
+          "凹槽尺寸_X_毫米": "6.91±0.05",
+          "凹槽尺寸_Y_毫米": "1.00±0.05",
+          "凹槽深度_Z_毫米": "0.41±0.05",
+          "凹槽间距_Px_毫米": "8.30±0.05",
+          "凹槽间距_Py_毫米": "2.20±0.05",
+          "X方向凹槽数量_Nx": "8",
+          "Y方向凹槽数量_Ny": "30",
+          "总凹槽数量_N": "240",
+          "边缘距离_P1_毫米": "1.60",
+          "边缘距离_P2_毫米": "1.40",
+          "边缘距离_P3_毫米": "0.65"
+        },
+        "semantic_description": "该图为 SSD1306Z 芯片的晶圆托盘（Die Tray）机械尺寸与规格图。图中包含托盘的俯视图、B-B 截面图、A-A 截面图及其局部放大细节。托盘采用矩形阵列布局，共 8 列 × 30 行 = 240 个芯片放置位。每个放置位具有特定尺寸的凹槽结构用于固定晶圆，凹槽呈一定倾斜角度（标注 10°）。托盘边缘具有倒角特征，标注型号为 NH30-272X39-16。右侧规格表列出了所有关键尺寸的公差要求，单位为毫米。",
+        "raw_visible_text": [
+          "15.2 SSD1306Z Die Tray Information",
+          "Figure 15-2 : SSD1306Z die tray information",
+          "NH30-272X39-16",
+          "8X30=240",
+          "SECTION B-B",
+          "SECTION A-A",
+          "SPEC",
+          "MM",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 58/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 58/59\nRev 1.0\nSSD1306\n\n15.2 SSD1306Z Die Tray Information\nFigure 15-2 : SSD1306Z die tray information\n\n#### Figure 15-2 : SSD1306Z die tray information\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,704 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 45,
+  "page_label": "45/69",
+  "section": {
+    "id": "",
+    "title": "AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码",
+    "path": [
+      "AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 60,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. Wi-Fi 功能 AT 指令\n4.2.30. AT+CWHOSTNAME—设置 ESP8266 Station 的主机名称\n4.2.31. AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码\n示例例\nAT+MDNS=1,\"espressif\",\"iot\",8080\n指令\n查询指令：\nAT+CWHOSTNAME?\n功能：查询 ESP8266 Station 的主机名\n称。\n设置指令：\nAT+CWHOSTNAME=<hostname>\n功能：设置 ESP8266 Station 的主机名称。\n响应\n+CWHOSTNAME:<host name>\nOK\n如果未使能 ESP8266 Station 模式，则返\n回\n+CWHOSTNAME:<null>\nOK\n如果成功，返回\nOK\n如果未使能 ESP8266 station 模式，则提示\nERROR\n参数说明\n<hostname>：主机名称，最⻓长 32 字节\n注意\n•\n本设置不不保存到 Flash，重启后将恢复默认值。\n•\nESP8266 Station 默认的主机名称为 “ESP_MAC 地址低 3 个字节”。例例如，\n+CWHOSTNAME:<ESP_A378DA>。\n示例例\nAT+CWMODE=3\nAT+CWHOSTNAME=\"my_test\"\n指令\n查询指令：\nAT+CWCOUNTRY_CUR?\n功能：查询 ESP8266 WiFi 国家码。\n设置指令：\nAT+CWCOUNTRY_CUR=<country_policy>,<country\n_code>,<start_channel>,<total_channel_numb\ner>\n功能：设置 ESP8266 WiFi 国家码。\n响应\n+CWCOUNTRY_CUR:<country_policy>,<cou\nntry_code>,<start_channel>,<total_ch\nannel_number>\nOK\n注意：\n查询返回值为实际的国家码信息。\n如果设置为跟随 AP 切换，则查询值可能\n与之前的设置值不不同。\nOK\nEspressif",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 59
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "4. Wi-Fi 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        490.9335021972656,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "4.2.30. AT+CWHOSTNAME—设置 ESP8266 Station 的主机名称",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        108.27999877929688,
+        378.4880065917969,
+        125.08000183105469
+      ]
+    },
+    {
+      "text": "4.2.31. AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        439.2799987792969,
+        361.5920104980469,
+        456.0799865722656
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0,
+        76.45999908447266,
+        164.0,
+        89.05999755859375
+      ]
+    },
+    {
+      "text": "AT+MDNS=1,\"espressif\",\"iot\",8080",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        214.0,
+        79.30500030517578,
+        358.0,
+        88.71900177001953
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        165.4600067138672,
+        165.0,
+        178.05999755859375
+      ]
+    },
+    {
+      "text": "查询指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        140.4600067138672,
+        263.50201416015625,
+        153.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWHOSTNAME?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        161.30499267578125,
+        283.5,
+        170.718994140625
+      ]
+    },
+    {
+      "text": "功能：查询 ESP8266 Station 的主机名",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        177.4600067138672,
+        368.3699951171875,
+        190.05999755859375
+      ]
+    },
+    {
+      "text": "称。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        192.4600067138672,
+        234.0,
+        205.05999755859375
+      ]
+    },
+    {
+      "text": "设置指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        147.4600067138672,
+        435.50201416015625,
+        160.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWHOSTNAME=<hostname>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        168.30499267578125,
+        500.5,
+        177.718994140625
+      ]
+    },
+    {
+      "text": "功能：设置 ESP8266 Station 的主机名称。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        184.4600067138672,
+        558.3699951171875,
+        197.05999755859375
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        253.4600067138672,
+        165.0,
+        266.05999755859375
+      ]
+    },
+    {
+      "text": "+CWHOSTNAME:<host name>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        213.2969970703125,
+        322.00201416015625,
+        223.91700744628906
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        231.30499267578125,
+        229.5,
+        240.718994140625
+      ]
+    },
+    {
+      "text": "如果未使能 ESP8266 Station 模式，则返",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        247.4600067138672,
+        377.3699951171875,
+        260.05999755859375
+      ]
+    },
+    {
+      "text": "回",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        262.4599914550781,
+        229.5,
+        275.05999755859375
+      ]
+    },
+    {
+      "text": "+CWHOSTNAME:<null>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        283.30499267578125,
+        301.5,
+        292.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        300.30499267578125,
+        225.0,
+        309.718994140625
+      ]
+    },
+    {
+      "text": "如果成功，返回",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        213.4600067138672,
+        453.50201416015625,
+        226.05999755859375
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        234.30499267578125,
+        401.5,
+        243.718994140625
+      ]
+    },
+    {
+      "text": "如果未使能 ESP8266 station 模式，则提示",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        251.4600067138672,
+        561.5289916992188,
+        264.05999755859375
+      ]
+    },
+    {
+      "text": "ERROR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        272.30499267578125,
+        410.5,
+        281.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        138.0,
+        318.4599914550781,
+        174.0,
+        331.05999755859375
+      ]
+    },
+    {
+      "text": "<hostname>：主机名称，最⻓长 32 字节",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        318.4599914550781,
+        366.0119934082031,
+        331.05999755859375
+      ]
+    },
+    {
+      "text": "注意",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        354.4599914550781,
+        165.0,
+        367.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        341.16729736328125,
+        220.0500030517578,
+        350.7253112792969
+      ]
+    },
+    {
+      "text": "本设置不不保存到 Flash，重启后将恢复默认值。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        339.4599914550781,
+        415.33502197265625,
+        352.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        360.16729736328125,
+        220.0500030517578,
+        369.7253112792969
+      ]
+    },
+    {
+      "text": "ESP8266 Station 默认的主机名称为 “ESP_MAC 地址低 3 个字节”。例例如，",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        359.4599914550781,
+        521.1119995117188,
+        372.05999755859375
+      ]
+    },
+    {
+      "text": "+CWHOSTNAME:<ESP_A378DA>。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        228.0,
+        372.4599914550781,
+        345.0,
+        385.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        399.4599914550781,
+        165.0,
+        412.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWMODE=3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        394.30499267578125,
+        270.0,
+        403.718994140625
+      ]
+    },
+    {
+      "text": "AT+CWHOSTNAME=\"my_test\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        216.0,
+        411.30499267578125,
+        319.5,
+        420.718994140625
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        499.4599914550781,
+        166.0,
+        512.0599975585938
+      ]
+    },
+    {
+      "text": "查询指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        482.4599914550781,
+        264.50201416015625,
+        495.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWCOUNTRY_CUR?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        503.30499267578125,
+        298.0,
+        512.718994140625
+      ]
+    },
+    {
+      "text": "功能：查询 ESP8266 WiFi 国家码。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        519.4600219726562,
+        358.7409973144531,
+        532.0599975585938
+      ]
+    },
+    {
+      "text": "设置指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        471.4599914550781,
+        435.50201416015625,
+        484.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWCOUNTRY_CUR=<country_policy>,<country",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        492.30499267578125,
+        577.0,
+        501.718994140625
+      ]
+    },
+    {
+      "text": "_code>,<start_channel>,<total_channel_numb",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        503.30499267578125,
+        577.0,
+        512.718994140625
+      ]
+    },
+    {
+      "text": "er>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        514.3049926757812,
+        406.0,
+        523.718994140625
+      ]
+    },
+    {
+      "text": "功能：设置 ESP8266 WiFi 国家码。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        530.4600219726562,
+        529.740966796875,
+        543.0599975585938
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        606.4600219726562,
+        166.0,
+        619.0599975585938
+      ]
+    },
+    {
+      "text": "+CWCOUNTRY_CUR:<country_policy>,<cou",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        552.3049926757812,
+        379.0,
+        561.718994140625
+      ]
+    },
+    {
+      "text": "ntry_code>,<start_channel>,<total_ch",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        563.3049926757812,
+        379.0,
+        572.718994140625
+      ]
+    },
+    {
+      "text": "annel_number>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        573.2969970703125,
+        278.00201416015625,
+        583.9169921875
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        591.3049926757812,
+        230.5,
+        600.718994140625
+      ]
+    },
+    {
+      "text": "注意：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        608.4600219726562,
+        246.5019989013672,
+        621.0599975585938
+      ]
+    },
+    {
+      "text": "查询返回值为实际的国家码信息。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        628.4600219726562,
+        354.50201416015625,
+        641.0599975585938
+      ]
+    },
+    {
+      "text": "如果设置为跟随 AP 切换，则查询值可能",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        648.4600219726562,
+        377.343994140625,
+        661.0599975585938
+      ]
+    },
+    {
+      "text": "与之前的设置值不不同。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        217.0,
+        663.4600219726562,
+        307.0,
+        676.0599975585938
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        388.0,
+        609.3049926757812,
+        397.0,
+        618.718994140625
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        318.57000732421875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "38",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        304.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "4.2.30. AT+CWHOSTNAME—设置 ESP8266 Station 的主机名称",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        108.27999877929688,
+        378.4880065917969,
+        125.08000183105469
+      ]
+    },
+    {
+      "text": "4.2.31. AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        439.2799987792969,
+        361.5920104980469,
+        456.0799865722656
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. Wi-Fi 功能 AT 指令\n4.2.30. AT+CWHOSTNAME—设置 ESP8266 Station 的主机名称\n4.2.31. AT+CWCOUNTRY_CUR—设置 ESP8266 WiFi 国家码\n示例例\nAT+MDNS=1,\"espressif\",\"iot\",8080\n指令\n查询指令：\nAT+CWHOSTNAME?\n功能：查询 ESP8266 Station 的主机名\n称。\n设置指令：\nAT+CWHOSTNAME=<hostname>\n功能：设置 ESP8266 Station 的主机名称。\n响应\n+CWHOSTNAME:<host name>\nOK\n如果未使能 ESP8266 Station 模式，则返\n回\n+CWHOSTNAME:<null>\nOK\n如果成功，返回\nOK\n如果未使能 ESP8266 station 模式，则提示\nERROR\n参数说明\n<hostname>：主机名称，最⻓长 32 字节\n注意\n•\n本设置不不保存到 Flash，重启后将恢复默认值。\n•\nESP8266 Station 默认的主机名称为 “ESP_MAC 地址低 3 个字节”。例例如，\n+CWHOSTNAME:<ESP_A378DA>。\n示例例\nAT+CWMODE=3\nAT+CWHOSTNAME=\"my_test\"\n指令\n查询指令：\nAT+CWCOUNTRY_CUR?\n功能：查询 ESP8266 WiFi 国家码。\n设置指令：\nAT+CWCOUNTRY_CUR=<country_policy>,<country\n_code>,<start_channel>,<total_channel_numb\ner>\n功能：设置 ESP8266 WiFi 国家码。\n响应\n+CWCOUNTRY_CUR:<country_policy>,<cou\nntry_code>,<start_channel>,<total_ch\nannel_number>\nOK\n注意：\n查询返回值为实际的国家码信息。\n如果设置为跟随 AP 切换，则查询值可能\n与之前的设置值不不同。\nOK\nEspressif\n",
+  "warnings": [],
+  "needs_review": false
+}

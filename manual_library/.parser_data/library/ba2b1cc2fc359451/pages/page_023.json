@@ -1,0 +1,630 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 23,
+  "page_label": "23/59",
+  "section": {
+    "id": "",
+    "title": "8.5 Reset Circuit",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.5 Reset Circuit"
+    ],
+    "level": 2
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 78,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 23/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "8.4\nFR synchronization\nFR synchronization signal can be used to prevent tearing effect.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 11
+    },
+    {
+      "id": "text_004",
+      "text": "longer writing time to complete (more than one frame but within two frames), it is a slow write one.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 34,
+      "end_line": 34
+    },
+    {
+      "id": "text_005",
+      "text": "For fast write MCU: MCU should start to write new frame of ram data just after rising edge of FR pulse and\nshould be finished well before the rising edge of the next FR pulse.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 36,
+      "end_line": 37
+    },
+    {
+      "id": "text_006",
+      "text": "For slow write MCU: MCU should start to write new frame ram data after the falling edge of the 1st FR\npulse and must be finished before the rising edge of the 3rd FR pulse.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 39,
+      "end_line": 40
+    },
+    {
+      "id": "text_007",
+      "text": "8.5\nReset Circuit\nWhen RES# input is LOW, the chip is initialized with the following status:\n1. Display is OFF\n2. 128 x 64 Display Mode\n3. Normal segment and display data column address and row address mapping (SEG0 mapped to\naddress 00h and COM0 mapped to address 00h)\n4. Shift register data clear in serial interface\n5. Display start line is set at display RAM address 0\n6. Column address counter is set at 0\n7. Normal scan direction of the COM outputs\n8. Contrast control register is set at 7Fh\n9. Normal display mode (Equivalent to A4h command)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 42,
+      "end_line": 54
+    },
+    {
+      "id": "text_008",
+      "text": "Fast write MCU\nSlow write MCU\nSSD1306 displaying memory updates to OLED screen\nOne frame\nFR\n100%",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 68
+    },
+    {
+      "id": "text_009",
+      "text": "0%\nMemory\nAccess\nProcess\nTime",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 73,
+      "end_line": 77
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 23/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "8.4",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        73.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "FR synchronization",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        84.46772766113281,
+        188.25958251953125,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "FR synchronization signal can be used to prevent tearing effect.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        101.1565170288086,
+        337.2378845214844,
+        113.3113784790039
+      ]
+    },
+    {
+      "text": "The starting time to write a new image to OLED driver is depended on the MCU writing speed.  If MCU can",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        343.61651611328125,
+        535.7640380859375,
+        355.7713623046875
+      ]
+    },
+    {
+      "text": "finish writing a frame image within one frame period, it is classified as fast write MCU.  For MCU needs",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        356.2105712890625,
+        519.573974609375,
+        368.36541748046875
+      ]
+    },
+    {
+      "text": "longer writing time to complete (more than one frame but within two frames), it is a slow write one.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        368.8705139160156,
+        496.6806335449219,
+        381.0253601074219
+      ]
+    },
+    {
+      "text": "For fast write MCU: MCU should start to write new frame of ram data just after rising edge of FR pulse and",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.00001525878906,
+        394.135498046875,
+        539.8310546875,
+        406.29034423828125
+      ]
+    },
+    {
+      "text": "should be finished well before the rising edge of the next FR pulse.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.000030517578125,
+        406.7954406738281,
+        352.18157958984375,
+        418.9502868652344
+      ]
+    },
+    {
+      "text": "For slow write MCU: MCU should start to write new frame ram data after the falling edge of the 1st FR",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.000030517578125,
+        430.6048889160156,
+        516.6514892578125,
+        444.21136474609375
+      ]
+    },
+    {
+      "text": "pulse and must be finished before the rising edge of the 3rd FR pulse.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99822998046875,
+        443.264892578125,
+        359.522216796875,
+        456.8713684082031
+      ]
+    },
+    {
+      "text": "8.5",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        481.9197082519531,
+        73.83599853515625,
+        495.3717041015625
+      ]
+    },
+    {
+      "text": "Reset Circuit",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        482.08770751953125,
+        155.00160217285156,
+        495.3717041015625
+      ]
+    },
+    {
+      "text": "When RES# input is LOW, the chip is initialized with the following status:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        498.7765197753906,
+        387.0605773925781,
+        510.9313659667969
+      ]
+    },
+    {
+      "text": "1. Display is OFF",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0072021484375,
+        511.28271484375,
+        160.0294647216797,
+        523.59130859375
+      ]
+    },
+    {
+      "text": "2. 128 x 64 Display Mode",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0072021484375,
+        523.9426879882812,
+        196.70486450195312,
+        536.2512817382812
+      ]
+    },
+    {
+      "text": "3. Normal segment and display data column address and row address mapping (SEG0 mapped to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0072021484375,
+        536.5367431640625,
+        508.5478515625,
+        548.8453369140625
+      ]
+    },
+    {
+      "text": "address 00h and COM0 mapped to address 00h)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00343322753906,
+        549.350341796875,
+        304.5284423828125,
+        561.5052490234375
+      ]
+    },
+    {
+      "text": "4. Shift register data clear in serial interface",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        561.8566284179688,
+        274.29840087890625,
+        574.1652221679688
+      ]
+    },
+    {
+      "text": "5. Display start line is set at display RAM address 0",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        574.45068359375,
+        310.020751953125,
+        586.75927734375
+      ]
+    },
+    {
+      "text": "6. Column address counter is set at 0",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        587.110595703125,
+        243.70806884765625,
+        599.419189453125
+      ]
+    },
+    {
+      "text": "7. Normal scan direction of the COM outputs",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        599.7047119140625,
+        281.5736389160156,
+        612.0133056640625
+      ]
+    },
+    {
+      "text": "8. Contrast control register is set at 7Fh",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        612.3646240234375,
+        255.3820037841797,
+        624.6732177734375
+      ]
+    },
+    {
+      "text": "9. Normal display mode (Equivalent to A4h command)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        625.0245361328125,
+        324.99407958984375,
+        637.3331298828125
+      ]
+    },
+    {
+      "text": "Fast write MCU",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        160.5,
+        295.7607116699219,
+        221.22657775878906,
+        305.7237243652344
+      ]
+    },
+    {
+      "text": "Slow write MCU",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        158.76300048828125,
+        306.0837097167969,
+        222.97618103027344,
+        316.0467224121094
+      ]
+    },
+    {
+      "text": "SSD1306 displaying memory updates to OLED screen",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        91.19999694824219,
+        316.5867004394531,
+        290.65618896484375,
+        326.5497131347656
+      ]
+    },
+    {
+      "text": "One frame",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        193.25999450683594,
+        132.01187133789062,
+        238.170654296875,
+        143.10401916503906
+      ]
+    },
+    {
+      "text": "FR",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        57.47999954223633,
+        169.03189086914062,
+        73.36570739746094,
+        180.12403869628906
+      ]
+    },
+    {
+      "text": "100%",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        87.5999984741211,
+        211.4695281982422,
+        109.5785140991211,
+        220.3033905029297
+      ]
+    },
+    {
+      "text": "0%",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        95.64383697509766,
+        255.79190063476562,
+        110.08499908447266,
+        266.884033203125
+      ]
+    },
+    {
+      "text": "Memory",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        82.31999969482422,
+        226.16954040527344,
+        111.80609893798828,
+        235.00340270996094
+      ]
+    },
+    {
+      "text": "Access",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        87.17981719970703,
+        235.34654235839844,
+        111.80290222167969,
+        244.18040466308594
+      ]
+    },
+    {
+      "text": "Process",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        85.37633514404297,
+        244.52354431152344,
+        111.8005142211914,
+        253.35740661621094
+      ]
+    },
+    {
+      "text": "Time",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        510.4800109863281,
+        270.9718933105469,
+        535.1934204101562,
+        282.06402587890625
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.4",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        73.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "FR synchronization",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        84.46772766113281,
+        188.25958251953125,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "8.5",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        481.9197082519531,
+        73.83599853515625,
+        495.3717041015625
+      ]
+    },
+    {
+      "text": "Reset Circuit",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        482.08770751953125,
+        155.00160217285156,
+        495.3717041015625
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "The starting time to write a new image to OLED driver is depended on the MCU writing speed.",
+          "If MCU can"
+        ],
+        [
+          "finish writing a frame image within one frame period, it is classified as fast write MCU.",
+          "For MCU needs"
+        ]
+      ],
+      "start_line": 32,
+      "end_line": 33
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "P 23/59\nSep 2007\n\nSolomon Systech\n\n8.4\nFR synchronization\nFR synchronization signal can be used to prevent tearing effect.\n\nlonger writing time to complete (more than one frame but within two frames), it is a slow write one.\n\nFor fast write MCU: MCU should start to write new frame of ram data just after rising edge of FR pulse and\nshould be finished well before the rising edge of the next FR pulse.\n\nFor slow write MCU: MCU should start to write new frame ram data after the falling edge of the 1st FR\npulse and must be finished before the rising edge of the 3rd FR pulse.\n\n8.5\nReset Circuit\nWhen RES# input is LOW, the chip is initialized with the following status:\n1. Display is OFF\n2. 128 x 64 Display Mode\n3. Normal segment and display data column address and row address mapping (SEG0 mapped to\naddress 00h and COM0 mapped to address 00h)\n4. Shift register data clear in serial interface\n5. Display start line is set at display RAM address 0\n6. Column address counter is set at 0\n7. Normal scan direction of the COM outputs\n8. Contrast control register is set at 7Fh\n9. Normal display mode (Equivalent to A4h command)\n\nFast write MCU\nSlow write MCU\nSSD1306 displaying memory updates to OLED screen\nOne frame\nFR\n100%\n\n0%\nMemory\nAccess\nProcess\nTime\n\n| The starting time to write a new image to OLED driver is depended on the MCU writing speed. | If MCU can |\n| --- | --- |\n| finish writing a frame image within one frame period, it is classified as fast write MCU. | For MCU needs |\n",
+  "warnings": [],
+  "needs_review": false
+}

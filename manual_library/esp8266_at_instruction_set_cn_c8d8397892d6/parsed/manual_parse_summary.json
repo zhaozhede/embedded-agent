@@ -1,0 +1,20 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/parse_report.json"
+  },
+  "result": {
+    "figures": 0,
+    "page_ocr_pages": 1,
+    "parsed_pages": 69,
+    "total_pages": 69,
+    "vision_pages": 0
+  },
+  "sha256": "c8d8397892d6f79ac7e5c063a5428e1cd6859aea59d0d868bbf2c5c7eade173b",
+  "source_pdf": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/source/original.pdf"
+}

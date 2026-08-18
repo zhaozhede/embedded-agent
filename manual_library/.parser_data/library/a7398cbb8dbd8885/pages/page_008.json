@@ -1,0 +1,214 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 8,
+  "page_label": "8/25",
+  "section": {
+    "id": "",
+    "title": "1.7 Schematic  Diagram",
+    "path": [
+      "1.Basic Specifications",
+      "1.7 Schematic  Diagram"
+    ],
+    "level": 2
+  },
+  "page_type": "figure",
+  "needs_vision": true,
+  "needs_page_ocr": true,
+  "page_ocr_reason": "页面包含图片，需要识别图片中的文字",
+  "page_ocr_result": {
+    "status": "parsed",
+    "text_markdown": "## 1.7 Schematic Diagram\n\n![原理图](image)\n\n**J1 CON4 引脚定义：**\n| 引脚 | 信号 |\n|:---:|:---|\n| 4 | SDA |\n| 3 | SCL |\n| 2 | VCC_IN |\n| 1 | GND |\n\n**U2 662K 稳压器引脚：**\n- 1: VSS (GND)\n- 2: VOUT → VCC\n- 3: VIN\n\n**SSD1306 引脚及外围电路：**\n| 引脚 | 名称 | 连接 |\n|:---:|:---|:---|\n| 1 | C2P | 1uF C1 |\n| 2 | C2N | 1uF C1 |\n| 3 | C1P | 1uF C2 |\n| 4 | C1N | 1uF C2 |\n| 5 | VBAT | VCC |\n| 6 | VBREF | 4.7uF C10, 0.1uF C5 → VCC |\n| 7 | VSS | GND |\n| 8 | VDD | VCC |\n| 9 | RES# | VCC (经 R9 4.7K), D1 IN4148, C11 4.7uF |\n| 10 | SCL | VCC (经 R3 4.7K) |\n| 11 | SDA | VCC (经 R4 4.7K) |\n| 12 | IREF | 560K R1 → GND |\n| 13 | VCOMH | 2.2uF C4 → GND |\n| 14 | VCC | 4.7uF C6, 0.1uF C9 → GND |\n",
+    "raw_visible_text": [
+      "郑州中景园电子技术有限公司",
+      "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "ZHONGJINGYUAN",
+      "TEL：18601955397",
+      "1.7 Schematic Diagram",
+      "J1",
+      "CON4",
+      "4 SDA",
+      "3 SCL",
+      "2 VCC_IN",
+      "1 GND",
+      "U2",
+      "662K",
+      "VOUT 2 VCC",
+      "VIN 3",
+      "VSS 1",
+      "D1",
+      "IN4148",
+      "VCC",
+      "R9",
+      "4.7K",
+      "C11",
+      "4.7uF",
+      "R3",
+      "4.7K",
+      "SCL",
+      "R4",
+      "4.7K",
+      "SDA",
+      "R1",
+      "560K",
+      "C4",
+      "2.2uF",
+      "C6",
+      "4.7uF",
+      "C9",
+      "0.1uF",
+      "C10",
+      "4.7uF",
+      "C5",
+      "0.1uF",
+      "SSD1306",
+      "1 C2P",
+      "2 C2N",
+      "3 C1P",
+      "4 C1N",
+      "5 VBAT",
+      "6 VBREF",
+      "7 VSS",
+      "8 VDD",
+      "9 RES#",
+      "10 SCL",
+      "11 SDA",
+      "12 IREF",
+      "13 VCOMH",
+      "14 VCC",
+      "1uF C1",
+      "1uF C2",
+      "VCC",
+      "VCC",
+      "VCC",
+      "VCC",
+      "8",
+      "https://oled-zjy.taobao.com"
+    ],
+    "tables": [],
+    "uncertain_parts": [],
+    "confidence": 0.95,
+    "prompt_version": "page-ocr-v1.1"
+  },
+  "raw_line_count": 7,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "start_line": 0,
+      "end_line": 34,
+      "text": "## 1.7 Schematic Diagram\n\n![原理图](image)\n\n**J1 CON4 引脚定义：**\n| 引脚 | 信号 |\n|:---:|:---|\n| 4 | SDA |\n| 3 | SCL |\n| 2 | VCC_IN |\n| 1 | GND |\n\n**U2 662K 稳压器引脚：**\n- 1: VSS (GND)\n- 2: VOUT → VCC\n- 3: VIN\n\n**SSD1306 引脚及外围电路：**\n| 引脚 | 名称 | 连接 |\n|:---:|:---|:---|\n| 1 | C2P | 1uF C1 |\n| 2 | C2N | 1uF C1 |\n| 3 | C1P | 1uF C2 |\n| 4 | C1N | 1uF C2 |\n| 5 | VBAT | VCC |\n| 6 | VBREF | 4.7uF C10, 0.1uF C5 → VCC |\n| 7 | VSS | GND |\n| 8 | VDD | VCC |\n| 9 | RES# | VCC (经 R9 4.7K), D1 IN4148, C11 4.7uF |\n| 10 | SCL | VCC (经 R3 4.7K) |\n| 11 | SDA | VCC (经 R4 4.7K) |\n| 12 | IREF | 560K R1 → GND |\n| 13 | VCOMH | 2.2uF C4 → GND |\n| 14 | VCC | 4.7uF C6, 0.1uF C9 → GND |",
+      "source": "page_ocr"
+    }
+  ],
+  "text_layer_blocks": [
+    {
+      "id": "text_001",
+      "text": "郑州中景园电子技术有限公司\nZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD\nTEL：18601955397\n8\nhttps://oled-zjy.taobao.com\n1.7 Schematic\nDiagram",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 6
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "8",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        299.15899658203125,
+        767.8159790039062,
+        303.7129821777344,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "1.7 Schematic",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        131.02459716796875,
+        166.8571014404297,
+        150.4835968017578
+      ]
+    },
+    {
+      "text": "Diagram",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        182.8800048828125,
+        131.02459716796875,
+        236.53480529785156,
+        150.4835968017578
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "## 1.7 Schematic Diagram\n\n![原理图](image)\n\n**J1 CON4 引脚定义：**\n| 引脚 | 信号 |\n|:---:|:---|\n| 4 | SDA |\n| 3 | SCL |\n| 2 | VCC_IN |\n| 1 | GND |\n\n**U2 662K 稳压器引脚：**\n- 1: VSS (GND)\n- 2: VOUT → VCC\n- 3: VIN\n\n**SSD1306 引脚及外围电路：**\n| 引脚 | 名称 | 连接 |\n|:---:|:---|:---|\n| 1 | C2P | 1uF C1 |\n| 2 | C2N | 1uF C1 |\n| 3 | C1P | 1uF C2 |\n| 4 | C1N | 1uF C2 |\n| 5 | VBAT | VCC |\n| 6 | VBREF | 4.7uF C10, 0.1uF C5 → VCC |\n| 7 | VSS | GND |\n| 8 | VDD | VCC |\n| 9 | RES# | VCC (经 R9 4.7K), D1 IN4148, C11 4.7uF |\n| 10 | SCL | VCC (经 R3 4.7K) |\n| 11 | SDA | VCC (经 R4 4.7K) |\n| 12 | IREF | 560K R1 → GND |\n| 13 | VCOMH | 2.2uF C4 → GND |\n| 14 | VCC | 4.7uF C6, 0.1uF C9 → GND |\n",
+  "warnings": [],
+  "needs_review": false
+}

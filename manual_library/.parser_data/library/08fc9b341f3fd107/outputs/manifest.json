@@ -1,0 +1,29 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "created_at": "2026-05-14T20:14:27.871035",
+  "parser_version": "1.1.0",
+  "source": {
+    "filename": "original.pdf",
+    "sha256": "",
+    "size_bytes": 4382468,
+    "page_count": 116
+  },
+  "outputs": {
+    "markdown": "outputs/document.md",
+    "pdf_like_markdown": "outputs/document.pdf_like.md",
+    "json": "outputs/document.json",
+    "chunks": "outputs/chunks.jsonl",
+    "report": "outputs/parse_report.json"
+  },
+  "stats": {
+    "total_pages": 116,
+    "text_pages": 55,
+    "mixed_pages": 23,
+    "diagram_pages": 15,
+    "scanned_pages": 0,
+    "blank_pages": 0,
+    "figures": 23,
+    "tables": 16,
+    "code_blocks": 10
+  }
+}

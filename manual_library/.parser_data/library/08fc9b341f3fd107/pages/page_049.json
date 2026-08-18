@@ -1,0 +1,504 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 49,
+  "page_label": "49/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 43,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\nregvalue = READ_PERI_REG(SPI_SLAVE(SpiNum_HSPI));\nos_printf(\"spi_slave_isr_sta SPI_SLAVE[0x%08x]\\n\\r\",\nregvalue);\nSPIIntClear(SpiNum_HSPI);\nSET_PERI_REG_MASK(SPI_SLAVE(SpiNum_HSPI), SPI_SYNC_RESET);\nSPIIntClear(SpiNum_HSPI);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 6
+    },
+    {
+      "id": "text_002",
+      "text": "SPIIntEnable(SpiNum_HSPI, SpiIntSrc_WrStaDone\n| SpiIntSrc_RdStaDone\n| SpiIntSrc_WrBufDone\n| SpiIntSrc_RdBufDone);\nif (regvalue & SPI_SLV_WR_BUF_DONE) {\n// User can get data from the W0~W7\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_WR_BUF_DONE\\n\\r\");\n} else if (regvalue & SPI_SLV_RD_BUF_DONE) {\n// TO DO\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_RD_BUF_DONE\\n\\r\");\n}\nif (regvalue & SPI_SLV_RD_STA_DONE) {\nstatusR = READ_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI));\nstatusW = READ_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI));\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_RD_STA_DONE[R=0x%08x,W=0x%08x]\\n\\r\", statusR,\nstatusW);\n}\nif (regvalue & SPI_SLV_WR_STA_DONE) {\nstatusR = READ_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI));\nstatusW = READ_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI));\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_WR_STA_DONE[R=0x%08x,W=0x%08x]\\n\\r\", statusR, tatusW);\n}\nif ((regvalue & SPI_TRANS_DONE) && ((regvalue & 0xf) ==\n0)) {\nos_printf(\"spi_slave_isr_sta : SPI_TRANS_DONE\\n\\r\");\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 8,
+      "end_line": 38
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "regvalue = READ_PERI_REG(SPI_SLAVE(SpiNum_HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        473.9152526855469,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "os_printf(\"spi_slave_isr_sta SPI_SLAVE[0x%08x]\\n\\r\",",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        491.91827392578125,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "regvalue);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        106.40198516845703,
+        191.8679962158203,
+        117.65198516845703
+      ]
+    },
+    {
+      "text": "SPIIntClear(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        125.60199737548828,
+        329.8910827636719,
+        136.85198974609375
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(SpiNum_HSPI), SPI_SYNC_RESET);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        144.802001953125,
+        527.92431640625,
+        156.052001953125
+      ]
+    },
+    {
+      "text": "SPIIntClear(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        164.00201416015625,
+        329.8910827636719,
+        175.25201416015625
+      ]
+    },
+    {
+      "text": "SPIIntEnable(SpiNum_HSPI, SpiIntSrc_WrStaDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        202.4019775390625,
+        449.9112243652344,
+        213.6519775390625
+      ]
+    },
+    {
+      "text": "| SpiIntSrc_RdStaDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        221.60198974609375,
+        365.8971252441406,
+        232.85198974609375
+      ]
+    },
+    {
+      "text": "| SpiIntSrc_WrBufDone",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        240.802001953125,
+        359.8961181640625,
+        252.052001953125
+      ]
+    },
+    {
+      "text": "| SpiIntSrc_RdBufDone);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        260.00201416015625,
+        371.89813232421875,
+        271.25201416015625
+      ]
+    },
+    {
+      "text": "if (regvalue & SPI_SLV_WR_BUF_DONE) {",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        298.4019775390625,
+        401.9031677246094,
+        309.6519775390625
+      ]
+    },
+    {
+      "text": "// User can get data from the W0~W7",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        317.60198974609375,
+        413.9051818847656,
+        328.85198974609375
+      ]
+    },
+    {
+      "text": "os_printf(\"spi_slave_isr_sta :",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        336.802001953125,
+        383.900146484375,
+        348.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE\\n\\r\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        350.0019836425781,
+        287.884033203125,
+        361.2519836425781
+      ]
+    },
+    {
+      "text": "} else if (regvalue & SPI_SLV_RD_BUF_DONE) {",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        369.2019958496094,
+        443.91021728515625,
+        380.4519958496094
+      ]
+    },
+    {
+      "text": "// TO DO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        388.4019775390625,
+        257.8789978027344,
+        399.6519775390625
+      ]
+    },
+    {
+      "text": "os_printf(\"spi_slave_isr_sta :",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        407.60198974609375,
+        383.900146484375,
+        418.85198974609375
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE\\n\\r\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        420.802001953125,
+        359.8961181640625,
+        432.052001953125
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        440.0019836425781,
+        185.86700439453125,
+        451.2519836425781
+      ]
+    },
+    {
+      "text": "if (regvalue & SPI_SLV_RD_STA_DONE) {",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        459.2019958496094,
+        401.9031677246094,
+        470.4519958496094
+      ]
+    },
+    {
+      "text": "statusR = READ_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        478.4019775390625,
+        515.9223022460938,
+        489.6519775390625
+      ]
+    },
+    {
+      "text": "statusW = READ_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        497.60198974609375,
+        515.9223022460938,
+        508.85198974609375
+      ]
+    },
+    {
+      "text": "os_printf(\"spi_slave_isr_sta :",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        516.802001953125,
+        383.900146484375,
+        528.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE[R=0x%08x,W=0x%08x]\\n\\r\", statusR,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        530.0020141601562,
+        449.9112243652344,
+        541.2520141601562
+      ]
+    },
+    {
+      "text": "statusW);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        549.2019653320312,
+        317.8890686035156,
+        560.4519653320312
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        568.4019775390625,
+        185.86700439453125,
+        579.6519775390625
+      ]
+    },
+    {
+      "text": "if (regvalue & SPI_SLV_WR_STA_DONE) {",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        606.802001953125,
+        401.9031677246094,
+        618.052001953125
+      ]
+    },
+    {
+      "text": "statusR = READ_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        626.0020141601562,
+        515.9223022460938,
+        637.2520141601562
+      ]
+    },
+    {
+      "text": "statusW = READ_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        645.2019653320312,
+        515.9223022460938,
+        656.4519653320312
+      ]
+    },
+    {
+      "text": "os_printf(\"spi_slave_isr_sta :",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        664.4019775390625,
+        383.900146484375,
+        675.6519775390625
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE[R=0x%08x,W=0x%08x]\\n\\r\", statusR, tatusW);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        677.6019897460938,
+        503.9202880859375,
+        688.8519897460938
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        696.802001953125,
+        185.86700439453125,
+        708.052001953125
+      ]
+    },
+    {
+      "text": "if ((regvalue & SPI_TRANS_DONE) && ((regvalue & 0xf) ==",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        716.0020141601562,
+        509.9212951660156,
+        727.2520141601562
+      ]
+    },
+    {
+      "text": "0)) {",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        729.2019653320312,
+        161.86300659179688,
+        740.4519653320312
+      ]
+    },
+    {
+      "text": "os_printf(\"spi_slave_isr_sta : SPI_TRANS_DONE\\n\\r\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        748.4022827148438,
+        515.9223022460938,
+        759.6522827148438
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "40 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\nregvalue = READ_PERI_REG(SPI_SLAVE(SpiNum_HSPI));\nos_printf(\"spi_slave_isr_sta SPI_SLAVE[0x%08x]\\n\\r\",\nregvalue);\nSPIIntClear(SpiNum_HSPI);\nSET_PERI_REG_MASK(SPI_SLAVE(SpiNum_HSPI), SPI_SYNC_RESET);\nSPIIntClear(SpiNum_HSPI);\n\nSPIIntEnable(SpiNum_HSPI, SpiIntSrc_WrStaDone\n| SpiIntSrc_RdStaDone\n| SpiIntSrc_WrBufDone\n| SpiIntSrc_RdBufDone);\nif (regvalue & SPI_SLV_WR_BUF_DONE) {\n// User can get data from the W0~W7\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_WR_BUF_DONE\\n\\r\");\n} else if (regvalue & SPI_SLV_RD_BUF_DONE) {\n// TO DO\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_RD_BUF_DONE\\n\\r\");\n}\nif (regvalue & SPI_SLV_RD_STA_DONE) {\nstatusR = READ_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI));\nstatusW = READ_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI));\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_RD_STA_DONE[R=0x%08x,W=0x%08x]\\n\\r\", statusR,\nstatusW);\n}\nif (regvalue & SPI_SLV_WR_STA_DONE) {\nstatusR = READ_PERI_REG(SPI_RD_STATUS(SpiNum_HSPI));\nstatusW = READ_PERI_REG(SPI_WR_STATUS(SpiNum_HSPI));\nos_printf(\"spi_slave_isr_sta :\nSPI_SLV_WR_STA_DONE[R=0x%08x,W=0x%08x]\\n\\r\", statusR, tatusW);\n}\nif ((regvalue & SPI_TRANS_DONE) && ((regvalue & 0xf) ==\n0)) {\nos_printf(\"spi_slave_isr_sta : SPI_TRANS_DONE\\n\\r\");\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

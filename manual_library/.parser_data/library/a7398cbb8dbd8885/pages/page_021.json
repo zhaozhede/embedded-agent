@@ -1,0 +1,350 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 21,
+  "page_label": "21/25",
+  "section": {
+    "id": "",
+    "title": "6.3.3Pattern Check (Display On) in Active Area",
+    "path": [
+      "6.Outgoing Quality Control Specifications",
+      "6.3Criteria & Acceptable Quality Level",
+      "6.3.3Pattern Check (Display On) in Active Area"
+    ],
+    "level": 3
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {
+    "status": "parsed",
+    "text_markdown": "### 6.3.3 Pattern Check (Display On) in Active Area\n\n| Check Item | Classification | Criteria |\n|:---|:---|:---|\n| No Display | Major | [Black screen image] |\n| Missing Line | Major | [Vertical line defect image] |\n| Pixel Short | Major | [Pixel short defect image with dashed circle] |\n| Darker Pixel | Major | [Darker pixel defect image with green circle] |\n| Wrong Display | Major | [Wrong display defect image with gray blocks] |\n",
+    "raw_visible_text": [
+      "郑州中景园电子技术有限公司",
+      "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "TEL：18601955397",
+      "ZHONGJINGYUAN",
+      "6.3.3",
+      "Pattern Check (Display On) in Active Area",
+      "Check Item",
+      "Classification",
+      "Criteria",
+      "No Display",
+      "Major",
+      "Missing Line",
+      "Major",
+      "Pixel Short",
+      "Major",
+      "Darker Pixel",
+      "Major",
+      "Wrong Display",
+      "Major",
+      "21",
+      "https://oled-zjy.taobao.com"
+    ],
+    "tables": [
+      {
+        "headers": [
+          "Check Item",
+          "Classification",
+          "Criteria"
+        ],
+        "rows": [
+          [
+            "No Display",
+            "Major",
+            "[Black screen image]"
+          ],
+          [
+            "Missing Line",
+            "Major",
+            "[Vertical line defect image]"
+          ],
+          [
+            "Pixel Short",
+            "Major",
+            "[Pixel short defect image with dashed circle]"
+          ],
+          [
+            "Darker Pixel",
+            "Major",
+            "[Darker pixel defect image with green circle]"
+          ],
+          [
+            "Wrong Display",
+            "Major",
+            "[Wrong display defect image with gray blocks]"
+          ]
+        ]
+      }
+    ],
+    "uncertain_parts": [],
+    "confidence": 0.95,
+    "prompt_version": "page-ocr-v1.1"
+  },
+  "raw_line_count": 20,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "start_line": 0,
+      "end_line": 9,
+      "text": "### 6.3.3 Pattern Check (Display On) in Active Area\n\n| Check Item | Classification | Criteria |\n|:---|:---|:---|\n| No Display | Major | [Black screen image] |\n| Missing Line | Major | [Vertical line defect image] |\n| Pixel Short | Major | [Pixel short defect image with dashed circle] |\n| Darker Pixel | Major | [Darker pixel defect image with green circle] |\n| Wrong Display | Major | [Wrong display defect image with gray blocks] |",
+      "source": "page_ocr"
+    }
+  ],
+  "text_layer_blocks": [
+    {
+      "id": "text_001",
+      "text": "郑州中景园电子技术有限公司\nZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD\nTEL：18601955397\n21\nhttps://oled-zjy.taobao.com\n6.3.3\nPattern Check (Display On) in Active Area\nCheck Item\nClassification\nCriteria\nNo Display\nMajor\nMissing Line\nMajor\nPixel Short\nMajor\nDarker Pixel\nMajor\nWrong Display\nMajor",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 19
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "21",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "6.3.3",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        130.07244873046875,
+        93.48649597167969,
+        144.57704162597656
+      ]
+    },
+    {
+      "text": "Pattern Check (Display On) in Active Area",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        114.0,
+        130.07244873046875,
+        293.75048828125,
+        144.57704162597656
+      ]
+    },
+    {
+      "text": "Check Item",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        184.5590057373047,
+        170.75144958496094,
+        232.89395141601562,
+        185.25604248046875
+      ]
+    },
+    {
+      "text": "Classification",
+      "size": 9.913741111755371,
+      "is_bold": true,
+      "bbox": [
+        296.3999938964844,
+        170.75144958496094,
+        347.6370849609375,
+        185.25604248046875
+      ]
+    },
+    {
+      "text": "Criteria",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        441.4800109863281,
+        170.75144958496094,
+        473.50933837890625,
+        185.25604248046875
+      ]
+    },
+    {
+      "text": "No Display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.1199951171875,
+        228.00830078125,
+        231.28089904785156,
+        241.9904022216797
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.239990234375,
+        228.00830078125,
+        334.83526611328125,
+        241.9904022216797
+      ]
+    },
+    {
+      "text": "Missing Line",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        182.52000427246094,
+        325.80828857421875,
+        234.873046875,
+        339.7904052734375
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.239990234375,
+        325.80828857421875,
+        334.83526611328125,
+        339.7904052734375
+      ]
+    },
+    {
+      "text": "Pixel Short",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.1199951171875,
+        424.2082824707031,
+        231.12939453125,
+        438.1903991699219
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.239990234375,
+        424.2082824707031,
+        334.83526611328125,
+        438.1903991699219
+      ]
+    },
+    {
+      "text": "Darker Pixel",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        183.47999572753906,
+        520.2083129882812,
+        233.99227905273438,
+        534.1903686523438
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.239990234375,
+        520.2083129882812,
+        334.83526611328125,
+        534.1903686523438
+      ]
+    },
+    {
+      "text": "Wrong Display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        178.0800018310547,
+        617.2872924804688,
+        239.44189453125,
+        631.2693481445312
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.239990234375,
+        617.2872924804688,
+        334.83526611328125,
+        631.2693481445312
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "### 6.3.3 Pattern Check (Display On) in Active Area\n\n| Check Item | Classification | Criteria |\n|:---|:---|:---|\n| No Display | Major | [Black screen image] |\n| Missing Line | Major | [Vertical line defect image] |\n| Pixel Short | Major | [Pixel short defect image with dashed circle] |\n| Darker Pixel | Major | [Darker pixel defect image with green circle] |\n| Wrong Display | Major | [Wrong display defect image with gray blocks] |\n",
+  "warnings": [],
+  "needs_review": false
+}

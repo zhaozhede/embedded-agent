@@ -1,0 +1,578 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 50,
+  "page_label": "50/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "raw_line_count": 18,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\n}\nSHOWSPIREG(SpiNum_HSPI);\n}\n}\n4.5.3.3. 运行结果和波形图\nESP8266 Master\n调试串口输出日志如图 4-4 所示：",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "图 4-4. 调试串口输出日志 1\n图 4-5 中黄色区域为 Master 向 Slave 写数据的命令 0x02，红色为地址寄存器 0x00。\n绿色区域为写入的数据，数据格式为低字节先发送。\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 13
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        185.86700439453125,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "SHOWSPIREG(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        323.89007568359375,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        167.86399841308594,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        131.60198974609375,
+        137.8590087890625,
+        142.85198974609375
+      ]
+    },
+    {
+      "text": "4.5.3.3. 运行结果和波形图",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        153.89999389648438,
+        187.4359893798828,
+        169.3000030517578
+      ]
+    },
+    {
+      "text": "ESP8266 Master",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        174.86898803710938,
+        213.08799743652344,
+        187.98098754882812
+      ]
+    },
+    {
+      "text": "调试串口输出日志如图 4-4 所示：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        194.89999389648438,
+        294.3340148925781,
+        210.3000030517578
+      ]
+    },
+    {
+      "text": "图 4-4. 调试串口输出日志 1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        278.739013671875,
+        625.2400512695312,
+        390.76202392578125,
+        637.8400268554688
+      ]
+    },
+    {
+      "text": "图 4-5 中黄色区域为 Master 向 Slave 写数据的命令 0x02，红色为地址寄存器 0x00。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        646.0010375976562,
+        535.8389892578125,
+        661.4010009765625
+      ]
+    },
+    {
+      "text": "绿色区域为写入的数据，数据格式为低字节先发送。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        663.9210205078125,
+        381.916015625,
+        679.3209838867188
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "41 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_050_001",
+      "caption": "图 4-4 所示：",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_050_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_050_001.json",
+      "vision_result": {
+        "figure_id": "图 4-4",
+        "figure_type": "screenshot",
+        "title": "调试串口输出日志 1",
+        "protocol": "SPI",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "ESP8266 SPI 主设备初始化及数据收发测试",
+        "sequence": [
+          {
+            "step": 1,
+            "action": "spi init master",
+            "description": "SPI 主设备初始化"
+          },
+          {
+            "step": 2,
+            "action": "Master send 32 bytes data to slave(8266)",
+            "description": "主设备向从设备发送 32 字节数据"
+          },
+          {
+            "step": 3,
+            "action": "Master receive 24 bytes data from slave(8266)",
+            "description": "主设备从从设备接收 24 字节数据",
+            "data_received": [
+              "Recv Slave data0[0x38373635]",
+              "Recv Slave data1[0x3c3b3a39]",
+              "Recv Slave data2[0x103f3e3d]",
+              "Recv Slave data3[0x14131211]",
+              "Recv Slave data4[0x18171615]",
+              "Recv Slave data5[0x1c1b1a19]"
+            ]
+          },
+          {
+            "step": 4,
+            "action": "Master read slave(8266) status[0x83]",
+            "description": "主设备读取从设备状态寄存器，值为 0x83"
+          },
+          {
+            "step": 5,
+            "action": "Master write status[0x99] to slave(8266)",
+            "description": "主设备向从设备写入状态寄存器值 0x99"
+          }
+        ],
+        "key_values": {
+          "SDK_version": "1.5.3(827143cc)",
+          "Compile_time": "17:13:39",
+          "SPI_ADDR": "0xd3d4d5d6",
+          "SPI_CMD": "0x00001001",
+          "SPI_CTRL": "0x0028a737",
+          "SPI_CTRL2": "0x00040011",
+          "SPI_CLOCK": "0x000070c7",
+          "SPI_RD_STATUS": "0x00000000",
+          "SPI_WR_STATUS": "0x00000000",
+          "SPI_USER": "0x88000070",
+          "SPI_USER1": "0x7c0e0700",
+          "SPI_USER2": "0x70000001",
+          "SPI_PIN": "0x0000001e",
+          "SPI_SLAVE": "0x02000210",
+          "SPI_SLAVE1": "0x02000000",
+          "SPI_SLAVE2": "0x00000000",
+          "ADDR_0x60000140_Value": "0x00000099",
+          "ADDR_0x60000144_Value": "0x3c3b3a39",
+          "ADDR_0x60000148_Value": "0x103f3e3d",
+          "ADDR_0x6000014c_Value": "0x14131211",
+          "ADDR_0x60000150_Value": "0x18171615",
+          "ADDR_0x60000154_Value": "0x1c1b1a19"
+        },
+        "semantic_description": "该图为 ESP8266 SPI 接口测试应用的调试串口输出日志截图。展示了主设备模式下的 SPI 通信流程：初始化后，主设备向从设备发送 32 字节数据，然后从从设备接收 24 字节数据（分 6 组，每组 4 字节），接着读取从设备状态（0x83）并写入新状态（0x99）。日志最后通过 SHOWSPIREG 宏打印了 SPI 相关寄存器的值，包括 SPI_ADDR、SPI_CMD、SPI_CTRL、SPI_CTRL2、SPI_CLOCK、SPI_RD_STATUS、SPI_WR_STATUS、SPI_USER、SPI_USER1、SPI_USER2、SPI_PIN、SPI_SLAVE、SPI_SLAVE1、SPI_SLAVE2 以及地址 0x60000140-0x60000154 的内存值。",
+        "raw_visible_text": [
+          "ESP8266 spi_interface test application",
+          "SDK version:1.5.3(827143cc)",
+          "Compile time:17:13:39",
+          "spi init master",
+          "Master send 32 bytes data to slave(8266)",
+          "Master receive 24 bytes data from slave(8266)",
+          "Recv Slave data0[0x38373635]",
+          "Recv Slave data1[0x3c3b3a39]",
+          "Recv Slave data2[0x103f3e3d]",
+          "Recv Slave data3[0x14131211]",
+          "Recv Slave data4[0x18171615]",
+          "Recv Slave data5[0x1c1b1a19]",
+          "Master read slave(8266) status[0x83]",
+          "Master write status[0x99] to slave(8266).",
+          "FUNC[spi_master_test],line[176]",
+          "SPI_ADDR [0xd3d4d5d6]",
+          "SPI_CMD [0x00001001]",
+          "SPI_CTRL [0x0028a737]",
+          "SPI_CTRL2 [0x00040011]",
+          "SPI_CLOCK [0x000070c7]",
+          "SPI_RD_STATUS [0x00000000]",
+          "SPI_WR_STATUS [0x00000000]",
+          "SPI_USER [0x88000070]",
+          "SPI_USER1 [0x7c0e0700]",
+          "SPI_USER2 [0x70000001]",
+          "SPI_PIN [0x0000001e]",
+          "SPI_SLAVE [0x02000210]",
+          "SPI_SLAVE1 [0x02000000]",
+          "SPI_SLAVE2 [0x00000000]",
+          "ADDR[0x60000140],Value[0x00000099]",
+          "ADDR[0x60000144],Value[0x3c3b3a39]",
+          "ADDR[0x60000148],Value[0x103f3e3d]",
+          "ADDR[0x6000014c],Value[0x14131211]",
+          "ADDR[0x60000150],Value[0x18171615]",
+          "ADDR[0x60000154],Value[0x1c1b1a19]"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_050_002",
+      "caption": "图 4-4. 调试串口输出日志 1",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_050_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_050_002.json",
+      "vision_result": {
+        "figure_id": "图 4-4",
+        "figure_type": "screenshot",
+        "title": "调试串口输出日志 1",
+        "protocol": "SPI",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "ESP8266 SPI 主设备初始化及数据收发测试",
+        "sequence": [
+          {
+            "step": 1,
+            "action": "spi init master",
+            "description": "SPI 主设备初始化"
+          },
+          {
+            "step": 2,
+            "action": "Master send 32 bytes data to slave(8266)",
+            "description": "主设备向从设备发送 32 字节数据"
+          },
+          {
+            "step": 3,
+            "action": "Master receive 24 bytes data from slave(8266)",
+            "description": "主设备从从设备接收 24 字节数据",
+            "data_received": [
+              "Recv Slave data0[0x38373635]",
+              "Recv Slave data1[0x3c3b3a39]",
+              "Recv Slave data2[0x103f3e3d]",
+              "Recv Slave data3[0x14131211]",
+              "Recv Slave data4[0x18171615]",
+              "Recv Slave data5[0x1c1b1a19]"
+            ]
+          },
+          {
+            "step": 4,
+            "action": "Master read slave(8266) status[0x83]",
+            "description": "主设备读取从设备状态寄存器，值为 0x83"
+          },
+          {
+            "step": 5,
+            "action": "Master write status[0x99] to slave(8266)",
+            "description": "主设备向从设备写入状态寄存器值 0x99"
+          }
+        ],
+        "key_values": {
+          "SDK_version": "1.5.3(827143cc)",
+          "Compile_time": "17:13:39",
+          "SPI_ADDR": "0xd3d4d5d6",
+          "SPI_CMD": "0x00001001",
+          "SPI_CTRL": "0x0028a737",
+          "SPI_CTRL2": "0x00040011",
+          "SPI_CLOCK": "0x000070c7",
+          "SPI_RD_STATUS": "0x00000000",
+          "SPI_WR_STATUS": "0x00000000",
+          "SPI_USER": "0x88000070",
+          "SPI_USER1": "0x7c0e0700",
+          "SPI_USER2": "0x70000001",
+          "SPI_PIN": "0x0000001e",
+          "SPI_SLAVE": "0x02000210",
+          "SPI_SLAVE1": "0x02000000",
+          "SPI_SLAVE2": "0x00000000",
+          "ADDR_0x60000140_Value": "0x00000099",
+          "ADDR_0x60000144_Value": "0x3c3b3a39",
+          "ADDR_0x60000148_Value": "0x103f3e3d",
+          "ADDR_0x6000014c_Value": "0x14131211",
+          "ADDR_0x60000150_Value": "0x18171615",
+          "ADDR_0x60000154_Value": "0x1c1b1a19"
+        },
+        "semantic_description": "该图为 ESP8266 SPI 接口测试应用的调试串口输出日志截图。展示了主设备模式下的 SPI 通信流程：初始化后，主设备向从设备发送 32 字节数据，然后从从设备接收 24 字节数据（分 6 组，每组 4 字节），接着读取从设备状态（0x83）并写入新状态（0x99）。日志最后通过 SHOWSPIREG 宏打印了 SPI 相关寄存器的值，包括 SPI_ADDR、SPI_CMD、SPI_CTRL、SPI_CTRL2、SPI_CLOCK、SPI_RD_STATUS、SPI_WR_STATUS、SPI_USER、SPI_USER1、SPI_USER2、SPI_PIN、SPI_SLAVE、SPI_SLAVE1、SPI_SLAVE2 以及地址 0x60000140-0x60000154 的内存值。",
+        "raw_visible_text": [
+          "ESP8266 spi_interface test application",
+          "SDK version:1.5.3(827143cc)",
+          "Compile time:17:13:39",
+          "spi init master",
+          "Master send 32 bytes data to slave(8266)",
+          "Master receive 24 bytes data from slave(8266)",
+          "Recv Slave data0[0x38373635]",
+          "Recv Slave data1[0x3c3b3a39]",
+          "Recv Slave data2[0x103f3e3d]",
+          "Recv Slave data3[0x14131211]",
+          "Recv Slave data4[0x18171615]",
+          "Recv Slave data5[0x1c1b1a19]",
+          "Master read slave(8266) status[0x83]",
+          "Master write status[0x99] to slave(8266).",
+          "FUNC[spi_master_test],line[176]",
+          "SPI_ADDR [0xd3d4d5d6]",
+          "SPI_CMD [0x00001001]",
+          "SPI_CTRL [0x0028a737]",
+          "SPI_CTRL2 [0x00040011]",
+          "SPI_CLOCK [0x000070c7]",
+          "SPI_RD_STATUS [0x00000000]",
+          "SPI_WR_STATUS [0x00000000]",
+          "SPI_USER [0x88000070]",
+          "SPI_USER1 [0x7c0e0700]",
+          "SPI_USER2 [0x70000001]",
+          "SPI_PIN [0x0000001e]",
+          "SPI_SLAVE [0x02000210]",
+          "SPI_SLAVE1 [0x02000000]",
+          "SPI_SLAVE2 [0x00000000]",
+          "ADDR[0x60000140],Value[0x00000099]",
+          "ADDR[0x60000144],Value[0x3c3b3a39]",
+          "ADDR[0x60000148],Value[0x103f3e3d]",
+          "ADDR[0x6000014c],Value[0x14131211]",
+          "ADDR[0x60000150],Value[0x18171615]",
+          "ADDR[0x60000154],Value[0x1c1b1a19]"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_050_003",
+      "caption": "图 4-5 中黄色区域为 Master 向 Slave 写数据的命令 0x02，红色为地址寄存器 0x00。",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_050_003.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_050_003.json",
+      "vision_result": {
+        "figure_id": "图 4-4",
+        "figure_type": "screenshot",
+        "title": "调试串口输出日志 1",
+        "protocol": "SPI",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "ESP8266 SPI 主设备初始化及数据收发测试",
+        "sequence": [
+          {
+            "step": 1,
+            "action": "spi init master",
+            "description": "SPI 主设备初始化"
+          },
+          {
+            "step": 2,
+            "action": "Master send 32 bytes data to slave(8266)",
+            "description": "主设备向从设备发送 32 字节数据"
+          },
+          {
+            "step": 3,
+            "action": "Master receive 24 bytes data from slave(8266)",
+            "description": "主设备从从设备接收 24 字节数据",
+            "data_received": [
+              "Recv Slave data0[0x38373635]",
+              "Recv Slave data1[0x3c3b3a39]",
+              "Recv Slave data2[0x103f3e3d]",
+              "Recv Slave data3[0x14131211]",
+              "Recv Slave data4[0x18171615]",
+              "Recv Slave data5[0x1c1b1a19]"
+            ]
+          },
+          {
+            "step": 4,
+            "action": "Master read slave(8266) status[0x83]",
+            "description": "主设备读取从设备状态寄存器，值为 0x83"
+          },
+          {
+            "step": 5,
+            "action": "Master write status[0x99] to slave(8266)",
+            "description": "主设备向从设备写入状态寄存器值 0x99"
+          }
+        ],
+        "key_values": {
+          "SDK_version": "1.5.3(827143cc)",
+          "Compile_time": "17:13:39",
+          "SPI_ADDR": "0xd3d4d5d6",
+          "SPI_CMD": "0x00001001",
+          "SPI_CTRL": "0x0028a737",
+          "SPI_CTRL2": "0x00040011",
+          "SPI_CLOCK": "0x000070c7",
+          "SPI_RD_STATUS": "0x00000000",
+          "SPI_WR_STATUS": "0x00000000",
+          "SPI_USER": "0x88000070",
+          "SPI_USER1": "0x7c0e0700",
+          "SPI_USER2": "0x70000001",
+          "SPI_PIN": "0x0000001e",
+          "SPI_SLAVE": "0x02000210",
+          "SPI_SLAVE1": "0x02000000",
+          "SPI_SLAVE2": "0x00000000",
+          "ADDR_0x60000140_Value": "0x00000099",
+          "ADDR_0x60000144_Value": "0x3c3b3a39",
+          "ADDR_0x60000148_Value": "0x103f3e3d",
+          "ADDR_0x6000014c_Value": "0x14131211",
+          "ADDR_0x60000150_Value": "0x18171615",
+          "ADDR_0x60000154_Value": "0x1c1b1a19"
+        },
+        "semantic_description": "该图为 ESP8266 SPI 接口测试应用的调试串口输出日志截图。展示了主设备模式下的 SPI 通信流程：初始化后，主设备向从设备发送 32 字节数据，然后从从设备接收 24 字节数据（分 6 组，每组 4 字节），接着读取从设备状态（0x83）并写入新状态（0x99）。日志最后通过 SHOWSPIREG 宏打印了 SPI 相关寄存器的值，包括 SPI_ADDR、SPI_CMD、SPI_CTRL、SPI_CTRL2、SPI_CLOCK、SPI_RD_STATUS、SPI_WR_STATUS、SPI_USER、SPI_USER1、SPI_USER2、SPI_PIN、SPI_SLAVE、SPI_SLAVE1、SPI_SLAVE2 以及地址 0x60000140-0x60000154 的内存值。",
+        "raw_visible_text": [
+          "ESP8266 spi_interface test application",
+          "SDK version:1.5.3(827143cc)",
+          "Compile time:17:13:39",
+          "spi init master",
+          "Master send 32 bytes data to slave(8266)",
+          "Master receive 24 bytes data from slave(8266)",
+          "Recv Slave data0[0x38373635]",
+          "Recv Slave data1[0x3c3b3a39]",
+          "Recv Slave data2[0x103f3e3d]",
+          "Recv Slave data3[0x14131211]",
+          "Recv Slave data4[0x18171615]",
+          "Recv Slave data5[0x1c1b1a19]",
+          "Master read slave(8266) status[0x83]",
+          "Master write status[0x99] to slave(8266).",
+          "FUNC[spi_master_test],line[176]",
+          "SPI_ADDR [0xd3d4d5d6]",
+          "SPI_CMD [0x00001001]",
+          "SPI_CTRL [0x0028a737]",
+          "SPI_CTRL2 [0x00040011]",
+          "SPI_CLOCK [0x000070c7]",
+          "SPI_RD_STATUS [0x00000000]",
+          "SPI_WR_STATUS [0x00000000]",
+          "SPI_USER [0x88000070]",
+          "SPI_USER1 [0x7c0e0700]",
+          "SPI_USER2 [0x70000001]",
+          "SPI_PIN [0x0000001e]",
+          "SPI_SLAVE [0x02000210]",
+          "SPI_SLAVE1 [0x02000000]",
+          "SPI_SLAVE2 [0x00000000]",
+          "ADDR[0x60000140],Value[0x00000099]",
+          "ADDR[0x60000144],Value[0x3c3b3a39]",
+          "ADDR[0x60000148],Value[0x103f3e3d]",
+          "ADDR[0x6000014c],Value[0x14131211]",
+          "ADDR[0x60000150],Value[0x18171615]",
+          "ADDR[0x60000154],Value[0x1c1b1a19]"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "4. SPI 模块使用说明\n}\nSHOWSPIREG(SpiNum_HSPI);\n}\n}\n4.5.3.3. 运行结果和波形图\nESP8266 Master\n调试串口输出日志如图 4-4 所示：\n\n图 4-4. 调试串口输出日志 1\n图 4-5 中黄色区域为 Master 向 Slave 写数据的命令 0x02，红色为地址寄存器 0x00。\n绿色区域为写入的数据，数据格式为低字节先发送。\nEspressif\n/\n\n#### 图 4-4 所示：\n\n#### 图 4-4. 调试串口输出日志 1\n\n#### 图 4-5 中黄色区域为 Master 向 Slave 写数据的命令 0x02，红色为地址寄存器 0x00。\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,1150 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 115,
+  "page_label": "115/116",
+  "section": {
+    "id": "",
+    "title": "附录",
+    "path": [
+      "附录"
+    ],
+    "level": 1
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 101,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "ᴫ୯ 4 ҆ ਧ෸࢏ੀਂ࢏\nAddress\nRegName\nSignal\nBitPos Default\nSW(R/W) Description\n0x0\nFRC1_LOAD_ADDRESS\nfrc1_load_value\n[22:0]\n23'b0\nR/W\nthe load value into the counter\n0x4\nFRC1_COUNT_ADDRESS frc1_count\n[22:0]\n23'h7fffff RO\nthe current value of the counter. It is a decreasing\ncounter.\n0x8\nFRC1_CTRL_ADDRESS\n[31:9]\n23'b0\nRO\nfrc1_int\n[8]\n1'b0\nRO\nthe status of the interrupt, when the count is\ndereased to zero\nfrc1_ctrl\n[7:0]\n8'b0\nR/W\nbit[7]: timer enable\nbit[6]: automatically reload, when the counter  is\nequal to zero\nbit[3:2]: prescale-divider, 0: divided by 1, 1: divided\nby 16, 2 or 3: divided by 256\nbit[0]: interrupt type, 0:edge, 1:level\n0xC\nFRC1_INT_ADDRESS\n[31:1]\n30'b0\nRO\nfrc1_int_clr_mask [0]\n1'b0\nR/W\nwrite to clear the status of the interrupt, if the\ninterrupt type is \"level\"\n0x20\nFRC2_LOAD_ADDRESS\nfrc2_load_value\n[31:0]\n32'b0\nR/W\nthe load value into the counter\n0x24\nFRC2_COUNT_ADDRESS frc2_count\n[31:0]\n32'b1\nRO\nthe current value of the counter. It is a increasing\ncounter.\n0x28\nFRC2_CTRL_ADDRESS\n[31:9]\n23'b0\nRO\nfrc2_int\n[8]\n1'b0\nRO\nthe status of the interrupt, when the count is equal to\nthe alarm value\nfrc2_ctrl\n[7:0]\n8'b0\nR/W\nbit[7]: timer enable\nbit[6]: automatically reload, when the counter  is\nequal to zero\nbit[3:2]: prescale-divider, 0: divided by 1, 1: divided\nby 16, 2 or 3: divided by 256\nbit[0]: interrupt type, 0:edge, 1:level\n0x2C\nFRC2_INT_ADDRESS\n[31:1]\n30'b0\nRO\nfrc2_int_clr_mask [0]\n1'b0\nR/W\nwrite to clear the status of the interrupt, if the\ninterrupt type is \"level\"\n0x30\nFRC2_ALARM_ADDRESS frc2_alarm\n[31:0]\n32'b0\nR/W\nthe alarm value for the counter",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 100
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ᴫ୯ 4 ҆ ਧ෸࢏ੀਂ࢏",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        73.4000015258789,
+        421.8999938964844,
+        87.4000015258789
+      ]
+    },
+    {
+      "text": "Address",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        89.33000183105469,
+        109.55999755859375,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "RegName",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        89.33000183105469,
+        163.17001342773438,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "Signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        89.33000183105469,
+        264.1199951171875,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "BitPos Default",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        89.33000183105469,
+        381.0,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "SW(R/W) Description",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        89.33000183105469,
+        486.5199890136719,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "0x0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        103.33000183105469,
+        89.93000030517578,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "FRC1_LOAD_ADDRESS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        103.33000183105469,
+        225.77000427246094,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "frc1_load_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        103.33000183105469,
+        304.8800048828125,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "[22:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        103.33000183105469,
+        342.2799987792969,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "23'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        103.33000183105469,
+        376.20001220703125,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        103.33000183105469,
+        413.07000732421875,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "the load value into the counter",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        103.33000183105469,
+        568.0400390625,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "0x4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        123.33000183105469,
+        89.93000030517578,
+        135.1300048828125
+      ]
+    },
+    {
+      "text": "FRC1_COUNT_ADDRESS frc1_count",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        123.33000183105469,
+        283.7599792480469,
+        135.1300048828125
+      ]
+    },
+    {
+      "text": "[22:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        123.33000183105469,
+        342.2799987792969,
+        135.1300048828125
+      ]
+    },
+    {
+      "text": "23'h7fffff RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        123.33000183105469,
+        408.08001708984375,
+        135.1300048828125
+      ]
+    },
+    {
+      "text": "the current value of the counter. It is a decreasing",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        117.33000183105469,
+        652.1600341796875,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "counter.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        129.3300018310547,
+        472.6499938964844,
+        141.1300048828125
+      ]
+    },
+    {
+      "text": "0x8",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        143.3300018310547,
+        89.93000030517578,
+        155.1300048828125
+      ]
+    },
+    {
+      "text": "FRC1_CTRL_ADDRESS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        143.3300018310547,
+        224.48001098632812,
+        155.1300048828125
+      ]
+    },
+    {
+      "text": "[31:9]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        143.3300018310547,
+        342.2799987792969,
+        155.1300048828125
+      ]
+    },
+    {
+      "text": "23'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        143.3300018310547,
+        376.20001220703125,
+        155.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        143.3300018310547,
+        408.08001708984375,
+        155.1300048828125
+      ]
+    },
+    {
+      "text": "frc1_int",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        163.3300018310547,
+        269.489990234375,
+        175.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        163.3300018310547,
+        328.3800048828125,
+        175.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        163.3300018310547,
+        370.6399841308594,
+        175.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        163.3300018310547,
+        408.08001708984375,
+        175.1300048828125
+      ]
+    },
+    {
+      "text": "the status of the interrupt, when the count is",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        157.3300018310547,
+        630.800048828125,
+        169.1300048828125
+      ]
+    },
+    {
+      "text": "dereased to zero",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        169.3300018310547,
+        510.45001220703125,
+        181.1300048828125
+      ]
+    },
+    {
+      "text": "frc1_ctrl",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        183.3300018310547,
+        272.46002197265625,
+        195.1300048828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        183.3300018310547,
+        336.7200012207031,
+        195.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        183.3300018310547,
+        370.6399841308594,
+        195.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        183.3300018310547,
+        413.07000732421875,
+        195.1300048828125
+      ]
+    },
+    {
+      "text": "bit[7]: timer enable",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        183.3300018310547,
+        517.2799682617188,
+        195.1300048828125
+      ]
+    },
+    {
+      "text": "bit[6]: automatically reload, when the counter  is",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        197.3300018310547,
+        645.6600341796875,
+        209.1300048828125
+      ]
+    },
+    {
+      "text": "equal to zero",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        209.3300018310547,
+        493.77001953125,
+        221.1300048828125
+      ]
+    },
+    {
+      "text": "bit[3:2]: prescale-divider, 0: divided by 1, 1: divided",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        223.3300018310547,
+        659.0000610351562,
+        235.1300048828125
+      ]
+    },
+    {
+      "text": "by 16, 2 or 3: divided by 256",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        235.3300018310547,
+        562.1300048828125,
+        247.1300048828125
+      ]
+    },
+    {
+      "text": "bit[0]: interrupt type, 0:edge, 1:level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        249.3300018310547,
+        589.719970703125,
+        261.1300048828125
+      ]
+    },
+    {
+      "text": "0xC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        263.3299865722656,
+        91.41000366210938,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "FRC1_INT_ADDRESS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        263.3299865722656,
+        214.66001892089844,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "[31:1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        263.3299865722656,
+        342.2799987792969,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "30'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        263.3299865722656,
+        376.20001220703125,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        263.3299865722656,
+        408.08001708984375,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "frc1_int_clr_mask [0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        283.3299865722656,
+        328.3800048828125,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        283.3299865722656,
+        370.6399841308594,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        283.3299865722656,
+        413.07000732421875,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "write to clear the status of the interrupt, if the",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        277.3299865722656,
+        633.2200317382812,
+        289.1300048828125
+      ]
+    },
+    {
+      "text": "interrupt type is \"level\"",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        289.3299865722656,
+        533.3699951171875,
+        301.1300048828125
+      ]
+    },
+    {
+      "text": "0x20",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        316.3299865722656,
+        95.48999786376953,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "FRC2_LOAD_ADDRESS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        316.3299865722656,
+        225.77000427246094,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "frc2_load_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        316.3299865722656,
+        304.8800048828125,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        316.3299865722656,
+        342.2799987792969,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "32'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        316.3299865722656,
+        376.20001220703125,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        316.3299865722656,
+        413.07000732421875,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "the load value into the counter",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        316.3299865722656,
+        568.0400390625,
+        328.1300048828125
+      ]
+    },
+    {
+      "text": "0x24",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        336.3299865722656,
+        95.48999786376953,
+        348.1300048828125
+      ]
+    },
+    {
+      "text": "FRC2_COUNT_ADDRESS frc2_count",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        336.3299865722656,
+        283.7599792480469,
+        348.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        336.3299865722656,
+        342.2799987792969,
+        348.1300048828125
+      ]
+    },
+    {
+      "text": "32'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        336.3299865722656,
+        376.20001220703125,
+        348.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        336.3299865722656,
+        408.08001708984375,
+        348.1300048828125
+      ]
+    },
+    {
+      "text": "the current value of the counter. It is a increasing",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        330.3299865722656,
+        648.4500732421875,
+        342.1300048828125
+      ]
+    },
+    {
+      "text": "counter.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        342.3299865722656,
+        472.6499938964844,
+        354.1300048828125
+      ]
+    },
+    {
+      "text": "0x28",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        356.3299865722656,
+        95.48999786376953,
+        368.1300048828125
+      ]
+    },
+    {
+      "text": "FRC2_CTRL_ADDRESS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        356.3299865722656,
+        224.48001098632812,
+        368.1300048828125
+      ]
+    },
+    {
+      "text": "[31:9]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        356.3299865722656,
+        342.2799987792969,
+        368.1300048828125
+      ]
+    },
+    {
+      "text": "23'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        356.3299865722656,
+        376.20001220703125,
+        368.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        356.3299865722656,
+        408.08001708984375,
+        368.1300048828125
+      ]
+    },
+    {
+      "text": "frc2_int",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        376.3299865722656,
+        269.489990234375,
+        388.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        376.3299865722656,
+        328.3800048828125,
+        388.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        376.3299865722656,
+        370.6399841308594,
+        388.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        376.3299865722656,
+        408.08001708984375,
+        388.1300048828125
+      ]
+    },
+    {
+      "text": "the status of the interrupt, when the count is equal to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        370.3299865722656,
+        668.2200317382812,
+        382.1300048828125
+      ]
+    },
+    {
+      "text": "the alarm value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        382.3299865722656,
+        503.0199890136719,
+        394.1300048828125
+      ]
+    },
+    {
+      "text": "frc2_ctrl",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        396.3299865722656,
+        272.46002197265625,
+        408.1300048828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        396.3299865722656,
+        336.7200012207031,
+        408.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        396.3299865722656,
+        370.6399841308594,
+        408.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        396.3299865722656,
+        413.07000732421875,
+        408.1300048828125
+      ]
+    },
+    {
+      "text": "bit[7]: timer enable",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        396.3299865722656,
+        517.2799682617188,
+        408.1300048828125
+      ]
+    },
+    {
+      "text": "bit[6]: automatically reload, when the counter  is",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        410.3299865722656,
+        645.6600341796875,
+        422.1300048828125
+      ]
+    },
+    {
+      "text": "equal to zero",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        422.3299865722656,
+        493.77001953125,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "bit[3:2]: prescale-divider, 0: divided by 1, 1: divided",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        436.3299865722656,
+        659.0000610351562,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "by 16, 2 or 3: divided by 256",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        448.3299865722656,
+        562.1300048828125,
+        460.1300048828125
+      ]
+    },
+    {
+      "text": "bit[0]: interrupt type, 0:edge, 1:level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        462.3299865722656,
+        589.719970703125,
+        474.1300048828125
+      ]
+    },
+    {
+      "text": "0x2C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        476.3299865722656,
+        96.97000122070312,
+        488.1300048828125
+      ]
+    },
+    {
+      "text": "FRC2_INT_ADDRESS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        476.3299865722656,
+        214.66001892089844,
+        488.1300048828125
+      ]
+    },
+    {
+      "text": "[31:1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        476.3299865722656,
+        342.2799987792969,
+        488.1300048828125
+      ]
+    },
+    {
+      "text": "30'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        476.3299865722656,
+        376.20001220703125,
+        488.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        476.3299865722656,
+        408.08001708984375,
+        488.1300048828125
+      ]
+    },
+    {
+      "text": "frc2_int_clr_mask [0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        238.0,
+        496.3299865722656,
+        328.3800048828125,
+        508.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        496.3299865722656,
+        370.6399841308594,
+        508.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        496.3299865722656,
+        413.07000732421875,
+        508.1300048828125
+      ]
+    },
+    {
+      "text": "write to clear the status of the interrupt, if the",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        490.3299865722656,
+        633.2200317382812,
+        502.1300048828125
+      ]
+    },
+    {
+      "text": "interrupt type is \"level\"",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        502.3299865722656,
+        533.3699951171875,
+        514.1300048828125
+      ]
+    },
+    {
+      "text": "0x30",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        516.3300170898438,
+        95.48999786376953,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "FRC2_ALARM_ADDRESS frc2_alarm",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        516.3300170898438,
+        283.0199890136719,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        318.0,
+        516.3300170898438,
+        342.2799987792969,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "32'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        351.0,
+        516.3300170898438,
+        376.20001220703125,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        394.0,
+        516.3300170898438,
+        413.07000732421875,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "the alarm value for the counter",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        438.0,
+        516.3300170898438,
+        568.9700317382812,
+        528.1300048828125
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "ᴫ୯ 4 ҆ ਧ෸࢏ੀਂ࢏\nAddress\nRegName\nSignal\nBitPos Default\nSW(R/W) Description\n0x0\nFRC1_LOAD_ADDRESS\nfrc1_load_value\n[22:0]\n23'b0\nR/W\nthe load value into the counter\n0x4\nFRC1_COUNT_ADDRESS frc1_count\n[22:0]\n23'h7fffff RO\nthe current value of the counter. It is a decreasing\ncounter.\n0x8\nFRC1_CTRL_ADDRESS\n[31:9]\n23'b0\nRO\nfrc1_int\n[8]\n1'b0\nRO\nthe status of the interrupt, when the count is\ndereased to zero\nfrc1_ctrl\n[7:0]\n8'b0\nR/W\nbit[7]: timer enable\nbit[6]: automatically reload, when the counter  is\nequal to zero\nbit[3:2]: prescale-divider, 0: divided by 1, 1: divided\nby 16, 2 or 3: divided by 256\nbit[0]: interrupt type, 0:edge, 1:level\n0xC\nFRC1_INT_ADDRESS\n[31:1]\n30'b0\nRO\nfrc1_int_clr_mask [0]\n1'b0\nR/W\nwrite to clear the status of the interrupt, if the\ninterrupt type is \"level\"\n0x20\nFRC2_LOAD_ADDRESS\nfrc2_load_value\n[31:0]\n32'b0\nR/W\nthe load value into the counter\n0x24\nFRC2_COUNT_ADDRESS frc2_count\n[31:0]\n32'b1\nRO\nthe current value of the counter. It is a increasing\ncounter.\n0x28\nFRC2_CTRL_ADDRESS\n[31:9]\n23'b0\nRO\nfrc2_int\n[8]\n1'b0\nRO\nthe status of the interrupt, when the count is equal to\nthe alarm value\nfrc2_ctrl\n[7:0]\n8'b0\nR/W\nbit[7]: timer enable\nbit[6]: automatically reload, when the counter  is\nequal to zero\nbit[3:2]: prescale-divider, 0: divided by 1, 1: divided\nby 16, 2 or 3: divided by 256\nbit[0]: interrupt type, 0:edge, 1:level\n0x2C\nFRC2_INT_ADDRESS\n[31:1]\n30'b0\nRO\nfrc2_int_clr_mask [0]\n1'b0\nR/W\nwrite to clear the status of the interrupt, if the\ninterrupt type is \"level\"\n0x30\nFRC2_ALARM_ADDRESS frc2_alarm\n[31:0]\n32'b0\nR/W\nthe alarm value for the counter\n",
+  "warnings": [],
+  "needs_review": false
+}

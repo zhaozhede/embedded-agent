@@ -1,0 +1,530 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 106,
+  "page_label": "106/116",
+  "section": {
+    "id": "",
+    "title": "Sniffer 模式介绍",
+    "path": [
+      "Sniffer 应用设计说明",
+      "Sniffer 模式介绍"
+    ],
+    "level": 2
+  },
+  "page_type": "code",
+  "needs_vision": false,
+  "raw_line_count": 43,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "14. Sniffer 应用设计说明\nunsigned bssidmatch0:1;\nunsigned bssidmatch1:1;\nunsigned MCS:7;            // if is 11n packet, shows the\nmodulation\n// and code used (range from 0 to\n76)\nunsigned CWB:1; // if is 11n packet, shows if is HT40 packet\nor not\nunsigned HT_length:16;// if is 11n packet, shows length of\npacket.\nunsigned Smoothing:1;\nunsigned Not_Sounding:1;\nunsigned:1;\nunsigned Aggregation:1;\nunsigned STBC:2;\nunsigned FEC_CODING:1; // if is 11n packet, shows if is LDPC\npacket or not.\nunsigned SGI:1;\nunsigned rxend_state:8;\nunsigned ampdu_cnt:8;\nunsigned channel:4; //which channel this packet in.\nunsigned:12;\n};\nstruct LenSeq{\nu16 len; // length of packet\nu16 seq; // serial number of packet, the high 12bits are\nserial number,\n//    low 14 bits are Fragment number (usually be 0)\nu8 addr3[6]; // the third address in packet\n};\nstruct sniffer_buf{\nstruct RxControl rx_ctrl;\nu8 buf[36]; // head of ieee80211 packet",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 33
+    },
+    {
+      "id": "text_002",
+      "text": "};\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 36,
+      "end_line": 38
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "14. Sniffer 应用设计说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        434.8219909667969,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "unsigned bssidmatch0:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        293.8850402832031,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "unsigned bssidmatch1:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        293.8850402832031,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "unsigned MCS:7;            // if is 11n packet, shows the",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        497.9192810058594,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "modulation",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        125.60199737548828,
+        197.86900329589844,
+        136.85198974609375
+      ]
+    },
+    {
+      "text": "// and code used (range from 0 to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        144.802001953125,
+        515.9223022460938,
+        156.052001953125
+      ]
+    },
+    {
+      "text": "76)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        158.00201416015625,
+        149.8610076904297,
+        169.25201416015625
+      ]
+    },
+    {
+      "text": "unsigned CWB:1; // if is 11n packet, shows if is HT40 packet",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        177.20196533203125,
+        515.9223022460938,
+        188.45196533203125
+      ]
+    },
+    {
+      "text": "or not",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        190.4019775390625,
+        167.86399841308594,
+        201.6519775390625
+      ]
+    },
+    {
+      "text": "unsigned HT_length:16;// if is 11n packet, shows length of",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        209.60198974609375,
+        503.9202880859375,
+        220.85198974609375
+      ]
+    },
+    {
+      "text": "packet.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        222.802001953125,
+        173.86500549316406,
+        234.052001953125
+      ]
+    },
+    {
+      "text": "unsigned Smoothing:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        242.00201416015625,
+        281.8830261230469,
+        253.25201416015625
+      ]
+    },
+    {
+      "text": "unsigned Not_Sounding:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        261.20196533203125,
+        299.88604736328125,
+        272.45196533203125
+      ]
+    },
+    {
+      "text": "unsigned:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        280.4019775390625,
+        221.8730010986328,
+        291.6519775390625
+      ]
+    },
+    {
+      "text": "unsigned Aggregation:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        299.60198974609375,
+        293.8850402832031,
+        310.85198974609375
+      ]
+    },
+    {
+      "text": "unsigned STBC:2;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        318.802001953125,
+        251.87799072265625,
+        330.052001953125
+      ]
+    },
+    {
+      "text": "unsigned FEC_CODING:1; // if is 11n packet, shows if is LDPC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        338.0019836425781,
+        515.9223022460938,
+        349.2519836425781
+      ]
+    },
+    {
+      "text": "packet or not.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        351.2019958496094,
+        215.87200927734375,
+        362.4519958496094
+      ]
+    },
+    {
+      "text": "unsigned SGI:1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        370.4019775390625,
+        245.8769989013672,
+        381.6519775390625
+      ]
+    },
+    {
+      "text": "unsigned rxend_state:8;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        389.60198974609375,
+        293.8850402832031,
+        400.85198974609375
+      ]
+    },
+    {
+      "text": "unsigned ampdu_cnt:8;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        408.802001953125,
+        281.8830261230469,
+        420.052001953125
+      ]
+    },
+    {
+      "text": "unsigned channel:4; //which channel this packet in.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        428.0019836425781,
+        461.9132385253906,
+        439.2519836425781
+      ]
+    },
+    {
+      "text": "unsigned:12;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        447.2019958496094,
+        227.87399291992188,
+        458.4519958496094
+      ]
+    },
+    {
+      "text": "};",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        466.4019775390625,
+        143.86000061035156,
+        477.6519775390625
+      ]
+    },
+    {
+      "text": "struct LenSeq{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        504.802001953125,
+        215.87200927734375,
+        516.052001953125
+      ]
+    },
+    {
+      "text": "u16 len; // length of packet",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        524.0020141601562,
+        323.89007568359375,
+        535.2520141601562
+      ]
+    },
+    {
+      "text": "u16 seq; // serial number of packet, the high 12bits are",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        543.2019653320312,
+        491.91827392578125,
+        554.4519653320312
+      ]
+    },
+    {
+      "text": "serial number,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        556.4019775390625,
+        215.87200927734375,
+        567.6519775390625
+      ]
+    },
+    {
+      "text": "//    low 14 bits are Fragment number (usually be 0)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        575.6019897460938,
+        521.92333984375,
+        586.8519897460938
+      ]
+    },
+    {
+      "text": "u8 addr3[6]; // the third address in packet",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        594.802001953125,
+        413.9051818847656,
+        606.052001953125
+      ]
+    },
+    {
+      "text": "};",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        614.0020141601562,
+        143.86000061035156,
+        625.2520141601562
+      ]
+    },
+    {
+      "text": "struct sniffer_buf{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        652.4019775390625,
+        245.8769989013672,
+        663.6519775390625
+      ]
+    },
+    {
+      "text": "struct RxControl rx_ctrl;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        671.6019897460938,
+        305.8870544433594,
+        682.8519897460938
+      ]
+    },
+    {
+      "text": "u8 buf[36]; // head of ieee80211 packet",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        690.802001953125,
+        389.9011535644531,
+        702.052001953125
+      ]
+    },
+    {
+      "text": "u16 cnt;     // number count of packet",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        710.0020141601562,
+        383.900146484375,
+        721.2520141601562
+      ]
+    },
+    {
+      "text": "struct LenSeq lenseq[1];  //length of packet",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        729.2019653320312,
+        419.90618896484375,
+        740.4519653320312
+      ]
+    },
+    {
+      "text": "};",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        748.4022827148438,
+        143.86000061035156,
+        759.6522827148438
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "97 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "u16 cnt;",
+          "// number count of packet"
+        ],
+        [
+          "struct LenSeq lenseq[1];",
+          "//length of packet"
+        ]
+      ],
+      "start_line": 34,
+      "end_line": 35
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "14. Sniffer 应用设计说明\nunsigned bssidmatch0:1;\nunsigned bssidmatch1:1;\nunsigned MCS:7;            // if is 11n packet, shows the\nmodulation\n// and code used (range from 0 to\n76)\nunsigned CWB:1; // if is 11n packet, shows if is HT40 packet\nor not\nunsigned HT_length:16;// if is 11n packet, shows length of\npacket.\nunsigned Smoothing:1;\nunsigned Not_Sounding:1;\nunsigned:1;\nunsigned Aggregation:1;\nunsigned STBC:2;\nunsigned FEC_CODING:1; // if is 11n packet, shows if is LDPC\npacket or not.\nunsigned SGI:1;\nunsigned rxend_state:8;\nunsigned ampdu_cnt:8;\nunsigned channel:4; //which channel this packet in.\nunsigned:12;\n};\nstruct LenSeq{\nu16 len; // length of packet\nu16 seq; // serial number of packet, the high 12bits are\nserial number,\n//    low 14 bits are Fragment number (usually be 0)\nu8 addr3[6]; // the third address in packet\n};\nstruct sniffer_buf{\nstruct RxControl rx_ctrl;\nu8 buf[36]; // head of ieee80211 packet\n\n};\nEspressif\n/\n\n| u16 cnt; | // number count of packet |\n| --- | --- |\n| struct LenSeq lenseq[1]; | //length of packet |\n",
+  "warnings": [],
+  "needs_review": false
+}

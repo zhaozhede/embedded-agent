@@ -1,0 +1,737 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 61,
+  "page_label": "61/116",
+  "section": {
+    "id": "",
+    "title": "ESP8266 SPI 从机 API 函数说明",
+    "path": [
+      "SPI 透传协议（单线）",
+      "ESP8266 SPI 从机 API 函数说明"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 156,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "6. SPI 透传协议（单线）",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "SPI_TRANS_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 8,
+      "end_line": 8
+    },
+    {
+      "id": "text_003",
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 16
+    },
+    {
+      "id": "text_004",
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 24,
+      "end_line": 24
+    },
+    {
+      "id": "text_005",
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 32,
+      "end_line": 32
+    },
+    {
+      "id": "text_006",
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 40,
+      "end_line": 40
+    },
+    {
+      "id": "text_007",
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),\nSPI_SYNC_RESET);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 42,
+      "end_line": 43
+    },
+    {
+      "id": "text_008",
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 45,
+      "end_line": 45
+    },
+    {
+      "id": "text_009",
+      "text": "SPI_TRANS_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 53,
+      "end_line": 53
+    },
+    {
+      "id": "text_010",
+      "text": "SPI_SLV_WR_STA_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 61,
+      "end_line": 61
+    },
+    {
+      "id": "text_011",
+      "text": "SPI_SLV_RD_STA_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 69,
+      "end_line": 69
+    },
+    {
+      "id": "text_012",
+      "text": "SPI_SLV_WR_BUF_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 77,
+      "end_line": 77
+    },
+    {
+      "id": "text_013",
+      "text": "SPI_SLV_RD_BUF_DONE);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 85,
+      "end_line": 85
+    },
+    {
+      "id": "text_014",
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 87,
+      "end_line": 87
+    },
+    {
+      "id": "text_015",
+      "text": "SPI_TRANS_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 95,
+      "end_line": 95
+    },
+    {
+      "id": "text_016",
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 103,
+      "end_line": 103
+    },
+    {
+      "id": "text_017",
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 111,
+      "end_line": 111
+    },
+    {
+      "id": "text_018",
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 119,
+      "end_line": 119
+    },
+    {
+      "id": "text_019",
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 127,
+      "end_line": 127
+    },
+    {
+      "id": "text_020",
+      "text": "//\n*******************************************************//",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 129,
+      "end_line": 130
+    },
+    {
+      "id": "text_021",
+      "text": "/****************主机写中断处理***************/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 132,
+      "end_line": 132
+    },
+    {
+      "id": "text_022",
+      "text": "if(regvalue&SPI_SLV_WR_BUF_DONE){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 134,
+      "end_line": 134
+    },
+    {
+      "id": "text_023",
+      "text": "//*****写入完成，写入忙状态位置1，通信计数器加1****//",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 136,
+      "end_line": 136
+    },
+    {
+      "id": "text_024",
+      "text": "spi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 139,
+      "end_line": 139
+    },
+    {
+      "id": "text_025",
+      "text": "spi_sta.elm_value.wr_busy=1;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 142,
+      "end_line": 142
+    },
+    {
+      "id": "text_026",
+      "text": "spi_sta.elm_value.comm_cnt++;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 145,
+      "end_line": 145
+    },
+    {
+      "id": "text_027",
+      "text": "WRITE_PERI_REG(SPI_STATUS(HSPI),\n(uint32)spi_sta.byte_value);\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 148,
+      "end_line": 151
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "6. SPI 透传协议（单线）",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        432.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "SPI_TRANS_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        74.00202178955078,
+        527.8760986328125,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        106.40198516845703,
+        299.8810119628906,
+        117.65198516845703
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        138.802001953125,
+        299.8810119628906,
+        150.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        171.20196533203125,
+        299.8810119628906,
+        182.45196533203125
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        203.60198974609375,
+        305.88201904296875,
+        214.85198974609375
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        222.802001953125,
+        443.8921813964844,
+        234.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SYNC_RESET);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        236.00201416015625,
+        257.8739929199219,
+        247.25201416015625
+      ]
+    },
+    {
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        255.20196533203125,
+        467.8962097167969,
+        266.45196533203125
+      ]
+    },
+    {
+      "text": "SPI_TRANS_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        274.4019775390625,
+        509.87310791015625,
+        285.6519775390625
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        306.802001953125,
+        281.87799072265625,
+        318.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        339.2019958496094,
+        281.87799072265625,
+        350.4519958496094
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        371.60198974609375,
+        281.87799072265625,
+        382.85198974609375
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        404.0019836425781,
+        293.8800048828125,
+        415.2519836425781
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        423.2019958496094,
+        419.8941345214844,
+        434.4519958496094
+      ]
+    },
+    {
+      "text": "SPI_TRANS_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        442.4019775390625,
+        527.8760986328125,
+        453.6519775390625
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        474.802001953125,
+        299.8810119628906,
+        486.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        507.20196533203125,
+        299.8810119628906,
+        518.4519653320312
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        539.6019897460938,
+        299.8810119628906,
+        550.8519897460938
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        572.0020141601562,
+        305.88201904296875,
+        583.2520141601562
+      ]
+    },
+    {
+      "text": "//",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        591.2019653320312,
+        209.8590087890625,
+        602.4519653320312
+      ]
+    },
+    {
+      "text": "*******************************************************//",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        604.4019775390625,
+        503.9152526855469,
+        615.6519775390625
+      ]
+    },
+    {
+      "text": "/****************主机写中断处理***************/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        623.8500366210938,
+        471.8900146484375,
+        637.8500366210938
+      ]
+    },
+    {
+      "text": "if(regvalue&SPI_SLV_WR_BUF_DONE){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        646.4019775390625,
+        413.89312744140625,
+        657.6519775390625
+      ]
+    },
+    {
+      "text": "//*****写入完成，写入忙状态位置1，通信计数器加1****//",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        665.8500366210938,
+        491.8580017089844,
+        679.8500366210938
+      ]
+    },
+    {
+      "text": "spi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        701.6019897460938,
+        497.91424560546875,
+        712.8519897460938
+      ]
+    },
+    {
+      "text": "spi_sta.elm_value.wr_busy=1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        720.802001953125,
+        407.8861389160156,
+        732.052001953125
+      ]
+    },
+    {
+      "text": "spi_sta.elm_value.comm_cnt++;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        740.0023193359375,
+        413.88714599609375,
+        751.2523193359375
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_STATUS(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        759.2022705078125,
+        431.8901672363281,
+        770.4522705078125
+      ]
+    },
+    {
+      "text": "(uint32)spi_sta.byte_value);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        772.4022827148438,
+        329.88604736328125,
+        783.6522827148438
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "52 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "6. SPI 透传协议（单线）\n\nSPI_TRANS_DONE_EN|\n\nSPI_SLV_WR_STA_DONE_EN|\n\nSPI_SLV_RD_STA_DONE_EN|\n\nSPI_SLV_WR_BUF_DONE_EN|\n\nSPI_SLV_RD_BUF_DONE_EN);\n\nSET_PERI_REG_MASK(SPI_SLAVE(HSPI),\nSPI_SYNC_RESET);\n\nCLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),\n\nSPI_TRANS_DONE|\n\nSPI_SLV_WR_STA_DONE|\n\nSPI_SLV_RD_STA_DONE|\n\nSPI_SLV_WR_BUF_DONE|\n\nSPI_SLV_RD_BUF_DONE);\n\nSET_PERI_REG_MASK(SPI_SLAVE(HSPI),\n\nSPI_TRANS_DONE_EN|\n\nSPI_SLV_WR_STA_DONE_EN|\n\nSPI_SLV_RD_STA_DONE_EN|\n\nSPI_SLV_WR_BUF_DONE_EN|\n\nSPI_SLV_RD_BUF_DONE_EN);\n\n//\n*******************************************************//\n\n/****************主机写中断处理***************/\n\nif(regvalue&SPI_SLV_WR_BUF_DONE){\n\n//*****写入完成，写入忙状态位置1，通信计数器加1****//\n\nspi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;\n\nspi_sta.elm_value.wr_busy=1;\n\nspi_sta.elm_value.comm_cnt++;\n\nWRITE_PERI_REG(SPI_STATUS(HSPI),\n(uint32)spi_sta.byte_value);\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

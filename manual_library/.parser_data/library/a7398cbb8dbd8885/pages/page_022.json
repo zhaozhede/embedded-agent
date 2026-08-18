@@ -1,0 +1,603 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 22,
+  "page_label": "22/25",
+  "section": {
+    "id": "",
+    "title": "7.1Handling Precautions",
+    "path": [
+      "7.Precautions When Using These OEL Display Module",
+      "7.1Handling Precautions"
+    ],
+    "level": 2
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 45,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\nUn-uniform\nMajor\n7. Precautions When Using These OEL Display\nModules\n7.1Handling Precautions\n1)\nSince the display panel is being made of glass, do not apply mechanical impacts such us\ndropping from a high position.\n2)\nIf the display panel is broken by some accident and the internal organic substance leaks out,\nbe careful not to inhale nor lick the organic substance.\n3)\nIf pressure is applied to the display surface or its neighborhood of the OEL display module, the\ncell structure may be damaged and be careful not to apply pressure to these sections.\n4)\nThe polarizer covering the surface of the OEL display module is soft and easily scratched.\nPlease be careful when handling the OEL display module.\n5)\nWhen the surface of the polarizer of the OEL display module has soil, clean the surface.\nIt\ntakes advantage of by using following adhesion tape.\n* Scotch Mending Tape No. 810 or an equivalent\nNever try to breathe upon the soiled surface nor wipe the surface using cloth containing solvent such as ethyl alcohol, since the surface\nof the polarizer will become cloudy.\nAlso, pay attention that the following liquid and solvent may spoil the polarizer:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 29
+    },
+    {
+      "id": "text_002",
+      "text": "6)\nHold OEL display module very carefully when placing OEL display module into the system\nhousing. Do not apply excessive stress or pressure to OEL display module.\nAnd, do not over\nbend the film with electrode pattern layouts.\nThese stresses will influence the display\nperformance.\nAlso, secure sufficient rigidity for the outer cases.\n7)\nDo not apply stress to the driver IC and the surrounding molded sections.\n8)\nDo not disassemble nor modify the OEL display module.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 33,
+      "end_line": 44
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "22",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "Un-uniform",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        183.95899963378906,
+        162.4873046875,
+        233.33567810058594,
+        176.4694061279297
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.239990234375,
+        162.4873046875,
+        334.83526611328125,
+        176.4694061279297
+      ]
+    },
+    {
+      "text": "7. Precautions When Using These OEL Display",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        236.44395446777344,
+        485.58111572265625,
+        266.9105529785156
+      ]
+    },
+    {
+      "text": "Modules",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        263.3239440917969,
+        151.77444458007812,
+        293.7905578613281
+      ]
+    },
+    {
+      "text": "7.1Handling Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        308.505615234375,
+        228.87472534179688,
+        327.964599609375
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        354.6082763671875,
+        117.16605377197266,
+        368.59039306640625
+      ]
+    },
+    {
+      "text": "Since the display panel is being made of glass, do not apply mechanical impacts such us",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        354.6082763671875,
+        532.8054809570312,
+        368.59039306640625
+      ]
+    },
+    {
+      "text": "dropping from a high position.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        367.4472961425781,
+        258.7109680175781,
+        381.4294128417969
+      ]
+    },
+    {
+      "text": "2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        380.1683044433594,
+        117.16605377197266,
+        394.1504211425781
+      ]
+    },
+    {
+      "text": "If the display panel is broken by some accident and the internal organic substance leaks out,",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        380.1683044433594,
+        533.0007934570312,
+        394.1504211425781
+      ]
+    },
+    {
+      "text": "be careful not to inhale nor lick the organic substance.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        393.1282958984375,
+        360.1097106933594,
+        407.11041259765625
+      ]
+    },
+    {
+      "text": "3)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        405.8472900390625,
+        117.16605377197266,
+        419.82940673828125
+      ]
+    },
+    {
+      "text": "If pressure is applied to the display surface or its neighborhood of the OEL display module, the",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        405.8472900390625,
+        532.8328857421875,
+        419.82940673828125
+      ]
+    },
+    {
+      "text": "cell structure may be damaged and be careful not to apply pressure to these sections.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        418.6872863769531,
+        494.03118896484375,
+        432.6694030761719
+      ]
+    },
+    {
+      "text": "4)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        431.5282897949219,
+        117.16605377197266,
+        445.5104064941406
+      ]
+    },
+    {
+      "text": "The polarizer covering the surface of the OEL display module is soft and easily scratched.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        431.5282897949219,
+        532.7899780273438,
+        445.5104064941406
+      ]
+    },
+    {
+      "text": "Please be careful when handling the OEL display module.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        444.3682861328125,
+        372.1104736328125,
+        458.35040283203125
+      ]
+    },
+    {
+      "text": "5)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        457.2082824707031,
+        117.16605377197266,
+        471.1903991699219
+      ]
+    },
+    {
+      "text": "When the surface of the polarizer of the OEL display module has soil, clean the surface.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        457.2082824707031,
+        514.3113403320312,
+        471.1903991699219
+      ]
+    },
+    {
+      "text": "It",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        526.7999877929688,
+        457.2082824707031,
+        532.9301147460938,
+        471.1903991699219
+      ]
+    },
+    {
+      "text": "takes advantage of by using following adhesion tape.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        469.92828369140625,
+        353.99090576171875,
+        483.910400390625
+      ]
+    },
+    {
+      "text": "* Scotch Mending Tape No. 810 or an equivalent",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        482.7682800292969,
+        338.64630126953125,
+        496.7503967285156
+      ]
+    },
+    {
+      "text": "Never try to breathe upon the soiled surface nor wipe the surface using cloth containing solvent such as ethyl alcohol, since the surface",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        495.6706848144531,
+        530.9190063476562,
+        506.44158935546875
+      ]
+    },
+    {
+      "text": "of the polarizer will become cloudy.",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        505.3907165527344,
+        208.42739868164062,
+        516.16162109375
+      ]
+    },
+    {
+      "text": "Also, pay attention that the following liquid and solvent may spoil the polarizer:",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        521.230712890625,
+        350.0269470214844,
+        532.0015869140625
+      ]
+    },
+    {
+      "text": "* Water",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        536.8873291015625,
+        166.47450256347656,
+        550.869384765625
+      ]
+    },
+    {
+      "text": "* Ketone",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        549.7283325195312,
+        170.43153381347656,
+        563.7103881835938
+      ]
+    },
+    {
+      "text": "* Aromatic Solvents",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        562.5682983398438,
+        217.08384704589844,
+        576.5503540039062
+      ]
+    },
+    {
+      "text": "6)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        575.4083251953125,
+        117.16605377197266,
+        589.390380859375
+      ]
+    },
+    {
+      "text": "Hold OEL display module very carefully when placing OEL display module into the system",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        575.4083251953125,
+        532.6154174804688,
+        589.390380859375
+      ]
+    },
+    {
+      "text": "housing. Do not apply excessive stress or pressure to OEL display module.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        588.1282958984375,
+        447.9514465332031,
+        602.1103515625
+      ]
+    },
+    {
+      "text": "And, do not over",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        459.6000061035156,
+        588.1282958984375,
+        532.7142333984375,
+        602.1103515625
+      ]
+    },
+    {
+      "text": "bend the film with electrode pattern layouts.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        600.9683227539062,
+        335.630859375,
+        614.9503784179688
+      ]
+    },
+    {
+      "text": "These stresses will influence the display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        351.239990234375,
+        600.9683227539062,
+        532.4807739257812,
+        614.9503784179688
+      ]
+    },
+    {
+      "text": "performance.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        613.808349609375,
+        187.54962158203125,
+        627.7904052734375
+      ]
+    },
+    {
+      "text": "Also, secure sufficient rigidity for the outer cases.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        198.0,
+        613.808349609375,
+        407.39093017578125,
+        627.7904052734375
+      ]
+    },
+    {
+      "text": "7)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        733.3283081054688,
+        117.16605377197266,
+        747.3103637695312
+      ]
+    },
+    {
+      "text": "Do not apply stress to the driver IC and the surrounding molded sections.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        733.3283081054688,
+        441.1111755371094,
+        747.3103637695312
+      ]
+    },
+    {
+      "text": "8)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        746.1683349609375,
+        117.16605377197266,
+        760.150390625
+      ]
+    },
+    {
+      "text": "Do not disassemble nor modify the OEL display module.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        746.1683349609375,
+        367.3104553222656,
+        760.150390625
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "7. Precautions When Using These OEL Display",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        236.44395446777344,
+        485.58111572265625,
+        266.9105529785156
+      ]
+    },
+    {
+      "text": "Modules",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        263.3239440917969,
+        151.77444458007812,
+        293.7905578613281
+      ]
+    },
+    {
+      "text": "7.1Handling Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        308.505615234375,
+        228.87472534179688,
+        327.964599609375
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "* Water\n* Ketone\n* Aromatic Solvents",
+      "start_line": 30,
+      "end_line": 32
+    }
+  ],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\nUn-uniform\nMajor\n7. Precautions When Using These OEL Display\nModules\n7.1Handling Precautions\n1)\nSince the display panel is being made of glass, do not apply mechanical impacts such us\ndropping from a high position.\n2)\nIf the display panel is broken by some accident and the internal organic substance leaks out,\nbe careful not to inhale nor lick the organic substance.\n3)\nIf pressure is applied to the display surface or its neighborhood of the OEL display module, the\ncell structure may be damaged and be careful not to apply pressure to these sections.\n4)\nThe polarizer covering the surface of the OEL display module is soft and easily scratched.\nPlease be careful when handling the OEL display module.\n5)\nWhen the surface of the polarizer of the OEL display module has soil, clean the surface.\nIt\ntakes advantage of by using following adhesion tape.\n* Scotch Mending Tape No. 810 or an equivalent\nNever try to breathe upon the soiled surface nor wipe the surface using cloth containing solvent such as ethyl alcohol, since the surface\nof the polarizer will become cloudy.\nAlso, pay attention that the following liquid and solvent may spoil the polarizer:\n\n6)\nHold OEL display module very carefully when placing OEL display module into the system\nhousing. Do not apply excessive stress or pressure to OEL display module.\nAnd, do not over\nbend the film with electrode pattern layouts.\nThese stresses will influence the display\nperformance.\nAlso, secure sufficient rigidity for the outer cases.\n7)\nDo not apply stress to the driver IC and the surrounding molded sections.\n8)\nDo not disassemble nor modify the OEL display module.\n\n```c\n* Water\n* Ketone\n* Aromatic Solvents\n```\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,693 @@
+{
+  "doc_id": "79c669597514787b",
+  "page": 4,
+  "page_label": "4/26",
+  "section": {
+    "id": "",
+    "title": "术语和缩写",
+    "path": [
+      "术语和缩写"
+    ],
+    "level": 1
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 57,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "术语和缩写\n表格1\n术语和缩写\n缩写\n描述\nWiFi\nWireless Fidelity\nUART\nUniversal Asynchronous Receiver & Transmitter\nDTIM\nDelivery Traffic Indication Message\nSOC\nSystem On a Chip\nP2P\nPoint to Point\nTCP\nTransmission Control Protocol\nIP\nInternet Protocol\nSTBC\nSpace-Time Block Coding\nMIMO\nMultiple Input Multiple Output\nMPDU\nMAC Protocol Data Unit\nMSDU\nMAC Server Data Unit\nIEEE\nInstitute Of Electrical And Electronics Engineers\nbps\nBits Per Second\nCCK\nCorporate Control Key\nDQPSK\nDifferential Quadrature Phase Shift Keying\nDBPSK\nDifferential Binary Phase Shift Keying\nQAM\nQuadrature Amplitude Modulation\nOFDM\nOrthogonal Frequency Division Multiplexing\nWPA\nWi-Fi Protected Access\nWPS\nWi-Fi Protected Setup\nTKIP\nTemporal Key Integrity Protocol\nWAPI\nWlan Authentication And Privacy Infrastructure\nWEP\nWired Equivalent Privacy\nCRC\nCyclic Redundancy Check",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 56
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "超低功耗的UART-WiFi 模块SOC 模组",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        381.239990234375,
+        55.34294891357422,
+        541.189453125,
+        65.32279968261719
+      ]
+    },
+    {
+      "text": "www.vollgo.com",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        820.5549926757812,
+        115.9471435546875,
+        832.363037109375
+      ]
+    },
+    {
+      "text": "4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        529.9190063476562,
+        820.4359741210938,
+        534.4190063476562,
+        832.2440185546875
+      ]
+    },
+    {
+      "text": "术语和缩写",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        77.3792495727539,
+        155.1484832763672,
+        96.90204620361328
+      ]
+    },
+    {
+      "text": "表格1",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        703.3302612304688,
+        252.49119567871094,
+        716.5538330078125
+      ]
+    },
+    {
+      "text": "术语和缩写",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        272.5199890136719,
+        704.782958984375,
+        322.4279479980469,
+        714.8822021484375
+      ]
+    },
+    {
+      "text": "缩写",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        62.63999938964844,
+        127.27345275878906,
+        83.64939880371094,
+        137.7548065185547
+      ]
+    },
+    {
+      "text": "描述",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        127.27345275878906,
+        167.0493927001953,
+        137.7548065185547
+      ]
+    },
+    {
+      "text": "WiFi",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        149.05099487304688,
+        84.90824890136719,
+        161.41700744628906
+      ]
+    },
+    {
+      "text": "Wireless Fidelity",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        149.24000549316406,
+        219.39602661132812,
+        161.41700744628906
+      ]
+    },
+    {
+      "text": "UART",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        171.61099243164062,
+        90.12763977050781,
+        183.9770050048828
+      ]
+    },
+    {
+      "text": "Universal Asynchronous Receiver & Transmitter",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        171.8000030517578,
+        361.5516357421875,
+        183.9770050048828
+      ]
+    },
+    {
+      "text": "DTIM",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        194.17001342773438,
+        89.64195251464844,
+        206.5360107421875
+      ]
+    },
+    {
+      "text": "Delivery Traffic Indication Message",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        194.3590087890625,
+        304.51361083984375,
+        206.5360107421875
+      ]
+    },
+    {
+      "text": "SOC",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        216.85101318359375,
+        83.18610382080078,
+        229.21701049804688
+      ]
+    },
+    {
+      "text": "System On a Chip",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        217.04000854492188,
+        227.6062469482422,
+        229.21701049804688
+      ]
+    },
+    {
+      "text": "P2P",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        239.4110107421875,
+        82.18739318847656,
+        251.77700805664062
+      ]
+    },
+    {
+      "text": "Point to Point",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        239.60000610351562,
+        206.5839385986328,
+        251.77700805664062
+      ]
+    },
+    {
+      "text": "TCP",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        261.9700012207031,
+        81.8272476196289,
+        274.33599853515625
+      ]
+    },
+    {
+      "text": "Transmission Control Protocol",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        262.15899658203125,
+        280.983642578125,
+        274.33599853515625
+      ]
+    },
+    {
+      "text": "IP",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        284.6510009765625,
+        74.14754486083984,
+        297.0169982910156
+      ]
+    },
+    {
+      "text": "Internet Protocol",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        284.8399963378906,
+        222.4246368408203,
+        297.0169982910156
+      ]
+    },
+    {
+      "text": "STBC",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        307.21099853515625,
+        88.46580505371094,
+        319.5769958496094
+      ]
+    },
+    {
+      "text": "Space-Time Block Coding",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        307.3999938964844,
+        261.08563232421875,
+        319.5769958496094
+      ]
+    },
+    {
+      "text": "MIMO",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        329.7699890136719,
+        92.24864959716797,
+        342.135986328125
+      ]
+    },
+    {
+      "text": "Multiple Input Multiple Output",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        329.958984375,
+        281.4653015136719,
+        342.135986328125
+      ]
+    },
+    {
+      "text": "MPDU",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        352.45098876953125,
+        92.50739288330078,
+        364.8169860839844
+      ]
+    },
+    {
+      "text": "MAC Protocol Data Unit",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        352.6399841308594,
+        251.5854034423828,
+        364.8169860839844
+      ]
+    },
+    {
+      "text": "MSDU",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        375.010986328125,
+        92.26679229736328,
+        387.3769836425781
+      ]
+    },
+    {
+      "text": "MAC Server Data Unit",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        375.1999816894531,
+        245.10540771484375,
+        387.3769836425781
+      ]
+    },
+    {
+      "text": "IEEE",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        397.57000732421875,
+        85.9456558227539,
+        409.9360046386719
+      ]
+    },
+    {
+      "text": "Institute Of Electrical And Electronics Engineers",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        397.7590026855469,
+        361.5578308105469,
+        409.9360046386719
+      ]
+    },
+    {
+      "text": "bps",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        420.2510070800781,
+        80.45670318603516,
+        432.61700439453125
+      ]
+    },
+    {
+      "text": "Bits Per Second",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        420.44000244140625,
+        216.80563354492188,
+        432.61700439453125
+      ]
+    },
+    {
+      "text": "CCK",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        442.8110046386719,
+        82.5293960571289,
+        455.177001953125
+      ]
+    },
+    {
+      "text": "Corporate Control Key",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        443.0,
+        246.99884033203125,
+        455.177001953125
+      ]
+    },
+    {
+      "text": "DQPSK",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        465.3699951171875,
+        97.6489486694336,
+        477.7359924316406
+      ]
+    },
+    {
+      "text": "Differential Quadrature Phase Shift Keying",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        465.5589904785156,
+        338.3659362792969,
+        477.7359924316406
+      ]
+    },
+    {
+      "text": "DBPSK",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        488.0509948730469,
+        96.80909729003906,
+        500.4169921875
+      ]
+    },
+    {
+      "text": "Differential Binary Phase Shift Keying",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        488.239990234375,
+        315.8059387207031,
+        500.4169921875
+      ]
+    },
+    {
+      "text": "QAM",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        510.6109924316406,
+        85.8021011352539,
+        522.9769897460938
+      ]
+    },
+    {
+      "text": "Quadrature Amplitude Modulation",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        510.79998779296875,
+        298.9654846191406,
+        522.9769897460938
+      ]
+    },
+    {
+      "text": "OFDM",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        533.1700439453125,
+        92.1622543334961,
+        545.5360107421875
+      ]
+    },
+    {
+      "text": "Orthogonal Frequency Division Multiplexing",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        533.3590087890625,
+        342.443603515625,
+        545.5360107421875
+      ]
+    },
+    {
+      "text": "WPA",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        555.8510131835938,
+        86.42399597167969,
+        568.2169799804688
+      ]
+    },
+    {
+      "text": "Wi-Fi Protected Access",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        556.0399780273438,
+        248.63864135742188,
+        568.2169799804688
+      ]
+    },
+    {
+      "text": "WPS",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        578.4110107421875,
+        85.82999420166016,
+        590.7769775390625
+      ]
+    },
+    {
+      "text": "Wi-Fi Protected Setup",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        578.5999755859375,
+        244.76638793945312,
+        590.7769775390625
+      ]
+    },
+    {
+      "text": "TKIP",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        600.9700317382812,
+        87.22649383544922,
+        613.3359985351562
+      ]
+    },
+    {
+      "text": "Temporal Key Integrity Protocol",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        601.1589965820312,
+        290.46466064453125,
+        613.3359985351562
+      ]
+    },
+    {
+      "text": "WAPI",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        623.6510009765625,
+        91.30438995361328,
+        636.0169677734375
+      ]
+    },
+    {
+      "text": "Wlan Authentication And Privacy Infrastructure",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        623.8399658203125,
+        359.23211669921875,
+        636.0169677734375
+      ]
+    },
+    {
+      "text": "WEP",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        646.2109985351562,
+        85.54754638671875,
+        658.5769653320312
+      ]
+    },
+    {
+      "text": "Wired Equivalent Privacy",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        646.3999633789062,
+        258.27777099609375,
+        658.5769653320312
+      ]
+    },
+    {
+      "text": "CRC",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        62.63999938964844,
+        668.77001953125,
+        82.7063980102539,
+        681.135986328125
+      ]
+    },
+    {
+      "text": "Cyclic Redundancy Check",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        668.958984375,
+        260.91839599609375,
+        681.135986328125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "术语和缩写",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        77.3792495727539,
+        155.1484832763672,
+        96.90204620361328
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "术语和缩写\n表格1\n术语和缩写\n缩写\n描述\nWiFi\nWireless Fidelity\nUART\nUniversal Asynchronous Receiver & Transmitter\nDTIM\nDelivery Traffic Indication Message\nSOC\nSystem On a Chip\nP2P\nPoint to Point\nTCP\nTransmission Control Protocol\nIP\nInternet Protocol\nSTBC\nSpace-Time Block Coding\nMIMO\nMultiple Input Multiple Output\nMPDU\nMAC Protocol Data Unit\nMSDU\nMAC Server Data Unit\nIEEE\nInstitute Of Electrical And Electronics Engineers\nbps\nBits Per Second\nCCK\nCorporate Control Key\nDQPSK\nDifferential Quadrature Phase Shift Keying\nDBPSK\nDifferential Binary Phase Shift Keying\nQAM\nQuadrature Amplitude Modulation\nOFDM\nOrthogonal Frequency Division Multiplexing\nWPA\nWi-Fi Protected Access\nWPS\nWi-Fi Protected Setup\nTKIP\nTemporal Key Integrity Protocol\nWAPI\nWlan Authentication And Privacy Infrastructure\nWEP\nWired Equivalent Privacy\nCRC\nCyclic Redundancy Check\n",
+  "warnings": [],
+  "needs_review": false
+}

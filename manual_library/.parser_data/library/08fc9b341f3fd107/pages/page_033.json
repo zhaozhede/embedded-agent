@@ -1,0 +1,656 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 33,
+  "page_label": "33/116",
+  "section": {
+    "id": "",
+    "title": "SPI 主机 API 函数说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 模块 API 函数说明",
+      "SPI 主机 API 函数说明"
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "raw_line_count": 36,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\n对于其他全双工 SPI 从机设备，需要设置从机完成一次 16 位的通信，并将有效数据放\n置在从机发送缓存的第 2 个字节，该字节会被 ESP8266 主机接收。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 2
+    },
+    {
+      "id": "text_002",
+      "text": "图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形\n4.4.2.\nSPI 主机 API 函数说明\n1. void spi_slave_init(uint8 spi_no)\n功能：\nSPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册\nspi_slave_isr_handler 函数。\n通信格式设定为 7 位命令 + 1 位地址 + 8 位读／写数据。命令与地址组成高 8 位，且\n地址位必须为 0，根据 4.3.3 节叙述，支持：0x04 主机写从机读，0x06 主机读从机\n写，0x0c 主从同时读写，3 个主机命令。\n通信波形参见图 4-1、4-2。\n2. spi_slave_isr_handler(void *para)\n功能与触发条件：\n参数\n说明\nuint8 spi_no\n所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。\nuint8* data\n8 位接收数据所在内存地址。\n📖 说明：\n黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。\n参数\n说明\nspi_no\nSPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为 SPI 和\nHSPI。\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 31
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "对于其他全双工 SPI 从机设备，需要设置从机完成一次 16 位的通信，并将有效数据放",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        72.60000610351562,
+        540.6240234375,
+        88.00000762939453
+      ]
+    },
+    {
+      "text": "置在从机发送缓存的第 2 个字节，该字节会被 ESP8266 主机接收。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        90.51901245117188,
+        456.11102294921875,
+        105.91901397705078
+      ]
+    },
+    {
+      "text": "图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        219.37100219726562,
+        394.17498779296875,
+        450.1310119628906,
+        406.7749938964844
+      ]
+    },
+    {
+      "text": "4.4.2.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        479.57598876953125,
+        83.8823013305664,
+        493.8800048828125
+      ]
+    },
+    {
+      "text": "SPI 主机 API 函数说明",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        478.5559997558594,
+        220.1820068359375,
+        495.3559875488281
+      ]
+    },
+    {
+      "text": "1. void spi_slave_init(uint8 spi_no)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        505.2840270996094,
+        375.0980224609375,
+        518.4070434570312
+      ]
+    },
+    {
+      "text": "功能：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        525.0040283203125,
+        161.91600036621094,
+        540.4039916992188
+      ]
+    },
+    {
+      "text": "SPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        548.6040649414062,
+        495.8210144042969,
+        564.0040283203125
+      ]
+    },
+    {
+      "text": "spi_slave_isr_handler 函数。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        566.5239868164062,
+        303.5970153808594,
+        581.9239501953125
+      ]
+    },
+    {
+      "text": "通信格式设定为 7 位命令 + 1 位地址 + 8 位读／写数据。命令与地址组成高 8 位，且",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        590.4430541992188,
+        535.1019897460938,
+        605.843017578125
+      ]
+    },
+    {
+      "text": "地址位必须为 0，根据 4.3.3 节叙述，支持：0x04 主机写从机读，0x06 主机读从机",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        608.3619995117188,
+        527.0059814453125,
+        623.761962890625
+      ]
+    },
+    {
+      "text": "写，0x0c 主从同时读写，3 个主机命令。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        626.281005859375,
+        329.3800354003906,
+        641.6809692382812
+      ]
+    },
+    {
+      "text": "通信波形参见图 4-1、4-2。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        650.2000122070312,
+        263.5780334472656,
+        665.5999755859375
+      ]
+    },
+    {
+      "text": "2. spi_slave_isr_handler(void *para)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        747.7275390625,
+        375.0980224609375,
+        760.8505249023438
+      ]
+    },
+    {
+      "text": "功能与触发条件：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        767.4480590820312,
+        216.91600036621094,
+        782.8480224609375
+      ]
+    },
+    {
+      "text": "参数",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        122.2380142211914,
+        147.85800170898438,
+        134.8380126953125
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        122.2380142211914,
+        301.5329895019531,
+        134.8380126953125
+      ]
+    },
+    {
+      "text": "uint8 spi_no",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        144.96499633789062,
+        194.66790771484375,
+        155.08999633789062
+      ]
+    },
+    {
+      "text": "所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        143.48802185058594,
+        522.3930053710938,
+        156.0880126953125
+      ]
+    },
+    {
+      "text": "uint8* data",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        166.21499633789062,
+        189.26699829101562,
+        176.33999633789062
+      ]
+    },
+    {
+      "text": "8 位接收数据所在内存地址。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        164.73802185058594,
+        399.03900146484375,
+        177.3380126953125
+      ]
+    },
+    {
+      "text": "📖 说明：",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        130.85800170898438,
+        425.281005859375,
+        174.86199951171875,
+        437.8810119628906
+      ]
+    },
+    {
+      "text": "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        142.47999572753906,
+        446.4880065917969,
+        333.5050048828125,
+        459.0880126953125
+      ]
+    },
+    {
+      "text": "参数",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        681.9190063476562,
+        147.85800170898438,
+        694.5189819335938
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        200.35000610351562,
+        681.9190063476562,
+        218.35000610351562,
+        694.5189819335938
+      ]
+    },
+    {
+      "text": "spi_no",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        714.64599609375,
+        162.2624969482422,
+        724.77099609375
+      ]
+    },
+    {
+      "text": "SPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为 SPI 和",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        200.35000610351562,
+        703.1690063476562,
+        510.5710144042969,
+        715.7689819335938
+      ]
+    },
+    {
+      "text": "HSPI。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        200.35000610351562,
+        717.7300415039062,
+        231.5260009765625,
+        730.3300170898438
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "24 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_033_001",
+      "caption": "图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_033_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_033_001.json",
+      "vision_result": {
+        "figure_id": "图 4-2",
+        "figure_type": "waveform",
+        "title": "spi_byte_read_espslave 读取 ESP8266 从机波形",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "CS",
+            "color": "yellow",
+            "description": "片选信号",
+            "direction": "output_from_master"
+          },
+          {
+            "name": "CLK",
+            "color": "blue",
+            "description": "时钟信号",
+            "direction": "output_from_master"
+          },
+          {
+            "name": "MOSI",
+            "color": "red",
+            "description": "主机输出从机输入",
+            "direction": "master_to_slave"
+          },
+          {
+            "name": "MISO",
+            "color": "green",
+            "description": "主机输入从机输出",
+            "direction": "slave_to_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "spi_byte_read_espslave",
+        "sequence": [
+          {
+            "phase": "command_address",
+            "description": "7位命令 + 1位地址，地址位必须为0",
+            "bits": 8,
+            "data": "0x06",
+            "note": "主机读从机写命令"
+          },
+          {
+            "phase": "data_transfer",
+            "description": "8位读/写数据",
+            "bits": 8,
+            "direction": "slave_to_master",
+            "note": "有效数据放置在从机发送缓存的第2个字节，该字节被ESP8266主机接收"
+          }
+        ],
+        "key_values": {
+          "timing_measurements": {
+            "4.00us": "[unclear]",
+            "3.35us": "[unclear]",
+            "728ns": "[unclear]"
+          },
+          "frequency": "26.32MHz",
+          "voltage_levels": {
+            "5.00V": "通道1/2",
+            "3.30V": "通道3/4"
+          },
+          "noise_filter": "Off"
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI主机读取SPI从机时的时序关系。CS（黄线）拉低选中从机，CLK（蓝线）提供时钟，MOSI（红线）发送命令/地址，MISO（绿线）返回从机数据。根据文档说明，通信格式为7位命令+1位地址+8位数据，此图对应0x06主机读从机写命令。全双工通信中，从机需完成一次16位通信，有效数据放在从机发送缓存的第2个字节。",
+        "raw_visible_text": [
+          "4. SPI 模块使用说明",
+          "对于其他全双工 SPI 从机设备，需要设置从机完成一次 16 位的通信，并将有效数据放置在从机发送缓存的第 2 个字节，该字节会被 ESP8266 主机接收。",
+          "参数",
+          "说明",
+          "uint8 spi_no",
+          "所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。",
+          "uint8* data",
+          "8 位接收数据所在内存地址。",
+          "图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形",
+          "说明:",
+          "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+          "4.4.2. SPI 主机 API 函数说明",
+          "1. void spi_slave_init(uint8 spi_no)",
+          "功能:",
+          "SPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册 spi_slave_isr_handler 函数。",
+          "通信格式设定为 7 位命令 + 1 位地址 + 8 位读 / 写数据。命令与地址组成高 8 位，且地址位必须为 0，根据 4.3.3 节叙述，支持：0x04 主机写从机读，0x06 主机读从机写，0x0c 主从同时读写，3 个主机命令。",
+          "通信波形参见图 4-1、4-2。",
+          "spi_no",
+          "SPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为 SPI 和 HSPI。",
+          "2. spi_slave_isr_handler(void *para)",
+          "功能与触发条件:",
+          "Espressif",
+          "24/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "示波器屏幕右上角时间测量值具体含义",
+            "description": "4.00us、3.35us、728ns 的具体测量对象（可能是脉宽、周期或建立/保持时间）"
+          },
+          {
+            "item": "波形图中MOSI和MISO的具体数据值",
+            "description": "由于分辨率限制，无法清晰识别具体传输的每一位数据"
+          },
+          {
+            "item": "示波器底部部分通道设置文字",
+            "description": "部分小字参数无法辨认"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_033_002",
+      "caption": "图 4-1、4-2。",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_033_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_033_002.json",
+      "vision_result": {
+        "figure_id": "图 4-2",
+        "figure_type": "waveform",
+        "title": "spi_byte_read_espslave 读取 ESP8266 从机波形",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "CS",
+            "color": "yellow",
+            "description": "片选信号",
+            "direction": "output_from_master"
+          },
+          {
+            "name": "CLK",
+            "color": "blue",
+            "description": "时钟信号",
+            "direction": "output_from_master"
+          },
+          {
+            "name": "MOSI",
+            "color": "red",
+            "description": "主机输出从机输入",
+            "direction": "master_to_slave"
+          },
+          {
+            "name": "MISO",
+            "color": "green",
+            "description": "主机输入从机输出",
+            "direction": "slave_to_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "spi_byte_read_espslave",
+        "sequence": [
+          {
+            "phase": "command_address",
+            "description": "7位命令 + 1位地址，地址位必须为0",
+            "bits": 8,
+            "data": "0x06",
+            "note": "主机读从机写命令"
+          },
+          {
+            "phase": "data_transfer",
+            "description": "8位读/写数据",
+            "bits": 8,
+            "direction": "slave_to_master",
+            "note": "有效数据放置在从机发送缓存的第2个字节，该字节被ESP8266主机接收"
+          }
+        ],
+        "key_values": {
+          "timing_measurements": {
+            "4.00us": "[unclear]",
+            "3.35us": "[unclear]",
+            "728ns": "[unclear]"
+          },
+          "frequency": "26.32MHz",
+          "voltage_levels": {
+            "5.00V": "通道1/2",
+            "3.30V": "通道3/4"
+          },
+          "noise_filter": "Off"
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI主机读取SPI从机时的时序关系。CS（黄线）拉低选中从机，CLK（蓝线）提供时钟，MOSI（红线）发送命令/地址，MISO（绿线）返回从机数据。根据文档说明，通信格式为7位命令+1位地址+8位数据，此图对应0x06主机读从机写命令。全双工通信中，从机需完成一次16位通信，有效数据放在从机发送缓存的第2个字节。",
+        "raw_visible_text": [
+          "4. SPI 模块使用说明",
+          "对于其他全双工 SPI 从机设备，需要设置从机完成一次 16 位的通信，并将有效数据放置在从机发送缓存的第 2 个字节，该字节会被 ESP8266 主机接收。",
+          "参数",
+          "说明",
+          "uint8 spi_no",
+          "所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。",
+          "uint8* data",
+          "8 位接收数据所在内存地址。",
+          "图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形",
+          "说明:",
+          "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+          "4.4.2. SPI 主机 API 函数说明",
+          "1. void spi_slave_init(uint8 spi_no)",
+          "功能:",
+          "SPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册 spi_slave_isr_handler 函数。",
+          "通信格式设定为 7 位命令 + 1 位地址 + 8 位读 / 写数据。命令与地址组成高 8 位，且地址位必须为 0，根据 4.3.3 节叙述，支持：0x04 主机写从机读，0x06 主机读从机写，0x0c 主从同时读写，3 个主机命令。",
+          "通信波形参见图 4-1、4-2。",
+          "spi_no",
+          "SPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为 SPI 和 HSPI。",
+          "2. spi_slave_isr_handler(void *para)",
+          "功能与触发条件:",
+          "Espressif",
+          "24/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "示波器屏幕右上角时间测量值具体含义",
+            "description": "4.00us、3.35us、728ns 的具体测量对象（可能是脉宽、周期或建立/保持时间）"
+          },
+          {
+            "item": "波形图中MOSI和MISO的具体数据值",
+            "description": "由于分辨率限制，无法清晰识别具体传输的每一位数据"
+          },
+          {
+            "item": "示波器底部部分通道设置文字",
+            "description": "部分小字参数无法辨认"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "4. SPI 模块使用说明\n对于其他全双工 SPI 从机设备，需要设置从机完成一次 16 位的通信，并将有效数据放\n置在从机发送缓存的第 2 个字节，该字节会被 ESP8266 主机接收。\n\n图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形\n4.4.2.\nSPI 主机 API 函数说明\n1. void spi_slave_init(uint8 spi_no)\n功能：\nSPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册\nspi_slave_isr_handler 函数。\n通信格式设定为 7 位命令 + 1 位地址 + 8 位读／写数据。命令与地址组成高 8 位，且\n地址位必须为 0，根据 4.3.3 节叙述，支持：0x04 主机写从机读，0x06 主机读从机\n写，0x0c 主从同时读写，3 个主机命令。\n通信波形参见图 4-1、4-2。\n2. spi_slave_isr_handler(void *para)\n功能与触发条件：\n参数\n说明\nuint8 spi_no\n所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。\nuint8* data\n8 位接收数据所在内存地址。\n📖 说明：\n黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。\n参数\n说明\nspi_no\nSPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为 SPI 和\nHSPI。\nEspressif\n/\n\n#### 图 4-2. spi_byte_read_espslave 读取 ESP8266 从机波形\n\n#### 图 4-1、4-2。\n",
+  "warnings": [],
+  "needs_review": false
+}

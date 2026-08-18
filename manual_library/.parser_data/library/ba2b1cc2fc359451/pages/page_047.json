@@ -1,0 +1,565 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 47,
+  "page_label": "47/59",
+  "section": {
+    "id": "",
+    "title": "11  MAXIMUM RATINGS",
+    "path": [
+      "11  MAXIMUM RATINGS"
+    ],
+    "level": 1
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 85,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 47/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "11 MAXIMUM RATINGS\nTable 11-1 : Maximum Ratings (Voltage Referenced to VSS)\nSymbol\nParameter\nValue\nUnit\nVDD\n-0.3 to +4\nV\nVCC\nSupply Voltage\n0 to 16\nV\nVSEG\nSEG output voltage\n0 to VCC\nV\nVCOM\nCOM output voltage\n0 to 0.9*VCC\nV\nVin\nInput voltage\nVSS-0.3 to VDD+0.3\nV\nTA\nOperating Temperature\n-40 to +85\nºC\nTstg\nStorage Temperature Range\n-65 to +150\nºC",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 41
+    },
+    {
+      "id": "text_004",
+      "text": "Maximum ratings are those values beyond which damages to the device may occur. Functional operation should be restricted to the\nlimits in the Electrical Characteristics tables or Pin Description section",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 44,
+      "end_line": 45
+    },
+    {
+      "id": "text_005",
+      "text": "This device may be light sensitive. Caution should be taken to avoid exposure of this device to any light source during normal\noperation. This device is not radiation protected.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 47,
+      "end_line": 48
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 47/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "11 MAXIMUM RATINGS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        202.43284606933594,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "Table 11-1 : Maximum Ratings (Voltage Referenced to VSS)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        167.39999389648438,
+        107.7118911743164,
+        427.7265319824219,
+        118.80403137207031
+      ]
+    },
+    {
+      "text": "Symbol",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        133.0814971923828,
+        125.6476821899414,
+        167.8929901123047,
+        136.7398223876953
+      ]
+    },
+    {
+      "text": "Parameter",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        202.1082763671875,
+        125.6476821899414,
+        250.21229553222656,
+        136.7398223876953
+      ]
+    },
+    {
+      "text": "Value",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        344.4273376464844,
+        125.6476821899414,
+        371.99237060546875,
+        136.7398223876953
+      ]
+    },
+    {
+      "text": "Unit",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        434.4039611816406,
+        125.6476821899414,
+        455.8447570800781,
+        136.7398223876953
+      ]
+    },
+    {
+      "text": "VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        137.53189086914062,
+        154.7250213623047,
+        149.35939025878906
+      ]
+    },
+    {
+      "text": "-0.3 to +4",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.39862060546875,
+        137.53189086914062,
+        386.25830078125,
+        148.62403869628906
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.44952392578125,
+        137.53189086914062,
+        444.19598388671875,
+        148.62403869628906
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        149.53189086914062,
+        151.48500061035156,
+        161.35939025878906
+      ]
+    },
+    {
+      "text": "Supply Voltage",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.0759735107422,
+        143.28945922851562,
+        267.0937805175781,
+        154.38160705566406
+      ]
+    },
+    {
+      "text": "0 to 16",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.40008544921875,
+        149.53189086914062,
+        374.7257080078125,
+        160.62403869628906
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.3797912597656,
+        149.53189086914062,
+        444.144287109375,
+        160.62403869628906
+      ]
+    },
+    {
+      "text": "VSEG",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        161.53189086914062,
+        155.0850067138672,
+        173.35939025878906
+      ]
+    },
+    {
+      "text": "SEG output voltage",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.0838165283203,
+        161.53189086914062,
+        283.5122985839844,
+        172.62403869628906
+      ]
+    },
+    {
+      "text": "0 to VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.42889404296875,
+        161.53189086914062,
+        380.625,
+        173.35939025878906
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.40032958984375,
+        161.53189086914062,
+        444.163818359375,
+        172.62403869628906
+      ]
+    },
+    {
+      "text": "VCOM",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        173.53189086914062,
+        157.60501098632812,
+        185.35939025878906
+      ]
+    },
+    {
+      "text": "COM output voltage",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.0787811279297,
+        173.53189086914062,
+        287.3850402832031,
+        184.62403869628906
+      ]
+    },
+    {
+      "text": "0 to 0.9*VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.40386962890625,
+        173.53189086914062,
+        398.0849914550781,
+        185.35939025878906
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.39947509765625,
+        173.53189086914062,
+        444.1629638671875,
+        184.62403869628906
+      ]
+    },
+    {
+      "text": "Vin",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        185.53189086914062,
+        147.885009765625,
+        197.35939025878906
+      ]
+    },
+    {
+      "text": "Input voltage",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.08018493652344,
+        185.53189086914062,
+        257.6180419921875,
+        196.62403869628906
+      ]
+    },
+    {
+      "text": "VSS-0.3 to VDD+0.3",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.3882141113281,
+        185.53189086914062,
+        424.7573547363281,
+        197.35939025878906
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.4326477050781,
+        185.53189086914062,
+        444.1811218261719,
+        196.62403869628906
+      ]
+    },
+    {
+      "text": "TA",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        197.53189086914062,
+        146.385009765625,
+        209.35939025878906
+      ]
+    },
+    {
+      "text": "Operating Temperature",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.0811767578125,
+        197.53189086914062,
+        298.2480773925781,
+        208.62403869628906
+      ]
+    },
+    {
+      "text": "-40 to +85",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.4653015136719,
+        197.53189086914062,
+        388.7236022949219,
+        208.62403869628906
+      ]
+    },
+    {
+      "text": "ºC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.3997497558594,
+        197.53189086914062,
+        446.68426513671875,
+        208.62403869628906
+      ]
+    },
+    {
+      "text": "Tstg",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        133.0800018310547,
+        209.53189086914062,
+        149.26499938964844,
+        221.35939025878906
+      ]
+    },
+    {
+      "text": "Storage Temperature Range",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.07540893554688,
+        209.53189086914062,
+        316.7713928222656,
+        220.62403869628906
+      ]
+    },
+    {
+      "text": "-65 to +150",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        344.3815002441406,
+        209.53189086914062,
+        393.680908203125,
+        220.62403869628906
+      ]
+    },
+    {
+      "text": "ºC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        434.37713623046875,
+        209.53189086914062,
+        446.6596374511719,
+        220.62403869628906
+      ]
+    },
+    {
+      "text": "Maximum ratings are those values beyond which damages to the device may occur. Functional operation should be restricted to the",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        245.4207000732422,
+        529.5330200195312,
+        255.38369750976562
+      ]
+    },
+    {
+      "text": "limits in the Electrical Characteristics tables or Pin Description section",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        255.79771423339844,
+        311.0463562011719,
+        265.7607116699219
+      ]
+    },
+    {
+      "text": "This device may be light sensitive. Caution should be taken to avoid exposure of this device to any light source during normal",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        276.4977111816406,
+        510.240966796875,
+        286.4607238769531
+      ]
+    },
+    {
+      "text": "operation. This device is not radiation protected.",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        286.8207092285156,
+        230.822998046875,
+        296.7837219238281
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "11 MAXIMUM RATINGS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        202.43284606933594,
+        97.7517318725586
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "P 47/59\nSep 2007\n\nSolomon Systech\n\n11 MAXIMUM RATINGS\nTable 11-1 : Maximum Ratings (Voltage Referenced to VSS)\nSymbol\nParameter\nValue\nUnit\nVDD\n-0.3 to +4\nV\nVCC\nSupply Voltage\n0 to 16\nV\nVSEG\nSEG output voltage\n0 to VCC\nV\nVCOM\nCOM output voltage\n0 to 0.9*VCC\nV\nVin\nInput voltage\nVSS-0.3 to VDD+0.3\nV\nTA\nOperating Temperature\n-40 to +85\nºC\nTstg\nStorage Temperature Range\n-65 to +150\nºC\n\nMaximum ratings are those values beyond which damages to the device may occur. Functional operation should be restricted to the\nlimits in the Electrical Characteristics tables or Pin Description section\n\nThis device may be light sensitive. Caution should be taken to avoid exposure of this device to any light source during normal\noperation. This device is not radiation protected.\n",
+  "warnings": [],
+  "needs_review": false
+}

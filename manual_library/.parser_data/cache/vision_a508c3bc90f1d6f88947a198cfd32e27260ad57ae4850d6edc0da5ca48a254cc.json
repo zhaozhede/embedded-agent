@@ -1,0 +1,1 @@
+{"status": "parsed", "text_markdown": "## 2.使用 AT 指令操作服务器\n\n![串口调试界面截图]\n\n具体操作步骤如下：\n\n第一步：查看是否获得 IP 地址：", "raw_visible_text": ["## 2.使用 AT 指令操作服务器", "![串口调试界面截图]", "具体操作步骤如下：", "第一步：查看是否获得 IP 地址："], "tables": [], "uncertain_parts": ["Kimi 未按 JSON 返回；已按纯文本 OCR 结果写入。"], "confidence": 0.5, "prompt_version": "page-ocr-v1.1"}

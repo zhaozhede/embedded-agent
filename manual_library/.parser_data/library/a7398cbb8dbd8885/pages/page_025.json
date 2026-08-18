@@ -1,0 +1,451 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 25,
+  "page_label": "25/25",
+  "section": {
+    "id": "",
+    "title": "Notice:",
+    "path": [
+      "Notice:"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 36,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\nWarranty:\nWarranty:\nThe warranty period shall last twelve (12) months from the date of delivery.\nBuyer shall be\ncompleted to assemble all the processes within the effective twelve (12) months.\nZhongJingYuan\ntechnology Co.,Ltd. shall be liable for replacing any products which contain defective material or\nprocess which do not conform to the product specification, applicable drawings and specifications\nduring the warranty period.\nAll products must be preserved, handled and appearance to permit\nefficient handling during warranty period.\nThe warranty coverage would be exclusive while the\nreturned goods are out of the terms above.\nNotice:\nNotice:\nNo part of this material may be reproduces or duplicated in any form or by any means without the written\npermission of ZhongJingYuan technology Co.,Ltd.\nZhongJingYuan technology Co.,Ltd. reserves the right to\nmake changes to this material without notice.\nZhongJingYuan technology Co.,Ltd. does not assume any\nliability of any kind arising out of any inaccuracies contained in this material or due to its application or use\nin any product or circuit and, further, there is no representation that this material is applicable to products\nrequiring high level reliability, such as, medical products.\nMoreover, no license to any intellectual property\nrights is granted by implication or otherwise, and there is no representation or warranty that anything\nmade in accordance with this material will be free from any patent or copyright infringement of a third\nparty.\nThis material or portions thereof may contain technology or the subject relating to strategic\nproducts under the control of Foreign Exchange and Foreign Trade Law of Taiwan and may require an export\nlicense from the Ministry of International Trade and Industry or other approval from another government\nagency.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 35
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "25",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "Warranty:",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.4800033569336,
+        117.59244537353516,
+        116.99134826660156,
+        131.64768981933594
+      ]
+    },
+    {
+      "text": "Warranty:",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        117.1124496459961,
+        116.51134490966797,
+        131.16769409179688
+      ]
+    },
+    {
+      "text": "The warranty period shall last twelve (12) months from the date of delivery.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        142.4324493408203,
+        447.0116271972656,
+        156.67579650878906
+      ]
+    },
+    {
+      "text": "Buyer shall be",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        462.3590087890625,
+        142.4324493408203,
+        533.4495849609375,
+        156.67579650878906
+      ]
+    },
+    {
+      "text": "completed to assemble all the processes within the effective twelve (12) months.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        154.79244995117188,
+        457.4522399902344,
+        169.03579711914062
+      ]
+    },
+    {
+      "text": "ZhongJingYuan",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        470.15899658203125,
+        154.9282989501953,
+        533.4814453125,
+        168.910400390625
+      ]
+    },
+    {
+      "text": "technology Co.,Ltd. shall be liable for replacing any products which contain defective material or",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        167.3924560546875,
+        533.6392822265625,
+        181.63580322265625
+      ]
+    },
+    {
+      "text": "process which do not conform to the product specification, applicable drawings and specifications",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        179.512451171875,
+        533.580810546875,
+        193.75579833984375
+      ]
+    },
+    {
+      "text": "during the warranty period.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        191.512451171875,
+        200.17225646972656,
+        205.75579833984375
+      ]
+    },
+    {
+      "text": "All products must be preserved, handled and appearance to permit",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        213.0,
+        191.512451171875,
+        533.7728881835938,
+        205.75579833984375
+      ]
+    },
+    {
+      "text": "efficient handling during warranty period.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        203.63246154785156,
+        267.0115661621094,
+        217.8758087158203
+      ]
+    },
+    {
+      "text": "The warranty coverage would be exclusive while the",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        280.44000244140625,
+        203.63246154785156,
+        533.5692749023438,
+        217.8758087158203
+      ]
+    },
+    {
+      "text": "returned goods are out of the terms above.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        215.63246154785156,
+        270.9725646972656,
+        229.8758087158203
+      ]
+    },
+    {
+      "text": "Notice:",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.4800033569336,
+        305.3924560546875,
+        103.43194580078125,
+        319.44769287109375
+      ]
+    },
+    {
+      "text": "Notice:",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        304.9124450683594,
+        102.95194244384766,
+        318.9676818847656
+      ]
+    },
+    {
+      "text": "No part of this material may be reproduces or duplicated in any form or by any means without the written",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        342.9682922363281,
+        522.9249267578125,
+        356.9504089355469
+      ]
+    },
+    {
+      "text": "permission of ZhongJingYuan technology Co.,Ltd.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        355.92828369140625,
+        279.9510192871094,
+        369.910400390625
+      ]
+    },
+    {
+      "text": "ZhongJingYuan technology Co.,Ltd. reserves the right to",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        290.3999938964844,
+        355.92828369140625,
+        526.4268188476562,
+        369.910400390625
+      ]
+    },
+    {
+      "text": "make changes to this material without notice.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        368.6482849121094,
+        266.63140869140625,
+        382.6304016113281
+      ]
+    },
+    {
+      "text": "ZhongJingYuan technology Co.,Ltd. does not assume any",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        277.20001220703125,
+        368.6482849121094,
+        516.7632446289062,
+        382.6304016113281
+      ]
+    },
+    {
+      "text": "liability of any kind arising out of any inaccuracies contained in this material or due to its application or use",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        381.4873046875,
+        525.3929443359375,
+        395.46942138671875
+      ]
+    },
+    {
+      "text": "in any product or circuit and, further, there is no representation that this material is applicable to products",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        394.3282775878906,
+        523.6837158203125,
+        408.3103942871094
+      ]
+    },
+    {
+      "text": "requiring high level reliability, such as, medical products.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        407.1683044433594,
+        311.99090576171875,
+        421.1504211425781
+      ]
+    },
+    {
+      "text": "Moreover, no license to any intellectual property",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        322.44000244140625,
+        407.1683044433594,
+        529.7211303710938,
+        421.1504211425781
+      ]
+    },
+    {
+      "text": "rights is granted by implication or otherwise, and there is no representation or warranty that anything",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        419.8872985839844,
+        504.9498596191406,
+        433.8694152832031
+      ]
+    },
+    {
+      "text": "made in accordance with this material will be free from any patent or copyright infringement of a third",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        432.7283020019531,
+        508.1654968261719,
+        446.7104187011719
+      ]
+    },
+    {
+      "text": "party.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        445.56829833984375,
+        96.592041015625,
+        459.5504150390625
+      ]
+    },
+    {
+      "text": "This material or portions thereof may contain technology or the subject relating to strategic",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        106.91999816894531,
+        445.56829833984375,
+        495.92694091796875,
+        459.5504150390625
+      ]
+    },
+    {
+      "text": "products under the control of Foreign Exchange and Foreign Trade Law of Taiwan and may require an export",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        458.4082946777344,
+        530.6475830078125,
+        472.3904113769531
+      ]
+    },
+    {
+      "text": "license from the Ministry of International Trade and Industry or other approval from another government",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        471.2472839355469,
+        519.8469848632812,
+        485.2294006347656
+      ]
+    },
+    {
+      "text": "agency.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        483.9682922363281,
+        103.91159057617188,
+        497.9504089355469
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\nWarranty:\nWarranty:\nThe warranty period shall last twelve (12) months from the date of delivery.\nBuyer shall be\ncompleted to assemble all the processes within the effective twelve (12) months.\nZhongJingYuan\ntechnology Co.,Ltd. shall be liable for replacing any products which contain defective material or\nprocess which do not conform to the product specification, applicable drawings and specifications\nduring the warranty period.\nAll products must be preserved, handled and appearance to permit\nefficient handling during warranty period.\nThe warranty coverage would be exclusive while the\nreturned goods are out of the terms above.\nNotice:\nNotice:\nNo part of this material may be reproduces or duplicated in any form or by any means without the written\npermission of ZhongJingYuan technology Co.,Ltd.\nZhongJingYuan technology Co.,Ltd. reserves the right to\nmake changes to this material without notice.\nZhongJingYuan technology Co.,Ltd. does not assume any\nliability of any kind arising out of any inaccuracies contained in this material or due to its application or use\nin any product or circuit and, further, there is no representation that this material is applicable to products\nrequiring high level reliability, such as, medical products.\nMoreover, no license to any intellectual property\nrights is granted by implication or otherwise, and there is no representation or warranty that anything\nmade in accordance with this material will be free from any patent or copyright infringement of a third\nparty.\nThis material or portions thereof may contain technology or the subject relating to strategic\nproducts under the control of Foreign Exchange and Foreign Trade Law of Taiwan and may require an export\nlicense from the Ministry of International Trade and Industry or other approval from another government\nagency.\n",
+  "warnings": [],
+  "needs_review": false
+}

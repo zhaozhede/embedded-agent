@@ -1,0 +1,768 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 27,
+  "page_label": "27/59",
+  "section": {
+    "id": "",
+    "title": "8.9  Power ON and OFF sequence",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.9  Power ON and OFF sequence"
+    ],
+    "level": 2
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 62,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 27/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "8.9\nPower ON and OFF sequence\nThe following figures illustrate the recommended power ON and power OFF sequence of SSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 11
+    },
+    {
+      "id": "text_004",
+      "text": "Power ON sequence:\n1. Power ON VDD\n2. After VDD become stable, set RES# pin LOW (logic low) for at least 3us (t1) and then HIGH (logic\nhigh).\n3. After set RES# pin LOW (logic low), wait for at least 3us (t2). Then Power ON VCC.\n(1)\n4. After VCC become stable, send command AFh for display ON. SEG/COM will be ON after 100ms\n(tAF).\nFigure 8-16 : The Power ON sequence",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 21
+    },
+    {
+      "id": "text_005",
+      "text": "Power OFF sequence:\n1. Send command AEh for display OFF.\n2. Power OFF VCC.\n(1), (2)\n3. Wait for tOFF. Power OFF VDD .(where Minimum tOFF=0ms, Typical tOFF=100ms)\nFigure 8-17 : The Power OFF sequence",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 25,
+      "end_line": 30
+    },
+    {
+      "id": "text_006",
+      "text": "Note:\n(1) Since an ESD protection circuit is connected between VDD and VCC, VCC becomes lower than VDD whenever VDD is\nON and VCC is OFF as shown in the dotted line of VCC in Figure 8-16  and Figure 8-17.\n(2)\nVCC should be kept float (i.e. disable) when it is OFF.\n(3) Power Pins (VDD , VCC) can never be pulled to ground even power OFF.\nOFF",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 33,
+      "end_line": 39
+    },
+    {
+      "id": "text_007",
+      "text": "VDD\nRES#\nOFF\nt1\nSEG/COM\ntAF\nON",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 42,
+      "end_line": 48
+    },
+    {
+      "id": "text_008",
+      "text": "OFF\nVCC\nGND\nt2\nOFF VDD\nVDD\nVCC\nSend command AEh for display OFF\nOFF VCC\nOFF\nOFF\ntOFF",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 50,
+      "end_line": 61
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 27/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "8.9",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        73.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "Power ON and OFF sequence",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        84.46772766113281,
+        239.293212890625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "The following figures illustrate the recommended power ON and power OFF sequence of SSD1306",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        101.1565170288086,
+        498.5143737792969,
+        113.3113784790039
+      ]
+    },
+    {
+      "text": "Power ON sequence:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        126.41048431396484,
+        149.62368774414062,
+        138.56533813476562
+      ]
+    },
+    {
+      "text": "1. Power ON VDD",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99620056152344,
+        138.9166717529297,
+        161.98500061035156,
+        151.87600708007812
+      ]
+    },
+    {
+      "text": "2. After VDD become stable, set RES# pin LOW (logic low) for at least 3us (t1) and then HIGH (logic",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00390625,
+        151.5826873779297,
+        525.9603271484375,
+        164.53604125976562
+      ]
+    },
+    {
+      "text": "high).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.997314453125,
+        164.33059692382812,
+        118.77809143066406,
+        176.48544311523438
+      ]
+    },
+    {
+      "text": "3. After set RES# pin LOW (logic low), wait for at least 3us (t2). Then Power ON VCC.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0010986328125,
+        176.83677673339844,
+        460.1554870605469,
+        189.79605102539062
+      ]
+    },
+    {
+      "text": "(1)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        460.1386413574219,
+        175.54547119140625,
+        471.10498046875,
+        189.15139770507812
+      ]
+    },
+    {
+      "text": "4. After VCC become stable, send command AFh for display ON. SEG/COM will be ON after 100ms",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00396728515625,
+        189.5027313232422,
+        525.3133544921875,
+        202.45602416992188
+      ]
+    },
+    {
+      "text": "(tAF).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00467681884766,
+        202.25057983398438,
+        114.82611083984375,
+        215.05599975585938
+      ]
+    },
+    {
+      "text": "Figure 8-16 : The Power ON sequence",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        213.89999389648438,
+        220.93185424804688,
+        381.1607666015625,
+        232.0240020751953
+      ]
+    },
+    {
+      "text": "Power OFF sequence:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        498.7164306640625,
+        155.68466186523438,
+        510.87127685546875
+      ]
+    },
+    {
+      "text": "1. Send command AEh for display OFF.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.9962158203125,
+        511.22265625,
+        259.65093994140625,
+        523.53125
+      ]
+    },
+    {
+      "text": "2. Power OFF VCC.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.9962158203125,
+        523.8167114257812,
+        162.79547119140625,
+        536.7759399414062
+      ]
+    },
+    {
+      "text": "(1), (2)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        162.7786102294922,
+        522.5253295898438,
+        185.4449920654297,
+        536.13134765625
+      ]
+    },
+    {
+      "text": "3. Wait for tOFF. Power OFF VDD .(where Minimum tOFF=0ms, Typical tOFF=100ms)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        536.6363525390625,
+        447.2850036621094,
+        549.4358520507812
+      ]
+    },
+    {
+      "text": "Figure 8-17 : The Power OFF sequence",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        212.69674682617188,
+        555.3073120117188,
+        382.3756408691406,
+        566.3994140625
+      ]
+    },
+    {
+      "text": "Note:",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        693.6150512695312,
+        79.9117202758789,
+        704.7071533203125
+      ]
+    },
+    {
+      "text": "(1) Since an ESD protection circuit is connected between VDD and VCC, VCC becomes lower than VDD whenever VDD is",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        703.666015625,
+        527.8223876953125,
+        716.83935546875
+      ]
+    },
+    {
+      "text": "ON and VCC is OFF as shown in the dotted line of VCC in Figure 8-16  and Figure 8-17.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        53.997589111328125,
+        716.471923828125,
+        405.2268371582031,
+        728.2993774414062
+      ]
+    },
+    {
+      "text": "(2)",
+      "size": 6.480000019073486,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        726.6459350585938,
+        61.55827331542969,
+        733.8192749023438
+      ]
+    },
+    {
+      "text": "VCC should be kept float (i.e. disable) when it is OFF.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.56216049194336,
+        727.9918212890625,
+        282.74749755859375,
+        739.8197631835938
+      ]
+    },
+    {
+      "text": "(3) Power Pins (VDD , VCC) can never be pulled to ground even power OFF.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        738.1060180664062,
+        357.3535461425781,
+        751.2793579101562
+      ]
+    },
+    {
+      "text": "OFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        108.30000305175781,
+        296.2919006347656,
+        129.21475219726562,
+        307.384033203125
+      ]
+    },
+    {
+      "text": "ON VDD     RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        179.75999450683594,
+        240.79190063476562,
+        250.8415985107422,
+        252.61940002441406
+      ]
+    },
+    {
+      "text": "ON VCC      Send AFh command for Display ON",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        272.2799987792969,
+        240.01187133789062,
+        469.6097106933594,
+        251.83937072753906
+      ]
+    },
+    {
+      "text": "VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        109.86018371582031,
+        269.2903137207031,
+        129.71841430664062,
+        281.1194152832031
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        105.66000366210938,
+        331.87188720703125,
+        131.56973266601562,
+        342.9640197753906
+      ]
+    },
+    {
+      "text": "OFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        109.67802429199219,
+        403.8756103515625,
+        130.5927734375,
+        414.9677429199219
+      ]
+    },
+    {
+      "text": "t1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        244.74000549316406,
+        310.5718688964844,
+        273.28485107421875,
+        323.16400146484375
+      ]
+    },
+    {
+      "text": "SEG/COM",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        100.37999725341797,
+        446.0518798828125,
+        147.38182067871094,
+        457.1440124511719
+      ]
+    },
+    {
+      "text": "tAF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        361.3800048828125,
+        417.431884765625,
+        379.9649963378906,
+        430.0240173339844
+      ]
+    },
+    {
+      "text": "ON",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        481.9786071777344,
+        438.3135681152344,
+        496.4715270996094,
+        449.40570068359375
+      ]
+    },
+    {
+      "text": "OFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        481.9786071777344,
+        461.2994689941406,
+        500.3873291015625,
+        472.3916015625
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        112.44000244140625,
+        382.5118713378906,
+        130.84500122070312,
+        394.3393859863281
+      ]
+    },
+    {
+      "text": "GND",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        106.31999969482422,
+        358.2718811035156,
+        130.5403594970703,
+        369.364013671875
+      ]
+    },
+    {
+      "text": "t2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        259.20001220703125,
+        365.5318603515625,
+        272.7450256347656,
+        378.1239929199219
+      ]
+    },
+    {
+      "text": "OFF VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        356.760009765625,
+        574.3318481445312,
+        396.7650146484375,
+        586.1593017578125
+      ]
+    },
+    {
+      "text": "VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        144.90228271484375,
+        643.2092895507812,
+        165.64500427246094,
+        655.0393676757812
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        153.30035400390625,
+        589.1519165039062,
+        171.7050018310547,
+        600.9793701171875
+      ]
+    },
+    {
+      "text": "Send command AEh for display OFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        92.15621185302734,
+        574.1519165039062,
+        246.3900604248047,
+        585.2440185546875
+      ]
+    },
+    {
+      "text": "OFF VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        256.0799865722656,
+        574.2117919921875,
+        295.364990234375,
+        586.0392456054688
+      ]
+    },
+    {
+      "text": "OFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        148.38160705566406,
+        663.7905883789062,
+        169.29635620117188,
+        674.8826904296875
+      ]
+    },
+    {
+      "text": "OFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        152.22000122070312,
+        615.8518676757812,
+        173.13475036621094,
+        626.9439697265625
+      ]
+    },
+    {
+      "text": "tOFF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        315.1199951171875,
+        628.1519165039062,
+        332.2650146484375,
+        639.9793701171875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.9",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        73.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "Power ON and OFF sequence",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        84.46772766113281,
+        239.293212890625,
+        97.7517318725586
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "ON VDD",
+          "RES#"
+        ],
+        [
+          "ON VCC",
+          "Send AFh command for Display ON"
+        ]
+      ],
+      "start_line": 40,
+      "end_line": 41
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_027_001",
+      "caption": "Figure 8-16 : The Power ON sequence",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_027_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_027_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_027_001",
+        "figure_type": "other",
+        "title": "Figure 8-16 : The Power ON sequence",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_027_002",
+      "caption": "Figure 8-17 : The Power OFF sequence",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_027_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_027_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_027_002",
+        "figure_type": "other",
+        "title": "Figure 8-17 : The Power OFF sequence",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_027_003",
+      "caption": "Figure 8-16  and Figure 8-17.",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_027_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_027_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_027_003",
+        "figure_type": "other",
+        "title": "Figure 8-16  and Figure 8-17.",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 27/59\nSep 2007\n\nSolomon Systech\n\n8.9\nPower ON and OFF sequence\nThe following figures illustrate the recommended power ON and power OFF sequence of SSD1306\n\nPower ON sequence:\n1. Power ON VDD\n2. After VDD become stable, set RES# pin LOW (logic low) for at least 3us (t1) and then HIGH (logic\nhigh).\n3. After set RES# pin LOW (logic low), wait for at least 3us (t2). Then Power ON VCC.\n(1)\n4. After VCC become stable, send command AFh for display ON. SEG/COM will be ON after 100ms\n(tAF).\nFigure 8-16 : The Power ON sequence\n\nPower OFF sequence:\n1. Send command AEh for display OFF.\n2. Power OFF VCC.\n(1), (2)\n3. Wait for tOFF. Power OFF VDD .(where Minimum tOFF=0ms, Typical tOFF=100ms)\nFigure 8-17 : The Power OFF sequence\n\nNote:\n(1) Since an ESD protection circuit is connected between VDD and VCC, VCC becomes lower than VDD whenever VDD is\nON and VCC is OFF as shown in the dotted line of VCC in Figure 8-16  and Figure 8-17.\n(2)\nVCC should be kept float (i.e. disable) when it is OFF.\n(3) Power Pins (VDD , VCC) can never be pulled to ground even power OFF.\nOFF\n\nVDD\nRES#\nOFF\nt1\nSEG/COM\ntAF\nON\n\nOFF\nVCC\nGND\nt2\nOFF VDD\nVDD\nVCC\nSend command AEh for display OFF\nOFF VCC\nOFF\nOFF\ntOFF\n\n| ON VDD | RES# |\n| --- | --- |\n| ON VCC | Send AFh command for Display ON |\n\n#### Figure 8-16 : The Power ON sequence\n\n#### Figure 8-17 : The Power OFF sequence\n\n#### Figure 8-16  and Figure 8-17.\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,903 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 53,
+  "page_label": "53/116",
+  "section": {
+    "id": "",
+    "title": "功能综述",
+    "path": [
+      "SPI Overlap 模式和显示屏控制台 DEMO",
+      "功能综述"
+    ],
+    "level": 2
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "raw_line_count": 25,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "5. SPI Overlap 模式和显示屏控制台 DEMO\n5. SPI Overlap 模式和显示屏控制\n台 DEMO\n功能综述\nESP8266 的 SPI 主机 overlap 模式允许两组 SPI 模块（SPI 与 HSPI）复用相同的 IO\n口（如 SCLK、MOSI、MISO）来操作多个 SPI 从机设备，其中硬件支持 3 路 CS 片选，\n如果从机设备多余 3 个可以使用 GPIO 作为片选信号实现多从机设备通信。\n一般情况下为了保持处理器的高效运行，SPI 模块通常专门用于从外接 FLASH 中读取\n运行程序到 CPU 的 CACHE 中，而 HSPI 模块则用于操作其他用户从机设备。在\noverlap 模式下，硬件会自动仲裁两组 SPI 模块对当前管脚信号的控制权，以实现高效\n的分时应用。如果，软件要启动一次 HSPI 的通信，仲裁信号通过 SPI 是否正在工作\n来延时阻塞 HSPI 通信的启动。在 SPI 完成一次读取程序代码的通信操作后，仲裁信\n号才允许 HSPI 接管 IO 口启动通信，如图 5-1 所示。对于用户软件来说，在每次启动\nHSPI 通信前，只需切换对应的片选信号，其余操作与单独使用 HSPI 通信并无差别。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 14
+    },
+    {
+      "id": "text_002",
+      "text": "图 5-1. SPI OVERLAP 原理框图\nSPI 模块的主机模式的使用方法参见“第 4 章 EPS8266 SPI 模块使用说明”。以下主要\n详细介绍 OVERLAP 模式的配置使用方法。\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 20
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "5. SPI Overlap 模式和显示屏控制台 DEMO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        355.302001953125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "5. SPI Overlap 模式和显示屏控制",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        72.19999694824219,
+        536.1859741210938,
+        116.99999237060547
+      ]
+    },
+    {
+      "text": "台 DEMO",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        122.62797546386719,
+        242.20199584960938,
+        167.427978515625
+      ]
+    },
+    {
+      "text": "5.1.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        190.06600952148438,
+        80.54629516601562,
+        209.1380157470703
+      ]
+    },
+    {
+      "text": "功能综述",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        188.70602416992188,
+        164.82598876953125,
+        211.10601806640625
+      ]
+    },
+    {
+      "text": "ESP8266 的 SPI 主机 overlap 模式允许两组 SPI 模块（SPI 与 HSPI）复用相同的 IO",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        222.90597534179688,
+        531.3289794921875,
+        238.3059844970703
+      ]
+    },
+    {
+      "text": "口（如 SCLK、MOSI、MISO）来操作多个 SPI 从机设备，其中硬件支持 3 路 CS 片选，",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        240.82498168945312,
+        541.1409912109375,
+        256.2249755859375
+      ]
+    },
+    {
+      "text": "如果从机设备多余 3 个可以使用 GPIO 作为片选信号实现多从机设备通信。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        258.7450256347656,
+        491.9380187988281,
+        274.14501953125
+      ]
+    },
+    {
+      "text": "一般情况下为了保持处理器的高效运行，SPI 模块通常专门用于从外接 FLASH 中读取",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        282.6639709472656,
+        536.7520141601562,
+        298.06396484375
+      ]
+    },
+    {
+      "text": "运行程序到 CPU 的 CACHE 中，而 HSPI 模块则用于操作其他用户从机设备。在",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        300.5829772949219,
+        516.2039794921875,
+        315.98297119140625
+      ]
+    },
+    {
+      "text": "overlap 模式下，硬件会自动仲裁两组 SPI 模块对当前管脚信号的控制权，以实现高效",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        318.5019836425781,
+        537.7750244140625,
+        333.9019775390625
+      ]
+    },
+    {
+      "text": "的分时应用。如果，软件要启动一次 HSPI 的通信，仲裁信号通过 SPI 是否正在工作",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        336.4209899902344,
+        530.43798828125,
+        351.82098388671875
+      ]
+    },
+    {
+      "text": "来延时阻塞 HSPI 通信的启动。在 SPI 完成一次读取程序代码的通信操作后，仲裁信",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        354.3399963378906,
+        530.43798828125,
+        369.739990234375
+      ]
+    },
+    {
+      "text": "号才允许 HSPI 接管 IO 口启动通信，如图 5-1 所示。对于用户软件来说，在每次启动",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        372.2590026855469,
+        539.2049560546875,
+        387.65899658203125
+      ]
+    },
+    {
+      "text": "HSPI 通信前，只需切换对应的片选信号，其余操作与单独使用 HSPI 通信并无差别。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        390.1780090332031,
+        538.1820068359375,
+        405.5780029296875
+      ]
+    },
+    {
+      "text": "图 5-1. SPI OVERLAP 原理框图",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        270.06298828125,
+        725.4089965820312,
+        399.43798828125,
+        738.0089721679688
+      ]
+    },
+    {
+      "text": "SPI 模块的主机模式的使用方法参见“第 4 章 EPS8266 SPI 模块使用说明”。以下主要",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        746.1697387695312,
+        532.9129638671875,
+        761.5697021484375
+      ]
+    },
+    {
+      "text": "详细介绍 OVERLAP 模式的配置使用方法。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        764.0888061523438,
+        337.3330383300781,
+        779.48876953125
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "44 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "5. SPI Overlap 模式和显示屏控制",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        72.19999694824219,
+        536.1859741210938,
+        116.99999237060547
+      ]
+    },
+    {
+      "text": "台 DEMO",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        122.62797546386719,
+        242.20199584960938,
+        167.427978515625
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_053_001",
+      "caption": "图 5-1 所示。对于用户软件来说，在每次启动",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_053_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_053_001.json",
+      "vision_result": {
+        "figure_id": "图 5-1",
+        "figure_type": "block_diagram",
+        "title": "SPI OVERLAP 原理框图",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "Mosi",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Miso",
+            "direction": "bidirectional",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Sclk",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs0",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs1",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs2",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Mosi",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Miso",
+            "direction": "bidirectional",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Sclk",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs0",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs1",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs2",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          }
+        ],
+        "modules": [
+          {
+            "name": "SPI",
+            "type": "spi_master",
+            "description": "SPI主模块，用于从外接FLASH读取程序到CPU CACHE"
+          },
+          {
+            "name": "HSPI",
+            "type": "spi_master",
+            "description": "HSPI模块，用于操作其他用户从机设备"
+          },
+          {
+            "name": "MUX",
+            "type": "multiplexer",
+            "count": 6,
+            "description": "多路选择器，用于选择SPI或HSPI的信号输出到对应IO"
+          },
+          {
+            "name": "ARBIT",
+            "type": "arbiter",
+            "description": "仲裁器，控制MUX的选择信号，实现SPI与HSPI的分时复用"
+          }
+        ],
+        "connections": [
+          {
+            "from": "SPI.Mosi",
+            "to": "MUX[0]",
+            "net": "SD_DATA1"
+          },
+          {
+            "from": "SPI.Miso",
+            "to": "MUX[1]",
+            "net": "SD_DATA0"
+          },
+          {
+            "from": "SPI.Sclk",
+            "to": "MUX[2]",
+            "net": "SD_CLK"
+          },
+          {
+            "from": "SPI.Cs0",
+            "to": "MUX[3]",
+            "net": "SD_CMD"
+          },
+          {
+            "from": "SPI.Cs1",
+            "to": "MUX[4]",
+            "net": "U0_TXD"
+          },
+          {
+            "from": "SPI.Cs2",
+            "to": "MUX[5]",
+            "net": "GPIO0"
+          },
+          {
+            "from": "HSPI.Mosi",
+            "to": "MUX[0]",
+            "net": "SD_DATA1"
+          },
+          {
+            "from": "HSPI.Miso",
+            "to": "MUX[1]",
+            "net": "SD_DATA0"
+          },
+          {
+            "from": "HSPI.Sclk",
+            "to": "MUX[2]",
+            "net": "SD_CLK"
+          },
+          {
+            "from": "HSPI.Cs0",
+            "to": "MUX[3]",
+            "net": "SD_CMD"
+          },
+          {
+            "from": "HSPI.Cs1",
+            "to": "MUX[4]",
+            "net": "U0_TXD"
+          },
+          {
+            "from": "HSPI.Cs2",
+            "to": "MUX[5]",
+            "net": "GPIO0"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[0]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[1]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[2]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[3]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[4]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[5]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          }
+        ],
+        "operation": "硬件自动仲裁SPI与HSPI对共享IO口的控制权，实现分时复用",
+        "sequence": [
+          "SPI模块优先用于从外接FLASH读取程序代码",
+          "当HSPI需要通信时，仲裁信号检测SPI是否正在工作",
+          "若SPI正在工作，延时阻塞HSPI通信启动",
+          "SPI完成一次读取操作后，仲裁信号允许HSPI接管IO口",
+          "用户软件启动HSPI前只需切换对应片选信号"
+        ],
+        "key_values": {
+          "spi_modules": 2,
+          "shared_io_lines": [
+            "SCLK",
+            "MOSI",
+            "MISO"
+          ],
+          "hardware_cs_count": 3,
+          "external_cs_option": "GPIO",
+          "output_pins": [
+            "SD_DATA1",
+            "SD_DATA0",
+            "SD_CLK",
+            "SD_CMD",
+            "U0_TXD",
+            "GPIO0"
+          ]
+        },
+        "semantic_description": "该框图展示了ESP8266的SPI Overlap模式硬件架构。SPI和HSPI两个主模块共享Mosi、Miso、Sclk、Cs0、Cs1、Cs2信号线，通过6个MUX多路选择器连接到外部IO引脚（SD_DATA1、SD_DATA0、SD_CLK、SD_CMD、U0_TXD、GPIO0）。ARBIT仲裁器控制MUX的选择，实现两个SPI模块对共享IO的分时复用。当SPI正在从FLASH读取程序时，HSPI请求会被阻塞；SPI读取完成后，HSPI获得IO控制权。",
+        "raw_visible_text": [
+          "5. SPI Overlap 模式和显示屏控制台 DEMO",
+          "5. SPI Overlap 模式和显示屏控制",
+          "台 DEMO",
+          "5.1. 功能综述",
+          "ESP8266 的 SPI 主机 overlap 模式允许两组 SPI 模块（SPI 与 HSPI）复用相同的 IO",
+          "口（如 SCLK、MOSI、MISO）来操作多个 SPI 从机设备，其中硬件支持 3 路 CS 片选，",
+          "如果从机设备多余 3 个可以使用 GPIO 作为片选信号实现多从机设备通信。",
+          "一般情况下为了保持处理器的高效运行，SPI 模块通常专门用于从外接 FLASH 中读取",
+          "运行程序到 CPU 的 CACHE 中，而 HSPI 模块则用于操作其他用户从机设备。在",
+          "overlap 模式下，硬件会自动仲裁两组 SPI 模块对当前管脚信号的控制权，以实现高效",
+          "的分时应用。如果，软件要启动一次 HSPI 的通信，仲裁信号通过 SPI 是否正在工作",
+          "来延时阻塞 HSPI 通信的启动。在 SPI 完成一次读取程序代码的通信操作后，仲裁信",
+          "号才允许 HSPI 接管 IO 口启动通信，如图 5-1 所示。对于用户软件来说，在每次启动",
+          "HSPI 通信前，只需切换对应的片选信号，其余操作与单独使用 HSPI 通信并无差别。",
+          "SPI",
+          "Mosi",
+          "Miso",
+          "Sclk",
+          "Cs0",
+          "Cs1",
+          "Cs2",
+          "HSPI",
+          "Mosi",
+          "Miso",
+          "Sclk",
+          "Cs0",
+          "Cs1",
+          "Cs2",
+          "MUX",
+          "MUX",
+          "MUX",
+          "MUX",
+          "MUX",
+          "MUX",
+          "ARBIT",
+          "SD_DATA1",
+          "SD_DATA0",
+          "SD_CLK",
+          "SD_CMD",
+          "U0_TXD",
+          "GPIO0",
+          "图 5-1. SPI OVERLAP 原理框图",
+          "SPI 模块的主机模式的使用方法参见“第 4 章 EPS8266 SPI 模块使用说明”。以下主要",
+          "详细介绍 OVERLAP 模式的配置使用方法。",
+          "Espressif",
+          "44/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_053_002",
+      "caption": "图 5-1. SPI OVERLAP 原理框图",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_053_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_053_002.json",
+      "vision_result": {
+        "figure_id": "图 5-1",
+        "figure_type": "block_diagram",
+        "title": "SPI OVERLAP 原理框图",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "Mosi",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Miso",
+            "direction": "bidirectional",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Sclk",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs0",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs1",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs2",
+            "direction": "output",
+            "source": "SPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Mosi",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Miso",
+            "direction": "bidirectional",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Sclk",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs0",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs1",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          },
+          {
+            "name": "Cs2",
+            "direction": "output",
+            "source": "HSPI",
+            "destination": "MUX"
+          }
+        ],
+        "modules": [
+          {
+            "name": "SPI",
+            "type": "spi_master",
+            "description": "SPI主模块，用于从外接FLASH读取程序到CPU CACHE"
+          },
+          {
+            "name": "HSPI",
+            "type": "spi_master",
+            "description": "HSPI模块，用于操作其他用户从机设备"
+          },
+          {
+            "name": "MUX",
+            "type": "multiplexer",
+            "count": 6,
+            "description": "多路选择器，用于选择SPI或HSPI的信号输出到对应IO"
+          },
+          {
+            "name": "ARBIT",
+            "type": "arbiter",
+            "description": "仲裁器，控制MUX的选择信号，实现SPI与HSPI的分时复用"
+          }
+        ],
+        "connections": [
+          {
+            "from": "SPI.Mosi",
+            "to": "MUX[0]",
+            "net": "SD_DATA1"
+          },
+          {
+            "from": "SPI.Miso",
+            "to": "MUX[1]",
+            "net": "SD_DATA0"
+          },
+          {
+            "from": "SPI.Sclk",
+            "to": "MUX[2]",
+            "net": "SD_CLK"
+          },
+          {
+            "from": "SPI.Cs0",
+            "to": "MUX[3]",
+            "net": "SD_CMD"
+          },
+          {
+            "from": "SPI.Cs1",
+            "to": "MUX[4]",
+            "net": "U0_TXD"
+          },
+          {
+            "from": "SPI.Cs2",
+            "to": "MUX[5]",
+            "net": "GPIO0"
+          },
+          {
+            "from": "HSPI.Mosi",
+            "to": "MUX[0]",
+            "net": "SD_DATA1"
+          },
+          {
+            "from": "HSPI.Miso",
+            "to": "MUX[1]",
+            "net": "SD_DATA0"
+          },
+          {
+            "from": "HSPI.Sclk",
+            "to": "MUX[2]",
+            "net": "SD_CLK"
+          },
+          {
+            "from": "HSPI.Cs0",
+            "to": "MUX[3]",
+            "net": "SD_CMD"
+          },
+          {
+            "from": "HSPI.Cs1",
+            "to": "MUX[4]",
+            "net": "U0_TXD"
+          },
+          {
+            "from": "HSPI.Cs2",
+            "to": "MUX[5]",
+            "net": "GPIO0"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[0]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[1]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[2]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[3]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[4]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          },
+          {
+            "from": "ARBIT",
+            "to": "MUX[5]",
+            "type": "control",
+            "description": "仲裁控制信号"
+          }
+        ],
+        "operation": "硬件自动仲裁SPI与HSPI对共享IO口的控制权，实现分时复用",
+        "sequence": [
+          "SPI模块优先用于从外接FLASH读取程序代码",
+          "当HSPI需要通信时，仲裁信号检测SPI是否正在工作",
+          "若SPI正在工作，延时阻塞HSPI通信启动",
+          "SPI完成一次读取操作后，仲裁信号允许HSPI接管IO口",
+          "用户软件启动HSPI前只需切换对应片选信号"
+        ],
+        "key_values": {
+          "spi_modules": 2,
+          "shared_io_lines": [
+            "SCLK",
+            "MOSI",
+            "MISO"
+          ],
+          "hardware_cs_count": 3,
+          "external_cs_option": "GPIO",
+          "output_pins": [
+            "SD_DATA1",
+            "SD_DATA0",
+            "SD_CLK",
+            "SD_CMD",
+            "U0_TXD",
+            "GPIO0"
+          ]
+        },
+        "semantic_description": "该框图展示了ESP8266的SPI Overlap模式硬件架构。SPI和HSPI两个主模块共享Mosi、Miso、Sclk、Cs0、Cs1、Cs2信号线，通过6个MUX多路选择器连接到外部IO引脚（SD_DATA1、SD_DATA0、SD_CLK、SD_CMD、U0_TXD、GPIO0）。ARBIT仲裁器控制MUX的选择，实现两个SPI模块对共享IO的分时复用。当SPI正在从FLASH读取程序时，HSPI请求会被阻塞；SPI读取完成后，HSPI获得IO控制权。",
+        "raw_visible_text": [
+          "5. SPI Overlap 模式和显示屏控制台 DEMO",
+          "5. SPI Overlap 模式和显示屏控制",
+          "台 DEMO",
+          "5.1. 功能综述",
+          "ESP8266 的 SPI 主机 overlap 模式允许两组 SPI 模块（SPI 与 HSPI）复用相同的 IO",
+          "口（如 SCLK、MOSI、MISO）来操作多个 SPI 从机设备，其中硬件支持 3 路 CS 片选，",
+          "如果从机设备多余 3 个可以使用 GPIO 作为片选信号实现多从机设备通信。",
+          "一般情况下为了保持处理器的高效运行，SPI 模块通常专门用于从外接 FLASH 中读取",
+          "运行程序到 CPU 的 CACHE 中，而 HSPI 模块则用于操作其他用户从机设备。在",
+          "overlap 模式下，硬件会自动仲裁两组 SPI 模块对当前管脚信号的控制权，以实现高效",
+          "的分时应用。如果，软件要启动一次 HSPI 的通信，仲裁信号通过 SPI 是否正在工作",
+          "来延时阻塞 HSPI 通信的启动。在 SPI 完成一次读取程序代码的通信操作后，仲裁信",
+          "号才允许 HSPI 接管 IO 口启动通信，如图 5-1 所示。对于用户软件来说，在每次启动",
+          "HSPI 通信前，只需切换对应的片选信号，其余操作与单独使用 HSPI 通信并无差别。",
+          "SPI",
+          "Mosi",
+          "Miso",
+          "Sclk",
+          "Cs0",
+          "Cs1",
+          "Cs2",
+          "HSPI",
+          "Mosi",
+          "Miso",
+          "Sclk",
+          "Cs0",
+          "Cs1",
+          "Cs2",
+          "MUX",
+          "MUX",
+          "MUX",
+          "MUX",
+          "MUX",
+          "MUX",
+          "ARBIT",
+          "SD_DATA1",
+          "SD_DATA0",
+          "SD_CLK",
+          "SD_CMD",
+          "U0_TXD",
+          "GPIO0",
+          "图 5-1. SPI OVERLAP 原理框图",
+          "SPI 模块的主机模式的使用方法参见“第 4 章 EPS8266 SPI 模块使用说明”。以下主要",
+          "详细介绍 OVERLAP 模式的配置使用方法。",
+          "Espressif",
+          "44/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "5. SPI Overlap 模式和显示屏控制台 DEMO\n5. SPI Overlap 模式和显示屏控制\n台 DEMO\n功能综述\nESP8266 的 SPI 主机 overlap 模式允许两组 SPI 模块（SPI 与 HSPI）复用相同的 IO\n口（如 SCLK、MOSI、MISO）来操作多个 SPI 从机设备，其中硬件支持 3 路 CS 片选，\n如果从机设备多余 3 个可以使用 GPIO 作为片选信号实现多从机设备通信。\n一般情况下为了保持处理器的高效运行，SPI 模块通常专门用于从外接 FLASH 中读取\n运行程序到 CPU 的 CACHE 中，而 HSPI 模块则用于操作其他用户从机设备。在\noverlap 模式下，硬件会自动仲裁两组 SPI 模块对当前管脚信号的控制权，以实现高效\n的分时应用。如果，软件要启动一次 HSPI 的通信，仲裁信号通过 SPI 是否正在工作\n来延时阻塞 HSPI 通信的启动。在 SPI 完成一次读取程序代码的通信操作后，仲裁信\n号才允许 HSPI 接管 IO 口启动通信，如图 5-1 所示。对于用户软件来说，在每次启动\nHSPI 通信前，只需切换对应的片选信号，其余操作与单独使用 HSPI 通信并无差别。\n\n图 5-1. SPI OVERLAP 原理框图\nSPI 模块的主机模式的使用方法参见“第 4 章 EPS8266 SPI 模块使用说明”。以下主要\n详细介绍 OVERLAP 模式的配置使用方法。\nEspressif\n/\n\n#### 图 5-1 所示。对于用户软件来说，在每次启动\n\n#### 图 5-1. SPI OVERLAP 原理框图\n",
+  "warnings": [],
+  "needs_review": false
+}

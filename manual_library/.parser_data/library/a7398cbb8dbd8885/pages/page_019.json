@@ -1,0 +1,530 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 19,
+  "page_label": "19/25",
+  "section": {
+    "id": "",
+    "title": "6.3.2Cosmetic Check (Display Off) in Active Area",
+    "path": [
+      "6.Outgoing Quality Control Specifications",
+      "6.3Criteria & Acceptable Quality Level",
+      "6.3.2Cosmetic Check (Display Off) in Active Area"
+    ],
+    "level": 3
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 40,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n6.2Sampling Plan\nLevel II, Normal Inspection, Single Sampling, MIL-STD-105E\n6.3Criteria & Acceptable Quality Level\nPartition\nAQL\nDefinition\nMajor\n0.65\nDefects in Pattern Check (Display On)\nMinor\n1.0\nDefects in Cosmetic Check (Display Off)\n6.3.1\nCosmetic Check (Display Off) in Non-Active Area\nCheck Item\nClassification\nCriteria\nPanel General Chipping\nMinor\nX > 6 mm (Along with Edge)\nY > 1 mm (Perpendicular to edge)\nX\nY\nX\nY\n6.3.2\nCosmetic Check (Display Off) in Active Area\nIt is recommended to execute in clear room environment (class 10k) if actual in necessary.\nCheck Item\nClassification\nCriteria\nAny Dirt & Scratch on Polarizer’s\nProtective Film\nAcceptable\nIgnore for not Affect the Polarizer",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 39
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "19",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "6.2Sampling Plan",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        118.06559753417969,
+        182.87684631347656,
+        137.52459716796875
+      ]
+    },
+    {
+      "text": "Level II, Normal Inspection, Single Sampling, MIL-STD-105E",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        164.04830932617188,
+        358.49761962890625,
+        178.03041076660156
+      ]
+    },
+    {
+      "text": "6.3Criteria & Acceptable Quality Level",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        216.34559631347656,
+        315.50750732421875,
+        235.80459594726562
+      ]
+    },
+    {
+      "text": "Partition",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        120.83999633789062,
+        267.7114562988281,
+        158.7186279296875,
+        282.216064453125
+      ]
+    },
+    {
+      "text": "AQL",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        198.83999633789062,
+        267.7114562988281,
+        216.6897430419922,
+        282.216064453125
+      ]
+    },
+    {
+      "text": "Definition",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        365.2799987792969,
+        267.7114562988281,
+        408.5587158203125,
+        282.216064453125
+      ]
+    },
+    {
+      "text": "Major",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        126.95899963378906,
+        286.4472961425781,
+        152.5542449951172,
+        300.4294128417969
+      ]
+    },
+    {
+      "text": "0.65",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        198.35899353027344,
+        286.4472961425781,
+        216.84593200683594,
+        300.4294128417969
+      ]
+    },
+    {
+      "text": "Defects in Pattern Check (Display On)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        308.3999938964844,
+        286.4472961425781,
+        466.1253356933594,
+        300.4294128417969
+      ]
+    },
+    {
+      "text": "Minor",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        126.72000122070312,
+        304.80828857421875,
+        152.79568481445312,
+        318.7904052734375
+      ]
+    },
+    {
+      "text": "1.0",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        201.0,
+        304.80828857421875,
+        214.20724487304688,
+        318.7904052734375
+      ]
+    },
+    {
+      "text": "Defects in Cosmetic Check (Display Off)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        303.9590148925781,
+        304.80828857421875,
+        470.44415283203125,
+        318.7904052734375
+      ]
+    },
+    {
+      "text": "6.3.1",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        348.83245849609375,
+        93.48649597167969,
+        363.3370666503906
+      ]
+    },
+    {
+      "text": "Cosmetic Check (Display Off) in Non-Active Area",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        114.0,
+        348.83245849609375,
+        323.3905029296875,
+        363.3370666503906
+      ]
+    },
+    {
+      "text": "Check Item",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        184.5590057373047,
+        389.512451171875,
+        232.89395141601562,
+        404.0170593261719
+      ]
+    },
+    {
+      "text": "Classification",
+      "size": 9.913741111755371,
+      "is_bold": true,
+      "bbox": [
+        296.3999938964844,
+        389.512451171875,
+        347.6370849609375,
+        404.0170593261719
+      ]
+    },
+    {
+      "text": "Criteria",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        441.4800109863281,
+        389.512451171875,
+        473.50933837890625,
+        404.0170593261719
+      ]
+    },
+    {
+      "text": "Panel General Chipping",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        159.35899353027344,
+        513.6083374023438,
+        258.2292175292969,
+        527.5903930664062
+      ]
+    },
+    {
+      "text": "Minor",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        309.0,
+        513.6083374023438,
+        335.0757141113281,
+        527.5903930664062
+      ]
+    },
+    {
+      "text": "X > 6 mm (Along with Edge)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        369.3590087890625,
+        411.7283020019531,
+        486.6441650390625,
+        425.7104187011719
+      ]
+    },
+    {
+      "text": "Y > 1 mm (Perpendicular to edge)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        369.3590087890625,
+        424.56829833984375,
+        511.3642578125,
+        438.5504150390625
+      ]
+    },
+    {
+      "text": "X",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        407.0400085449219,
+        447.7897033691406,
+        411.21795654296875,
+        458.56060791015625
+      ]
+    },
+    {
+      "text": "Y",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        402.5989990234375,
+        510.7906799316406,
+        406.51934814453125,
+        521.5615844726562
+      ]
+    },
+    {
+      "text": "X",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        435.9599914550781,
+        550.7496948242188,
+        440.137939453125,
+        561.5205688476562
+      ]
+    },
+    {
+      "text": "Y",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        376.20001220703125,
+        594.1907348632812,
+        380.120361328125,
+        604.9616088867188
+      ]
+    },
+    {
+      "text": "6.3.2",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        650.2724609375,
+        93.48649597167969,
+        664.7770385742188
+      ]
+    },
+    {
+      "text": "Cosmetic Check (Display Off) in Active Area",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        114.0,
+        650.2724609375,
+        301.67095947265625,
+        664.7770385742188
+      ]
+    },
+    {
+      "text": "It is recommended to execute in clear room environment (class 10k) if actual in necessary.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        685.5682983398438,
+        517.4293212890625,
+        699.5503540039062
+      ]
+    },
+    {
+      "text": "Check Item",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        191.63999938964844,
+        703.79248046875,
+        239.97494506835938,
+        718.2970581054688
+      ]
+    },
+    {
+      "text": "Classification",
+      "size": 9.913741111755371,
+      "is_bold": true,
+      "bbox": [
+        310.5589904785156,
+        703.79248046875,
+        361.79608154296875,
+        718.2970581054688
+      ]
+    },
+    {
+      "text": "Criteria",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        448.5589904785156,
+        703.79248046875,
+        480.58831787109375,
+        718.2970581054688
+      ]
+    },
+    {
+      "text": "Any Dirt & Scratch on Polarizer’s",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        147.60000610351562,
+        720.00830078125,
+        284.40594482421875,
+        733.9903564453125
+      ]
+    },
+    {
+      "text": "Protective Film",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        183.95899963378906,
+        732.8472900390625,
+        247.61907958984375,
+        746.829345703125
+      ]
+    },
+    {
+      "text": "Acceptable",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        312.6000061035156,
+        726.3683471679688,
+        359.79144287109375,
+        740.3504028320312
+      ]
+    },
+    {
+      "text": "Ignore for not Affect the Polarizer",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        393.6000061035156,
+        726.3683471679688,
+        536.194580078125,
+        740.3504028320312
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "6.2Sampling Plan",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        118.06559753417969,
+        182.87684631347656,
+        137.52459716796875
+      ]
+    },
+    {
+      "text": "6.3Criteria & Acceptable Quality Level",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        216.34559631347656,
+        315.50750732421875,
+        235.80459594726562
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n6.2Sampling Plan\nLevel II, Normal Inspection, Single Sampling, MIL-STD-105E\n6.3Criteria & Acceptable Quality Level\nPartition\nAQL\nDefinition\nMajor\n0.65\nDefects in Pattern Check (Display On)\nMinor\n1.0\nDefects in Cosmetic Check (Display Off)\n6.3.1\nCosmetic Check (Display Off) in Non-Active Area\nCheck Item\nClassification\nCriteria\nPanel General Chipping\nMinor\nX > 6 mm (Along with Edge)\nY > 1 mm (Perpendicular to edge)\nX\nY\nX\nY\n6.3.2\nCosmetic Check (Display Off) in Active Area\nIt is recommended to execute in clear room environment (class 10k) if actual in necessary.\nCheck Item\nClassification\nCriteria\nAny Dirt & Scratch on Polarizer’s\nProtective Film\nAcceptable\nIgnore for not Affect the Polarizer\n",
+  "warnings": [],
+  "needs_review": false
+}

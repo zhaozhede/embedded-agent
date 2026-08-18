@@ -1,0 +1,693 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 25,
+  "page_label": "25/69",
+  "section": {
+    "id": "",
+    "title": "基础 Wi-Fi 功能 AT 指令一览表",
+    "path": [
+      "基础 Wi-Fi 功能 AT 指令一览表"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 57,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. Wi-Fi 功能 AT 指令\n基础 AT 指令\n4.1.\n基础 Wi-Fi 功能 AT 指令⼀一览表\n指令\n说明\nAT+CWMODE_CUR\n设置 Wi-Fi 模式 (STA/AP/STA+AP)，不不保存到 Flash\nAT+CWMODE_DEF\n设置 Wi-Fi 模式 (STA/AP/STA+AP)，保存到 Flash\nAT+CWJAP_CUR\n连接 AP，不不保存到 Flash\nAT+CWJAP_DEF\n连接 AP，保存到 Flash\nAT+CWLAPOPT\n设置 AT+CWLAP 指令扫描结果的属性\nAT+CWLAP\n扫描附近的 AP 信息\nAT+CWQAP\n与 AP 断开连接\nAT+CWSAP_CUR\n设置 ESP8266 SoftAP 配置，不不保存到 Flash\nAT+CWSAP_DEF\n设置 ESP8266 SoftAP 配置，保存到 Flash\nAT+CWLIF\n获取连接到 ESP8266 SoftAP 的 station 的信息\nAT+CWDHCP_CUR\n设置 DHCP，不不保存到 Flash\nAT+CWDHCP_DEF\n设置 DHCP，保存到 Flash\nAT+CWDHCPS_CUR\n设置 ESP8266 SoftAP DHCP 分配的 IP 范围，不不保存到 Flash\nAT+CWDHCPS_DEF\n设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash\nAT+CWAUTOCONN\n设置上电时是否⾃自动连接 AP\nAT+CIPSTAMAC_CUR\n设置 ESP8266 Station 的 MAC 地址，不不保存到 Flash\nAT+CIPSTAMAC_DEF\n设置 ESP8266 Station 的 MAC 地址，保存到 Flash\nAT+CIPAPMAC_CUR\n设置 ESP8266 SoftAP 的 MAC 地址，不不保存到 Flash\nAT+CIPAPMAC_DEF\n设置 ESP8266 SoftAP 的 MAC 地址，保存到 Flash\nAT+CIPSTA_CUR\n设置 ESP8266 Station 的 IP 地址，不不保存到 Flash\nAT+CIPSTA_DEF\n设置 ESP8266 Station 的 IP 地址，保存到 Flash\nAT+CIPAP_CUR\n设置 ESP8266 SoftAP 的 IP 地址，不不保存到 Flash\nEspressif\n/!",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 56
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "4. Wi-Fi 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        490.9335021972656,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "4.",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        28.346460342407227,
+        74.91999816894531,
+        55.034461975097656,
+        113.06399536132812
+      ]
+    },
+    {
+      "text": "基础 AT 指令",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        400.4855041503906,
+        72.19999694824219,
+        592.5494995117188,
+        116.99999237060547
+      ]
+    },
+    {
+      "text": "4.1.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        135.39999389648438,
+        54.68800354003906,
+        154.4720001220703
+      ]
+    },
+    {
+      "text": "基础 Wi-Fi 功能 AT 指令⼀一览表",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        134.04000854492188,
+        294.45599365234375,
+        156.44000244140625
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        157.0,
+        171.4600067138672,
+        175.0,
+        184.05999755859375
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        399.0,
+        171.4600067138672,
+        419.50201416015625,
+        184.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWMODE_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        198.2969970703125,
+        205.52500915527344,
+        208.91700744628906
+      ]
+    },
+    {
+      "text": "设置 Wi-Fi 模式 (STA/AP/STA+AP)，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        197.4600067138672,
+        437.08697509765625,
+        210.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWMODE_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        128.0,
+        222.2969970703125,
+        204.35601806640625,
+        232.91700744628906
+      ]
+    },
+    {
+      "text": "设置 Wi-Fi 模式 (STA/AP/STA+AP)，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        221.4600067138672,
+        428.08697509765625,
+        234.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWJAP_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        132.0,
+        246.2969970703125,
+        200.8050079345703,
+        256.9169921875
+      ]
+    },
+    {
+      "text": "连接 AP，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        245.4600067138672,
+        335.6750183105469,
+        258.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWJAP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        270.2969970703125,
+        199.63601684570312,
+        280.9169921875
+      ]
+    },
+    {
+      "text": "连接 AP，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        269.4599914550781,
+        326.6750183105469,
+        282.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWLAPOPT",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        134.0,
+        294.2969970703125,
+        197.4770050048828,
+        304.9169921875
+      ]
+    },
+    {
+      "text": "设置 AT+CWLAP 指令扫描结果的属性",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        293.4599914550781,
+        386.13800048828125,
+        306.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWLAP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        143.0,
+        318.2969970703125,
+        189.13400268554688,
+        328.9169921875
+      ]
+    },
+    {
+      "text": "扫描附近的 AP 信息",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        317.4599914550781,
+        315.343994140625,
+        330.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWQAP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        142.0,
+        342.2969970703125,
+        189.97000122070312,
+        352.9169921875
+      ]
+    },
+    {
+      "text": "与 AP 断开连接",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        341.4599914550781,
+        297.343994140625,
+        354.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSAP_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        131.0,
+        366.2969970703125,
+        200.9750213623047,
+        376.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP 配置，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        365.4599914550781,
+        411.041015625,
+        378.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSAP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        132.0,
+        390.2969970703125,
+        199.80599975585938,
+        400.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP 配置，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        390.4599914550781,
+        402.041015625,
+        403.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWLIF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        145.0,
+        415.2969970703125,
+        186.625,
+        425.9169921875
+      ]
+    },
+    {
+      "text": "获取连接到 ESP8266 SoftAP 的 station 的信息",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        414.4599914550781,
+        419.0419921875,
+        427.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWDHCP_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        439.2969970703125,
+        204.47201538085938,
+        449.9169921875
+      ]
+    },
+    {
+      "text": "设置 DHCP，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        438.4599914550781,
+        348.8420104980469,
+        451.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWDHCP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        128.0,
+        463.2969970703125,
+        203.30300903320312,
+        473.9169921875
+      ]
+    },
+    {
+      "text": "设置 DHCP，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        462.4599914550781,
+        339.8420104980469,
+        475.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWDHCPS_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.0,
+        487.2969970703125,
+        208.1420135498047,
+        497.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP DHCP 分配的 IP 范围，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        486.4599914550781,
+        477.72198486328125,
+        499.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWDHCPS_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        511.2969970703125,
+        206.9730224609375,
+        521.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        510.4599914550781,
+        468.72198486328125,
+        523.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CWAUTOCONN",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        535.2969970703125,
+        205.9840087890625,
+        545.9169921875
+      ]
+    },
+    {
+      "text": "设置上电时是否⾃自动连接 AP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        534.4600219726562,
+        348.8420104980469,
+        547.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTAMAC_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        122.0,
+        559.2969970703125,
+        209.59701538085938,
+        569.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 Station 的 MAC 地址，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        558.4600219726562,
+        444.60198974609375,
+        571.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTAMAC_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        123.0,
+        583.2969970703125,
+        208.42800903320312,
+        593.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 Station 的 MAC 地址，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        582.4600219726562,
+        435.60198974609375,
+        595.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPAPMAC_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.0,
+        607.2969970703125,
+        207.5390167236328,
+        617.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP 的 MAC 地址，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        606.4600219726562,
+        444.44000244140625,
+        619.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPAPMAC_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        631.2969970703125,
+        206.3699951171875,
+        641.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP 的 MAC 地址，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        631.4600219726562,
+        435.44000244140625,
+        644.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTA_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        132.0,
+        655.2969970703125,
+        200.20201110839844,
+        665.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 Station 的 IP 地址，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        655.4600219726562,
+        432.875,
+        668.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSTA_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        680.2969970703125,
+        199.03302001953125,
+        690.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 Station 的 IP 地址，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        679.4600219726562,
+        423.875,
+        692.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPAP_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        704.2969970703125,
+        198.14401245117188,
+        714.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP 的 IP 地址，不不保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        703.4600219726562,
+        432.7130126953125,
+        716.0599975585938
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        307.4499816894531,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "18 62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        319.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "4.",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        28.346460342407227,
+        74.91999816894531,
+        55.034461975097656,
+        113.06399536132812
+      ]
+    },
+    {
+      "text": "基础 AT 指令",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        400.4855041503906,
+        72.19999694824219,
+        592.5494995117188,
+        116.99999237060547
+      ]
+    },
+    {
+      "text": "4.1.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        135.39999389648438,
+        54.68800354003906,
+        154.4720001220703
+      ]
+    },
+    {
+      "text": "基础 Wi-Fi 功能 AT 指令⼀一览表",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        134.04000854492188,
+        294.45599365234375,
+        156.44000244140625
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. Wi-Fi 功能 AT 指令\n基础 AT 指令\n4.1.\n基础 Wi-Fi 功能 AT 指令⼀一览表\n指令\n说明\nAT+CWMODE_CUR\n设置 Wi-Fi 模式 (STA/AP/STA+AP)，不不保存到 Flash\nAT+CWMODE_DEF\n设置 Wi-Fi 模式 (STA/AP/STA+AP)，保存到 Flash\nAT+CWJAP_CUR\n连接 AP，不不保存到 Flash\nAT+CWJAP_DEF\n连接 AP，保存到 Flash\nAT+CWLAPOPT\n设置 AT+CWLAP 指令扫描结果的属性\nAT+CWLAP\n扫描附近的 AP 信息\nAT+CWQAP\n与 AP 断开连接\nAT+CWSAP_CUR\n设置 ESP8266 SoftAP 配置，不不保存到 Flash\nAT+CWSAP_DEF\n设置 ESP8266 SoftAP 配置，保存到 Flash\nAT+CWLIF\n获取连接到 ESP8266 SoftAP 的 station 的信息\nAT+CWDHCP_CUR\n设置 DHCP，不不保存到 Flash\nAT+CWDHCP_DEF\n设置 DHCP，保存到 Flash\nAT+CWDHCPS_CUR\n设置 ESP8266 SoftAP DHCP 分配的 IP 范围，不不保存到 Flash\nAT+CWDHCPS_DEF\n设置 ESP8266 SoftAP DHCP 分配的 IP 范围，保存到 Flash\nAT+CWAUTOCONN\n设置上电时是否⾃自动连接 AP\nAT+CIPSTAMAC_CUR\n设置 ESP8266 Station 的 MAC 地址，不不保存到 Flash\nAT+CIPSTAMAC_DEF\n设置 ESP8266 Station 的 MAC 地址，保存到 Flash\nAT+CIPAPMAC_CUR\n设置 ESP8266 SoftAP 的 MAC 地址，不不保存到 Flash\nAT+CIPAPMAC_DEF\n设置 ESP8266 SoftAP 的 MAC 地址，保存到 Flash\nAT+CIPSTA_CUR\n设置 ESP8266 Station 的 IP 地址，不不保存到 Flash\nAT+CIPSTA_DEF\n设置 ESP8266 Station 的 IP 地址，保存到 Flash\nAT+CIPAP_CUR\n设置 ESP8266 SoftAP 的 IP 地址，不不保存到 Flash\nEspressif\n/!\n",
+  "warnings": [],
+  "needs_review": false
+}

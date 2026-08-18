@@ -1,0 +1,5219 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 114,
+  "page_label": "114/116",
+  "section": {
+    "id": "",
+    "title": "附录",
+    "path": [
+      "附录"
+    ],
+    "level": 1
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 474,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "ᴫ୯ 3 ҆ UART ੀਂ࢏\nAddress\nRegName\nSignal\nBitPos\nDefault\nSW(R/W)  Description\n0x0\nUART_FIFO\n[31:8]\n24'h0\nRO\nUART FIFO,length 128\nrxﬁfo_rd_byte\n[7:0]\n8'b0\nRO\nR/W share the same address\n0x4\nUART_INT_RAW\nUART_INT_RAW",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 20
+    },
+    {
+      "id": "text_002",
+      "text": "UART INTERRUPT RAW STATE\nrxﬁfo_tout_int_raw\n[8]\n1'b0\nRO\nThe interrupt raw bit for Rx time-out interrupt(depands on the\nUART_RX_TOUT_THRHD)\nbrk_det_int_raw\n[7]\n1'b0\nRO\nThe interrupt raw bit for Rx byte start error\ncts_chg_int_raw\n[6]\n1'b0\nRO\nThe interrupt raw bit for CTS changing level\ndsr_chg_int_raw\n[5]\n1'b0\nRO\nThe interrupt raw bit for DSR changing level\nrxﬁfo_ovf_int_raw\n[4]\n1'b0\nRO\nThe interrupt raw bit for rx ﬁfo overﬂow\nfrm_err_int_raw\n[3]\n1'b0\nRO\nThe interrupt raw bit for other rx error\nparity_err_int_raw\n[2]\n1'b0\nRO\nThe interrupt raw bit for parity check error\ntxﬁfo_empty_int_raw\n[1]\n1'b0\nRO\nThe interrupt raw bit for tx ﬁfo empty interrupt(depands on\nUART_TXFIFO_EMPTY_THRHD bits)\nrxﬁfo_full_int_raw\n[0]\n1'b0\nRO\nThe interrupt raw bit for rx ﬁfo full interrupt(depands on\nUART_RXFIFO_FULL_THRHD bits)\n0x8\nUART_INT_ST\nUART_INT_ST",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 74
+    },
+    {
+      "id": "text_003",
+      "text": "UART INTERRUPT STATE\nREGISTERҁUART_INT_RAW&UART_INT_ENA҂\nrxﬁfo_tout_int_st\n[8]\n1'b0\nRO\nThe interrupt state bit for Rx time-out event\nbrk_det_int_st\n[7]\n1'b0\nRO\nThe interrupt state bit for rx byte start error\ncts_chg_int_st\n[6]\n1'b0\nRO\nThe interrupt state bit for CTS changing level\ndsr_chg_int_st\n[5]\n1'b0\nRO\nThe interrupt state bit for DSR changing level\nrxﬁfo_ovf_int_st\n[4]\n1'b0\nRO\nThe interrupt state bit for RX ﬁfo overﬂow\nfrm_err_int_st\n[3]\n1'b0\nRO\nThe interrupt state for other rx error\nparity_err_int_st\n[2]\n1'b0\nRO\nThe interrupt state bit for rx parity error\ntxﬁfo_empty_int_st\n[1]\n1'b0\nRO\nThe interrupt state bit for TX ﬁfo empty\nrxﬁfo_full_int_st\n[0]\n1'b0\nRO\nThe interrupt state bit for RX ﬁfo full event\n0xC\nUART_INT_ENA\nUART_INT_ENA",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 76,
+      "end_line": 125
+    },
+    {
+      "id": "text_004",
+      "text": "UART INTERRUPT ENABLE REGISTER\nrxﬁfo_tout_int_ena\n[8]\n1'b0\nR/W\nThe interrupt enable bit for rx time-out interrupt\nbrk_det_int_ena\n[7]\n1'b0\nR/W\nThe interrupt enable bit for rx byte start error\ncts_chg_int_ena\n[6]\n1'b0\nR/W\nThe interrupt enable bit for CTS changing level\ndsr_chg_int_ena\n[5]\n1'b0\nR/W\nThe interrupt enable bit for DSR changing level\nrxﬁfo_ovf_int_ena\n[4]\n1'b0\nR/W\nThe interrupt enable bit for rx ﬁfo overﬂow\nfrm_err_int_ena\n[3]\n1'b0\nR/W\nThe interrupt enable bit for other rx error\nparity_err_int_ena\n[2]\n1'b0\nR/W\nThe interrupt enable bit for parity error\ntxﬁfo_empty_int_ena\n[1]\n1'b0\nR/W\nThe interrupt enable bit for tx ﬁfo empty event\nrxﬁfo_full_int_ena\n[0]\n1'b0\nR/W\nThe interrupt enable bit for rx ﬁfo full event\n0x10\nUART_INT_CLR\nUART_INT_CLR",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 127,
+      "end_line": 175
+    },
+    {
+      "id": "text_005",
+      "text": "UART INTERRUPT CLEAR REGISTER\nrxﬁfo_tout_int_clr\n[8]\n1'b0\nWO\nSet this bit to clear the rx time-out interrupt\nbrk_det_int_clr\n[7]\n1'b0\nWO\nSet this bit to clear the rx byte start interrupt\ncts_chg_int_clr\n[6]\n1'b0\nWO\nSet this bit to clear the CTS changing interrupt\ndsr_chg_int_clr\n[5]\n1'b0\nWO\nSet this bit to clear the DSR changing interrupt\nrxﬁfo_ovf_int_clr\n[4]\n1'b0\nWO\nSet this bit to clear the rx ﬁfo over-ﬂow interrupt\nfrm_err_int_clr\n[3]\n1'b0\nWO\nSet this bit to clear other rx error interrupt\nparity_err_int_clr\n[2]\n1'b0\nWO\nSet this bit to clear the parity error interrupt\ntxﬁfo_empty_int_clr\n[1]\n1'b0\nWO\nSet this bit to clear the tx ﬁfo empty interrupt\nrxﬁfo_full_int_clr\n[0]\n1'b0\nWO\nSet this bit to clear the rx ﬁfo full interrupt\n0x14\nUART_CLKDIV\nUART_CLKDIV",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 179,
+      "end_line": 227
+    },
+    {
+      "id": "text_006",
+      "text": "UART CLK DIV REGISTER\nuart_clkdiv\n[19:0]\n20'h2B6  R/W\nBAUDRATE = UART_CLK_FREQ / UART_CLKDIV\n0x18\nUART_AUTOBAUD\nUART_AUTOBAUD\nUART BAUDRATE DETECT REGISTER\nglitch_ﬁlt\n[15:8]\n8'h10\nR/W\n[7:1]\n7'h0\nRO\nautobaud_en\n[0]\n1'b0\nR/W\nSet this bit to enable baudrate detect",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 229,
+      "end_line": 249
+    },
+    {
+      "id": "text_007",
+      "text": "UART_ST\nATUS\nUART_STATUS\nUART_STATUS\nUART STATUS REGISTER\ntxd\n[31]\n8'h0\nRO\nThe level of the uart txd pin\nrtsn\n[30]\n1'b0\nRO\nThe level of uart rts pin\ndtrn\n[29]\n1'b0\nRO\nThe level of uart dtr pin\n[28:14]\n5'b0\nRO\ntxﬁfo_cnt\n[23:16]\n8'b0\nRO\nNumber of data in UART TX ﬁfo\nrxd\n[15]\n1'b0\nRO\nThe level of uart rxd pin\nctsn\n[14]\n1'b0\nRO\nThe level of uart cts pin\ndsrn\n[13]\n1'b0\nRO\nThe level of uart dsr pin\n[12:8]\n5'b0\nRO\nrxﬁfo_cnt\n[7:0]\n8'b0\nRO\nNumber of data in uart rx ﬁfo\n0x20\nUART_CONF0\nUART_CONF0\nUART CONFIG0(UART0 and UART1)\nuart_dtr_inv\n[24]\n1'h0\nR/W\nSet this bit to inverse uart dtr level\nuart_rts_inv\n[23]\n1'h0\nR/W\nSet this bit to inverse uart rts level\nuart_txd_inv\n[22]\n1'h0\nR/W\nSet this bit to inverse uart txd level\nuart_dsr_inv\n[21]\n1'h0\nR/W\nSet this bit to inverse uart dsr level\nuart_cts_inv\n[20]\n1'h0\nR/W\nSet this bit to inverse uart cts level\nuart_rxd_inv\n[19]\n1'h0\nR/W\nSet this bit to inverse uart rxd level\ntxﬁfo_rst\n[18]\n1'h0\nR/W\nSet this bit to reset uart tx ﬁfo\nrxﬁfo_rst\n[17]\n1'h0\nR/W\nSet this bit to reset uart rx ﬁfo\ntx_ﬂow_en\n[15]\n1'b0\nR/W\nSet this bit to enable uart tx hardware ﬂow control\nuart_loopback\n[14]\n1'b0\nR/W\nSet this bit to enable uart loopback test mode\ntxd_brk\n[8]\n1'b0\nR/W\nRESERVED, DO NOT CHANGE THIS BIT\nsw_dtr\n[7]\n1'b0\nR/W\nsw dtr\nsw_rts\n[6]\n1'b0\nR/W\nsw rts\nstop_bit_num\n[5:4]\n2'd1\nR/W\nSet stop bit: 1:1bit  2:1.5bits  3:2bits\nbit_num\n[3:2]\n2'd3\nR/W\nSet bit num:  0:5bits 1:6bits 2:7bits 3:8bits\nparity_en\n[1]\n1'b0\nR/W\nSet this bit to enable uart parity check\nparity\n[0]\n1'b0\nR/W\nSet parity check:  0:even 1:odd\nUART_CONF1\nUART CONFIG1\n0x24\nUART_CONF1\nrx_tout_en\n[31]\n1'b0\nR/W\nSet this bit to enable rx time-out function\nrx_tout_thrhd\n[30:24]\n7'b0\nR/W\nConﬁg bits for rx time-out threshold,uint: byte,0-127\nrx_ﬂow_en\n[23]\n1'b0\nR/W\nSet this bit to enable rx hardware ﬂow control\nrx_ﬂow_thrhd\n[22:16]\n7'h0\nR/W\nThe conﬁg bits for rx ﬂow control threshold,0-127\n[15]\n1'b0\nRO\ntxﬁfo_empty_thrhd\n[14:8]\n7'h60\nR/W\nThe conﬁg bits for tx ﬁfo empty threshold,0-127\n[7]\n1'b0\nRO\nrxﬁfo_full_thrhd\n[6:0]\n7'h60\nR/W\nThe conﬁg bits for rx ﬁfo full threshold,0-127\n0x28\nUART_LOWPULSE\nUART_LOWPULSE",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 251,
+      "end_line": 433
+    },
+    {
+      "id": "text_008",
+      "text": "lowpulse_min_cnt\n[19:0]",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 436,
+      "end_line": 437
+    },
+    {
+      "id": "text_009",
+      "text": "20'hFFFF\nF\nRO\nused in baudrate detect\n0x2C\nUART_HIGHPULSE\nUART_HIGHPULSE\nhighpulse_min_cnt\n[19:0]",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 439,
+      "end_line": 447
+    },
+    {
+      "id": "text_010",
+      "text": "20'hFFFF\nF\nRO\nused in baudrate detect\n0x30\nUART_RXD_CNT\nrxd_edge_cnt\n[9:0]\n10'h0\nRO\nused in baudrate detect\n0x78\nUART_DATE\nuart_date\n[31:0]",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 449,
+      "end_line": 463
+    },
+    {
+      "id": "text_011",
+      "text": "32'h0620\n00\nR/W\nUART HW INFO\n0x7C\nUART_ID\nuart_id\n[31:0]\n32'h0500  R/W",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 465,
+      "end_line": 473
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ᴫ୯ 3 ҆ UART ੀਂ࢏",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        362.0,
+        73.4000015258789,
+        464.1199951171875,
+        87.4000015258789
+      ]
+    },
+    {
+      "text": "Address",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        89.33000183105469,
+        115.12000274658203,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "RegName",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        89.33000183105469,
+        174.73001098632812,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "Signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        89.33000183105469,
+        260.67999267578125,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "BitPos",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        89.33000183105469,
+        368.7099914550781,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "Default",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        89.33000183105469,
+        422.55999755859375,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "SW(R/W)  Description",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        89.33000183105469,
+        540.0800170898438,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "0x0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        103.33000183105469,
+        95.48999786376953,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "UART_FIFO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        103.33000183105469,
+        182.3699951171875,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "[31:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        103.33000183105469,
+        364.8399963378906,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "24'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        103.33000183105469,
+        417.3899841308594,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        103.33000183105469,
+        461.20001220703125,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "UART FIFO,length 128",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        103.33000183105469,
+        583.1300048828125,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "rxﬁfo_rd_byte",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        117.33000183105469,
+        292.3399963378906,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        117.33000183105469,
+        359.2799987792969,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        117.33000183105469,
+        412.20001220703125,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        117.33000183105469,
+        461.20001220703125,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "R/W share the same address",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        117.33000183105469,
+        611.2100219726562,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "0x4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        131.3300018310547,
+        95.48999786376953,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_RAW",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        131.3300018310547,
+        203.80999755859375,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_RAW",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        131.3300018310547,
+        301.25,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "UART INTERRUPT RAW STATE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        131.3300018310547,
+        622.8599853515625,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_tout_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        151.3300018310547,
+        312.8900146484375,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        151.3300018310547,
+        350.94000244140625,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        151.3300018310547,
+        412.20001220703125,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        151.3300018310547,
+        461.20001220703125,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for Rx time-out interrupt(depands on the",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        145.3300018310547,
+        751.0400390625,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "UART_RX_TOUT_THRHD)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        157.3300018310547,
+        599.7999877929688,
+        169.1300048828125
+      ]
+    },
+    {
+      "text": "brk_det_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        171.3300018310547,
+        303.2699890136719,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "[7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        171.3300018310547,
+        350.94000244140625,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        171.3300018310547,
+        412.20001220703125,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        171.3300018310547,
+        461.20001220703125,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for Rx byte start error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        171.3300018310547,
+        666.7900390625,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "cts_chg_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        185.3300018310547,
+        304.57000732421875,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "[6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        185.3300018310547,
+        350.94000244140625,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        185.3300018310547,
+        412.20001220703125,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        185.3300018310547,
+        461.20001220703125,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for CTS changing level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        185.3300018310547,
+        671.989990234375,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "dsr_chg_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        199.3300018310547,
+        305.30999755859375,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "[5]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        199.3300018310547,
+        350.94000244140625,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        199.3300018310547,
+        412.20001220703125,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        199.3300018310547,
+        461.20001220703125,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for DSR changing level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        199.3300018310547,
+        672.9099731445312,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_ovf_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        213.3300018310547,
+        308.82000732421875,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "[4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        213.3300018310547,
+        350.94000244140625,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        213.3300018310547,
+        412.20001220703125,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        213.3300018310547,
+        461.20001220703125,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for rx ﬁfo overﬂow",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        213.3300018310547,
+        651.4099731445312,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "frm_err_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        227.3300018310547,
+        301.0500183105469,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "[3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        227.3300018310547,
+        350.94000244140625,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        227.3300018310547,
+        412.20001220703125,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        227.3300018310547,
+        461.20001220703125,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for other rx error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        227.3300018310547,
+        645.1300048828125,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "parity_err_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        241.3300018310547,
+        310.5,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        241.3300018310547,
+        350.94000244140625,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        241.3300018310547,
+        412.20001220703125,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        241.3300018310547,
+        461.20001220703125,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for parity check error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        241.3300018310547,
+        664.4000244140625,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_empty_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        261.3299865722656,
+        322.70001220703125,
+        273.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        261.3299865722656,
+        350.94000244140625,
+        273.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        261.3299865722656,
+        412.20001220703125,
+        273.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        261.3299865722656,
+        461.20001220703125,
+        273.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for tx ﬁfo empty interrupt(depands on",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        255.3300018310547,
+        737.330078125,
+        267.1300048828125
+      ]
+    },
+    {
+      "text": "UART_TXFIFO_EMPTY_THRHD bits)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        267.3299865722656,
+        643.9299926757812,
+        279.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_full_int_raw",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        286.3299865722656,
+        307.6999816894531,
+        298.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        286.3299865722656,
+        350.94000244140625,
+        298.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        286.3299865722656,
+        412.20001220703125,
+        298.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        286.3299865722656,
+        461.20001220703125,
+        298.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for rx ﬁfo full interrupt(depands on",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        280.3299865722656,
+        722.330078125,
+        292.1300048828125
+      ]
+    },
+    {
+      "text": "UART_RXFIFO_FULL_THRHD bits)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        292.3299865722656,
+        635.8900146484375,
+        304.1300048828125
+      ]
+    },
+    {
+      "text": "0x8",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        313.3299865722656,
+        95.48999786376953,
+        325.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_ST",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        313.3299865722656,
+        193.67999267578125,
+        325.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_ST",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        313.3299865722656,
+        291.1199951171875,
+        325.1300048828125
+      ]
+    },
+    {
+      "text": "UART INTERRUPT STATE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        306.3299865722656,
+        600.8700561523438,
+        318.1300048828125
+      ]
+    },
+    {
+      "text": "REGISTERҁUART_INT_RAW&UART_INT_ENA҂",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        318.3999938964844,
+        700.5800170898438,
+        332.3999938964844
+      ]
+    },
+    {
+      "text": "rxﬁfo_tout_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        335.3299865722656,
+        304.9100036621094,
+        347.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        335.3299865722656,
+        350.94000244140625,
+        347.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        335.3299865722656,
+        412.20001220703125,
+        347.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        335.3299865722656,
+        461.20001220703125,
+        347.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for Rx time-out event",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        335.3299865722656,
+        671.02001953125,
+        347.1300048828125
+      ]
+    },
+    {
+      "text": "brk_det_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        349.3299865722656,
+        295.2900085449219,
+        361.1300048828125
+      ]
+    },
+    {
+      "text": "[7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        349.3299865722656,
+        350.94000244140625,
+        361.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        349.3299865722656,
+        412.20001220703125,
+        361.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        349.3299865722656,
+        461.20001220703125,
+        361.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for rx byte start error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        349.3299865722656,
+        668.6300048828125,
+        361.1300048828125
+      ]
+    },
+    {
+      "text": "cts_chg_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        363.3299865722656,
+        296.5899963378906,
+        375.1300048828125
+      ]
+    },
+    {
+      "text": "[6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        363.3299865722656,
+        350.94000244140625,
+        375.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        363.3299865722656,
+        412.20001220703125,
+        375.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        363.3299865722656,
+        461.20001220703125,
+        375.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for CTS changing level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        363.3299865722656,
+        677.3499755859375,
+        375.1300048828125
+      ]
+    },
+    {
+      "text": "dsr_chg_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        377.3299865722656,
+        297.3299865722656,
+        389.1300048828125
+      ]
+    },
+    {
+      "text": "[5]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        377.3299865722656,
+        350.94000244140625,
+        389.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        377.3299865722656,
+        412.20001220703125,
+        389.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        377.3299865722656,
+        461.20001220703125,
+        389.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for DSR changing level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        377.3299865722656,
+        678.27001953125,
+        389.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_ovf_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        391.3299865722656,
+        300.8399963378906,
+        403.1300048828125
+      ]
+    },
+    {
+      "text": "[4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        391.3299865722656,
+        350.94000244140625,
+        403.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        391.3299865722656,
+        412.20001220703125,
+        403.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        391.3299865722656,
+        461.20001220703125,
+        403.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for RX ﬁfo overﬂow",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        391.3299865722656,
+        661.219970703125,
+        403.1300048828125
+      ]
+    },
+    {
+      "text": "frm_err_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        404.3299865722656,
+        293.07000732421875,
+        416.1300048828125
+      ]
+    },
+    {
+      "text": "[3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        404.3299865722656,
+        350.94000244140625,
+        416.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        404.3299865722656,
+        412.20001220703125,
+        416.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        404.3299865722656,
+        461.20001220703125,
+        416.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state for other rx error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        404.3299865722656,
+        637.1600341796875,
+        416.1300048828125
+      ]
+    },
+    {
+      "text": "parity_err_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        418.3299865722656,
+        302.5199890136719,
+        430.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        418.3299865722656,
+        350.94000244140625,
+        430.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        418.3299865722656,
+        412.20001220703125,
+        430.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        418.3299865722656,
+        461.20001220703125,
+        430.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for rx parity error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        418.3299865722656,
+        651.780029296875,
+        430.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_empty_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        432.3299865722656,
+        314.7200012207031,
+        444.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        432.3299865722656,
+        350.94000244140625,
+        444.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        432.3299865722656,
+        412.20001220703125,
+        444.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        432.3299865722656,
+        461.20001220703125,
+        444.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for TX ﬁfo empty",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        432.3299865722656,
+        651.02001953125,
+        444.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_full_int_st",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        446.3299865722656,
+        299.7200012207031,
+        458.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        446.3299865722656,
+        350.94000244140625,
+        458.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        446.3299865722656,
+        412.20001220703125,
+        458.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        446.3299865722656,
+        461.20001220703125,
+        458.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt state bit for RX ﬁfo full event",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        446.3299865722656,
+        663.0599975585938,
+        458.1300048828125
+      ]
+    },
+    {
+      "text": "0xC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        460.3299865722656,
+        96.97000122070312,
+        472.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_ENA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        460.3299865722656,
+        201.08999633789062,
+        472.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_ENA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        460.3299865722656,
+        298.5299987792969,
+        472.1300048828125
+      ]
+    },
+    {
+      "text": "UART INTERRUPT ENABLE REGISTER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        460.3299865722656,
+        656.510009765625,
+        472.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_tout_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        474.3299865722656,
+        312.8900146484375,
+        486.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        474.3299865722656,
+        350.94000244140625,
+        486.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        474.3299865722656,
+        412.20001220703125,
+        486.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        474.3299865722656,
+        460.6300048828125,
+        486.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for rx time-out interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        474.3299865722656,
+        687.3200073242188,
+        486.1300048828125
+      ]
+    },
+    {
+      "text": "brk_det_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        488.3299865722656,
+        303.2699890136719,
+        500.1300048828125
+      ]
+    },
+    {
+      "text": "[7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        488.3299865722656,
+        350.94000244140625,
+        500.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        488.3299865722656,
+        412.20001220703125,
+        500.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        488.3299865722656,
+        460.6300048828125,
+        500.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for rx byte start error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        488.3299865722656,
+        676.050048828125,
+        500.1300048828125
+      ]
+    },
+    {
+      "text": "cts_chg_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        502.3299865722656,
+        304.57000732421875,
+        514.1300048828125
+      ]
+    },
+    {
+      "text": "[6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        502.3299865722656,
+        350.94000244140625,
+        514.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        502.3299865722656,
+        412.20001220703125,
+        514.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        502.3299865722656,
+        460.6300048828125,
+        514.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for CTS changing level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        502.3299865722656,
+        684.77001953125,
+        514.1300048828125
+      ]
+    },
+    {
+      "text": "dsr_chg_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        516.3300170898438,
+        305.30999755859375,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "[5]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        516.3300170898438,
+        350.94000244140625,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        516.3300170898438,
+        412.20001220703125,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        516.3300170898438,
+        460.6300048828125,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for DSR changing level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        516.3300170898438,
+        685.6900024414062,
+        528.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_ovf_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        530.3300170898438,
+        308.82000732421875,
+        542.1300048828125
+      ]
+    },
+    {
+      "text": "[4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        530.3300170898438,
+        350.94000244140625,
+        542.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        530.3300170898438,
+        412.20001220703125,
+        542.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        530.3300170898438,
+        460.6300048828125,
+        542.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for rx ﬁfo overﬂow",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        530.3300170898438,
+        666.9700317382812,
+        542.1300048828125
+      ]
+    },
+    {
+      "text": "frm_err_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        544.3300170898438,
+        301.0500183105469,
+        556.1300048828125
+      ]
+    },
+    {
+      "text": "[3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        544.3300170898438,
+        350.94000244140625,
+        556.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        544.3300170898438,
+        412.20001220703125,
+        556.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        544.3300170898438,
+        460.6300048828125,
+        556.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for other rx error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        544.3300170898438,
+        657.9100341796875,
+        556.1300048828125
+      ]
+    },
+    {
+      "text": "parity_err_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        558.3300170898438,
+        310.5,
+        570.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        558.3300170898438,
+        350.94000244140625,
+        570.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        558.3300170898438,
+        412.20001220703125,
+        570.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        558.3300170898438,
+        460.6300048828125,
+        570.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for parity error",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        558.3300170898438,
+        648.4600219726562,
+        570.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_empty_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        572.3300170898438,
+        322.70001220703125,
+        584.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        572.3300170898438,
+        350.94000244140625,
+        584.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        572.3300170898438,
+        412.20001220703125,
+        584.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        572.3300170898438,
+        460.6300048828125,
+        584.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for tx ﬁfo empty event",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        572.3300170898438,
+        681.030029296875,
+        584.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_full_int_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        586.3300170898438,
+        307.6999816894531,
+        598.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        586.3300170898438,
+        350.94000244140625,
+        598.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        586.3300170898438,
+        412.20001220703125,
+        598.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        586.3300170898438,
+        460.6300048828125,
+        598.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt enable bit for rx ﬁfo full event",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        586.3300170898438,
+        666.030029296875,
+        598.1300048828125
+      ]
+    },
+    {
+      "text": "0x10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        600.3300170898438,
+        101.05000305175781,
+        612.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_CLR",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        600.3300170898438,
+        200.89999389648438,
+        612.1300048828125
+      ]
+    },
+    {
+      "text": "UART_INT_CLR",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        600.3300170898438,
+        298.34002685546875,
+        612.1300048828125
+      ]
+    },
+    {
+      "text": "UART INTERRUPT CLEAR REGISTER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        600.3300170898438,
+        650.5800170898438,
+        612.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_tout_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        614.3300170898438,
+        307.3299865722656,
+        626.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        614.3300170898438,
+        350.94000244140625,
+        626.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        614.3300170898438,
+        412.20001220703125,
+        626.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        614.3300170898438,
+        458.0400085449219,
+        626.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the rx time-out interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        614.3300170898438,
+        670.4600219726562,
+        626.1300048828125
+      ]
+    },
+    {
+      "text": "brk_det_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        628.3300170898438,
+        297.7099914550781,
+        640.1300048828125
+      ]
+    },
+    {
+      "text": "[7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        628.3300170898438,
+        350.94000244140625,
+        640.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        628.3300170898438,
+        412.20001220703125,
+        640.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        628.3300170898438,
+        458.0400085449219,
+        640.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the rx byte start interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        628.3300170898438,
+        674.9100341796875,
+        640.1300048828125
+      ]
+    },
+    {
+      "text": "cts_chg_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        642.3300170898438,
+        299.010009765625,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "[6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        642.3300170898438,
+        350.94000244140625,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        642.3300170898438,
+        412.20001220703125,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        642.3300170898438,
+        458.0400085449219,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the CTS changing interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        642.3300170898438,
+        684.9400024414062,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "dsr_chg_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        656.3300170898438,
+        299.75,
+        668.1300048828125
+      ]
+    },
+    {
+      "text": "[5]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        656.3300170898438,
+        350.94000244140625,
+        668.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        656.3300170898438,
+        412.20001220703125,
+        668.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        656.3300170898438,
+        458.0400085449219,
+        668.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the DSR changing interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        656.3300170898438,
+        685.8600463867188,
+        668.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_ovf_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        670.3300170898438,
+        303.260009765625,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "[4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        670.3300170898438,
+        350.94000244140625,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        670.3300170898438,
+        412.20001220703125,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        670.3300170898438,
+        458.0400085449219,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the rx ﬁfo over-ﬂow interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        670.3300170898438,
+        689.0,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "frm_err_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        684.3300170898438,
+        295.489990234375,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "[3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        684.3300170898438,
+        350.94000244140625,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        684.3300170898438,
+        412.20001220703125,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        684.3300170898438,
+        458.0400085449219,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear other rx error interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        684.3300170898438,
+        663.27001953125,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "parity_err_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        698.3300170898438,
+        304.94000244140625,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        698.3300170898438,
+        350.94000244140625,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        698.3300170898438,
+        412.20001220703125,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        698.3300170898438,
+        458.0400085449219,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the parity error interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        698.3300170898438,
+        670.1199951171875,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_empty_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        712.3300170898438,
+        317.1399841308594,
+        724.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        712.3300170898438,
+        350.94000244140625,
+        724.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        712.3300170898438,
+        412.20001220703125,
+        724.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        712.3300170898438,
+        458.0400085449219,
+        724.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the tx ﬁfo empty interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        712.3300170898438,
+        676.5700073242188,
+        724.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_full_int_clr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        726.3300170898438,
+        302.1399841308594,
+        738.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        726.3300170898438,
+        350.94000244140625,
+        738.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        726.3300170898438,
+        412.20001220703125,
+        738.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        726.3300170898438,
+        458.0400085449219,
+        738.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to clear the rx ﬁfo full interrupt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        726.3300170898438,
+        661.5700073242188,
+        738.1300048828125
+      ]
+    },
+    {
+      "text": "0x14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        740.3300170898438,
+        101.05000305175781,
+        752.1300048828125
+      ]
+    },
+    {
+      "text": "UART_CLKDIV",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        740.3300170898438,
+        195.88999938964844,
+        752.1300048828125
+      ]
+    },
+    {
+      "text": "UART_CLKDIV",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        740.3300170898438,
+        293.3299865722656,
+        752.1300048828125
+      ]
+    },
+    {
+      "text": "UART CLK DIV REGISTER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        740.3300170898438,
+        600.3599853515625,
+        752.1300048828125
+      ]
+    },
+    {
+      "text": "uart_clkdiv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        753.3300170898438,
+        280.489990234375,
+        765.1300048828125
+      ]
+    },
+    {
+      "text": "[19:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        753.3300170898438,
+        364.8399963378906,
+        765.1300048828125
+      ]
+    },
+    {
+      "text": "20'h2B6  R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        753.3300170898438,
+        460.6300048828125,
+        765.1300048828125
+      ]
+    },
+    {
+      "text": "BAUDRATE = UART_CLK_FREQ / UART_CLKDIV",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        753.3300170898438,
+        700.9400024414062,
+        765.1300048828125
+      ]
+    },
+    {
+      "text": "0x18",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        767.3300170898438,
+        101.05000305175781,
+        779.1300048828125
+      ]
+    },
+    {
+      "text": "UART_AUTOBAUD",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        767.3300170898438,
+        214.79000854492188,
+        779.1300048828125
+      ]
+    },
+    {
+      "text": "UART_AUTOBAUD",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        767.3300170898438,
+        312.2300109863281,
+        779.1300048828125
+      ]
+    },
+    {
+      "text": "UART BAUDRATE DETECT REGISTER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        767.3300170898438,
+        653.7899780273438,
+        779.1300048828125
+      ]
+    },
+    {
+      "text": "glitch_ﬁlt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        781.3300170898438,
+        271.5899963378906,
+        793.1300048828125
+      ]
+    },
+    {
+      "text": "[15:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        781.3300170898438,
+        364.8399963378906,
+        793.1300048828125
+      ]
+    },
+    {
+      "text": "8'h10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        781.3300170898438,
+        417.3900146484375,
+        793.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        781.3300170898438,
+        460.6300048828125,
+        793.1300048828125
+      ]
+    },
+    {
+      "text": "[7:1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        795.3300170898438,
+        359.2799987792969,
+        807.1300048828125
+      ]
+    },
+    {
+      "text": "7'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        795.3300170898438,
+        411.8299865722656,
+        807.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        795.3300170898438,
+        461.20001220703125,
+        807.1300048828125
+      ]
+    },
+    {
+      "text": "autobaud_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        809.3300170898438,
+        291.239990234375,
+        821.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        809.3300170898438,
+        350.94000244140625,
+        821.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        809.3300170898438,
+        412.20001220703125,
+        821.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        809.3300170898438,
+        460.6300048828125,
+        821.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to enable baudrate detect",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        809.3300170898438,
+        645.4800415039062,
+        821.1300048828125
+      ]
+    },
+    {
+      "text": "UART_ST",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        835.3300170898438,
+        116.30000305175781,
+        847.1300048828125
+      ]
+    },
+    {
+      "text": "ATUS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        847.3300170898438,
+        101.11000061035156,
+        859.1300048828125
+      ]
+    },
+    {
+      "text": "UART_STATUS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        835.3300170898438,
+        197.510009765625,
+        847.1300048828125
+      ]
+    },
+    {
+      "text": "UART_STATUS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        835.3300170898438,
+        294.9499816894531,
+        847.1300048828125
+      ]
+    },
+    {
+      "text": "UART STATUS REGISTER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        835.3300170898438,
+        599.2000122070312,
+        847.1300048828125
+      ]
+    },
+    {
+      "text": "txd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        861.3300170898438,
+        248.07000732421875,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        861.3300170898438,
+        356.5,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "8'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        861.3300170898438,
+        411.8299865722656,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        861.3300170898438,
+        461.20001220703125,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "The level of the uart txd pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        861.3300170898438,
+        602.3200073242188,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "rtsn",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        875.3300170898438,
+        250.85000610351562,
+        887.1300048828125
+      ]
+    },
+    {
+      "text": "[30]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        875.3300170898438,
+        356.5,
+        887.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        875.3300170898438,
+        412.20001220703125,
+        887.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        875.3300170898438,
+        461.20001220703125,
+        887.1300048828125
+      ]
+    },
+    {
+      "text": "The level of uart rts pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        875.3300170898438,
+        583.4299926757812,
+        887.1300048828125
+      ]
+    },
+    {
+      "text": "dtrn",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        889.3300170898438,
+        251.95999145507812,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "[29]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        889.3300170898438,
+        356.5,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        889.3300170898438,
+        412.20001220703125,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        889.3300170898438,
+        461.20001220703125,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "The level of uart dtr pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        889.3300170898438,
+        584.3599853515625,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "[28:14]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        903.3300170898438,
+        370.3999938964844,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "5'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        903.3300170898438,
+        412.20001220703125,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        903.3300170898438,
+        461.20001220703125,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_cnt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        917.3300170898438,
+        273.44000244140625,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "[23:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        917.3300170898438,
+        370.3999938964844,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        917.3300170898438,
+        412.20001220703125,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        917.3300170898438,
+        461.20001220703125,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "Number of data in UART TX ﬁfo",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        917.3300170898438,
+        621.2799682617188,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "rxd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        931.3300170898438,
+        248.25999450683594,
+        943.1300048828125
+      ]
+    },
+    {
+      "text": "[15]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        931.3300170898438,
+        356.5,
+        943.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        931.3300170898438,
+        412.20001220703125,
+        943.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        931.3300170898438,
+        461.20001220703125,
+        943.1300048828125
+      ]
+    },
+    {
+      "text": "The level of uart rxd pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        931.3300170898438,
+        586.2099609375,
+        943.1300048828125
+      ]
+    },
+    {
+      "text": "ctsn",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        945.3300170898438,
+        252.88999938964844,
+        957.1300048828125
+      ]
+    },
+    {
+      "text": "[14]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        945.3300170898438,
+        356.5,
+        957.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        945.3300170898438,
+        412.20001220703125,
+        957.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        945.3300170898438,
+        461.20001220703125,
+        957.1300048828125
+      ]
+    },
+    {
+      "text": "The level of uart cts pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        945.3300170898438,
+        585.469970703125,
+        957.1300048828125
+      ]
+    },
+    {
+      "text": "dsrn",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        959.3300170898438,
+        253.80999755859375,
+        971.1300048828125
+      ]
+    },
+    {
+      "text": "[13]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        959.3300170898438,
+        356.5,
+        971.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        959.3300170898438,
+        412.20001220703125,
+        971.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        959.3300170898438,
+        461.20001220703125,
+        971.1300048828125
+      ]
+    },
+    {
+      "text": "The level of uart dsr pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        959.3300170898438,
+        586.2099609375,
+        971.1300048828125
+      ]
+    },
+    {
+      "text": "[12:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        973.3300170898438,
+        364.8399963378906,
+        985.1300048828125
+      ]
+    },
+    {
+      "text": "5'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        973.3300170898438,
+        412.20001220703125,
+        985.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        973.3300170898438,
+        461.20001220703125,
+        985.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_cnt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        987.3300170898438,
+        273.6300048828125,
+        999.1300048828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        987.3300170898438,
+        359.2799987792969,
+        999.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        987.3300170898438,
+        412.20001220703125,
+        999.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        987.3300170898438,
+        461.20001220703125,
+        999.1300048828125
+      ]
+    },
+    {
+      "text": "Number of data in uart rx ﬁfo",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        987.3300170898438,
+        609.1699829101562,
+        999.1300048828125
+      ]
+    },
+    {
+      "text": "0x20",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1001.3300170898438,
+        101.05000305175781,
+        1013.1300048828125
+      ]
+    },
+    {
+      "text": "UART_CONF0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1001.3300170898438,
+        194.4199981689453,
+        1013.1300048828125
+      ]
+    },
+    {
+      "text": "UART_CONF0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1001.3300170898438,
+        291.8599853515625,
+        1013.1300048828125
+      ]
+    },
+    {
+      "text": "UART CONFIG0(UART0 and UART1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1001.3300170898438,
+        644.949951171875,
+        1013.1300048828125
+      ]
+    },
+    {
+      "text": "uart_dtr_inv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1015.3300170898438,
+        284.92999267578125,
+        1027.1300048828125
+      ]
+    },
+    {
+      "text": "[24]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1015.3300170898438,
+        356.5,
+        1027.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1015.3300170898438,
+        411.8299865722656,
+        1027.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1015.3300170898438,
+        460.6300048828125,
+        1027.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to inverse uart dtr level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1015.3300170898438,
+        631.3900146484375,
+        1027.1300048828125
+      ]
+    },
+    {
+      "text": "uart_rts_inv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1029.3299560546875,
+        284.0,
+        1041.1300048828125
+      ]
+    },
+    {
+      "text": "[23]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1029.3299560546875,
+        356.5,
+        1041.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1029.3299560546875,
+        411.8299865722656,
+        1041.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1029.3299560546875,
+        460.6300048828125,
+        1041.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to inverse uart rts level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1029.3299560546875,
+        630.4599609375,
+        1041.1300048828125
+      ]
+    },
+    {
+      "text": "uart_txd_inv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1043.3299560546875,
+        286.5899963378906,
+        1055.1300048828125
+      ]
+    },
+    {
+      "text": "[22]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1043.3299560546875,
+        356.5,
+        1055.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1043.3299560546875,
+        411.8299865722656,
+        1055.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1043.3299560546875,
+        460.6300048828125,
+        1055.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to inverse uart txd level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1043.3299560546875,
+        633.0499877929688,
+        1055.1300048828125
+      ]
+    },
+    {
+      "text": "uart_dsr_inv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1057.3299560546875,
+        286.7799987792969,
+        1069.1300048828125
+      ]
+    },
+    {
+      "text": "[21]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1057.3299560546875,
+        356.5,
+        1069.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1057.3299560546875,
+        411.8299865722656,
+        1069.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1057.3299560546875,
+        460.6300048828125,
+        1069.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to inverse uart dsr level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1057.3299560546875,
+        633.239990234375,
+        1069.1300048828125
+      ]
+    },
+    {
+      "text": "uart_cts_inv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1071.3299560546875,
+        286.0400085449219,
+        1083.1300048828125
+      ]
+    },
+    {
+      "text": "[20]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1071.3299560546875,
+        356.5,
+        1083.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1071.3299560546875,
+        411.8299865722656,
+        1083.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1071.3299560546875,
+        460.6300048828125,
+        1083.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to inverse uart cts level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1071.3299560546875,
+        632.5,
+        1083.1300048828125
+      ]
+    },
+    {
+      "text": "uart_rxd_inv",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1085.3299560546875,
+        286.7799987792969,
+        1097.1300048828125
+      ]
+    },
+    {
+      "text": "[19]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1085.3299560546875,
+        356.5,
+        1097.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1085.3299560546875,
+        411.8299865722656,
+        1097.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1085.3299560546875,
+        460.6300048828125,
+        1097.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to inverse uart rxd level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1085.3299560546875,
+        633.239990234375,
+        1097.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_rst",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1099.3299560546875,
+        270.8399963378906,
+        1111.1300048828125
+      ]
+    },
+    {
+      "text": "[18]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1099.3299560546875,
+        356.5,
+        1111.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1099.3299560546875,
+        411.8299865722656,
+        1111.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1099.3299560546875,
+        460.6300048828125,
+        1111.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to reset uart tx ﬁfo",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1099.3299560546875,
+        612.1199951171875,
+        1111.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_rst",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1113.3299560546875,
+        271.0299987792969,
+        1125.1300048828125
+      ]
+    },
+    {
+      "text": "[17]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1113.3299560546875,
+        356.5,
+        1125.1300048828125
+      ]
+    },
+    {
+      "text": "1'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1113.3299560546875,
+        411.8299865722656,
+        1125.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1113.3299560546875,
+        460.6300048828125,
+        1125.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to reset uart rx ﬁfo",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1113.3299560546875,
+        612.3099975585938,
+        1125.1300048828125
+      ]
+    },
+    {
+      "text": "tx_ﬂow_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1126.3299560546875,
+        280.29998779296875,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "[15]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1126.3299560546875,
+        356.5,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1126.3299560546875,
+        412.20001220703125,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1126.3299560546875,
+        460.6300048828125,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to enable uart tx hardware ﬂow control",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1126.3299560546875,
+        699.4000244140625,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "uart_loopback",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1140.3299560546875,
+        296.05999755859375,
+        1152.1300048828125
+      ]
+    },
+    {
+      "text": "[14]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1140.3299560546875,
+        356.5,
+        1152.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1140.3299560546875,
+        412.20001220703125,
+        1152.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1140.3299560546875,
+        460.6300048828125,
+        1152.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to enable uart loopback test mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1140.3299560546875,
+        682.52001953125,
+        1152.1300048828125
+      ]
+    },
+    {
+      "text": "txd_brk",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1154.3299560546875,
+        266.9599914550781,
+        1166.1300048828125
+      ]
+    },
+    {
+      "text": "[8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1154.3299560546875,
+        356.5,
+        1166.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1154.3299560546875,
+        412.20001220703125,
+        1166.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1154.3299560546875,
+        460.6300048828125,
+        1166.1300048828125
+      ]
+    },
+    {
+      "text": "RESERVED, DO NOT CHANGE THIS BIT",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1154.3299560546875,
+        663.5499877929688,
+        1166.1300048828125
+      ]
+    },
+    {
+      "text": "sw_dtr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1168.3299560546875,
+        263.6300048828125,
+        1180.1300048828125
+      ]
+    },
+    {
+      "text": "[7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1168.3299560546875,
+        356.5,
+        1180.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1168.3299560546875,
+        412.20001220703125,
+        1180.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1168.3299560546875,
+        460.6300048828125,
+        1180.1300048828125
+      ]
+    },
+    {
+      "text": "sw dtr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1168.3299560546875,
+        512.8500366210938,
+        1180.1300048828125
+      ]
+    },
+    {
+      "text": "sw_rts",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1182.3299560546875,
+        262.70001220703125,
+        1194.1300048828125
+      ]
+    },
+    {
+      "text": "[6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1182.3299560546875,
+        356.5,
+        1194.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1182.3299560546875,
+        412.20001220703125,
+        1194.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1182.3299560546875,
+        460.6300048828125,
+        1194.1300048828125
+      ]
+    },
+    {
+      "text": "sw rts",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1182.3299560546875,
+        511.91998291015625,
+        1194.1300048828125
+      ]
+    },
+    {
+      "text": "stop_bit_num",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1196.3299560546875,
+        293.25,
+        1208.1300048828125
+      ]
+    },
+    {
+      "text": "[5:4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1196.3299560546875,
+        364.8399963378906,
+        1208.1300048828125
+      ]
+    },
+    {
+      "text": "2'd1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1196.3299560546875,
+        412.20001220703125,
+        1208.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1196.3299560546875,
+        460.6300048828125,
+        1208.1300048828125
+      ]
+    },
+    {
+      "text": "Set stop bit: 1:1bit  2:1.5bits  3:2bits",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1196.3299560546875,
+        643.6199951171875,
+        1208.1300048828125
+      ]
+    },
+    {
+      "text": "bit_num",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1210.3299560546875,
+        269.17999267578125,
+        1222.1300048828125
+      ]
+    },
+    {
+      "text": "[3:2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1210.3299560546875,
+        364.8399963378906,
+        1222.1300048828125
+      ]
+    },
+    {
+      "text": "2'd3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1210.3299560546875,
+        412.20001220703125,
+        1222.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1210.3299560546875,
+        460.6300048828125,
+        1222.1300048828125
+      ]
+    },
+    {
+      "text": "Set bit num:  0:5bits 1:6bits 2:7bits 3:8bits",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1210.3299560546875,
+        669.3500366210938,
+        1222.1300048828125
+      ]
+    },
+    {
+      "text": "parity_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1224.3299560546875,
+        273.6400146484375,
+        1236.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1224.3299560546875,
+        356.5,
+        1236.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1224.3299560546875,
+        412.20001220703125,
+        1236.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1224.3299560546875,
+        460.6300048828125,
+        1236.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to enable uart parity check",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1224.3299560546875,
+        648.6300048828125,
+        1236.1300048828125
+      ]
+    },
+    {
+      "text": "parity",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1238.3299560546875,
+        258.08001708984375,
+        1250.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1238.3299560546875,
+        356.5,
+        1250.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1238.3299560546875,
+        412.20001220703125,
+        1250.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1238.3299560546875,
+        460.6300048828125,
+        1250.1300048828125
+      ]
+    },
+    {
+      "text": "Set parity check:  0:even 1:odd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1238.3299560546875,
+        620.6900024414062,
+        1250.1300048828125
+      ]
+    },
+    {
+      "text": "UART_CONF1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1252.3299560546875,
+        291.8599853515625,
+        1264.1300048828125
+      ]
+    },
+    {
+      "text": "UART CONFIG1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1252.3299560546875,
+        556.27001953125,
+        1264.1300048828125
+      ]
+    },
+    {
+      "text": "0x24",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1266.3299560546875,
+        101.05000305175781,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "UART_CONF1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1266.3299560546875,
+        194.4199981689453,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "rx_tout_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1266.3299560546875,
+        279.92999267578125,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1266.3299560546875,
+        362.05999755859375,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1266.3299560546875,
+        412.20001220703125,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1266.3299560546875,
+        460.6300048828125,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to enable rx time-out function",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1266.3299560546875,
+        660.6400146484375,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "rx_tout_thrhd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1280.3299560546875,
+        291.9599914550781,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "[30:24]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1280.3299560546875,
+        370.3999938964844,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "7'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1280.3299560546875,
+        412.20001220703125,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1280.3299560546875,
+        460.6300048828125,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "Conﬁg bits for rx time-out threshold,uint: byte,0-127",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1280.3299560546875,
+        709.3599853515625,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "rx_ﬂow_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1294.3299560546875,
+        280.489990234375,
+        1306.1300048828125
+      ]
+    },
+    {
+      "text": "[23]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1294.3299560546875,
+        356.5,
+        1306.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1294.3299560546875,
+        412.20001220703125,
+        1306.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1294.3299560546875,
+        460.6300048828125,
+        1306.1300048828125
+      ]
+    },
+    {
+      "text": "Set this bit to enable rx hardware ﬂow control",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1294.3299560546875,
+        680.1400146484375,
+        1306.1300048828125
+      ]
+    },
+    {
+      "text": "rx_ﬂow_thrhd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1308.3299560546875,
+        292.5199890136719,
+        1320.1300048828125
+      ]
+    },
+    {
+      "text": "[22:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1308.3299560546875,
+        370.3999938964844,
+        1320.1300048828125
+      ]
+    },
+    {
+      "text": "7'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1308.3299560546875,
+        411.8299865722656,
+        1320.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1308.3299560546875,
+        460.6300048828125,
+        1320.1300048828125
+      ]
+    },
+    {
+      "text": "The conﬁg bits for rx ﬂow control threshold,0-127",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1308.3299560546875,
+        697.72998046875,
+        1320.1300048828125
+      ]
+    },
+    {
+      "text": "[15]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1322.3299560546875,
+        362.05999755859375,
+        1334.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1322.3299560546875,
+        412.20001220703125,
+        1334.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1322.3299560546875,
+        461.20001220703125,
+        1334.1300048828125
+      ]
+    },
+    {
+      "text": "txﬁfo_empty_thrhd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1336.3299560546875,
+        314.3600158691406,
+        1348.1300048828125
+      ]
+    },
+    {
+      "text": "[14:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1336.3299560546875,
+        364.8399963378906,
+        1348.1300048828125
+      ]
+    },
+    {
+      "text": "7'h60",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1336.3299560546875,
+        417.3900146484375,
+        1348.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1336.3299560546875,
+        460.6300048828125,
+        1348.1300048828125
+      ]
+    },
+    {
+      "text": "The conﬁg bits for tx ﬁfo empty threshold,0-127",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1336.3299560546875,
+        690.1099853515625,
+        1348.1300048828125
+      ]
+    },
+    {
+      "text": "[7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1350.3299560546875,
+        356.5,
+        1362.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1350.3299560546875,
+        412.20001220703125,
+        1362.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1350.3299560546875,
+        461.20001220703125,
+        1362.1300048828125
+      ]
+    },
+    {
+      "text": "rxﬁfo_full_thrhd",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1364.3299560546875,
+        299.3599853515625,
+        1376.1300048828125
+      ]
+    },
+    {
+      "text": "[6:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1364.3299560546875,
+        359.2799987792969,
+        1376.1300048828125
+      ]
+    },
+    {
+      "text": "7'h60",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1364.3299560546875,
+        417.3900146484375,
+        1376.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1364.3299560546875,
+        460.6300048828125,
+        1376.1300048828125
+      ]
+    },
+    {
+      "text": "The conﬁg bits for rx ﬁfo full threshold,0-127",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1364.3299560546875,
+        675.1099853515625,
+        1376.1300048828125
+      ]
+    },
+    {
+      "text": "0x28",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1378.3299560546875,
+        101.05000305175781,
+        1390.1300048828125
+      ]
+    },
+    {
+      "text": "UART_LOWPULSE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1378.3299560546875,
+        214.60000610351562,
+        1390.1300048828125
+      ]
+    },
+    {
+      "text": "UART_LOWPULSE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1378.3299560546875,
+        312.0400085449219,
+        1390.1300048828125
+      ]
+    },
+    {
+      "text": "lowpulse_min_cnt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1404.3299560546875,
+        311.4100036621094,
+        1416.1300048828125
+      ]
+    },
+    {
+      "text": "[19:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1404.3299560546875,
+        364.8399963378906,
+        1416.1300048828125
+      ]
+    },
+    {
+      "text": "20'hFFFF",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1404.3299560546875,
+        427.75,
+        1416.1300048828125
+      ]
+    },
+    {
+      "text": "F",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1416.3299560546875,
+        395.1499938964844,
+        1428.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1404.3299560546875,
+        461.20001220703125,
+        1416.1300048828125
+      ]
+    },
+    {
+      "text": "used in baudrate detect",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1404.3299560546875,
+        588.4300537109375,
+        1416.1300048828125
+      ]
+    },
+    {
+      "text": "0x2C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1430.3299560546875,
+        102.52999877929688,
+        1442.1300048828125
+      ]
+    },
+    {
+      "text": "UART_HIGHPULSE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1430.3299560546875,
+        216.4600067138672,
+        1442.1300048828125
+      ]
+    },
+    {
+      "text": "UART_HIGHPULSE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1430.3299560546875,
+        313.8999938964844,
+        1442.1300048828125
+      ]
+    },
+    {
+      "text": "highpulse_min_cnt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1456.3299560546875,
+        314.7400207519531,
+        1468.1300048828125
+      ]
+    },
+    {
+      "text": "[19:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1456.3299560546875,
+        364.8399963378906,
+        1468.1300048828125
+      ]
+    },
+    {
+      "text": "20'hFFFF",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1456.3299560546875,
+        427.75,
+        1468.1300048828125
+      ]
+    },
+    {
+      "text": "F",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1468.3299560546875,
+        395.1499938964844,
+        1480.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1456.3299560546875,
+        461.20001220703125,
+        1468.1300048828125
+      ]
+    },
+    {
+      "text": "used in baudrate detect",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1456.3299560546875,
+        588.4300537109375,
+        1468.1300048828125
+      ]
+    },
+    {
+      "text": "0x30",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1482.3299560546875,
+        101.05000305175781,
+        1494.1300048828125
+      ]
+    },
+    {
+      "text": "UART_RXD_CNT",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1482.3299560546875,
+        205.89999389648438,
+        1494.1300048828125
+      ]
+    },
+    {
+      "text": "rxd_edge_cnt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1496.3299560546875,
+        293.4599914550781,
+        1508.1300048828125
+      ]
+    },
+    {
+      "text": "[9:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1496.3299560546875,
+        359.2799987792969,
+        1508.1300048828125
+      ]
+    },
+    {
+      "text": "10'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1496.3299560546875,
+        417.3899841308594,
+        1508.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1496.3299560546875,
+        461.20001220703125,
+        1508.1300048828125
+      ]
+    },
+    {
+      "text": "used in baudrate detect",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1496.3299560546875,
+        588.4300537109375,
+        1508.1300048828125
+      ]
+    },
+    {
+      "text": "0x78",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1522.3299560546875,
+        101.05000305175781,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "UART_DATE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1522.3299560546875,
+        185.95999145507812,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "uart_date",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1522.3299560546875,
+        275.30999755859375,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1522.3299560546875,
+        364.8399963378906,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "32'h0620",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1522.3299560546875,
+        428.510009765625,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "00",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1534.3299560546875,
+        400.8999938964844,
+        1546.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        436.0,
+        1522.3299560546875,
+        460.6300048828125,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "UART HW INFO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        486.0,
+        1522.3299560546875,
+        555.1499633789062,
+        1534.1300048828125
+      ]
+    },
+    {
+      "text": "0x7C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1547.3299560546875,
+        102.52999877929688,
+        1559.1300048828125
+      ]
+    },
+    {
+      "text": "UART_ID",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        1547.3299560546875,
+        171.07000732421875,
+        1559.1300048828125
+      ]
+    },
+    {
+      "text": "uart_id",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        229.0,
+        1547.3299560546875,
+        263.82000732421875,
+        1559.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        335.0,
+        1547.3299560546875,
+        364.8399963378906,
+        1559.1300048828125
+      ]
+    },
+    {
+      "text": "32'h0500  R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        387.0,
+        1547.3299560546875,
+        460.6300048828125,
+        1559.1300048828125
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "ᴫ୯ 3 ҆ UART ੀਂ࢏\nAddress\nRegName\nSignal\nBitPos\nDefault\nSW(R/W)  Description\n0x0\nUART_FIFO\n[31:8]\n24'h0\nRO\nUART FIFO,length 128\nrxﬁfo_rd_byte\n[7:0]\n8'b0\nRO\nR/W share the same address\n0x4\nUART_INT_RAW\nUART_INT_RAW\n\nUART INTERRUPT RAW STATE\nrxﬁfo_tout_int_raw\n[8]\n1'b0\nRO\nThe interrupt raw bit for Rx time-out interrupt(depands on the\nUART_RX_TOUT_THRHD)\nbrk_det_int_raw\n[7]\n1'b0\nRO\nThe interrupt raw bit for Rx byte start error\ncts_chg_int_raw\n[6]\n1'b0\nRO\nThe interrupt raw bit for CTS changing level\ndsr_chg_int_raw\n[5]\n1'b0\nRO\nThe interrupt raw bit for DSR changing level\nrxﬁfo_ovf_int_raw\n[4]\n1'b0\nRO\nThe interrupt raw bit for rx ﬁfo overﬂow\nfrm_err_int_raw\n[3]\n1'b0\nRO\nThe interrupt raw bit for other rx error\nparity_err_int_raw\n[2]\n1'b0\nRO\nThe interrupt raw bit for parity check error\ntxﬁfo_empty_int_raw\n[1]\n1'b0\nRO\nThe interrupt raw bit for tx ﬁfo empty interrupt(depands on\nUART_TXFIFO_EMPTY_THRHD bits)\nrxﬁfo_full_int_raw\n[0]\n1'b0\nRO\nThe interrupt raw bit for rx ﬁfo full interrupt(depands on\nUART_RXFIFO_FULL_THRHD bits)\n0x8\nUART_INT_ST\nUART_INT_ST\n\nUART INTERRUPT STATE\nREGISTERҁUART_INT_RAW&UART_INT_ENA҂\nrxﬁfo_tout_int_st\n[8]\n1'b0\nRO\nThe interrupt state bit for Rx time-out event\nbrk_det_int_st\n[7]\n1'b0\nRO\nThe interrupt state bit for rx byte start error\ncts_chg_int_st\n[6]\n1'b0\nRO\nThe interrupt state bit for CTS changing level\ndsr_chg_int_st\n[5]\n1'b0\nRO\nThe interrupt state bit for DSR changing level\nrxﬁfo_ovf_int_st\n[4]\n1'b0\nRO\nThe interrupt state bit for RX ﬁfo overﬂow\nfrm_err_int_st\n[3]\n1'b0\nRO\nThe interrupt state for other rx error\nparity_err_int_st\n[2]\n1'b0\nRO\nThe interrupt state bit for rx parity error\ntxﬁfo_empty_int_st\n[1]\n1'b0\nRO\nThe interrupt state bit for TX ﬁfo empty\nrxﬁfo_full_int_st\n[0]\n1'b0\nRO\nThe interrupt state bit for RX ﬁfo full event\n0xC\nUART_INT_ENA\nUART_INT_ENA\n\nUART INTERRUPT ENABLE REGISTER\nrxﬁfo_tout_int_ena\n[8]\n1'b0\nR/W\nThe interrupt enable bit for rx time-out interrupt\nbrk_det_int_ena\n[7]\n1'b0\nR/W\nThe interrupt enable bit for rx byte start error\ncts_chg_int_ena\n[6]\n1'b0\nR/W\nThe interrupt enable bit for CTS changing level\ndsr_chg_int_ena\n[5]\n1'b0\nR/W\nThe interrupt enable bit for DSR changing level\nrxﬁfo_ovf_int_ena\n[4]\n1'b0\nR/W\nThe interrupt enable bit for rx ﬁfo overﬂow\nfrm_err_int_ena\n[3]\n1'b0\nR/W\nThe interrupt enable bit for other rx error\nparity_err_int_ena\n[2]\n1'b0\nR/W\nThe interrupt enable bit for parity error\ntxﬁfo_empty_int_ena\n[1]\n1'b0\nR/W\nThe interrupt enable bit for tx ﬁfo empty event\nrxﬁfo_full_int_ena\n[0]\n1'b0\nR/W\nThe interrupt enable bit for rx ﬁfo full event\n0x10\nUART_INT_CLR\nUART_INT_CLR\n\nUART INTERRUPT CLEAR REGISTER\nrxﬁfo_tout_int_clr\n[8]\n1'b0\nWO\nSet this bit to clear the rx time-out interrupt\nbrk_det_int_clr\n[7]\n1'b0\nWO\nSet this bit to clear the rx byte start interrupt\ncts_chg_int_clr\n[6]\n1'b0\nWO\nSet this bit to clear the CTS changing interrupt\ndsr_chg_int_clr\n[5]\n1'b0\nWO\nSet this bit to clear the DSR changing interrupt\nrxﬁfo_ovf_int_clr\n[4]\n1'b0\nWO\nSet this bit to clear the rx ﬁfo over-ﬂow interrupt\nfrm_err_int_clr\n[3]\n1'b0\nWO\nSet this bit to clear other rx error interrupt\nparity_err_int_clr\n[2]\n1'b0\nWO\nSet this bit to clear the parity error interrupt\ntxﬁfo_empty_int_clr\n[1]\n1'b0\nWO\nSet this bit to clear the tx ﬁfo empty interrupt\nrxﬁfo_full_int_clr\n[0]\n1'b0\nWO\nSet this bit to clear the rx ﬁfo full interrupt\n0x14\nUART_CLKDIV\nUART_CLKDIV\n\nUART CLK DIV REGISTER\nuart_clkdiv\n[19:0]\n20'h2B6  R/W\nBAUDRATE = UART_CLK_FREQ / UART_CLKDIV\n0x18\nUART_AUTOBAUD\nUART_AUTOBAUD\nUART BAUDRATE DETECT REGISTER\nglitch_ﬁlt\n[15:8]\n8'h10\nR/W\n[7:1]\n7'h0\nRO\nautobaud_en\n[0]\n1'b0\nR/W\nSet this bit to enable baudrate detect\n\nUART_ST\nATUS\nUART_STATUS\nUART_STATUS\nUART STATUS REGISTER\ntxd\n[31]\n8'h0\nRO\nThe level of the uart txd pin\nrtsn\n[30]\n1'b0\nRO\nThe level of uart rts pin\ndtrn\n[29]\n1'b0\nRO\nThe level of uart dtr pin\n[28:14]\n5'b0\nRO\ntxﬁfo_cnt\n[23:16]\n8'b0\nRO\nNumber of data in UART TX ﬁfo\nrxd\n[15]\n1'b0\nRO\nThe level of uart rxd pin\nctsn\n[14]\n1'b0\nRO\nThe level of uart cts pin\ndsrn\n[13]\n1'b0\nRO\nThe level of uart dsr pin\n[12:8]\n5'b0\nRO\nrxﬁfo_cnt\n[7:0]\n8'b0\nRO\nNumber of data in uart rx ﬁfo\n0x20\nUART_CONF0\nUART_CONF0\nUART CONFIG0(UART0 and UART1)\nuart_dtr_inv\n[24]\n1'h0\nR/W\nSet this bit to inverse uart dtr level\nuart_rts_inv\n[23]\n1'h0\nR/W\nSet this bit to inverse uart rts level\nuart_txd_inv\n[22]\n1'h0\nR/W\nSet this bit to inverse uart txd level\nuart_dsr_inv\n[21]\n1'h0\nR/W\nSet this bit to inverse uart dsr level\nuart_cts_inv\n[20]\n1'h0\nR/W\nSet this bit to inverse uart cts level\nuart_rxd_inv\n[19]\n1'h0\nR/W\nSet this bit to inverse uart rxd level\ntxﬁfo_rst\n[18]\n1'h0\nR/W\nSet this bit to reset uart tx ﬁfo\nrxﬁfo_rst\n[17]\n1'h0\nR/W\nSet this bit to reset uart rx ﬁfo\ntx_ﬂow_en\n[15]\n1'b0\nR/W\nSet this bit to enable uart tx hardware ﬂow control\nuart_loopback\n[14]\n1'b0\nR/W\nSet this bit to enable uart loopback test mode\ntxd_brk\n[8]\n1'b0\nR/W\nRESERVED, DO NOT CHANGE THIS BIT\nsw_dtr\n[7]\n1'b0\nR/W\nsw dtr\nsw_rts\n[6]\n1'b0\nR/W\nsw rts\nstop_bit_num\n[5:4]\n2'd1\nR/W\nSet stop bit: 1:1bit  2:1.5bits  3:2bits\nbit_num\n[3:2]\n2'd3\nR/W\nSet bit num:  0:5bits 1:6bits 2:7bits 3:8bits\nparity_en\n[1]\n1'b0\nR/W\nSet this bit to enable uart parity check\nparity\n[0]\n1'b0\nR/W\nSet parity check:  0:even 1:odd\nUART_CONF1\nUART CONFIG1\n0x24\nUART_CONF1\nrx_tout_en\n[31]\n1'b0\nR/W\nSet this bit to enable rx time-out function\nrx_tout_thrhd\n[30:24]\n7'b0\nR/W\nConﬁg bits for rx time-out threshold,uint: byte,0-127\nrx_ﬂow_en\n[23]\n1'b0\nR/W\nSet this bit to enable rx hardware ﬂow control\nrx_ﬂow_thrhd\n[22:16]\n7'h0\nR/W\nThe conﬁg bits for rx ﬂow control threshold,0-127\n[15]\n1'b0\nRO\ntxﬁfo_empty_thrhd\n[14:8]\n7'h60\nR/W\nThe conﬁg bits for tx ﬁfo empty threshold,0-127\n[7]\n1'b0\nRO\nrxﬁfo_full_thrhd\n[6:0]\n7'h60\nR/W\nThe conﬁg bits for rx ﬁfo full threshold,0-127\n0x28\nUART_LOWPULSE\nUART_LOWPULSE\n\nlowpulse_min_cnt\n[19:0]\n\n20'hFFFF\nF\nRO\nused in baudrate detect\n0x2C\nUART_HIGHPULSE\nUART_HIGHPULSE\nhighpulse_min_cnt\n[19:0]\n\n20'hFFFF\nF\nRO\nused in baudrate detect\n0x30\nUART_RXD_CNT\nrxd_edge_cnt\n[9:0]\n10'h0\nRO\nused in baudrate detect\n0x78\nUART_DATE\nuart_date\n[31:0]\n\n32'h0620\n00\nR/W\nUART HW INFO\n0x7C\nUART_ID\nuart_id\n[31:0]\n32'h0500  R/W\n",
+  "warnings": [],
+  "needs_review": false
+}

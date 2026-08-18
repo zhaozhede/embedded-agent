@@ -1,0 +1,318 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 26,
+  "page_label": "26/69",
+  "section": {
+    "id": "",
+    "title": "基础 Wi-Fi 功能 AT 指令一览表",
+    "path": [
+      "基础 Wi-Fi 功能 AT 指令一览表"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 27,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. Wi-Fi 功能 AT 指令\nAT+CIPAP_DEF\n设置 ESP8266 SoftAP 的 IP 地址，保存到 Flash\nAT+CWSTARTSMART\n开始 SmartConﬁg\nAT+CWSTOPSMART\n停⽌止 SmartConﬁg\nAT+CWSTARTDISCOVER\n开启可被局域⽹网内的微信探测的模式\nAT+CWSTOPDISCOVER\n关闭可被局域⽹网内的微信探测的模式\nAT+WPS\n设置 WPS 功能\nAT+MDNS\n设置 MDNS 功能\nAT+CWHOSTNAME\n设置 ESP8266 Station 的主机名称\nAT+CWCOUNTRY_CUR\n设置 ESP8266 当前 WiFi 国家码\nAT+CWCOUNTRY_DEF\n设置 ESP8266 默认 WiFi 国家码\nEspressif\n/!",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 26
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "4. Wi-Fi 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        490.9335021972656,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "AT+CIPAP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        136.0,
+        79.2969970703125,
+        196.97500610351562,
+        89.91699981689453
+      ]
+    },
+    {
+      "text": "设置 ESP8266 SoftAP 的 IP 地址，保存到 Flash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        78.45999908447266,
+        423.7130126953125,
+        91.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSTARTSMART",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        123.0,
+        103.2969970703125,
+        209.54400634765625,
+        113.91699981689453
+      ]
+    },
+    {
+      "text": "开始 SmartConﬁg",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        102.45999908447266,
+        305.0119934082031,
+        115.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSTOPSMART",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.0,
+        127.2969970703125,
+        207.76400756835938,
+        137.91700744628906
+      ]
+    },
+    {
+      "text": "停⽌止 SmartConﬁg",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        126.45999908447266,
+        305.0119934082031,
+        139.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSTARTDISCOVER",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        116.0,
+        151.2969970703125,
+        216.2689971923828,
+        161.91700744628906
+      ]
+    },
+    {
+      "text": "开启可被局域⽹网内的微信探测的模式",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        150.4600067138672,
+        380.0,
+        163.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWSTOPDISCOVER",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        118.0,
+        175.2969970703125,
+        214.489013671875,
+        185.91700744628906
+      ]
+    },
+    {
+      "text": "关闭可被局域⽹网内的微信探测的模式",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        175.4600067138672,
+        380.0,
+        188.05999755859375
+      ]
+    },
+    {
+      "text": "AT+WPS",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        149.0,
+        200.2969970703125,
+        183.96499633789062,
+        210.91700744628906
+      ]
+    },
+    {
+      "text": "设置 WPS 功能",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        199.4600067138672,
+        296.5069885253906,
+        212.05999755859375
+      ]
+    },
+    {
+      "text": "AT+MDNS",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0,
+        224.2969970703125,
+        187.02200317382812,
+        234.91700744628906
+      ]
+    },
+    {
+      "text": "设置 MDNS 功能",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        223.4600067138672,
+        302.5639953613281,
+        236.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWHOSTNAME",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        248.2969970703125,
+        205.37200927734375,
+        258.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 Station 的主机名称",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        247.4600067138672,
+        370.3699951171875,
+        260.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWCOUNTRY_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        119.0,
+        272.2969970703125,
+        213.86001586914062,
+        282.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 当前 WiFi 国家码",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        271.4599914550781,
+        362.24298095703125,
+        284.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWCOUNTRY_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        296.2969970703125,
+        212.69100952148438,
+        306.9169921875
+      ]
+    },
+    {
+      "text": "设置 ESP8266 默认 WiFi 国家码",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        236.0,
+        295.4599914550781,
+        362.24298095703125,
+        308.05999755859375
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        307.4499816894531,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "19 62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        319.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. Wi-Fi 功能 AT 指令\nAT+CIPAP_DEF\n设置 ESP8266 SoftAP 的 IP 地址，保存到 Flash\nAT+CWSTARTSMART\n开始 SmartConﬁg\nAT+CWSTOPSMART\n停⽌止 SmartConﬁg\nAT+CWSTARTDISCOVER\n开启可被局域⽹网内的微信探测的模式\nAT+CWSTOPDISCOVER\n关闭可被局域⽹网内的微信探测的模式\nAT+WPS\n设置 WPS 功能\nAT+MDNS\n设置 MDNS 功能\nAT+CWHOSTNAME\n设置 ESP8266 Station 的主机名称\nAT+CWCOUNTRY_CUR\n设置 ESP8266 当前 WiFi 国家码\nAT+CWCOUNTRY_DEF\n设置 ESP8266 默认 WiFi 国家码\nEspressif\n/!\n",
+  "warnings": [],
+  "needs_review": false
+}

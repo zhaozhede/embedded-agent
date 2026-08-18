@@ -1,0 +1,1097 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 25,
+  "page_label": "25/59",
+  "section": {
+    "id": "",
+    "title": "8.7 Graphic Display Data RAM (GDDRAM)",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.7 Graphic Display Data RAM (GDDRAM)"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 90,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 25/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "8.7\nGraphic Display Data RAM (GDDRAM)\nThe GDDRAM is a bit mapped static RAM holding the bit pattern to be displayed. The size of the RAM is\n128 x 64 bits and the RAM is divided into eight pages, from PAGE0 to PAGE7, which are used for\nmonochrome 128x64 dot matrix display, as shown in Figure 8-13.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 13
+    },
+    {
+      "id": "text_004",
+      "text": "Figure 8-13 : GDDRAM pages structure of SSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 15,
+      "end_line": 15
+    },
+    {
+      "id": "text_005",
+      "text": "Row re-mapping\nPAGE0 (COM0-COM7)\nPage 0\nPAGE0 (COM 63-COM56)\nPAGE1 (COM8-COM15)\nPage 1\nPAGE1 (COM 55-COM48)\nPAGE2 (COM16-COM23)\nPage 2\nPAGE2 (COM47-COM40)\nPAGE3 (COM24-COM31)\nPage 3\nPAGE3 (COM39-COM32)\nPAGE4 (COM32-COM39)\nPage 4\nPAGE4 (COM31-COM24)\nPAGE5 (COM40-COM47)\nPage 5\nPAGE5 (COM23-COM16)\nPAGE6 (COM48–COM55)\nPage 6\nPAGE6 (COM15-COM8)\nPAGE7 (COM56-COM63)\nPage 7\nPAGE7 (COM 7-COM0)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 43
+    },
+    {
+      "id": "text_006",
+      "text": "SEG0 ---------------------------------------------SEG127",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 45,
+      "end_line": 45
+    },
+    {
+      "id": "text_007",
+      "text": "Column re-mapping SEG127 ---------------------------------------------SEG0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 47,
+      "end_line": 47
+    },
+    {
+      "id": "text_008",
+      "text": "When one data byte is written into GDDRAM, all the rows image data of the same page of the current\ncolumn are filled (i.e. the whole column (8 bits) pointed by the column address pointer is filled.). Data bit D0\nis written into the top row, while data bit D7 is written into bottom row as shown in Figure 8-14.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 52,
+      "end_line": 54
+    },
+    {
+      "id": "text_009",
+      "text": "Figure 8-14 : Enlargement of GDDRAM (No row re-mapping and column-remapping)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 57,
+      "end_line": 57
+    },
+    {
+      "id": "text_010",
+      "text": "For mechanical flexibility, re-mapping on both Segment and Common outputs can be selected by software as\nshown in Figure 8-13.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 60,
+      "end_line": 61
+    },
+    {
+      "id": "text_011",
+      "text": "For vertical shifting of the display, an internal register storing the display start line can be set to control the\nportion of the RAM data to be mapped to the display (command D3h).",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 64
+    },
+    {
+      "id": "text_012",
+      "text": "LSB D0\nMSB D7\nEach lattice represents one bit of image data\n....................\nPAGE2\nCOM16\nCOM17\n:\n:\n:\n:\n:\nCOM23\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\nSEG123\nSEG134\nSEG125\nSEG126\nSEG127\n....................",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 66,
+      "end_line": 89
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 25/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "8.7",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Graphic Display Data RAM (GDDRAM)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        297.2760009765625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "The GDDRAM is a bit mapped static RAM holding the bit pattern to be displayed. The size of the RAM is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        541.3482666015625,
+        101.3113784790039
+      ]
+    },
+    {
+      "text": "128 x 64 bits and the RAM is divided into eight pages, from PAGE0 to PAGE7, which are used for",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        101.8164291381836,
+        541.4306030273438,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "monochrome 128x64 dot matrix display, as shown in Figure 8-13.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        114.41048431396484,
+        356.13385009765625,
+        126.5713882446289
+      ]
+    },
+    {
+      "text": "Figure 8-13 : GDDRAM pages structure of SSD1306",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        184.5,
+        145.75186157226562,
+        410.64654541015625,
+        156.84400939941406
+      ]
+    },
+    {
+      "text": "Row re-mapping",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        174.50071716308594,
+        491.52606201171875,
+        184.46371459960938
+      ]
+    },
+    {
+      "text": "PAGE0 (COM0-COM7)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        186.44371032714844,
+        147.76019287109375,
+        196.40670776367188
+      ]
+    },
+    {
+      "text": "Page 0",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        186.90586853027344,
+        316.70599365234375,
+        204.6400146484375
+      ]
+    },
+    {
+      "text": "PAGE0 (COM 63-COM56)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        186.4407196044922,
+        531.3024291992188,
+        196.40371704101562
+      ]
+    },
+    {
+      "text": "PAGE1 (COM8-COM15)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        205.34068298339844,
+        152.2817840576172,
+        215.30368041992188
+      ]
+    },
+    {
+      "text": "Page 1",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        205.80589294433594,
+        316.70599365234375,
+        223.5400390625
+      ]
+    },
+    {
+      "text": "PAGE1 (COM 55-COM48)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        205.34068298339844,
+        531.3024291992188,
+        215.30368041992188
+      ]
+    },
+    {
+      "text": "PAGE2 (COM16-COM23)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        224.24070739746094,
+        154.4661102294922,
+        234.20370483398438
+      ]
+    },
+    {
+      "text": "Page 2",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        224.7058563232422,
+        316.70599365234375,
+        242.44000244140625
+      ]
+    },
+    {
+      "text": "PAGE2 (COM47-COM40)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        224.24070739746094,
+        529.0460815429688,
+        234.20370483398438
+      ]
+    },
+    {
+      "text": "PAGE3 (COM24-COM31)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        243.08067321777344,
+        154.4661102294922,
+        253.04367065429688
+      ]
+    },
+    {
+      "text": "Page 3",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        243.54588317871094,
+        316.70599365234375,
+        261.280029296875
+      ]
+    },
+    {
+      "text": "PAGE3 (COM39-COM32)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        243.08067321777344,
+        529.0460815429688,
+        253.04367065429688
+      ]
+    },
+    {
+      "text": "PAGE4 (COM32-COM39)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        261.9805603027344,
+        156.7458038330078,
+        271.9435729980469
+      ]
+    },
+    {
+      "text": "Page 4",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        262.4458923339844,
+        316.70599365234375,
+        280.1800537109375
+      ]
+    },
+    {
+      "text": "PAGE4 (COM31-COM24)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        261.9805603027344,
+        529.0460815429688,
+        271.9435729980469
+      ]
+    },
+    {
+      "text": "PAGE5 (COM40-COM47)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        279.9718933105469,
+        154.72500610351562,
+        291.06402587890625
+      ]
+    },
+    {
+      "text": "Page 5",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        281.3458557128906,
+        316.70599365234375,
+        299.08001708984375
+      ]
+    },
+    {
+      "text": "PAGE5 (COM23-COM16)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        280.8807067871094,
+        529.0460815429688,
+        290.8437194824219
+      ]
+    },
+    {
+      "text": "PAGE6 (COM48–COM55)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        299.7206726074219,
+        155.96011352539062,
+        309.6836853027344
+      ]
+    },
+    {
+      "text": "Page 6",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        300.1858825683594,
+        316.70599365234375,
+        317.9200439453125
+      ]
+    },
+    {
+      "text": "PAGE6 (COM15-COM8)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        299.7206726074219,
+        524.5469970703125,
+        309.6836853027344
+      ]
+    },
+    {
+      "text": "PAGE7 (COM56-COM63)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        318.6205749511719,
+        154.46701049804688,
+        328.5835876464844
+      ]
+    },
+    {
+      "text": "Page 7",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        319.08587646484375,
+        316.70599365234375,
+        336.8200378417969
+      ]
+    },
+    {
+      "text": "PAGE7 (COM 7-COM0)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        428.5799865722656,
+        318.6205749511719,
+        522.2681884765625,
+        328.5835876464844
+      ]
+    },
+    {
+      "text": "SEG0 ---------------------------------------------SEG127",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        165.05999755859375,
+        337.72772216796875,
+        417.2400207519531,
+        351.01171875
+      ]
+    },
+    {
+      "text": "Column re-mapping SEG127 ---------------------------------------------SEG0",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        81.0,
+        351.3206787109375,
+        417.2256164550781,
+        364.81170654296875
+      ]
+    },
+    {
+      "text": "When one data byte is written into GDDRAM, all the rows image data of the same page of the current",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        399.7765197753906,
+        541.344970703125,
+        411.9313659667969
+      ]
+    },
+    {
+      "text": "column are filled (i.e. the whole column (8 bits) pointed by the column address pointer is filled.). Data bit D0",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        412.43646240234375,
+        541.3316040039062,
+        424.59130859375
+      ]
+    },
+    {
+      "text": "is written into the top row, while data bit D7 is written into bottom row as shown in Figure 8-14.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        425.0964050292969,
+        481.7643127441406,
+        437.2513732910156
+      ]
+    },
+    {
+      "text": "Figure 8-14 : Enlargement of GDDRAM (No row re-mapping and column-remapping)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        112.19999694824219,
+        469.0318603515625,
+        482.92596435546875,
+        480.1239929199219
+      ]
+    },
+    {
+      "text": "For mechanical flexibility, re-mapping on both Segment and Common outputs can be selected by software as",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        659.8165283203125,
+        541.38232421875,
+        671.971435546875
+      ]
+    },
+    {
+      "text": "shown in Figure 8-13.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        672.4764404296875,
+        153.9824981689453,
+        684.6314086914062
+      ]
+    },
+    {
+      "text": "For vertical shifting of the display, an internal register storing the display start line can be set to control the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.001922607421875,
+        697.73046875,
+        541.345703125,
+        709.8853759765625
+      ]
+    },
+    {
+      "text": "portion of the RAM data to be mapped to the display (command D3h).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00190734863281,
+        710.3904418945312,
+        370.3027648925781,
+        722.5453491210938
+      ]
+    },
+    {
+      "text": "LSB D0",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        183.24000549316406,
+        529.90771484375,
+        226.0050048828125,
+        543.1917114257812
+      ]
+    },
+    {
+      "text": "MSB D7",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        180.66000366210938,
+        611.2677001953125,
+        226.78500366210938,
+        624.5516967773438
+      ]
+    },
+    {
+      "text": "Each lattice represents one bit of image data",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        161.16000366210938,
+        632.2318725585938,
+        352.81964111328125,
+        643.323974609375
+      ]
+    },
+    {
+      "text": "....................",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        244.86000061035156,
+        562.2357177734375,
+        364.8599853515625,
+        588.8037109375
+      ]
+    },
+    {
+      "text": "PAGE2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        572.3876953125,
+        95.80500030517578,
+        585.6716918945312
+      ]
+    },
+    {
+      "text": "COM16",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        474.05999755859375,
+        529.9917602539062,
+        508.5348205566406,
+        541.0838623046875
+      ]
+    },
+    {
+      "text": "COM17",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        474.05999755859375,
+        541.5148315429688,
+        508.5348205566406,
+        552.60693359375
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        489.60101318359375,
+        552.9777221679688,
+        495.4657287597656,
+        564.06982421875
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        489.60101318359375,
+        564.5006713867188,
+        495.4657287597656,
+        575.5927734375
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        489.60101318359375,
+        575.9635620117188,
+        495.4657287597656,
+        587.0556640625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        489.60101318359375,
+        587.486572265625,
+        495.4657287597656,
+        598.5786743164062
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        489.60101318359375,
+        598.949462890625,
+        495.4657287597656,
+        610.0415649414062
+      ]
+    },
+    {
+      "text": "COM23",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        474.05999755859375,
+        610.7129516601562,
+        508.5348205566406,
+        621.8050537109375
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        107.447998046875,
+        495.3044128417969,
+        120.73200225830078,
+        526.9195556640625
+      ]
+    },
+    {
+      "text": "SEG1",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        121.60800170898438,
+        495.3044128417969,
+        134.89199829101562,
+        526.9195556640625
+      ]
+    },
+    {
+      "text": "SEG2",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        135.76800537109375,
+        495.3044128417969,
+        149.052001953125,
+        526.9195556640625
+      ]
+    },
+    {
+      "text": "SEG3",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        149.98800659179688,
+        495.3044128417969,
+        163.27200317382812,
+        526.9195556640625
+      ]
+    },
+    {
+      "text": "SEG4",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        164.14801025390625,
+        495.3044128417969,
+        177.4320068359375,
+        526.9195556640625
+      ]
+    },
+    {
+      "text": "SEG123",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        397.4880065917969,
+        483.414794921875,
+        410.7720031738281,
+        527.03955078125
+      ]
+    },
+    {
+      "text": "SEG134",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        411.64801025390625,
+        483.414794921875,
+        424.9320068359375,
+        527.03955078125
+      ]
+    },
+    {
+      "text": "SEG125",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        425.8680114746094,
+        483.414794921875,
+        439.1520080566406,
+        527.03955078125
+      ]
+    },
+    {
+      "text": "SEG126",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        440.02801513671875,
+        483.414794921875,
+        453.31201171875,
+        527.03955078125
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        454.1880187988281,
+        483.414794921875,
+        467.4720153808594,
+        527.03955078125
+      ]
+    },
+    {
+      "text": "....................",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        237.05999755859375,
+        497.6156311035156,
+        357.05999755859375,
+        524.1836547851562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "Page 0",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        186.90586853027344,
+        316.70599365234375,
+        204.6400146484375
+      ]
+    },
+    {
+      "text": "Page 1",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        205.80589294433594,
+        316.70599365234375,
+        223.5400390625
+      ]
+    },
+    {
+      "text": "Page 2",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        224.7058563232422,
+        316.70599365234375,
+        242.44000244140625
+      ]
+    },
+    {
+      "text": "Page 3",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        243.54588317871094,
+        316.70599365234375,
+        261.280029296875
+      ]
+    },
+    {
+      "text": "Page 4",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        262.4458923339844,
+        316.70599365234375,
+        280.1800537109375
+      ]
+    },
+    {
+      "text": "Page 5",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        281.3458557128906,
+        316.70599365234375,
+        299.08001708984375
+      ]
+    },
+    {
+      "text": "Page 6",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        300.1858825683594,
+        316.70599365234375,
+        317.9200439453125
+      ]
+    },
+    {
+      "text": "Page 7",
+      "size": 16.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.5799865722656,
+        319.08587646484375,
+        316.70599365234375,
+        336.8200378417969
+      ]
+    },
+    {
+      "text": "....................",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        244.86000061035156,
+        562.2357177734375,
+        364.8599853515625,
+        588.8037109375
+      ]
+    },
+    {
+      "text": "....................",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        237.05999755859375,
+        497.6156311035156,
+        357.05999755859375,
+        524.1836547851562
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_025_001",
+      "caption": "Figure 8-13.    \n \nFigure 8-13 : GDDRAM pages structure of SSD1306",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_025_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_025_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_025_001",
+        "figure_type": "other",
+        "title": "Figure 8-13.    \n \nFigure 8-13 : GDDRAM pages structure of SSD1306",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_025_002",
+      "caption": "Figure 8-14. \n \n \nFigure 8-14 : Enlargement of GDDRAM (No row re-mapping and column-remapping)",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_025_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_025_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_025_002",
+        "figure_type": "other",
+        "title": "Figure 8-14. \n \n \nFigure 8-14 : Enlargement of GDDRAM (No row re-mapping and column-remapping)",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_025_003",
+      "caption": "Figure 8-13. \n \nFor vertical shifting of the display, an internal register storing the display s",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_025_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_025_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_025_003",
+        "figure_type": "other",
+        "title": "Figure 8-13. \n \nFor vertical shifting of the display, an internal register storing the display s",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 25/59\nSep 2007\n\nSolomon Systech\n\n8.7\nGraphic Display Data RAM (GDDRAM)\nThe GDDRAM is a bit mapped static RAM holding the bit pattern to be displayed. The size of the RAM is\n128 x 64 bits and the RAM is divided into eight pages, from PAGE0 to PAGE7, which are used for\nmonochrome 128x64 dot matrix display, as shown in Figure 8-13.\n\nFigure 8-13 : GDDRAM pages structure of SSD1306\n\nRow re-mapping\nPAGE0 (COM0-COM7)\nPage 0\nPAGE0 (COM 63-COM56)\nPAGE1 (COM8-COM15)\nPage 1\nPAGE1 (COM 55-COM48)\nPAGE2 (COM16-COM23)\nPage 2\nPAGE2 (COM47-COM40)\nPAGE3 (COM24-COM31)\nPage 3\nPAGE3 (COM39-COM32)\nPAGE4 (COM32-COM39)\nPage 4\nPAGE4 (COM31-COM24)\nPAGE5 (COM40-COM47)\nPage 5\nPAGE5 (COM23-COM16)\nPAGE6 (COM48–COM55)\nPage 6\nPAGE6 (COM15-COM8)\nPAGE7 (COM56-COM63)\nPage 7\nPAGE7 (COM 7-COM0)\n\nSEG0 ---------------------------------------------SEG127\n\nColumn re-mapping SEG127 ---------------------------------------------SEG0\n\nWhen one data byte is written into GDDRAM, all the rows image data of the same page of the current\ncolumn are filled (i.e. the whole column (8 bits) pointed by the column address pointer is filled.). Data bit D0\nis written into the top row, while data bit D7 is written into bottom row as shown in Figure 8-14.\n\nFigure 8-14 : Enlargement of GDDRAM (No row re-mapping and column-remapping)\n\nFor mechanical flexibility, re-mapping on both Segment and Common outputs can be selected by software as\nshown in Figure 8-13.\n\nFor vertical shifting of the display, an internal register storing the display start line can be set to control the\nportion of the RAM data to be mapped to the display (command D3h).\n\nLSB D0\nMSB D7\nEach lattice represents one bit of image data\n....................\nPAGE2\nCOM16\nCOM17\n:\n:\n:\n:\n:\nCOM23\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\nSEG123\nSEG134\nSEG125\nSEG126\nSEG127\n....................\n\n#### Figure 8-13.    \n \nFigure 8-13 : GDDRAM pages structure of SSD1306\n\n#### Figure 8-14. \n \n \nFigure 8-14 : Enlargement of GDDRAM (No row re-mapping and column-remapping)\n\n#### Figure 8-13. \n \nFor vertical shifting of the display, an internal register storing the display s\n",
+  "warnings": [],
+  "needs_review": false
+}

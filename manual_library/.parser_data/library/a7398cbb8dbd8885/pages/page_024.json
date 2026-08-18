@@ -1,0 +1,650 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 24,
+  "page_label": "24/25",
+  "section": {
+    "id": "",
+    "title": "7.5Other Precautions",
+    "path": [
+      "7.Precautions When Using These OEL Display Module",
+      "7.5Other Precautions"
+    ],
+    "level": 2
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 52,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n7)\nIf power supply to the OEL display module is forcibly shut down by such errors as taking out\nthe main battery while the OEL display panel is in operation, we cannot guarantee the quality\nof this OEL display module.\n8)\nThe electric potential to be connected to the rear face of the IC chip should be as follows:\nSSD1306\n* Connection (contact) to any other potential than the above may lead to rupture of the IC.\n7.4Precautions when disposing of the OEL display modules\n1)\nRequest the qualified companies to handle industrial wastes when disposing of the OEL display\nmodules.\nOr, when burning them, be sure to observe the environmental and hygienic laws and\nregulations.\n7.5Other Precautions\n1)\nWhen an OEL display module is operated for a long of time with fixed pattern may remain as\nan after image or slight contrast deviation may occur.\nNonetheless, if the operation is interrupted and left unused for a while, normal state can be\nrestored.\nAlso, there will be no problem in the reliability of the module.\n2)\nTo protect OEL display modules from performance drops by static electricity rapture, etc., do\nnot touch the following sections whenever possible while handling the OEL display modules.\n* Pins and electrodes\n* Pattern layouts such as the FPC\n3)\nWith this OEL display module, the OEL driver is being exposed.\nGenerally speaking,\nsemiconductor elements change their characteristics when light is radiated according to the\nprinciple of the solar battery.\nConsequently, if this OEL driver is exposed to light,\nmalfunctioning may occur.\n* Design the product and installation method so that the OEL driver may be shielded from light in\nactual usage.\n* Design the product and installation method so that the OEL driver may be shielded from light during\nthe inspection processes.\n4)\nAlthough this OEL display module stores the operation state data by the commands and the\nindication data, when excessive external noise, etc. enters into the module, the internal status\nmay be changed.\nIt therefore is necessary to take appropriate measures to suppress noise\ngeneration or to protect from influences of noise on the system design.\n5)\nWe recommend you to construct its software to make periodical refreshment of the operation\nstatuses (re-setting of the commands and re-transference of the display data) to cope with\ncatastrophic noise.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 51
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "24",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "7)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        117.24829864501953,
+        117.16605377197266,
+        131.23040771484375
+      ]
+    },
+    {
+      "text": "If power supply to the OEL display module is forcibly shut down by such errors as taking out",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        117.24829864501953,
+        532.8093872070312,
+        131.23040771484375
+      ]
+    },
+    {
+      "text": "the main battery while the OEL display panel is in operation, we cannot guarantee the quality",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        129.9683074951172,
+        532.7221069335938,
+        143.95040893554688
+      ]
+    },
+    {
+      "text": "of this OEL display module.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        142.8083038330078,
+        244.67141723632812,
+        156.7904052734375
+      ]
+    },
+    {
+      "text": "8)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        155.64830017089844,
+        117.16605377197266,
+        169.63040161132812
+      ]
+    },
+    {
+      "text": "The electric potential to be connected to the rear face of the IC chip should be as follows:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        155.64830017089844,
+        533.0677490234375,
+        169.63040161132812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        168.4873046875,
+        167.0467071533203,
+        182.4694061279297
+      ]
+    },
+    {
+      "text": "* Connection (contact) to any other potential than the above may lead to rupture of the IC.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        181.32830810546875,
+        482.5128173828125,
+        195.31040954589844
+      ]
+    },
+    {
+      "text": "7.4Precautions when disposing of the OEL display modules",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        239.50559997558594,
+        449.0756530761719,
+        258.964599609375
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        285.6082763671875,
+        80.44605255126953,
+        299.59039306640625
+      ]
+    },
+    {
+      "text": "Request the qualified companies to handle industrial wastes when disposing of the OEL display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        285.6082763671875,
+        532.8417358398438,
+        299.59039306640625
+      ]
+    },
+    {
+      "text": "modules.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        298.4472961425781,
+        111.23114013671875,
+        312.4294128417969
+      ]
+    },
+    {
+      "text": "Or, when burning them, be sure to observe the environmental and hygienic laws and",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        128.63999938964844,
+        298.4472961425781,
+        532.7646484375,
+        312.4294128417969
+      ]
+    },
+    {
+      "text": "regulations.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        311.1683044433594,
+        122.27023315429688,
+        325.1504211425781
+      ]
+    },
+    {
+      "text": "7.5Other Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        363.4656066894531,
+        209.31472778320312,
+        382.9245910644531
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        409.56829833984375,
+        117.16605377197266,
+        423.5504150390625
+      ]
+    },
+    {
+      "text": "When an OEL display module is operated for a long of time with fixed pattern may remain as",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        409.56829833984375,
+        532.92578125,
+        423.5504150390625
+      ]
+    },
+    {
+      "text": "an after image or slight contrast deviation may occur.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        422.4082946777344,
+        355.4316101074219,
+        436.3904113769531
+      ]
+    },
+    {
+      "text": "Nonetheless, if the operation is interrupted and left unused for a while, normal state can be",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        435.1282958984375,
+        532.7131958007812,
+        449.11041259765625
+      ]
+    },
+    {
+      "text": "restored.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        447.9682922363281,
+        168.35040283203125,
+        461.9504089355469
+      ]
+    },
+    {
+      "text": "Also, there will be no problem in the reliability of the module.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        178.8000030517578,
+        447.9682922363281,
+        440.991455078125,
+        461.9504089355469
+      ]
+    },
+    {
+      "text": "2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        460.80828857421875,
+        117.16605377197266,
+        474.7904052734375
+      ]
+    },
+    {
+      "text": "To protect OEL display modules from performance drops by static electricity rapture, etc., do",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        460.80828857421875,
+        533.1466674804688,
+        474.7904052734375
+      ]
+    },
+    {
+      "text": "not touch the following sections whenever possible while handling the OEL display modules.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        473.64727783203125,
+        522.231201171875,
+        487.62939453125
+      ]
+    },
+    {
+      "text": "* Pins and electrodes",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        486.3682861328125,
+        223.0830841064453,
+        500.35040283203125
+      ]
+    },
+    {
+      "text": "* Pattern layouts such as the FPC",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        499.3282775878906,
+        272.6898498535156,
+        513.3103637695312
+      ]
+    },
+    {
+      "text": "3)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        512.0473022460938,
+        117.16605377197266,
+        526.0293579101562
+      ]
+    },
+    {
+      "text": "With this OEL display module, the OEL driver is being exposed.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        512.0473022460938,
+        428.7499694824219,
+        526.0293579101562
+      ]
+    },
+    {
+      "text": "Generally speaking,",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        445.91900634765625,
+        512.0473022460938,
+        532.3999633789062,
+        526.0293579101562
+      ]
+    },
+    {
+      "text": "semiconductor elements change their characteristics when light is radiated according to the",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        524.8873291015625,
+        532.8328857421875,
+        538.869384765625
+      ]
+    },
+    {
+      "text": "principle of the solar battery.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        537.7283325195312,
+        268.6705627441406,
+        551.7103881835938
+      ]
+    },
+    {
+      "text": "Consequently, if this OEL driver is exposed to light,",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        286.9200134277344,
+        537.7283325195312,
+        532.5208740234375,
+        551.7103881835938
+      ]
+    },
+    {
+      "text": "malfunctioning may occur.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        550.5682983398438,
+        242.15158081054688,
+        564.5503540039062
+      ]
+    },
+    {
+      "text": "* Design the product and installation method so that the OEL driver may be shielded from light in",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        563.2872924804688,
+        509.0062255859375,
+        577.2693481445312
+      ]
+    },
+    {
+      "text": "actual usage.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        102.95899963378906,
+        588.9683227539062,
+        158.63143920898438,
+        602.9503784179688
+      ]
+    },
+    {
+      "text": "* Design the product and installation method so that the OEL driver may be shielded from light during",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        620.6483154296875,
+        528.5901489257812,
+        634.63037109375
+      ]
+    },
+    {
+      "text": "the inspection processes.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        102.95899963378906,
+        646.2083129882812,
+        210.47021484375,
+        660.1903686523438
+      ]
+    },
+    {
+      "text": "4)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        677.8873291015625,
+        117.16605377197266,
+        691.869384765625
+      ]
+    },
+    {
+      "text": "Although this OEL display module stores the operation state data by the commands and the",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        677.8873291015625,
+        532.8328857421875,
+        691.869384765625
+      ]
+    },
+    {
+      "text": "indication data, when excessive external noise, etc. enters into the module, the internal status",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        690.7283325195312,
+        532.923828125,
+        704.7103881835938
+      ]
+    },
+    {
+      "text": "may be changed.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        703.5682983398438,
+        203.87069702148438,
+        717.5503540039062
+      ]
+    },
+    {
+      "text": "It therefore is necessary to take appropriate measures to suppress noise",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        216.35899353027344,
+        703.5682983398438,
+        532.7124633789062,
+        717.5503540039062
+      ]
+    },
+    {
+      "text": "generation or to protect from influences of noise on the system design.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        716.2872924804688,
+        432.1111755371094,
+        730.2693481445312
+      ]
+    },
+    {
+      "text": "5)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        729.1282958984375,
+        117.16605377197266,
+        743.1103515625
+      ]
+    },
+    {
+      "text": "We recommend you to construct its software to make periodical refreshment of the operation",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        729.1282958984375,
+        533.0035400390625,
+        743.1103515625
+      ]
+    },
+    {
+      "text": "statuses (re-setting of the commands and re-transference of the display data) to cope with",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        741.9683227539062,
+        532.7647705078125,
+        755.9503784179688
+      ]
+    },
+    {
+      "text": "catastrophic noise.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        754.808349609375,
+        209.51156616210938,
+        768.7904052734375
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "7.4Precautions when disposing of the OEL display modules",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        239.50559997558594,
+        449.0756530761719,
+        258.964599609375
+      ]
+    },
+    {
+      "text": "7.5Other Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        363.4656066894531,
+        209.31472778320312,
+        382.9245910644531
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n7)\nIf power supply to the OEL display module is forcibly shut down by such errors as taking out\nthe main battery while the OEL display panel is in operation, we cannot guarantee the quality\nof this OEL display module.\n8)\nThe electric potential to be connected to the rear face of the IC chip should be as follows:\nSSD1306\n* Connection (contact) to any other potential than the above may lead to rupture of the IC.\n7.4Precautions when disposing of the OEL display modules\n1)\nRequest the qualified companies to handle industrial wastes when disposing of the OEL display\nmodules.\nOr, when burning them, be sure to observe the environmental and hygienic laws and\nregulations.\n7.5Other Precautions\n1)\nWhen an OEL display module is operated for a long of time with fixed pattern may remain as\nan after image or slight contrast deviation may occur.\nNonetheless, if the operation is interrupted and left unused for a while, normal state can be\nrestored.\nAlso, there will be no problem in the reliability of the module.\n2)\nTo protect OEL display modules from performance drops by static electricity rapture, etc., do\nnot touch the following sections whenever possible while handling the OEL display modules.\n* Pins and electrodes\n* Pattern layouts such as the FPC\n3)\nWith this OEL display module, the OEL driver is being exposed.\nGenerally speaking,\nsemiconductor elements change their characteristics when light is radiated according to the\nprinciple of the solar battery.\nConsequently, if this OEL driver is exposed to light,\nmalfunctioning may occur.\n* Design the product and installation method so that the OEL driver may be shielded from light in\nactual usage.\n* Design the product and installation method so that the OEL driver may be shielded from light during\nthe inspection processes.\n4)\nAlthough this OEL display module stores the operation state data by the commands and the\nindication data, when excessive external noise, etc. enters into the module, the internal status\nmay be changed.\nIt therefore is necessary to take appropriate measures to suppress noise\ngeneration or to protect from influences of noise on the system design.\n5)\nWe recommend you to construct its software to make periodical refreshment of the operation\nstatuses (re-setting of the commands and re-transference of the display data) to cope with\ncatastrophic noise.\n",
+  "warnings": [],
+  "needs_review": false
+}

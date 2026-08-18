@@ -1,0 +1,630 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 63,
+  "page_label": "63/116",
+  "section": {
+    "id": "",
+    "title": "ESP8266 SPI 从机 API 函数说明",
+    "path": [
+      "SPI 透传协议（单线）",
+      "ESP8266 SPI 从机 API 函数说明"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 66,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "6. SPI 透传协议（单线）",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "spi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 3,
+      "end_line": 3
+    },
+    {
+      "id": "text_003",
+      "text": "spi_sta.elm_value.rd_empty=0;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 6,
+      "end_line": 6
+    },
+    {
+      "id": "text_004",
+      "text": "WRITE_PERI_REG(SPI_STATUS(HSPI),\n(uint32)spi_sta.byte_value);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_005",
+      "text": "/******************************************/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 13
+    },
+    {
+      "id": "text_006",
+      "text": "GPIO_OUTPUT_SET(0, 1);\t //中断线置1，提醒主机读取从\n机状态",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 17
+    },
+    {
+      "id": "text_007",
+      "text": "/****************主机读中断处理***************/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 19
+    },
+    {
+      "id": "text_008",
+      "text": "}else if(regvalue&SPI_SLV_RD_BUF_DONE){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 21
+    },
+    {
+      "id": "text_009",
+      "text": "//*****读取完成，读取空状态位置1，通信计数器加1****//",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 24,
+      "end_line": 24
+    },
+    {
+      "id": "text_010",
+      "text": "spi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 26
+    },
+    {
+      "id": "text_011",
+      "text": "spi_sta.elm_value.comm_cnt++;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 29,
+      "end_line": 29
+    },
+    {
+      "id": "text_012",
+      "text": "spi_sta.elm_value.rd_empty=1;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 32,
+      "end_line": 32
+    },
+    {
+      "id": "text_013",
+      "text": "WRITE_PERI_REG(SPI_STATUS(HSPI),\n(uint32)spi_sta.byte_value);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 35,
+      "end_line": 36
+    },
+    {
+      "id": "text_014",
+      "text": "GPIO_OUTPUT_SET(0, 1);\t //中断线置1，提醒主机读取从\n机状态",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 41,
+      "end_line": 42
+    },
+    {
+      "id": "text_015",
+      "text": "}",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 44,
+      "end_line": 44
+    },
+    {
+      "id": "text_016",
+      "text": "/****************主机读状态中断处理***************/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 46,
+      "end_line": 46
+    },
+    {
+      "id": "text_017",
+      "text": "if(regvalue&SPI_SLV_RD_STA_DONE){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 48,
+      "end_line": 48
+    },
+    {
+      "id": "text_018",
+      "text": "GPIO_OUTPUT_SET(0,0);\n//中断线清0，主机读取状态完\n毕",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 51,
+      "end_line": 53
+    },
+    {
+      "id": "text_019",
+      "text": "}\n}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit7 is for\ni2s isr,\n}\n}\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 55,
+      "end_line": 61
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "6. SPI 透传协议（单线）",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        432.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "spi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        87.20197296142578,
+        497.91424560546875,
+        98.45197296142578
+      ]
+    },
+    {
+      "text": "spi_sta.elm_value.rd_empty=0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        106.40198516845703,
+        413.88714599609375,
+        117.65198516845703
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_STATUS(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        125.60199737548828,
+        431.8901672363281,
+        136.85198974609375
+      ]
+    },
+    {
+      "text": "(uint32)spi_sta.byte_value);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        138.802001953125,
+        329.88604736328125,
+        150.052001953125
+      ]
+    },
+    {
+      "text": "/******************************************/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        158.00201416015625,
+        503.9022521972656,
+        169.25201416015625
+      ]
+    },
+    {
+      "text": "GPIO_OUTPUT_SET(0, 1);\t //中断线置1，提醒主机读取从",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        177.44998168945312,
+        515.8609619140625,
+        191.44998168945312
+      ]
+    },
+    {
+      "text": "机状态",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        194.24996948242188,
+        191.85800170898438,
+        208.24996948242188
+      ]
+    },
+    {
+      "text": "/****************主机读中断处理***************/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        217.05001831054688,
+        471.89111328125,
+        231.05001831054688
+      ]
+    },
+    {
+      "text": "}else if(regvalue&SPI_SLV_RD_BUF_DONE){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        239.60198974609375,
+        473.897216796875,
+        250.85198974609375
+      ]
+    },
+    {
+      "text": "//*****读取完成，读取空状态位置1，通信计数器加1****//",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        259.0500183105469,
+        527.8580322265625,
+        273.0500183105469
+      ]
+    },
+    {
+      "text": "spi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        294.802001953125,
+        497.91424560546875,
+        306.052001953125
+      ]
+    },
+    {
+      "text": "spi_sta.elm_value.comm_cnt++;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        314.00201416015625,
+        413.88714599609375,
+        325.25201416015625
+      ]
+    },
+    {
+      "text": "spi_sta.elm_value.rd_empty=1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        333.2019958496094,
+        413.88714599609375,
+        344.4519958496094
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_STATUS(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        352.4019775390625,
+        431.8901672363281,
+        363.6519775390625
+      ]
+    },
+    {
+      "text": "(uint32)spi_sta.byte_value);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        365.60198974609375,
+        329.88604736328125,
+        376.85198974609375
+      ]
+    },
+    {
+      "text": "GPIO_OUTPUT_SET(0, 1);\t //中断线置1，提醒主机读取从",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        404.25,
+        515.8609619140625,
+        418.25
+      ]
+    },
+    {
+      "text": "机状态",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        421.04998779296875,
+        191.85800170898438,
+        435.04998779296875
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        443.60198974609375,
+        245.8590087890625,
+        454.85198974609375
+      ]
+    },
+    {
+      "text": "/****************主机读状态中断处理***************/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        463.04998779296875,
+        491.89111328125,
+        477.04998779296875
+      ]
+    },
+    {
+      "text": "if(regvalue&SPI_SLV_RD_STA_DONE){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        485.60198974609375,
+        401.89111328125,
+        496.85198974609375
+      ]
+    },
+    {
+      "text": "GPIO_OUTPUT_SET(0,0);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        506.58001708984375,
+        365.87799072265625,
+        517.8300170898438
+      ]
+    },
+    {
+      "text": "//中断线清0，主机读取状态完",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        377.8580017089844,
+        505.0500183105469,
+        515.8609619140625,
+        519.050048828125
+      ]
+    },
+    {
+      "text": "毕",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        521.8500366210938,
+        171.85800170898438,
+        535.8500366210938
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        544.4019775390625,
+        209.8590087890625,
+        555.6519775390625
+      ]
+    },
+    {
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit7 is for",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        563.6019897460938,
+        515.917236328125,
+        574.8519897460938
+      ]
+    },
+    {
+      "text": "i2s isr,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        576.802001953125,
+        209.86599731445312,
+        588.052001953125
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        155.85800170898438,
+        615.2019653320312,
+        191.86300659179688,
+        626.4519653320312
+      ]
+    },
+    {
+      "text": "}",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        86.8582992553711,
+        633.8740234375,
+        92.9083023071289,
+        648.9000244140625
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "54 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "6. SPI 透传协议（单线）\n\nspi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;\n\nspi_sta.elm_value.rd_empty=0;\n\nWRITE_PERI_REG(SPI_STATUS(HSPI),\n(uint32)spi_sta.byte_value);\n\n/******************************************/\n\nGPIO_OUTPUT_SET(0, 1);\t //中断线置1，提醒主机读取从\n机状态\n\n/****************主机读中断处理***************/\n\n}else if(regvalue&SPI_SLV_RD_BUF_DONE){\n\n//*****读取完成，读取空状态位置1，通信计数器加1****//\n\nspi_sta.byte_value=READ_PERI_REG(SPI_STATUS(HSPI))&0xff;\n\nspi_sta.elm_value.comm_cnt++;\n\nspi_sta.elm_value.rd_empty=1;\n\nWRITE_PERI_REG(SPI_STATUS(HSPI),\n(uint32)spi_sta.byte_value);\n\nGPIO_OUTPUT_SET(0, 1);\t //中断线置1，提醒主机读取从\n机状态\n\n}\n\n/****************主机读状态中断处理***************/\n\nif(regvalue&SPI_SLV_RD_STA_DONE){\n\nGPIO_OUTPUT_SET(0,0);\n//中断线清0，主机读取状态完\n毕\n\n}\n}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit7 is for\ni2s isr,\n}\n}\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

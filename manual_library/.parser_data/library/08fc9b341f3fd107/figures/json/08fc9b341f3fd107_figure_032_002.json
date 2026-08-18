@@ -1,0 +1,84 @@
+{
+  "figure_id": "图 4-1",
+  "figure_type": "waveform",
+  "title": "spi_byte_write_espslave 写入 ESP8266 从机波形",
+  "protocol": "SPI",
+  "signals": [
+    {
+      "name": "CS",
+      "color": "yellow",
+      "description": "片选信号",
+      "direction": "output",
+      "behavior": "低电平有效，传输期间保持低电平"
+    },
+    {
+      "name": "CLK",
+      "color": "blue",
+      "description": "时钟信号",
+      "direction": "output",
+      "behavior": "传输期间产生时钟脉冲"
+    },
+    {
+      "name": "MOSI",
+      "color": "red",
+      "description": "主出从入数据信号",
+      "direction": "output",
+      "behavior": "主机发送数据到从机"
+    },
+    {
+      "name": "MISO",
+      "color": "green",
+      "description": "主入从出数据信号",
+      "direction": "input",
+      "behavior": "从机返回数据到主机"
+    }
+  ],
+  "modules": [],
+  "connections": [],
+  "operation": "spi_byte_write_espslave",
+  "sequence": [
+    {
+      "phase": "command_phase",
+      "description": "第一字节固定命令",
+      "data": "0x04",
+      "bit_pattern": "0b0000010+0",
+      "width": "8 bits"
+    },
+    {
+      "phase": "data_phase",
+      "description": "第二字节发送数据",
+      "data": "data参数",
+      "width": "8 bits"
+    }
+  ],
+  "key_values": {
+    "total_transfer_bits": "16 bits",
+    "first_byte_fixed_value": "0x04",
+    "first_byte_bit_pattern": "0b0000010+0",
+    "slave_configuration": "7位命令 + 1位地址 + 8位数据",
+    "spi_module_constraint": "只能输入 SPI 与 HSPI",
+    "signal_colors": {
+      "CS": "yellow",
+      "CLK": "blue",
+      "MOSI": "red",
+      "MISO": "green"
+    }
+  },
+  "semantic_description": "该波形图展示了ESP8266作为SPI从机时，主机通过spi_byte_write_espslave函数写入1字节数据的实际SPI时序。由于从机配置为7位命令+1位地址+8位数据的格式，实际传输需要16个时钟周期。第一字节固定发送0x04（0b00000100），第二字节为实际要写入的8位数据data。波形中黄色CS信号拉低选中从机，蓝色CLK提供时钟，红色MOSI承载主机发送的命令和数据，绿色MISO在此期间无有效数据返回。",
+  "raw_visible_text": [
+    "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+    "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形"
+  ],
+  "uncertain_parts": [
+    {
+      "item": "波形图右上角数字显示",
+      "description": "示波器界面右上角有红色数字标注，但具体内容无法清晰辨认，可能为时间或电压测量值"
+    },
+    {
+      "item": "波形图底部通道信息",
+      "description": "示波器底部有彩色标签和数值，但具体内容无法清晰辨认"
+    }
+  ],
+  "confidence": 0.85,
+  "status": "parsed"
+}

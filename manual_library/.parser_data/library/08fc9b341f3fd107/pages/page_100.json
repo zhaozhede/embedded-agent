@@ -1,0 +1,532 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 100,
+  "page_label": "100/116",
+  "section": {
+    "id": "",
+    "title": "参数配置",
+    "path": [
+      "IR 红外例程及使用说明",
+      "参数配置"
+    ],
+    "level": 2
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "raw_line_count": 39,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "13. IR 红外例程及使用说明\n// 0: GPIO sigma-delta模式产生\n发送载波\n// 建议使用 MTMS 脚作为红外发射功\n能",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 4
+    },
+    {
+      "id": "text_002",
+      "text": "FUNC_GPIO5\n接收参数：\n//设置红外接收 buffer 的大小\n#define RX_RCV_LEN\n128",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 13
+    },
+    {
+      "id": "text_003",
+      "text": "其他设置：\n请在 user_config.h 中定义 #define USE_US_TIMER 。\n发射载波波形：\n模式1：使用 IIS 时钟（MTMS 脚，GPIO14）\n#define GEN_IR_CLK_FROM_IIS\n1\n#define IR_GPIO_OUT_MUX\nPERIPHS_IO_MUX_MTMS_U\n#define IR_GPIO_OUT_NUM\n14\n#define IR_GPIO_OUT_FUNC",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 28
+    },
+    {
+      "id": "text_004",
+      "text": "FUNC_GPIO14\n如图：",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 30,
+      "end_line": 31
+    },
+    {
+      "id": "text_005",
+      "text": "Espressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 33,
+      "end_line": 34
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "13. IR 红外例程及使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        422.7919921875,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "// 0: GPIO sigma-delta模式产生",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.2499771118164,
+        513.9150390625,
+        88.2499771118164
+      ]
+    },
+    {
+      "text": "发送载波",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        91.0500259399414,
+        171.85800170898438,
+        105.0500259399414
+      ]
+    },
+    {
+      "text": "// 建议使用 MTMS 脚作为红外发射功",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        113.85001373291016,
+        515.873046875,
+        127.85001373291016
+      ]
+    },
+    {
+      "text": "能",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        130.64999389648438,
+        141.85800170898438,
+        144.64999389648438
+      ]
+    },
+    {
+      "text": "//设置红外发射 PIN 脚的寄存器与复用功能",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        172.64999389648438,
+        333.864990234375,
+        186.64999389648438
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_OUT_MUX\tPERIPHS_IO_MUX_GPIO5_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        195.20196533203125,
+        419.8821716308594,
+        206.45196533203125
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_OUT_NUM\t5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        214.4019775390625,
+        281.8590087890625,
+        225.6519775390625
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_OUT_FUNC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        233.60198974609375,
+        275.8809814453125,
+        244.85198974609375
+      ]
+    },
+    {
+      "text": "FUNC_GPIO5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        233.60198974609375,
+        371.8680725097656,
+        244.85198974609375
+      ]
+    },
+    {
+      "text": "接收参数：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        255.89999389648438,
+        183.91600036621094,
+        271.29998779296875
+      ]
+    },
+    {
+      "text": "//设置红外接收 buffer 的大小",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        279.5500183105469,
+        281.86798095703125,
+        293.5500183105469
+      ]
+    },
+    {
+      "text": "#define RX_RCV_LEN",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        302.10198974609375,
+        239.87600708007812,
+        313.35198974609375
+      ]
+    },
+    {
+      "text": "128",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        302.10198974609375,
+        293.86102294921875,
+        313.35198974609375
+      ]
+    },
+    {
+      "text": "//设置红外接收管脚的 GPIO 寄存器与复用功能",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        340.75,
+        349.8659973144531,
+        354.75
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_IN_NUM\t 14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        363.302001953125,
+        287.8600158691406,
+        374.552001953125
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_IN_MUX\t PERIPHS_IO_MUX_MTMS_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        382.5019836425781,
+        401.879150390625,
+        393.7519836425781
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_IN_FUNC\tFUNC_GPIO14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        401.7019958496094,
+        341.86907958984375,
+        412.9519958496094
+      ]
+    },
+    {
+      "text": "其他设置：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        424.0,
+        183.91600036621094,
+        439.3999938964844
+      ]
+    },
+    {
+      "text": "请在 user_config.h 中定义 #define USE_US_TIMER 。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        446.0,
+        391.2110290527344,
+        461.3999938964844
+      ]
+    },
+    {
+      "text": "发射载波波形：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        469.91900634765625,
+        205.91600036621094,
+        485.3190002441406
+      ]
+    },
+    {
+      "text": "模式1：使用 IIS 时钟（MTMS 脚，GPIO14）",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        491.91900634765625,
+        346.0340270996094,
+        507.3190002441406
+      ]
+    },
+    {
+      "text": "#define GEN_IR_CLK_FROM_IIS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        517.239990234375,
+        293.8840026855469,
+        528.489990234375
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        517.239990234375,
+        317.8590087890625,
+        528.489990234375
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_OUT_MUX",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        536.4400024414062,
+        275.8580017089844,
+        547.6900024414062
+      ]
+    },
+    {
+      "text": "PERIPHS_IO_MUX_MTMS_U",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        536.4400024414062,
+        437.879150390625,
+        547.6900024414062
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_OUT_NUM",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        555.6399536132812,
+        275.8580017089844,
+        566.8899536132812
+      ]
+    },
+    {
+      "text": "14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        555.6399536132812,
+        323.8600158691406,
+        566.8899536132812
+      ]
+    },
+    {
+      "text": "#define IR_GPIO_OUT_FUNC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        574.8400268554688,
+        275.8809814453125,
+        586.0900268554688
+      ]
+    },
+    {
+      "text": "FUNC_GPIO14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        341.8580017089844,
+        574.8400268554688,
+        413.86907958984375,
+        586.0900268554688
+      ]
+    },
+    {
+      "text": "如图：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        597.1380004882812,
+        161.91600036621094,
+        612.5379638671875
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "91 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "#define IR_GPIO_OUT_MUX",
+          "PERIPHS_IO_MUX_GPIO5_U"
+        ],
+        [
+          "#define IR_GPIO_OUT_NUM",
+          "5"
+        ]
+      ],
+      "start_line": 6,
+      "end_line": 7
+    },
+    {
+      "id": "table_002",
+      "rows": [
+        [
+          "#define IR_GPIO_IN_NUM",
+          "14"
+        ],
+        [
+          "#define IR_GPIO_IN_MUX",
+          "PERIPHS_IO_MUX_MTMS_U"
+        ],
+        [
+          "#define IR_GPIO_IN_FUNC",
+          "FUNC_GPIO14"
+        ]
+      ],
+      "start_line": 15,
+      "end_line": 17
+    }
+  ],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "//设置红外发射 PIN 脚的寄存器与复用功能 \n#define IR_GPIO_OUT_MUX\tPERIPHS_IO_MUX_GPIO5_U   \n#define IR_GPIO_OUT_NUM\t5 \n#define IR_GPIO_OUT_FUNC\t",
+      "start_line": 5,
+      "end_line": 8
+    },
+    {
+      "id": "code_002",
+      "text": "//设置红外接收管脚的 GPIO 寄存器与复用功能 \n#define IR_GPIO_IN_NUM\t 14 \n#define IR_GPIO_IN_MUX\t PERIPHS_IO_MUX_MTMS_U \n#define IR_GPIO_IN_FUNC\tFUNC_GPIO14 ",
+      "start_line": 14,
+      "end_line": 17
+    }
+  ],
+  "figures": [],
+  "markdown": "13. IR 红外例程及使用说明\n// 0: GPIO sigma-delta模式产生\n发送载波\n// 建议使用 MTMS 脚作为红外发射功\n能\n\nFUNC_GPIO5\n接收参数：\n//设置红外接收 buffer 的大小\n#define RX_RCV_LEN\n128\n\n其他设置：\n请在 user_config.h 中定义 #define USE_US_TIMER 。\n发射载波波形：\n模式1：使用 IIS 时钟（MTMS 脚，GPIO14）\n#define GEN_IR_CLK_FROM_IIS\n1\n#define IR_GPIO_OUT_MUX\nPERIPHS_IO_MUX_MTMS_U\n#define IR_GPIO_OUT_NUM\n14\n#define IR_GPIO_OUT_FUNC\n\nFUNC_GPIO14\n如图：\n\nEspressif\n/\n\n| #define IR_GPIO_OUT_MUX | PERIPHS_IO_MUX_GPIO5_U |\n| --- | --- |\n| #define IR_GPIO_OUT_NUM | 5 |\n\n| #define IR_GPIO_IN_NUM | 14 |\n| --- | --- |\n| #define IR_GPIO_IN_MUX | PERIPHS_IO_MUX_MTMS_U |\n| #define IR_GPIO_IN_FUNC | FUNC_GPIO14 |\n\n```c\n//设置红外发射 PIN 脚的寄存器与复用功能 \n#define IR_GPIO_OUT_MUX\tPERIPHS_IO_MUX_GPIO5_U   \n#define IR_GPIO_OUT_NUM\t5 \n#define IR_GPIO_OUT_FUNC\t\n```\n\n```c\n//设置红外接收管脚的 GPIO 寄存器与复用功能 \n#define IR_GPIO_IN_NUM\t 14 \n#define IR_GPIO_IN_MUX\t PERIPHS_IO_MUX_MTMS_U \n#define IR_GPIO_IN_FUNC\tFUNC_GPIO14 \n```\n",
+  "warnings": [],
+  "needs_review": false
+}

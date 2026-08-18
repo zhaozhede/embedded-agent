@@ -1,0 +1,749 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 68,
+  "page_label": "68/116",
+  "section": {
+    "id": "",
+    "title": "ESP8266 SPI 从机 API 函数说明",
+    "path": [
+      "SPI 透传协议（双线）",
+      "ESP8266 SPI 从机 API 函数说明"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 164,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "7. SPI 透传协议（双线）",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_003",
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 18
+    },
+    {
+      "id": "text_004",
+      "text": "// 将SPI从机恢复到可通信状态，准备下一次通信",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 21
+    },
+    {
+      "id": "text_005",
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI), SPI_SYNC_RESET);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 23
+    },
+    {
+      "id": "text_006",
+      "text": "// 清除中断标志",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 26
+    },
+    {
+      "id": "text_007",
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 28,
+      "end_line": 28
+    },
+    {
+      "id": "text_008",
+      "text": "SPI_TRANS_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 37,
+      "end_line": 37
+    },
+    {
+      "id": "text_009",
+      "text": "SPI_SLV_WR_STA_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 46,
+      "end_line": 46
+    },
+    {
+      "id": "text_010",
+      "text": "SPI_SLV_RD_STA_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 55,
+      "end_line": 55
+    },
+    {
+      "id": "text_011",
+      "text": "SPI_SLV_WR_BUF_DONE|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 64,
+      "end_line": 64
+    },
+    {
+      "id": "text_012",
+      "text": "SPI_SLV_RD_BUF_DONE);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 73,
+      "end_line": 73
+    },
+    {
+      "id": "text_013",
+      "text": "// 打开SPI中断使能",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 76,
+      "end_line": 76
+    },
+    {
+      "id": "text_014",
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 79,
+      "end_line": 79
+    },
+    {
+      "id": "text_015",
+      "text": "SPI_TRANS_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 88,
+      "end_line": 88
+    },
+    {
+      "id": "text_016",
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 97,
+      "end_line": 97
+    },
+    {
+      "id": "text_017",
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 106,
+      "end_line": 106
+    },
+    {
+      "id": "text_018",
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 115,
+      "end_line": 115
+    },
+    {
+      "id": "text_019",
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 124,
+      "end_line": 124
+    },
+    {
+      "id": "text_020",
+      "text": "//主机写入，从机接收处理程序",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 127,
+      "end_line": 127
+    },
+    {
+      "id": "text_021",
+      "text": "if(regvalue&SPI_SLV_WR_BUF_DONE){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 130,
+      "end_line": 130
+    },
+    {
+      "id": "text_022",
+      "text": "GPIO_OUTPUT_SET(0, 0);\t //GPIO0清0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 133,
+      "end_line": 133
+    },
+    {
+      "id": "text_023",
+      "text": "idx=0;",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 136,
+      "end_line": 136
+    },
+    {
+      "id": "text_024",
+      "text": "//读取接收数据",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 139,
+      "end_line": 139
+    },
+    {
+      "id": "text_025",
+      "text": "while(idx<8){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 143,
+      "end_line": 143
+    },
+    {
+      "id": "text_026",
+      "text": "recv_data=READ_PERI_REG(SPI_W0(HSPI)\n+4*idx);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 147,
+      "end_line": 148
+    },
+    {
+      "id": "text_027",
+      "text": "//os_printf(\"rcv data : 0x%x\n\\n\\r\",recv_data);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 152,
+      "end_line": 153
+    },
+    {
+      "id": "text_028",
+      "text": "spi_data[4*idx+0] = recv_data&0xff;\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 157,
+      "end_line": 159
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "7. SPI 透传协议（双线）",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        432.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        87.20197296142578,
+        269.8810119628906,
+        98.45197296142578
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        119.60199737548828,
+        275.88201904296875,
+        130.85198974609375
+      ]
+    },
+    {
+      "text": "// 将SPI从机恢复到可通信状态，准备下一次通信",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        139.05001831054688,
+        429.864013671875,
+        153.05001831054688
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI), SPI_SYNC_RESET);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        161.60198974609375,
+        509.9092712402344,
+        172.85198974609375
+      ]
+    },
+    {
+      "text": "// 清除中断标志",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        181.05001831054688,
+        281.86102294921875,
+        195.05001831054688
+      ]
+    },
+    {
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        203.60198974609375,
+        431.89617919921875,
+        214.85198974609375
+      ]
+    },
+    {
+      "text": "SPI_TRANS_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        222.802001953125,
+        509.87310791015625,
+        234.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        255.20196533203125,
+        251.87799072265625,
+        266.45196533203125
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        287.60198974609375,
+        251.87799072265625,
+        298.85198974609375
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        320.00201416015625,
+        251.87799072265625,
+        331.25201416015625
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        352.4019775390625,
+        263.8800048828125,
+        363.6519775390625
+      ]
+    },
+    {
+      "text": "// 打开SPI中断使能",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        371.8500061035156,
+        299.864013671875,
+        385.8500061035156
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        394.4019775390625,
+        419.8941650390625,
+        405.6519775390625
+      ]
+    },
+    {
+      "text": "SPI_TRANS_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        413.60198974609375,
+        527.8760986328125,
+        424.85198974609375
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        446.0019836425781,
+        269.8810119628906,
+        457.2519836425781
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        478.4019775390625,
+        269.8810119628906,
+        489.6519775390625
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_BUF_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        510.802001953125,
+        269.8810119628906,
+        522.052001953125
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_BUF_DONE_EN);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        543.2019653320312,
+        275.88201904296875,
+        554.4519653320312
+      ]
+    },
+    {
+      "text": "//主机写入，从机接收处理程序",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        562.6500244140625,
+        345.8599853515625,
+        576.6500244140625
+      ]
+    },
+    {
+      "text": "if(regvalue&SPI_SLV_WR_BUF_DONE){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        585.2019653320312,
+        413.8931579589844,
+        596.4519653320312
+      ]
+    },
+    {
+      "text": "GPIO_OUTPUT_SET(0, 0);\t //GPIO0清0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        604.6500244140625,
+        477.8659973144531,
+        618.6500244140625
+      ]
+    },
+    {
+      "text": "idx=0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        627.2019653320312,
+        311.8640441894531,
+        638.4519653320312
+      ]
+    },
+    {
+      "text": "//读取接收数据",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        269.8580017089844,
+        646.6500244140625,
+        347.8599853515625,
+        660.6500244140625
+      ]
+    },
+    {
+      "text": "while(idx<8){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        233.85800170898438,
+        669.2019653320312,
+        317.8710632324219,
+        680.4519653320312
+      ]
+    },
+    {
+      "text": "recv_data=READ_PERI_REG(SPI_W0(HSPI)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        688.4019775390625,
+        521.8932495117188,
+        699.6519775390625
+      ]
+    },
+    {
+      "text": "+4*idx);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        701.6019897460938,
+        179.86599731445312,
+        712.8519897460938
+      ]
+    },
+    {
+      "text": "//os_printf(\"rcv data : 0x%x",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        720.802001953125,
+        479.8861999511719,
+        732.052001953125
+      ]
+    },
+    {
+      "text": "\\n\\r\",recv_data);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        734.0023193359375,
+        233.875,
+        745.2523193359375
+      ]
+    },
+    {
+      "text": "spi_data[4*idx+0] = recv_data&0xff;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        305.8580017089844,
+        753.2022705078125,
+        521.8932495117188,
+        764.4522705078125
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "59 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "7. SPI 透传协议（双线）\n\nSPI_SLV_WR_BUF_DONE_EN|\n\nSPI_SLV_RD_BUF_DONE_EN);\n\n// 将SPI从机恢复到可通信状态，准备下一次通信\n\nSET_PERI_REG_MASK(SPI_SLAVE(HSPI), SPI_SYNC_RESET);\n\n// 清除中断标志\n\nCLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),\n\nSPI_TRANS_DONE|\n\nSPI_SLV_WR_STA_DONE|\n\nSPI_SLV_RD_STA_DONE|\n\nSPI_SLV_WR_BUF_DONE|\n\nSPI_SLV_RD_BUF_DONE);\n\n// 打开SPI中断使能\n\nSET_PERI_REG_MASK(SPI_SLAVE(HSPI),\n\nSPI_TRANS_DONE_EN|\n\nSPI_SLV_WR_STA_DONE_EN|\n\nSPI_SLV_RD_STA_DONE_EN|\n\nSPI_SLV_WR_BUF_DONE_EN|\n\nSPI_SLV_RD_BUF_DONE_EN);\n\n//主机写入，从机接收处理程序\n\nif(regvalue&SPI_SLV_WR_BUF_DONE){\n\nGPIO_OUTPUT_SET(0, 0);\t //GPIO0清0\n\nidx=0;\n\n//读取接收数据\n\nwhile(idx<8){\n\nrecv_data=READ_PERI_REG(SPI_W0(HSPI)\n+4*idx);\n\n//os_printf(\"rcv data : 0x%x\n\\n\\r\",recv_data);\n\nspi_data[4*idx+0] = recv_data&0xff;\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

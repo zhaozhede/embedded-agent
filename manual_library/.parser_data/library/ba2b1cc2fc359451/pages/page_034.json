@@ -1,0 +1,1051 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 34,
+  "page_label": "34/59",
+  "section": {
+    "id": "",
+    "title": "10.1.3 Set Memory Addressing Mode (20h)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.1 Fundamental Command",
+      "10.1.3 Set Memory Addressing Mode (20h)"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 106,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 34/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "10 COMMAND DESCRIPTIONS\n10.1 Fundamental Command\n10.1.1 Set Lower Column Start Address for Page Addressing Mode (00h~0Fh)\nThis command specifies the lower nibble of the 8-bit column start address for the display data RAM under\nPage Addressing Mode. The column address will be incremented by each data access. Please refer to Section\nTable 9-1  and Section 10.1.3 for details.\n10.1.2 Set Higher Column Start Address for Page Addressing Mode (10h~1Fh)\nThis command specifies the higher nibble of the 8-bit column start address for the display data RAM under\nPage Addressing Mode. The column address will be incremented by each data access. Please refer to Section\nTable 9-1 and Section 10.1.3  for details.\n10.1.3 Set Memory Addressing Mode (20h)\nThere are 3 different memory addressing mode in SSD1306: page addressing mode, horizontal addressing\nmode and vertical addressing mode. This command sets the way of memory addressing into one of the above\nthree modes. In there, “COL” means the graphic display data RAM column.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 22
+    },
+    {
+      "id": "text_003",
+      "text": "Page addressing mode (A[1:0]=10xb)\nIn page addressing mode, after the display RAM is read/written, the column address pointer is increased\nautomatically by 1.  If the column address pointer reaches column end address, the column address pointer is\nreset to column start address and page address pointer is not changed. Users have to set the new page and\ncolumn addresses in order to access the next page RAM content The sequence of movement of the PAGE and\ncolumn address point for page addressing mode is shown in Figure 10-1.\nFigure 10-1 : Address Pointer Movement of Page addressing mode",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 24,
+      "end_line": 30
+    },
+    {
+      "id": "text_004",
+      "text": "COL0\nCOL 1\n…..\nCOL 126 COL 127\nPAGE0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 32,
+      "end_line": 36
+    },
+    {
+      "id": "text_005",
+      "text": "PAGE1",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 42,
+      "end_line": 42
+    },
+    {
+      "id": "text_006",
+      "text": ":\n:\n:\n:\n:\n:\nPAGE6",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 48,
+      "end_line": 54
+    },
+    {
+      "id": "text_007",
+      "text": "PAGE7",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 60,
+      "end_line": 60
+    },
+    {
+      "id": "text_008",
+      "text": "In normal display data RAM read or write and page addressing mode, the following steps are required to\ndefine the starting RAM access pointer location:\n•\nSet the page start address of the target display location by command B0h to B7h.\n•\nSet the lower start column address of pointer by command 00h~0Fh.\n•\nSet the upper start column address of pointer by command 10h~1Fh.\nFor example, if the page address is set to B2h, lower column address is 03h and upper column address is 00h,\nthen that means the starting column is SEG3 of PAGE2. The RAM access pointer is located as shown in\nFigure 10-2.  The input data byte will be written into RAM position of column 3.\nFigure 10-2 : Example of GDDRAM access pointer setting in Page Addressing Mode (No row and column-\nremapping)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 67,
+      "end_line": 79
+    },
+    {
+      "id": "text_009",
+      "text": "LSB D0\nMSB D7\nEach lattice represents\none bit of image data\n....................\nPAGE2\n(Starting page)\nCOM16\nCOM17\n:\n:\n:\n:\n:\nCOM23\nSEG0       SEG3 (Starting column)                                                                                SEG127\nRAM access pointer",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 89,
+      "end_line": 105
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 34/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "10 COMMAND DESCRIPTIONS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        242.67605590820312,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "10.1 Fundamental Command",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        113.09971618652344,
+        212.93284606933594,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "10.1.1 Set Lower Column Start Address for Page Addressing Mode (00h~0Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        141.8997039794922,
+        462.51690673828125,
+        155.35169982910156
+      ]
+    },
+    {
+      "text": "This command specifies the lower nibble of the 8-bit column start address for the display data RAM under",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        158.75650024414062,
+        525.6272583007812,
+        170.91134643554688
+      ]
+    },
+    {
+      "text": "Page Addressing Mode. The column address will be incremented by each data access. Please refer to Section",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        171.41641235351562,
+        536.4371337890625,
+        183.57125854492188
+      ]
+    },
+    {
+      "text": "Table 9-1  and Section 10.1.3 for details.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        184.01651000976562,
+        236.3540496826172,
+        196.17135620117188
+      ]
+    },
+    {
+      "text": "10.1.2 Set Higher Column Start Address for Page Addressing Mode (10h~1Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        208.6196746826172,
+        465.1118469238281,
+        222.07167053222656
+      ]
+    },
+    {
+      "text": "This command specifies the higher nibble of the 8-bit column start address for the display data RAM under",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        225.47653198242188,
+        528.6939086914062,
+        237.63137817382812
+      ]
+    },
+    {
+      "text": "Page Addressing Mode. The column address will be incremented by each data access. Please refer to Section",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        238.13644409179688,
+        536.4371337890625,
+        250.29129028320312
+      ]
+    },
+    {
+      "text": "Table 9-1 and Section 10.1.3  for details.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        250.73654174804688,
+        236.35623168945312,
+        262.8913879394531
+      ]
+    },
+    {
+      "text": "10.1.3 Set Memory Addressing Mode (20h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        275.3397216796875,
+        282.5760192871094,
+        288.7917175292969
+      ]
+    },
+    {
+      "text": "There are 3 different memory addressing mode in SSD1306: page addressing mode, horizontal addressing",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        292.1965026855469,
+        523.5454711914062,
+        304.3513488769531
+      ]
+    },
+    {
+      "text": "mode and vertical addressing mode. This command sets the way of memory addressing into one of the above",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        304.8564147949219,
+        536.9485473632812,
+        317.0112609863281
+      ]
+    },
+    {
+      "text": "three modes. In there, “COL” means the graphic display data RAM column.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        317.5163269042969,
+        391.5559997558594,
+        329.6711730957031
+      ]
+    },
+    {
+      "text": "Page addressing mode (A[1:0]=10xb)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        342.77032470703125,
+        225.52499389648438,
+        354.9313659667969
+      ]
+    },
+    {
+      "text": "In page addressing mode, after the display RAM is read/written, the column address pointer is increased",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.995452880859375,
+        355.43646240234375,
+        541.3075561523438,
+        367.59130859375
+      ]
+    },
+    {
+      "text": "automatically by 1.  If the column address pointer reaches column end address, the column address pointer is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.995452880859375,
+        368.0964050292969,
+        541.310791015625,
+        380.2512512207031
+      ]
+    },
+    {
+      "text": "reset to column start address and page address pointer is not changed. Users have to set the new page and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99543762207031,
+        380.75634765625,
+        541.333740234375,
+        392.91119384765625
+      ]
+    },
+    {
+      "text": "column addresses in order to access the next page RAM content The sequence of movement of the PAGE and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.995452880859375,
+        393.36138916015625,
+        541.3800659179688,
+        405.5162353515625
+      ]
+    },
+    {
+      "text": "column address point for page addressing mode is shown in Figure 10-1.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99543762207031,
+        406.01654052734375,
+        376.9425048828125,
+        418.1761779785156
+      ]
+    },
+    {
+      "text": "Figure 10-1 : Address Pointer Movement of Page addressing mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        154.74000549316406,
+        424.6918640136719,
+        440.3359069824219,
+        435.78399658203125
+      ]
+    },
+    {
+      "text": "COL0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        217.50025939941406,
+        442.5675354003906,
+        245.08934020996094,
+        453.65966796875
+      ]
+    },
+    {
+      "text": "COL 1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        259.4429626464844,
+        442.5675354003906,
+        286.9559326171875,
+        453.65966796875
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8807067871094,
+        442.5675354003906,
+        326.4187316894531,
+        453.65966796875
+      ]
+    },
+    {
+      "text": "COL 126 COL 127",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        340.83251953125,
+        442.5675354003906,
+        424.09088134765625,
+        453.65966796875
+      ]
+    },
+    {
+      "text": "PAGE0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        454.5718688964844,
+        197.67713928222656,
+        465.66400146484375
+      ]
+    },
+    {
+      "text": "PAGE1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        466.5118713378906,
+        197.67713928222656,
+        477.60400390625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        178.25999450683594,
+        478.5118713378906,
+        183.52650451660156,
+        489.60400390625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        228.6656036376953,
+        478.5118713378906,
+        233.93211364746094,
+        489.60400390625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        271.8668212890625,
+        478.5118713378906,
+        277.1333312988281,
+        489.60400390625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        315.06805419921875,
+        478.5118713378906,
+        320.3345642089844,
+        489.60400390625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        358.269287109375,
+        478.5118713378906,
+        363.5357971191406,
+        489.60400390625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        401.47052001953125,
+        478.5118713378906,
+        406.7370300292969,
+        489.60400390625
+      ]
+    },
+    {
+      "text": "PAGE6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        490.51177978515625,
+        197.67713928222656,
+        501.6039123535156
+      ]
+    },
+    {
+      "text": "PAGE7",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        502.51177978515625,
+        197.67713928222656,
+        513.6039428710938
+      ]
+    },
+    {
+      "text": "In normal display data RAM read or write and page addressing mode, the following steps are required to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        527.2764282226562,
+        517.43505859375,
+        539.4313354492188
+      ]
+    },
+    {
+      "text": "define the starting RAM access pointer location:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        539.9364013671875,
+        269.97216796875,
+        552.09130859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99623107910156,
+        553.1672973632812,
+        80.08848571777344,
+        565.4209594726562
+      ]
+    },
+    {
+      "text": "Set the page start address of the target display location by command B0h to B7h.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99244689941406,
+        553.3209838867188,
+        448.6320495605469,
+        565.4758911132812
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99624633789062,
+        566.6068115234375,
+        80.0885009765625,
+        578.8604736328125
+      ]
+    },
+    {
+      "text": "Set the lower start column address of pointer by command 00h~0Fh.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99246215820312,
+        566.760498046875,
+        397.5191345214844,
+        578.9154052734375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99624633789062,
+        580.0463256835938,
+        80.0885009765625,
+        592.2999877929688
+      ]
+    },
+    {
+      "text": "Set the upper start column address of pointer by command 10h~1Fh.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99246215820312,
+        580.2000122070312,
+        394.7532958984375,
+        592.3549194335938
+      ]
+    },
+    {
+      "text": "For example, if the page address is set to B2h, lower column address is 03h and upper column address is 00h,",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.989044189453125,
+        592.8599853515625,
+        541.3474731445312,
+        605.014892578125
+      ]
+    },
+    {
+      "text": "then that means the starting column is SEG3 of PAGE2. The RAM access pointer is located as shown in",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.989044189453125,
+        605.4539794921875,
+        541.3438720703125,
+        617.60888671875
+      ]
+    },
+    {
+      "text": "Figure 10-2.  The input data byte will be written into RAM position of column 3.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        618.1165161132812,
+        408.7393798828125,
+        630.2714233398438
+      ]
+    },
+    {
+      "text": "Figure 10-2 : Example of GDDRAM access pointer setting in Page Addressing Mode (No row and column-",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        69.9000015258789,
+        636.7919311523438,
+        522.6688232421875,
+        647.884033203125
+      ]
+    },
+    {
+      "text": "remapping)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        271.26190185546875,
+        648.2547607421875,
+        323.8067626953125,
+        659.3468627929688
+      ]
+    },
+    {
+      "text": "LSB D0",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        194.6999969482422,
+        687.107666015625,
+        237.4650115966797,
+        700.3916625976562
+      ]
+    },
+    {
+      "text": "MSB D7",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        194.0399932861328,
+        766.4876708984375,
+        240.16500854492188,
+        779.7716674804688
+      ]
+    },
+    {
+      "text": "Each lattice represents",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        287.5199890136719,
+        691.7518920898438,
+        387.255126953125,
+        702.843994140625
+      ]
+    },
+    {
+      "text": "one bit of image data",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        291.3576354980469,
+        703.515380859375,
+        383.3625183105469,
+        714.6074829101562
+      ]
+    },
+    {
+      "text": "....................",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        256.32000732421875,
+        717.4557495117188,
+        376.32000732421875,
+        744.0237426757812
+      ]
+    },
+    {
+      "text": "PAGE2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        65.58000183105469,
+        723.9475708007812,
+        107.88600158691406,
+        737.2315673828125
+      ]
+    },
+    {
+      "text": "(Starting page)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        55.380001068115234,
+        737.7117919921875,
+        117.59717559814453,
+        748.8038940429688
+      ]
+    },
+    {
+      "text": "COM16",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        485.4599914550781,
+        685.2117919921875,
+        519.934814453125,
+        696.3038940429688
+      ]
+    },
+    {
+      "text": "COM17",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        485.4599914550781,
+        696.7348022460938,
+        519.934814453125,
+        707.826904296875
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        501.0010070800781,
+        708.1976928710938,
+        506.86572265625,
+        719.289794921875
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        501.0010070800781,
+        719.720703125,
+        506.86572265625,
+        730.8128051757812
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        501.0010070800781,
+        731.18359375,
+        506.86572265625,
+        742.2756958007812
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        501.0010070800781,
+        742.7066040039062,
+        506.86572265625,
+        753.7987060546875
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        501.0010070800781,
+        754.16943359375,
+        506.86572265625,
+        765.2615356445312
+      ]
+    },
+    {
+      "text": "COM23",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        485.4599914550781,
+        765.9329223632812,
+        519.934814453125,
+        777.0250244140625
+      ]
+    },
+    {
+      "text": "SEG0       SEG3 (Starting column)                                                                                SEG127",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        115.62000274658203,
+        657.6118774414062,
+        490.8756103515625,
+        668.7039794921875
+      ]
+    },
+    {
+      "text": "RAM access pointer",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        203.63999938964844,
+        669.3718872070312,
+        285.336669921875,
+        680.4639892578125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10 COMMAND DESCRIPTIONS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        242.67605590820312,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "10.1 Fundamental Command",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        113.09971618652344,
+        212.93284606933594,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "10.1.1 Set Lower Column Start Address for Page Addressing Mode (00h~0Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        141.8997039794922,
+        462.51690673828125,
+        155.35169982910156
+      ]
+    },
+    {
+      "text": "10.1.2 Set Higher Column Start Address for Page Addressing Mode (10h~1Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        208.6196746826172,
+        465.1118469238281,
+        222.07167053222656
+      ]
+    },
+    {
+      "text": "10.1.3 Set Memory Addressing Mode (20h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        275.3397216796875,
+        282.5760192871094,
+        288.7917175292969
+      ]
+    },
+    {
+      "text": "LSB D0",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        194.6999969482422,
+        687.107666015625,
+        237.4650115966797,
+        700.3916625976562
+      ]
+    },
+    {
+      "text": "MSB D7",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        194.0399932861328,
+        766.4876708984375,
+        240.16500854492188,
+        779.7716674804688
+      ]
+    },
+    {
+      "text": "....................",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        256.32000732421875,
+        717.4557495117188,
+        376.32000732421875,
+        744.0237426757812
+      ]
+    },
+    {
+      "text": "PAGE2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        65.58000183105469,
+        723.9475708007812,
+        107.88600158691406,
+        737.2315673828125
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_034_001",
+      "caption": "Figure 10-1. \nFigure 10-1 : Address Pointer Movement of Page addressing mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_034_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_034_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_034_001",
+        "figure_type": "other",
+        "title": "Figure 10-1. \nFigure 10-1 : Address Pointer Movement of Page addressing mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_034_002",
+      "caption": "Figure 10-2.  The input data byte will be written into RAM position of column 3.",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_034_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_034_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_034_002",
+        "figure_type": "other",
+        "title": "Figure 10-2.  The input data byte will be written into RAM position of column 3.",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_034_003",
+      "caption": "Figure 10-2 : Example of GDDRAM access pointer setting in Page Addressing Mode (No row and c",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_034_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_034_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_034_003",
+        "figure_type": "other",
+        "title": "Figure 10-2 : Example of GDDRAM access pointer setting in Page Addressing Mode (No row and c",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 34/59\nRev 1.0\nSSD1306\n\n10 COMMAND DESCRIPTIONS\n10.1 Fundamental Command\n10.1.1 Set Lower Column Start Address for Page Addressing Mode (00h~0Fh)\nThis command specifies the lower nibble of the 8-bit column start address for the display data RAM under\nPage Addressing Mode. The column address will be incremented by each data access. Please refer to Section\nTable 9-1  and Section 10.1.3 for details.\n10.1.2 Set Higher Column Start Address for Page Addressing Mode (10h~1Fh)\nThis command specifies the higher nibble of the 8-bit column start address for the display data RAM under\nPage Addressing Mode. The column address will be incremented by each data access. Please refer to Section\nTable 9-1 and Section 10.1.3  for details.\n10.1.3 Set Memory Addressing Mode (20h)\nThere are 3 different memory addressing mode in SSD1306: page addressing mode, horizontal addressing\nmode and vertical addressing mode. This command sets the way of memory addressing into one of the above\nthree modes. In there, “COL” means the graphic display data RAM column.\n\nPage addressing mode (A[1:0]=10xb)\nIn page addressing mode, after the display RAM is read/written, the column address pointer is increased\nautomatically by 1.  If the column address pointer reaches column end address, the column address pointer is\nreset to column start address and page address pointer is not changed. Users have to set the new page and\ncolumn addresses in order to access the next page RAM content The sequence of movement of the PAGE and\ncolumn address point for page addressing mode is shown in Figure 10-1.\nFigure 10-1 : Address Pointer Movement of Page addressing mode\n\nCOL0\nCOL 1\n…..\nCOL 126 COL 127\nPAGE0\n\nPAGE1\n\n:\n:\n:\n:\n:\n:\nPAGE6\n\nPAGE7\n\nIn normal display data RAM read or write and page addressing mode, the following steps are required to\ndefine the starting RAM access pointer location:\n•\nSet the page start address of the target display location by command B0h to B7h.\n•\nSet the lower start column address of pointer by command 00h~0Fh.\n•\nSet the upper start column address of pointer by command 10h~1Fh.\nFor example, if the page address is set to B2h, lower column address is 03h and upper column address is 00h,\nthen that means the starting column is SEG3 of PAGE2. The RAM access pointer is located as shown in\nFigure 10-2.  The input data byte will be written into RAM position of column 3.\nFigure 10-2 : Example of GDDRAM access pointer setting in Page Addressing Mode (No row and column-\nremapping)\n\nLSB D0\nMSB D7\nEach lattice represents\none bit of image data\n....................\nPAGE2\n(Starting page)\nCOM16\nCOM17\n:\n:\n:\n:\n:\nCOM23\nSEG0       SEG3 (Starting column)                                                                                SEG127\nRAM access pointer\n\n#### Figure 10-1. \nFigure 10-1 : Address Pointer Movement of Page addressing mode\n\n#### Figure 10-2.  The input data byte will be written into RAM position of column 3.\n\n#### Figure 10-2 : Example of GDDRAM access pointer setting in Page Addressing Mode (No row and c\n",
+  "warnings": [],
+  "needs_review": false
+}

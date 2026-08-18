@@ -1,0 +1,595 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 67,
+  "page_label": "67/116",
+  "section": {
+    "id": "",
+    "title": "ESP8266 SPI 从机 API 函数说明",
+    "path": [
+      "SPI 透传协议（双线）",
+      "ESP8266 SPI 从机 API 函数说明"
+    ],
+    "level": 2
+  },
+  "page_type": "code",
+  "needs_vision": false,
+  "raw_line_count": 70,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "7. SPI 透传协议（双线）\nESP8266 SPI 从机 API 函数说明\n1. void spi_slave_init(uint8 spi_no)\n功能：\nSPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册\nspi_slave_isr_handler 函数。通信格式设定为 8 bits 命令 + 8 bits 地址 + 256 bits\n（32 Bytes）读／写数据。\n参数：\nspi_no：SPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为\nSPI 和 HSPI\n可选配的值：SPI 或 HSPI\n2. spi_slave_isr_handler(void *para)\n功能与触发条件：\nSPI 中断处理函数，主机如正确进行了传输操作（读或写从机），中断就会触发。用\n户可以修改中断服务程序实现所需通信功能，代码如下：\n代码：",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 16
+    },
+    {
+      "id": "text_002",
+      "text": "uint32 regvalue;\nstatic uint32 t1 =0;\nstatic uint32 t2 =0;\nt1=system_get_time();",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 21
+    },
+    {
+      "id": "text_003",
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(SPI), 0x3ff);\n}else if(READ_PERI_REG(0x3ff00020)&BIT7){ //bit7 表示HSPI中\n断,",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 28
+    },
+    {
+      "id": "text_004",
+      "text": "regvalue=READ_PERI_REG(SPI_SLAVE(HSPI));\t // 记录中断类\n型",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 30,
+      "end_line": 31
+    },
+    {
+      "id": "text_005",
+      "text": "// 关闭SPI中断使能",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 34,
+      "end_line": 34
+    },
+    {
+      "id": "text_006",
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 36,
+      "end_line": 36
+    },
+    {
+      "id": "text_007",
+      "text": "SPI_TRANS_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 45,
+      "end_line": 45
+    },
+    {
+      "id": "text_008",
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 54,
+      "end_line": 54
+    },
+    {
+      "id": "text_009",
+      "text": "SPI_SLV_RD_STA_DONE_EN|\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 65
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "7. SPI 透传协议（双线）",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        432.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "7.4.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        75.95999908447266,
+        80.54629516601562,
+        95.03199768066406
+      ]
+    },
+    {
+      "text": "ESP8266 SPI 从机 API 函数说明",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        74.5999984741211,
+        332.60198974609375,
+        97.0
+      ]
+    },
+    {
+      "text": "1. void spi_slave_init(uint8 spi_no)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        107.54398345947266,
+        375.0980224609375,
+        120.66698455810547
+      ]
+    },
+    {
+      "text": "功能：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        127.26400756835938,
+        161.91600036621094,
+        142.6640167236328
+      ]
+    },
+    {
+      "text": "SPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        150.86398315429688,
+        495.8210144042969,
+        166.2639923095703
+      ]
+    },
+    {
+      "text": "spi_slave_isr_handler 函数。通信格式设定为 8 bits 命令 + 8 bits 地址 + 256 bits",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        168.78298950195312,
+        515.7420654296875,
+        184.18299865722656
+      ]
+    },
+    {
+      "text": "（32 Bytes）读／写数据。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        186.70199584960938,
+        258.8919982910156,
+        202.1020050048828
+      ]
+    },
+    {
+      "text": "参数：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        210.62100219726562,
+        161.91600036621094,
+        226.02101135253906
+      ]
+    },
+    {
+      "text": "spi_no：SPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        234.22097778320312,
+        522.2049560546875,
+        249.62098693847656
+      ]
+    },
+    {
+      "text": "SPI 和 HSPI",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        252.13998413085938,
+        186.3800048828125,
+        267.53997802734375
+      ]
+    },
+    {
+      "text": "可选配的值：SPI 或 HSPI",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        276.0589904785156,
+        252.3800048828125,
+        291.458984375
+      ]
+    },
+    {
+      "text": "2. spi_slave_isr_handler(void *para)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        298.2579650878906,
+        375.0980224609375,
+        311.3809814453125
+      ]
+    },
+    {
+      "text": "功能与触发条件：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        317.9789733886719,
+        216.91600036621094,
+        333.37896728515625
+      ]
+    },
+    {
+      "text": "SPI 中断处理函数，主机如正确进行了传输操作（读或写从机），中断就会触发。用",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        341.5790100097656,
+        530.218017578125,
+        356.97900390625
+      ]
+    },
+    {
+      "text": "户可以修改中断服务程序实现所需通信功能，代码如下：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        359.49798583984375,
+        403.916015625,
+        374.8979797363281
+      ]
+    },
+    {
+      "text": "代码：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        383.0979919433594,
+        161.91600036621094,
+        398.49798583984375
+      ]
+    },
+    {
+      "text": "uint32 regvalue;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        408.1000061035156,
+        263.8739929199219,
+        419.3500061035156
+      ]
+    },
+    {
+      "text": "static uint32 t1 =0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        427.29998779296875,
+        287.8780212402344,
+        438.54998779296875
+      ]
+    },
+    {
+      "text": "static uint32 t2 =0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        446.5,
+        287.8780212402344,
+        457.75
+      ]
+    },
+    {
+      "text": "t1=system_get_time();",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        465.6999816894531,
+        293.8790283203125,
+        476.9499816894531
+      ]
+    },
+    {
+      "text": "if(READ_PERI_REG(0x3ff00020)&BIT4){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        505.87799072265625,
+        383.8580017089844,
+        517.1279907226562
+      ]
+    },
+    {
+      "text": "//bit4表示SPI中断",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        504.3479919433594,
+        519.8680419921875,
+        518.3480224609375
+      ]
+    },
+    {
+      "text": "//following 3 lines is to clear isr signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        526.8999633789062,
+        431.908203125,
+        538.1499633789062
+      ]
+    },
+    {
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(SPI), 0x3ff);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        546.1000366210938,
+        461.9012145996094,
+        557.3500366210938
+      ]
+    },
+    {
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT7){ //bit7 表示HSPI中",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        565.5480346679688,
+        509.9100036621094,
+        579.5480346679688
+      ]
+    },
+    {
+      "text": "断,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        582.3480224609375,
+        147.8590087890625,
+        596.3480224609375
+      ]
+    },
+    {
+      "text": "regvalue=READ_PERI_REG(SPI_SLAVE(HSPI));\t // 记录中断类",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        605.1480102539062,
+        517.8609619140625,
+        619.1480102539062
+      ]
+    },
+    {
+      "text": "型",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        621.947998046875,
+        141.85800170898438,
+        635.947998046875
+      ]
+    },
+    {
+      "text": "// 关闭SPI中断使能",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        644.748046875,
+        299.864013671875,
+        658.748046875
+      ]
+    },
+    {
+      "text": "CLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        667.2999877929688,
+        431.89617919921875,
+        678.5499877929688
+      ]
+    },
+    {
+      "text": "SPI_TRANS_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        413.8580017089844,
+        686.5,
+        527.8760986328125,
+        697.75
+      ]
+    },
+    {
+      "text": "SPI_SLV_WR_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        718.8999633789062,
+        269.8810119628906,
+        730.1499633789062
+      ]
+    },
+    {
+      "text": "SPI_SLV_RD_STA_DONE_EN|",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        751.2998657226562,
+        269.8810119628906,
+        762.5498657226562
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "58 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "7.4.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        75.95999908447266,
+        80.54629516601562,
+        95.03199768066406
+      ]
+    },
+    {
+      "text": "ESP8266 SPI 从机 API 函数说明",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        74.5999984741211,
+        332.60198974609375,
+        97.0
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "    \t if(READ_PERI_REG(0x3ff00020)&BIT4){\t\t\n //bit4表示SPI中断 \n        //following 3 lines is to clear isr signal ",
+      "start_line": 22,
+      "end_line": 24
+    }
+  ],
+  "figures": [],
+  "markdown": "7. SPI 透传协议（双线）\nESP8266 SPI 从机 API 函数说明\n1. void spi_slave_init(uint8 spi_no)\n功能：\nSPI 从机模式初始化，将 IO 口配置为 SPI 模式，启用 SPI 传输中断，并注册\nspi_slave_isr_handler 函数。通信格式设定为 8 bits 命令 + 8 bits 地址 + 256 bits\n（32 Bytes）读／写数据。\n参数：\nspi_no：SPI 模块的序号，ESP8266 处理器有两组功能相同的 SPI 模块，分别为\nSPI 和 HSPI\n可选配的值：SPI 或 HSPI\n2. spi_slave_isr_handler(void *para)\n功能与触发条件：\nSPI 中断处理函数，主机如正确进行了传输操作（读或写从机），中断就会触发。用\n户可以修改中断服务程序实现所需通信功能，代码如下：\n代码：\n\nuint32 regvalue;\nstatic uint32 t1 =0;\nstatic uint32 t2 =0;\nt1=system_get_time();\n\nCLEAR_PERI_REG_MASK(SPI_SLAVE(SPI), 0x3ff);\n}else if(READ_PERI_REG(0x3ff00020)&BIT7){ //bit7 表示HSPI中\n断,\n\nregvalue=READ_PERI_REG(SPI_SLAVE(HSPI));\t // 记录中断类\n型\n\n// 关闭SPI中断使能\n\nCLEAR_PERI_REG_MASK(SPI_SLAVE(HSPI),\n\nSPI_TRANS_DONE_EN|\n\nSPI_SLV_WR_STA_DONE_EN|\n\nSPI_SLV_RD_STA_DONE_EN|\nEspressif\n/\n\n```c\n    \t if(READ_PERI_REG(0x3ff00020)&BIT4){\t\t\n //bit4表示SPI中断 \n        //following 3 lines is to clear isr signal \n```\n",
+  "warnings": [],
+  "needs_review": false
+}

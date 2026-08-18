@@ -1,0 +1,50 @@
+{
+  "bytes": 846251,
+  "chunk_count": 85,
+  "created_at": "2026-05-16T06:10:26Z",
+  "error": "",
+  "filename": "esp8266_at_instruction_set_cn.pdf",
+  "manual_id": "esp8266_at_instruction_set_cn_c8d8397892d6",
+  "parse_report": {
+    "cleanup": {
+      "removed_repeated_marginalia_lines": 282
+    },
+    "cost": {
+      "estimated_tokens": 0,
+      "figure_vision_calls": 0,
+      "page_ocr_calls": 1,
+      "text_model_calls": 0,
+      "vision_calls": 1
+    },
+    "duration_seconds": 0,
+    "failed_pages": [],
+    "figure_vision_pages": [],
+    "image_pages": [],
+    "low_quality_pages": [],
+    "page_ocr_pages": [
+      16
+    ],
+    "page_ocr_skipped_pages": [],
+    "parsed_pages": 69,
+    "status": "parsed",
+    "total_pages": 69,
+    "vision_used_pages": [
+      16
+    ],
+    "warnings": []
+  },
+  "parsed_at": "2026-05-16T06:15:52Z",
+  "parsed_output_dir": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed",
+  "parsed_outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/parsed/parse_report.json"
+  },
+  "sha256": "c8d8397892d6f79ac7e5c063a5428e1cd6859aea59d0d868bbf2c5c7eade173b",
+  "source_path": "/home/zhao/ai_code/embedded-agent/manual_library/esp8266_at_instruction_set_cn_c8d8397892d6/source/original.pdf",
+  "status": "parsed",
+  "updated_at": "2026-05-16T06:15:52Z"
+}

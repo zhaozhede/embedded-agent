@@ -1,0 +1,285 @@
+{
+  "doc_id": "79c669597514787b",
+  "page": 8,
+  "page_label": "8/26",
+  "section": {
+    "id": "",
+    "title": "硬件介绍",
+    "path": [
+      "硬件介绍"
+    ],
+    "level": 1
+  },
+  "page_type": "figure",
+  "needs_vision": true,
+  "needs_page_ocr": true,
+  "page_ocr_reason": "页面包含图片，需要识别图片中的文字",
+  "page_ocr_result": {
+    "status": "parsed",
+    "text_markdown": "## 1.2. 硬件介绍\n\nESP8266 硬件接口丰富，可支持 UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。\n\n图 1 模块管脚排列图\n\n![模块管脚排列图](image)\n\n管脚标注（按位置）：\n\n- 顶部（从左到右）：GND, IO15, IO2, IO0, IO5, IO4, RX, TX\n- 左侧（从上到下）：SCK, MOSI, IO10, IO9, MISO, CS0\n- 底部（从左到右）：3V3, IO13, IO12, IO14, IO16, EN, ADC, RST",
+    "raw_visible_text": [
+      "ESP8266WIFI 模块",
+      "超低功耗的UART-WiFi 模块SOC 模组",
+      "1.2. 硬件介绍",
+      "ESP8266 硬件接口丰富，可支持UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。",
+      "图1",
+      "模块管脚排列图",
+      "GND",
+      "IO15",
+      "IO2",
+      "IO0",
+      "IO5",
+      "IO4",
+      "RX",
+      "TX",
+      "SCK",
+      "MOSI",
+      "IO10",
+      "IO9",
+      "MISO",
+      "CS0",
+      "3V3",
+      "IO13",
+      "IO12",
+      "IO14",
+      "IO16",
+      "EN",
+      "ADC",
+      "RST",
+      "www.vollgo.com",
+      "8"
+    ],
+    "tables": [],
+    "uncertain_parts": [],
+    "confidence": 0.95,
+    "prompt_version": "page-ocr-v1.1"
+  },
+  "raw_line_count": 8,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "start_line": 0,
+      "end_line": 13,
+      "text": "## 1.2. 硬件介绍\n\nESP8266 硬件接口丰富，可支持 UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。\n\n图 1 模块管脚排列图\n\n![模块管脚排列图](image)\n\n管脚标注（按位置）：\n\n- 顶部（从左到右）：GND, IO15, IO2, IO0, IO5, IO4, RX, TX\n- 左侧（从上到下）：SCK, MOSI, IO10, IO9, MISO, CS0\n- 底部（从左到右）：3V3, IO13, IO12, IO14, IO16, EN, ADC, RST",
+      "source": "page_ocr"
+    }
+  ],
+  "text_layer_blocks": [
+    {
+      "id": "text_001",
+      "text": "ESP8266WIFI 模块\n超低功耗的UART-WiFi 模块SOC 模组\nwww.vollgo.com\n8\n1.2. 硬件介绍\nESP8266 硬件接口丰富，可支持UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。\n图1\n模块管脚排列图",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 7
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "超低功耗的UART-WiFi 模块SOC 模组",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        381.239990234375,
+        55.34294891357422,
+        541.189453125,
+        65.32279968261719
+      ]
+    },
+    {
+      "text": "www.vollgo.com",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        820.5549926757812,
+        115.9471435546875,
+        832.363037109375
+      ]
+    },
+    {
+      "text": "8",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        529.9190063476562,
+        820.4359741210938,
+        534.4190063476562,
+        832.2440185546875
+      ]
+    },
+    {
+      "text": "1.2. 硬件介绍",
+      "size": 15.949999809265137,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        76.32654571533203,
+        160.1890869140625,
+        98.2418441772461
+      ]
+    },
+    {
+      "text": "ESP8266 硬件接口丰富，可支持UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        116.75750732421875,
+        532.9246826171875,
+        130.89634704589844
+      ]
+    },
+    {
+      "text": "图1",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        164.40924072265625,
+        74.5322036743164,
+        177.63279724121094
+      ]
+    },
+    {
+      "text": "模块管脚排列图",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        94.55899810791016,
+        165.8619384765625,
+        164.5059814453125,
+        175.96119689941406
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "1.2. 硬件介绍",
+      "size": 15.949999809265137,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        76.32654571533203,
+        160.1890869140625,
+        98.2418441772461
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "79c669597514787b_figure_008_001",
+      "caption": "图1\n模块管脚排列图",
+      "image_path": "figures/images/79c669597514787b_figure_008_001.png",
+      "json_path": "figures/json/79c669597514787b_figure_008_001.json",
+      "vision_result": {
+        "figure_id": "图1",
+        "figure_type": "other",
+        "title": "模块管脚排列图",
+        "protocol": "",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "pin_count": 16,
+          "pins_top_row": [
+            "GND",
+            "IO15",
+            "IO2",
+            "IO0",
+            "IO5",
+            "IO4",
+            "RX",
+            "TX"
+          ],
+          "pins_bottom_row": [
+            "3V3",
+            "IO13",
+            "IO12",
+            "IO14",
+            "IO16",
+            "EN",
+            "ADC",
+            "RST"
+          ],
+          "pins_left_row": [
+            "SCK",
+            "MOSI",
+            "IO10",
+            "IO9",
+            "MISO",
+            "CS0"
+          ]
+        },
+        "semantic_description": "ESP8266 WiFi模块的物理封装引脚排列示意图（俯视图/顶视图），展示了模块四周的引脚分布。顶部一排8个引脚从左到右为：GND、IO15、IO2、IO0、IO5、IO4、RX、TX；底部一排8个引脚从左到右为：3V3、IO13、IO12、IO14、IO16、EN、ADC、RST；左侧一列6个引脚从上到下为：SCK、MOSI、IO10、IO9、MISO、CS0。模块中央区域为芯片本体及内部走线示意。该图为硬件设计提供物理连接参考。",
+        "raw_visible_text": [
+          "ESP8266WIFI 模块",
+          "超低功耗的 UART-WiFi 模块 SOC 模组",
+          "1.2. 硬件介绍",
+          "ESP8266 硬件接口丰富，可支持 UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。",
+          "图 1 模块管脚排列图",
+          "GND",
+          "IO15",
+          "IO2",
+          "IO0",
+          "IO5",
+          "IO4",
+          "RX",
+          "TX",
+          "SCK",
+          "MOSI",
+          "IO10",
+          "IO9",
+          "MISO",
+          "CS0",
+          "3V3",
+          "IO13",
+          "IO12",
+          "IO14",
+          "IO16",
+          "EN",
+          "ADC",
+          "RST",
+          "www.vollgo.com",
+          "8"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "## 1.2. 硬件介绍\n\nESP8266 硬件接口丰富，可支持 UART，IIC，PWM，GPIO，ADC 等，适用于各种物联网应用场合。\n\n图 1 模块管脚排列图\n\n![模块管脚排列图](image)\n\n管脚标注（按位置）：\n\n- 顶部（从左到右）：GND, IO15, IO2, IO0, IO5, IO4, RX, TX\n- 左侧（从上到下）：SCK, MOSI, IO10, IO9, MISO, CS0\n- 底部（从左到右）：3V3, IO13, IO12, IO14, IO16, EN, ADC, RST\n\n#### 图1\n模块管脚排列图\n",
+  "warnings": [],
+  "needs_review": false
+}

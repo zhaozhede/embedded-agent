@@ -1,0 +1,766 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 51,
+  "page_label": "51/69",
+  "section": {
+    "id": "",
+    "title": "AT+CIPSSLCCONF—配置 SSL Client",
+    "path": [
+      "AT+CIPSSLCCONF—配置 SSL Client"
+    ],
+    "level": 1
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 61,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "5. TCP/IP 功能 AT 指令\n5.2.4.\nAT+CIPSSLSIZE—设置 SSL Buffer 容量量\n5.2.5.\nAT+CIPSSLCCONF—配置 SSL Client\n设置指令\nAT+CIPSSLSIZE=<size>\n响应\nOK\n参数说明\n<size>：SSL buffer ⼤大⼩小，取值范围：[2048, 4096]。\n示例例\nAT+CIPSSLSIZE=4096\n指令\n查询指令：\nAT+CIPSSLCCONF?\n功能：查询 ESP8266 作为 SSL client\n时的认证⽅方式。\n设置指令：\nAT+CIPSSLCCONF=<SSL mode>\n功能：配置 ESP8266 作为 SSL client 时的认证\n⽅方式。\n响应\n+CIPSSLCCONF:<SSL mode>\nOK\nOK\n参数说明\n•\n<SSL mode>：SSL 认证⽅方式\n‣ bit0：是否加载 cert 和 private key，以供 server 认证\n‣ bit1：是否加载 CA，认证 server 的 cert 和 private key\n注意\n•\n如需设置本指令，请在建⽴立 SSL 连接之前调⽤用。本设置对所有 SSL 连接均⽣生效。\n•\n如需证书认证，请参考⽂文档  ESP8266 SSL 指南 第 4 章 ESP8266 作为 SSL Client，⽣生\n成 SSL 所需证书。\n-\nesp_cert_private_key.bin 默认烧录到地址 0xFC000\n-\nesp_ca_cert.bin 默认烧录到地址 0xFB000",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 41
+    },
+    {
+      "id": "text_002",
+      "text": "-\n⽤用户可以⾃自⾏行行修改 user_main.c 中的\nSYSTEM_PARTITION_SSL_CLIENT_CERT_PRIVKEY_ADDR 和\nSYSTEM_PARTITION_SSL_CLIENT_CA_ADDR 地址，重新编译指定位置。\n•\n本设置将保存到 ﬂash ⽤用户参数区。\n示例例\nAT+CWMODE=1  // 设置 sta 模式\nAT+CWJAP=\"SSID\",\"PASSWORD\" // 连接路路由器器，连接⽹网络",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 51
+    },
+    {
+      "id": "text_003",
+      "text": "AT+CIPSSLCCONF=2\nAT+CIPSTART=\"SSL\",\"192.168.3.38\",8443\nEspressif",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 54,
+      "end_line": 60
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "5. TCP/IP 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        482.26348876953125,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "5.2.4.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        76.30000305175781,
+        58.02400207519531,
+        90.60399627685547
+      ]
+    },
+    {
+      "text": "AT+CIPSSLSIZE—设置 SSL Buffer 容量量",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        75.27999877929688,
+        290.25201416015625,
+        92.08000183105469
+      ]
+    },
+    {
+      "text": "5.2.5.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        204.3000030517578,
+        58.02400207519531,
+        218.60400390625
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF—配置 SSL Client",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        203.27999877929688,
+        280.6759948730469,
+        220.0800018310547
+      ]
+    },
+    {
+      "text": "设置指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        139.0,
+        107.45999908447266,
+        175.0,
+        120.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSSLSIZE=<size>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        219.0,
+        109.30500030517578,
+        309.0,
+        118.71900177001953
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        128.4600067138672,
+        166.0,
+        141.05999755859375
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        219.0,
+        131.30499267578125,
+        228.0,
+        140.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        139.0,
+        150.4600067138672,
+        175.0,
+        163.05999755859375
+      ]
+    },
+    {
+      "text": "<size>：SSL buffer ⼤大⼩小，取值范围：[2048, 4096]。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        219.0,
+        150.4600067138672,
+        428.5559997558594,
+        163.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        171.4600067138672,
+        166.0,
+        184.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSSLSIZE=4096",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        219.0,
+        174.30499267578125,
+        300.0,
+        183.718994140625
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        260.4599914550781,
+        166.0,
+        273.05999755859375
+      ]
+    },
+    {
+      "text": "查询指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        235.4600067138672,
+        265.50201416015625,
+        248.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        255.2969970703125,
+        288.00201416015625,
+        265.9169921875
+      ]
+    },
+    {
+      "text": "功能：查询 ESP8266 作为 SSL client",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        272.4599914550781,
+        366.5450134277344,
+        285.05999755859375
+      ]
+    },
+    {
+      "text": "时的认证⽅方式。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        287.4599914550781,
+        281.0,
+        300.05999755859375
+      ]
+    },
+    {
+      "text": "设置指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        384.0,
+        235.4600067138672,
+        431.50201416015625,
+        248.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF=<SSL mode>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        384.0,
+        255.2969970703125,
+        499.00201416015625,
+        265.9169921875
+      ]
+    },
+    {
+      "text": "功能：配置 ESP8266 作为 SSL client 时的认证",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        384.0,
+        272.4599914550781,
+        568.5449829101562,
+        285.05999755859375
+      ]
+    },
+    {
+      "text": "⽅方式。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        384.0,
+        287.4599914550781,
+        411.0,
+        300.05999755859375
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        314.4599914550781,
+        166.0,
+        327.05999755859375
+      ]
+    },
+    {
+      "text": "+CIPSSLCCONF:<SSL mode>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        308.2969970703125,
+        324.00201416015625,
+        318.9169921875
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        326.30499267578125,
+        227.0,
+        335.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        384.0,
+        318.30499267578125,
+        393.0,
+        327.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        139.0,
+        359.4599914550781,
+        175.0,
+        372.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        345.16729736328125,
+        222.0500030517578,
+        354.7253112792969
+      ]
+    },
+    {
+      "text": "<SSL mode>：SSL 认证⽅方式",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        344.4599914550781,
+        341.177001953125,
+        357.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit0：是否加载 cert 和 private key，以供 server 认证",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        363.4599914550781,
+        452.0400085449219,
+        376.05999755859375
+      ]
+    },
+    {
+      "text": "‣ bit1：是否加载 CA，认证 server 的 cert 和 private key",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        376.4599914550781,
+        455.0460205078125,
+        389.05999755859375
+      ]
+    },
+    {
+      "text": "注意",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        465.4599914550781,
+        166.0,
+        478.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        400.16729736328125,
+        222.0500030517578,
+        409.7253112792969
+      ]
+    },
+    {
+      "text": "如需设置本指令，请在建⽴立 SSL 连接之前调⽤用。本设置对所有 SSL 连接均⽣生效。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        398.4599914550781,
+        553.8560180664062,
+        411.05999755859375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        419.16729736328125,
+        222.0500030517578,
+        428.7253112792969
+      ]
+    },
+    {
+      "text": "如需证书认证，请参考⽂文档  ESP8266 SSL 指南 第 4 章 ESP8266 作为 SSL Client，⽣生",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        417.4599914550781,
+        569.9210205078125,
+        430.05999755859375
+      ]
+    },
+    {
+      "text": "成 SSL 所需证书。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        430.4599914550781,
+        307.67901611328125,
+        443.05999755859375
+      ]
+    },
+    {
+      "text": "-",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        232.0,
+        451.16729736328125,
+        234.9969940185547,
+        460.7253112792969
+      ]
+    },
+    {
+      "text": "esp_cert_private_key.bin 默认烧录到地址 0xFC000",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        244.0,
+        450.4599914550781,
+        447.54400634765625,
+        463.05999755859375
+      ]
+    },
+    {
+      "text": "-",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        232.0,
+        471.16729736328125,
+        234.9969940185547,
+        480.7253112792969
+      ]
+    },
+    {
+      "text": "esp_ca_cert.bin 默认烧录到地址 0xFB000",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        244.0,
+        469.4599914550781,
+        411.2020263671875,
+        482.05999755859375
+      ]
+    },
+    {
+      "text": "-",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        232.0,
+        490.16729736328125,
+        234.9969940185547,
+        499.7253112792969
+      ]
+    },
+    {
+      "text": "⽤用户可以⾃自⾏行行修改 user_main.c 中的",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        244.0,
+        488.4599914550781,
+        388.51300048828125,
+        501.05999755859375
+      ]
+    },
+    {
+      "text": "SYSTEM_PARTITION_SSL_CLIENT_CERT_PRIVKEY_ADDR 和",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        244.0,
+        501.4599914550781,
+        491.7430114746094,
+        514.0599975585938
+      ]
+    },
+    {
+      "text": "SYSTEM_PARTITION_SSL_CLIENT_CA_ADDR 地址，重新编译指定位置。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        244.0,
+        515.4600219726562,
+        539.8390502929688,
+        528.0599975585938
+      ]
+    },
+    {
+      "text": "•",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        536.1672973632812,
+        222.0500030517578,
+        545.7252807617188
+      ]
+    },
+    {
+      "text": "本设置将保存到 ﬂash ⽤用户参数区。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        230.0,
+        534.4600219726562,
+        369.8330078125,
+        547.0599975585938
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        602.4600219726562,
+        166.0,
+        615.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CWMODE=1  // 设置 sta 模式",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        555.4600219726562,
+        340.166015625,
+        568.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CWJAP=\"SSID\",\"PASSWORD\" // 连接路路由器器，连接⽹网络",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        576.4600219726562,
+        442.4960021972656,
+        589.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPCFG=1,8  // 设置时区",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        596.4600219726562,
+        350.49798583984375,
+        609.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPTIME?  // 查询当前时间",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        617.4600219726562,
+        357.5,
+        630.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF=2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        638.3049926757812,
+        294.5,
+        647.718994140625
+      ]
+    },
+    {
+      "text": "AT+CIPSTART=\"SSL\",\"192.168.3.38\",8443",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        655.3049926757812,
+        389.0,
+        664.718994140625
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        318.57000732421875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "44",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        304.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "5.2.4.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        76.30000305175781,
+        58.02400207519531,
+        90.60399627685547
+      ]
+    },
+    {
+      "text": "AT+CIPSSLSIZE—设置 SSL Buffer 容量量",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        75.27999877929688,
+        290.25201416015625,
+        92.08000183105469
+      ]
+    },
+    {
+      "text": "5.2.5.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        204.3000030517578,
+        58.02400207519531,
+        218.60400390625
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF—配置 SSL Client",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        203.27999877929688,
+        280.6759948730469,
+        220.0800018310547
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "AT+CIPSNTPCFG=1,8",
+          "// 设置时区"
+        ],
+        [
+          "AT+CIPSNTPTIME?",
+          "// 查询当前时间"
+        ]
+      ],
+      "start_line": 52,
+      "end_line": 53
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "5. TCP/IP 功能 AT 指令\n5.2.4.\nAT+CIPSSLSIZE—设置 SSL Buffer 容量量\n5.2.5.\nAT+CIPSSLCCONF—配置 SSL Client\n设置指令\nAT+CIPSSLSIZE=<size>\n响应\nOK\n参数说明\n<size>：SSL buffer ⼤大⼩小，取值范围：[2048, 4096]。\n示例例\nAT+CIPSSLSIZE=4096\n指令\n查询指令：\nAT+CIPSSLCCONF?\n功能：查询 ESP8266 作为 SSL client\n时的认证⽅方式。\n设置指令：\nAT+CIPSSLCCONF=<SSL mode>\n功能：配置 ESP8266 作为 SSL client 时的认证\n⽅方式。\n响应\n+CIPSSLCCONF:<SSL mode>\nOK\nOK\n参数说明\n•\n<SSL mode>：SSL 认证⽅方式\n‣ bit0：是否加载 cert 和 private key，以供 server 认证\n‣ bit1：是否加载 CA，认证 server 的 cert 和 private key\n注意\n•\n如需设置本指令，请在建⽴立 SSL 连接之前调⽤用。本设置对所有 SSL 连接均⽣生效。\n•\n如需证书认证，请参考⽂文档  ESP8266 SSL 指南 第 4 章 ESP8266 作为 SSL Client，⽣生\n成 SSL 所需证书。\n-\nesp_cert_private_key.bin 默认烧录到地址 0xFC000\n-\nesp_ca_cert.bin 默认烧录到地址 0xFB000\n\n-\n⽤用户可以⾃自⾏行行修改 user_main.c 中的\nSYSTEM_PARTITION_SSL_CLIENT_CERT_PRIVKEY_ADDR 和\nSYSTEM_PARTITION_SSL_CLIENT_CA_ADDR 地址，重新编译指定位置。\n•\n本设置将保存到 ﬂash ⽤用户参数区。\n示例例\nAT+CWMODE=1  // 设置 sta 模式\nAT+CWJAP=\"SSID\",\"PASSWORD\" // 连接路路由器器，连接⽹网络\n\nAT+CIPSSLCCONF=2\nAT+CIPSTART=\"SSL\",\"192.168.3.38\",8443\nEspressif\n\n| AT+CIPSNTPCFG=1,8 | // 设置时区 |\n| --- | --- |\n| AT+CIPSNTPTIME? | // 查询当前时间 |\n",
+  "warnings": [],
+  "needs_review": false
+}

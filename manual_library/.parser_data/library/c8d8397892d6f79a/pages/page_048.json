@@ -1,0 +1,594 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 48,
+  "page_label": "48/69",
+  "section": {
+    "id": "",
+    "title": "AT+CIPDOMAIN—域名解析功能",
+    "path": [
+      "AT+CIPDOMAIN—域名解析功能"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 50,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "5. TCP/IP 功能 AT 指令\nTCP/IP 指令描述\n5.2.1.\nAT+CIPSTATUS—查询⽹网络连接信息\n5.2.2.\nAT+CIPDOMAIN—域名解析功能\nAT+CIPSNTPCFG\n设置时域和 SNTP 服务器器\nAT+CIPSNTPTIME\n查询 SNTP 时间\nAT+CIPDNS_CUR\n⾃自定义 DNS 服务器器，设置不不保存到 ﬂash\nAT+CIPDNS_DEF\n⾃自定义 DNS 服务器器，设置保存到 ﬂash\n执⾏行行指令\nAT+CIPSTATUS\n响应\nSTATUS:<stat>\n+CIPSTATUS:<link ID>,<type>,<remote IP>,<remote port>,<local port>,<tetype>\n参数说明\n• <stat>：ESP8266 Station 接⼝口的状态\n‣ 2：ESP8266 Station 已连接 AP，获得 IP 地址\n‣ 3：ESP8266 Station 已建⽴立 TCP 或 UDP 传输\n‣ 4：ESP8266 Station 断开⽹网络连接\n‣ 5：ESP8266 Station 未连接 AP\n• <link ID>：⽹网络连接 ID (0 ~ 4)，⽤用于多连接的情况\n• <type>：字符串串参数，\"TCP\" 或者 \"UDP\"\n• <remote IP>：字符串串，远端 IP 地址\n• <remote port>：远端端⼝口值\n• <local port>：ESP8266 本地端⼝口值\n• <tetype>：\n‣ 0：ESP8266 作为客户端\n‣ 1：ESP8266 作为服务器器\n执⾏行行指令\nAT+CIPDOMAIN=<domain name>\n响应\n+CIPDOMAIN:<IP address>\nOK\n或者\nDNS Fail\nERROR\n参数说明\n<domain name>：待解析的域名，可⽀支持⻓长度⼩小于 64 的域名\nEspressif",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 49
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "5. TCP/IP 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        482.26348876953125,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "5.2.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        178.39999389648438,
+        54.68800354003906,
+        197.4720001220703
+      ]
+    },
+    {
+      "text": "TCP/IP 指令描述",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        177.04000854492188,
+        196.36000061035156,
+        199.44000244140625
+      ]
+    },
+    {
+      "text": "5.2.1.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        210.3000030517578,
+        58.02400207519531,
+        224.60400390625
+      ]
+    },
+    {
+      "text": "AT+CIPSTATUS—查询⽹网络连接信息",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        209.27999877929688,
+        267.79998779296875,
+        226.0800018310547
+      ]
+    },
+    {
+      "text": "5.2.2.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        547.2999877929688,
+        58.02400207519531,
+        561.60400390625
+      ]
+    },
+    {
+      "text": "AT+CIPDOMAIN—域名解析功能",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        546.280029296875,
+        248.01199340820312,
+        563.0800170898438
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPCFG",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        152.0,
+        79.30500030517578,
+        210.5,
+        88.71900177001953
+      ]
+    },
+    {
+      "text": "设置时域和 SNTP 服务器器",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        266.0,
+        77.45999908447266,
+        365.6839904785156,
+        90.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPTIME",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        149.0,
+        101.30500030517578,
+        212.0,
+        110.71900177001953
+      ]
+    },
+    {
+      "text": "查询 SNTP 时间",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        266.0,
+        99.45999908447266,
+        329.6839904785156,
+        112.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPDNS_CUR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        152.0,
+        123.30500030517578,
+        210.5,
+        132.718994140625
+      ]
+    },
+    {
+      "text": "⾃自定义 DNS 服务器器，设置不不保存到 ﬂash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        266.0,
+        121.45999908447266,
+        426.5060119628906,
+        134.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPDNS_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        152.0,
+        145.30499267578125,
+        210.5,
+        154.718994140625
+      ]
+    },
+    {
+      "text": "⾃自定义 DNS 服务器器，设置保存到 ﬂash",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        266.0,
+        143.4600067138672,
+        417.5060119628906,
+        156.05999755859375
+      ]
+    },
+    {
+      "text": "执⾏行行指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        141.0,
+        245.4600067138672,
+        177.0,
+        258.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSTATUS",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        248.30499267578125,
+        276.0,
+        257.718994140625
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        150.0,
+        278.4599914550781,
+        168.0,
+        291.05999755859375
+      ]
+    },
+    {
+      "text": "STATUS:<stat>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        272.30499267578125,
+        285.0,
+        281.718994140625
+      ]
+    },
+    {
+      "text": "+CIPSTATUS:<link ID>,<type>,<remote IP>,<remote port>,<local port>,<tetype>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        289.30499267578125,
+        559.5,
+        298.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        141.0,
+        409.4599914550781,
+        177.0,
+        422.05999755859375
+      ]
+    },
+    {
+      "text": "• <stat>：ESP8266 Station 接⼝口的状态",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        307.4599914550781,
+        385.3699951171875,
+        320.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 2：ESP8266 Station 已连接 AP，获得 IP 地址",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        233.0,
+        327.4599914550781,
+        426.384033203125,
+        340.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 3：ESP8266 Station 已建⽴立 TCP 或 UDP 传输",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        233.0,
+        340.4599914550781,
+        426.88800048828125,
+        353.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 4：ESP8266 Station 断开⽹网络连接",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        233.0,
+        353.4599914550781,
+        381.8699951171875,
+        366.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 5：ESP8266 Station 未连接 AP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        233.0,
+        366.4599914550781,
+        368.7120056152344,
+        379.05999755859375
+      ]
+    },
+    {
+      "text": "• <link ID>：⽹网络连接 ID (0 ~ 4)，⽤用于多连接的情况",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        386.4599914550781,
+        439.91900634765625,
+        399.05999755859375
+      ]
+    },
+    {
+      "text": "• <type>：字符串串参数，\"TCP\" 或者 \"UDP\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        405.4599914550781,
+        393.5060119628906,
+        418.05999755859375
+      ]
+    },
+    {
+      "text": "• <remote IP>：字符串串，远端 IP 地址",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        424.4599914550781,
+        378.67401123046875,
+        437.05999755859375
+      ]
+    },
+    {
+      "text": "• <remote port>：远端端⼝口值",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        443.4599914550781,
+        348.00201416015625,
+        456.05999755859375
+      ]
+    },
+    {
+      "text": "• <local port>：ESP8266 本地端⼝口值",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        462.4599914550781,
+        382.697021484375,
+        475.05999755859375
+      ]
+    },
+    {
+      "text": "• <tetype>：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        482.4599914550781,
+        280.50201416015625,
+        495.05999755859375
+      ]
+    },
+    {
+      "text": "‣ 0：ESP8266 作为客户端",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        233.0,
+        501.4599914550781,
+        343.197021484375,
+        514.0599975585938
+      ]
+    },
+    {
+      "text": "‣ 1：ESP8266 作为服务器器",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        233.0,
+        514.4600219726562,
+        340.69500732421875,
+        527.0599975585938
+      ]
+    },
+    {
+      "text": "执⾏行行指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        141.0,
+        582.4600219726562,
+        177.0,
+        595.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPDOMAIN=<domain name>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        585.3049926757812,
+        339.0,
+        594.718994140625
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        150.0,
+        641.4600219726562,
+        168.0,
+        654.0599975585938
+      ]
+    },
+    {
+      "text": "+CIPDOMAIN:<IP address>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        609.3049926757812,
+        330.0,
+        618.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        626.3049926757812,
+        235.5,
+        635.718994140625
+      ]
+    },
+    {
+      "text": "或者",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        643.4600219726562,
+        244.5,
+        656.0599975585938
+      ]
+    },
+    {
+      "text": "DNS Fail",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        662.3049926757812,
+        262.5,
+        671.718994140625
+      ]
+    },
+    {
+      "text": "ERROR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        679.3049926757812,
+        244.5,
+        688.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        141.0,
+        697.4600219726562,
+        177.0,
+        710.0599975585938
+      ]
+    },
+    {
+      "text": "<domain name>：待解析的域名，可⽀支持⻓长度⼩小于 64 的域名",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        697.4600219726562,
+        457.5119934082031,
+        710.0599975585938
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        318.57000732421875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "41",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        304.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "5.2.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        178.39999389648438,
+        54.68800354003906,
+        197.4720001220703
+      ]
+    },
+    {
+      "text": "TCP/IP 指令描述",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        71.0,
+        177.04000854492188,
+        196.36000061035156,
+        199.44000244140625
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "5. TCP/IP 功能 AT 指令\nTCP/IP 指令描述\n5.2.1.\nAT+CIPSTATUS—查询⽹网络连接信息\n5.2.2.\nAT+CIPDOMAIN—域名解析功能\nAT+CIPSNTPCFG\n设置时域和 SNTP 服务器器\nAT+CIPSNTPTIME\n查询 SNTP 时间\nAT+CIPDNS_CUR\n⾃自定义 DNS 服务器器，设置不不保存到 ﬂash\nAT+CIPDNS_DEF\n⾃自定义 DNS 服务器器，设置保存到 ﬂash\n执⾏行行指令\nAT+CIPSTATUS\n响应\nSTATUS:<stat>\n+CIPSTATUS:<link ID>,<type>,<remote IP>,<remote port>,<local port>,<tetype>\n参数说明\n• <stat>：ESP8266 Station 接⼝口的状态\n‣ 2：ESP8266 Station 已连接 AP，获得 IP 地址\n‣ 3：ESP8266 Station 已建⽴立 TCP 或 UDP 传输\n‣ 4：ESP8266 Station 断开⽹网络连接\n‣ 5：ESP8266 Station 未连接 AP\n• <link ID>：⽹网络连接 ID (0 ~ 4)，⽤用于多连接的情况\n• <type>：字符串串参数，\"TCP\" 或者 \"UDP\"\n• <remote IP>：字符串串，远端 IP 地址\n• <remote port>：远端端⼝口值\n• <local port>：ESP8266 本地端⼝口值\n• <tetype>：\n‣ 0：ESP8266 作为客户端\n‣ 1：ESP8266 作为服务器器\n执⾏行行指令\nAT+CIPDOMAIN=<domain name>\n响应\n+CIPDOMAIN:<IP address>\nOK\n或者\nDNS Fail\nERROR\n参数说明\n<domain name>：待解析的域名，可⽀支持⻓长度⼩小于 64 的域名\nEspressif\n",
+  "warnings": [],
+  "needs_review": false
+}

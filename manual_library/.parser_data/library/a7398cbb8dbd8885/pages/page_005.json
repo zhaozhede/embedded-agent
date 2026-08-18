@@ -1,0 +1,496 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 5,
+  "page_label": "5/25",
+  "section": {
+    "id": "",
+    "title": "1.3Active Area / Memory Mapping & Pixel Construct",
+    "path": [
+      "1.Basic Specifications",
+      "1.3Active Area / Memory Mapping & Pixel Construct"
+    ],
+    "level": 2
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 36,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n1. Basic Specifications\n1.1Display Specifications\n1)\nDisplay Mode:\nPassive Matrix\n2)\nDisplay Color:\nMonochrome (White)\n3)\nDrive Duty:\n1/32 Duty\n1.2Mechanical Specifications\n1)\nOutline Drawing:\nAccording to the annexed outline drawing\n2)\nNumber of Pixels:\n12832\n3)\nPCB Size:\n38122.6 (mm)\n4)\nActive Area:\n22.384 5.584 (mm)\n5)\nPixel Pitch:\n0.175 0.175 (mm)\n6)\nPixel Size:\n0.159 0.159 (mm)\n1.3Active Area / Memory Mapping & Pixel Construction",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 35
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "5",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        299.15899658203125,
+        767.8159790039062,
+        303.7129821777344,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "1. Basic Specifications",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        135.28395080566406,
+        269.8519287109375,
+        165.75054931640625
+      ]
+    },
+    {
+      "text": "1.1Display Specifications",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        188.50559997558594,
+        229.95367431640625,
+        207.964599609375
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        227.52830505371094,
+        117.16605377197266,
+        241.51040649414062
+      ]
+    },
+    {
+      "text": "Display Mode:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        227.52830505371094,
+        190.58863830566406,
+        241.51040649414062
+      ]
+    },
+    {
+      "text": "Passive Matrix",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        227.52830505371094,
+        294.9241027832031,
+        241.51040649414062
+      ]
+    },
+    {
+      "text": "2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        243.12831115722656,
+        117.16605377197266,
+        257.11041259765625
+      ]
+    },
+    {
+      "text": "Display Color:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        243.12831115722656,
+        188.069091796875,
+        257.11041259765625
+      ]
+    },
+    {
+      "text": "Monochrome (White)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        243.12831115722656,
+        326.8063659667969,
+        257.11041259765625
+      ]
+    },
+    {
+      "text": "3)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        258.7283020019531,
+        117.16605377197266,
+        272.7104187011719
+      ]
+    },
+    {
+      "text": "Drive Duty:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        258.7283020019531,
+        177.38880920410156,
+        272.7104187011719
+      ]
+    },
+    {
+      "text": "1/32 Duty",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        258.7283020019531,
+        276.5223693847656,
+        272.7104187011719
+      ]
+    },
+    {
+      "text": "1.2Mechanical Specifications",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        292.5456237792969,
+        258.1536865234375,
+        312.0046081542969
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        331.56829833984375,
+        117.16605377197266,
+        345.5504150390625
+      ]
+    },
+    {
+      "text": "Outline Drawing:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        331.56829833984375,
+        201.6280517578125,
+        345.5504150390625
+      ]
+    },
+    {
+      "text": "According to the annexed outline drawing",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        331.56829833984375,
+        411.8297424316406,
+        345.5504150390625
+      ]
+    },
+    {
+      "text": "2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        347.4082946777344,
+        117.16605377197266,
+        361.3904113769531
+      ]
+    },
+    {
+      "text": "Number of Pixels:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        347.4082946777344,
+        204.98907470703125,
+        361.3904113769531
+      ]
+    },
+    {
+      "text": "12832",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        347.4082946777344,
+        268.5673828125,
+        361.3904113769531
+      ]
+    },
+    {
+      "text": "3)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        363.00830078125,
+        117.16605377197266,
+        376.99041748046875
+      ]
+    },
+    {
+      "text": "PCB Size:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        363.00830078125,
+        167.908935546875,
+        376.99041748046875
+      ]
+    },
+    {
+      "text": "38122.6 (mm)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        363.00830078125,
+        307.8448791503906,
+        376.99041748046875
+      ]
+    },
+    {
+      "text": "4)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        378.6082763671875,
+        117.16635131835938,
+        392.59039306640625
+      ]
+    },
+    {
+      "text": "Active Area:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        378.6082763671875,
+        180.98939514160156,
+        392.59039306640625
+      ]
+    },
+    {
+      "text": "22.384 5.584 (mm)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        378.6082763671875,
+        323.08587646484375,
+        392.59039306640625
+      ]
+    },
+    {
+      "text": "5)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        394.2082824707031,
+        117.16635131835938,
+        408.1903991699219
+      ]
+    },
+    {
+      "text": "Pixel Pitch:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        394.2082824707031,
+        175.82923889160156,
+        408.1903991699219
+      ]
+    },
+    {
+      "text": "0.175 0.175 (mm)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        394.2082824707031,
+        317.8058776855469,
+        408.1903991699219
+      ]
+    },
+    {
+      "text": "6)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        409.80828857421875,
+        117.16635131835938,
+        423.7904052734375
+      ]
+    },
+    {
+      "text": "Pixel Size:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        409.80828857421875,
+        170.908935546875,
+        423.7904052734375
+      ]
+    },
+    {
+      "text": "0.159 0.159 (mm)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        234.0,
+        409.80828857421875,
+        317.8058776855469,
+        423.7904052734375
+      ]
+    },
+    {
+      "text": "1.3Active Area / Memory Mapping & Pixel Construction",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        443.3846130371094,
+        428.39471435546875,
+        462.8435974121094
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "1. Basic Specifications",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        135.28395080566406,
+        269.8519287109375,
+        165.75054931640625
+      ]
+    },
+    {
+      "text": "1.1Display Specifications",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        188.50559997558594,
+        229.95367431640625,
+        207.964599609375
+      ]
+    },
+    {
+      "text": "1.2Mechanical Specifications",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        292.5456237792969,
+        258.1536865234375,
+        312.0046081542969
+      ]
+    },
+    {
+      "text": "1.3Active Area / Memory Mapping & Pixel Construction",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        443.3846130371094,
+        428.39471435546875,
+        462.8435974121094
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n1. Basic Specifications\n1.1Display Specifications\n1)\nDisplay Mode:\nPassive Matrix\n2)\nDisplay Color:\nMonochrome (White)\n3)\nDrive Duty:\n1/32 Duty\n1.2Mechanical Specifications\n1)\nOutline Drawing:\nAccording to the annexed outline drawing\n2)\nNumber of Pixels:\n12832\n3)\nPCB Size:\n38122.6 (mm)\n4)\nActive Area:\n22.384 5.584 (mm)\n5)\nPixel Pitch:\n0.175 0.175 (mm)\n6)\nPixel Size:\n0.159 0.159 (mm)\n1.3Active Area / Memory Mapping & Pixel Construction\n",
+  "warnings": [],
+  "needs_review": false
+}

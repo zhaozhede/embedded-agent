@@ -1,0 +1,208 @@
+{
+  "figure_id": "Figure 13-4",
+  "figure_type": "timing_diagram",
+  "title": "3-wire Serial interface characteristics",
+  "protocol": "3-wire Serial Interface",
+  "signals": [
+    {
+      "name": "CS#",
+      "direction": "input",
+      "polarity": "active_low",
+      "description": "片选信号，低电平有效"
+    },
+    {
+      "name": "SCLK",
+      "direction": "input",
+      "description": "串行时钟信号"
+    },
+    {
+      "name": "SDIN",
+      "direction": "input",
+      "description": "串行数据输入信号"
+    }
+  ],
+  "modules": [],
+  "connections": [],
+  "operation": "3线串行接口写操作时序，包含时钟周期、地址/数据建立保持时间、片选控制等时序参数",
+  "sequence": [
+    {
+      "phase": "片选建立阶段",
+      "description": "CS#拉低，经过t_CSS建立时间后SCLK开始有效"
+    },
+    {
+      "phase": "时钟低电平阶段",
+      "description": "SCLK保持低电平t_CLKL，SDIN准备数据"
+    },
+    {
+      "phase": "数据建立阶段",
+      "description": "SDIN上的有效数据在SCLK上升沿前建立t_DSW"
+    },
+    {
+      "phase": "时钟上升沿采样",
+      "description": "SCLK上升沿采样SDIN数据，经过t_R上升时间"
+    },
+    {
+      "phase": "时钟高电平阶段",
+      "description": "SCLK保持高电平t_CLKH"
+    },
+    {
+      "phase": "片选保持阶段",
+      "description": "最后一个时钟后CS#保持t_CSH再释放"
+    }
+  ],
+  "key_values": {
+    "t_cycle": {
+      "value": "250",
+      "unit": "ns",
+      "type": "min",
+      "description": "时钟周期时间（写周期）"
+    },
+    "t_AS": {
+      "value": "15",
+      "unit": "ns",
+      "type": "min",
+      "description": "地址建立时间"
+    },
+    "t_AH": {
+      "value": "10",
+      "unit": "ns",
+      "type": "min",
+      "description": "地址保持时间"
+    },
+    "t_DSW": {
+      "value": "10",
+      "unit": "ns",
+      "type": "min",
+      "description": "数据建立时间"
+    },
+    "t_DHW": {
+      "value": "20",
+      "unit": "ns",
+      "type": "min",
+      "description": "数据保持时间"
+    },
+    "t_ACC": {
+      "value_min": "15",
+      "value_max": "170",
+      "unit": "ns",
+      "description": "数据访问时间"
+    },
+    "t_OH": {
+      "value_min": "20",
+      "value_max": "60",
+      "unit": "ns",
+      "description": "输出保持时间"
+    },
+    "t_CSS": {
+      "description": "片选建立时间"
+    },
+    "t_CSH": {
+      "description": "片选保持时间"
+    },
+    "t_CLKL": {
+      "description": "时钟低电平时间"
+    },
+    "t_CLKH": {
+      "description": "时钟高电平时间"
+    },
+    "t_F": {
+      "description": "下降时间"
+    },
+    "t_R": {
+      "description": "上升时间"
+    },
+    "t": {
+      "description": "数据保持时间（图中标注）"
+    }
+  },
+  "semantic_description": "该图展示了SSD1306 OLED驱动芯片的3线串行接口时序特性，包含两个部分：上方为详细的时序参数波形图，下方为完整的数据传输帧格式示意图。上方波形图详细标注了CS#、SCLK、SDIN三个信号之间的时序关系，包括片选建立时间t_CSS、片选保持时间t_CSH、时钟周期t_CYCLE、时钟低电平时间t_CLKL、时钟高电平时间t_CLKH、数据建立时间t_DSW、时钟上升/下降时间t_R/t_F等关键时序参数。下方帧格式图显示了一个完整的9位数据传输序列：首先是D/C#位（数据/命令选择位），随后是D7至D0的8位数据，最高位D7先传输。SCLK在每个数据位的中间产生上升沿进行采样，CS#在整个9位传输期间保持低电平。该接口采用SPI-like的3线模式，无独立的MISO线，仅通过SDIN进行单向数据写入。",
+  "raw_visible_text": [
+    "Table 13-5 : 3-wire Serial Interface Timing Characteristics",
+    "(V_DD - V_SS = 2.8V, T_A = 25°C)",
+    "Symbol",
+    "Parameter",
+    "Min",
+    "Typ",
+    "Max",
+    "Unit",
+    "t_cycle",
+    "Clock Cycle Time (write cycle)",
+    "250",
+    "-",
+    "-",
+    "ns",
+    "t_AS",
+    "Address Setup Time",
+    "15",
+    "-",
+    "-",
+    "ns",
+    "t_AH",
+    "Address Hold Time",
+    "10",
+    "-",
+    "-",
+    "ns",
+    "t_DSW",
+    "Data Setup Time",
+    "10",
+    "-",
+    "-",
+    "ns",
+    "t_DHW",
+    "Data Hold Time",
+    "20",
+    "-",
+    "-",
+    "ns",
+    "t_ACC",
+    "Data Access Time",
+    "15",
+    "-",
+    "170",
+    "ns",
+    "t_OH",
+    "Output Hold time",
+    "20",
+    "-",
+    "60",
+    "ns",
+    "Figure 13-4 : 3-wire Serial interface characteristics",
+    "CS#",
+    "t_CSS",
+    "t_CSH",
+    "t_CYCLE",
+    "t_CLKH",
+    "SCLK",
+    "t_CLKL",
+    "t_F",
+    "t_R",
+    "t_DSW",
+    "t",
+    "SDIN",
+    "Valid Data",
+    "D/C#",
+    "D7",
+    "D6",
+    "D5",
+    "D4",
+    "D3",
+    "D2",
+    "D1",
+    "D0",
+    "SSD1306",
+    "Rev 1.0",
+    "P 53/59",
+    "Sep 2007",
+    "Solomon Systech"
+  ],
+  "uncertain_parts": [
+    {
+      "item": "t符号",
+      "location": "SDIN信号右侧，t_R下方",
+      "reason": "图中SDIN信号右侧有一个单独的't'标注，未在表格中出现，具体含义不明确，可能为数据保持时间的简写或特定条件下的时延"
+    }
+  ],
+  "confidence": 0.92,
+  "status": "parsed"
+}

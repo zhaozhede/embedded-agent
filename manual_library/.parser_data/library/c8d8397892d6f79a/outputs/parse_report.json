@@ -1,0 +1,28 @@
+{
+  "status": "parsed",
+  "total_pages": 69,
+  "parsed_pages": 69,
+  "failed_pages": [],
+  "vision_used_pages": [
+    16
+  ],
+  "figure_vision_pages": [],
+  "page_ocr_pages": [
+    16
+  ],
+  "page_ocr_skipped_pages": [],
+  "low_quality_pages": [],
+  "image_pages": [],
+  "warnings": [],
+  "cleanup": {
+    "removed_repeated_marginalia_lines": 282
+  },
+  "cost": {
+    "vision_calls": 1,
+    "figure_vision_calls": 0,
+    "page_ocr_calls": 1,
+    "text_model_calls": 0,
+    "estimated_tokens": 0
+  },
+  "duration_seconds": 0
+}

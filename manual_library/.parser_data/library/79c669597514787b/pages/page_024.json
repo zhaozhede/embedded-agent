@@ -1,0 +1,122 @@
+{
+  "doc_id": "79c669597514787b",
+  "page": 24,
+  "page_label": "24/26",
+  "section": {
+    "id": "",
+    "title": "配置为服务器：",
+    "path": [
+      "配置为服务器："
+    ],
+    "level": 1
+  },
+  "page_type": "figure",
+  "needs_vision": true,
+  "needs_page_ocr": true,
+  "page_ocr_reason": "页面包含图片，需要识别图片中的文字",
+  "page_ocr_result": {
+    "status": "parsed",
+    "text_markdown": "## 2.使用 AT 指令操作服务器\n\n![串口调试界面截图]\n\n具体操作步骤如下：\n\n第一步：查看是否获得 IP 地址：",
+    "raw_visible_text": [
+      "## 2.使用 AT 指令操作服务器",
+      "![串口调试界面截图]",
+      "具体操作步骤如下：",
+      "第一步：查看是否获得 IP 地址："
+    ],
+    "tables": [],
+    "uncertain_parts": [
+      "Kimi 未按 JSON 返回；已按纯文本 OCR 结果写入。"
+    ],
+    "confidence": 0.5,
+    "prompt_version": "page-ocr-v1.1"
+  },
+  "raw_line_count": 4,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "start_line": 0,
+      "end_line": 7,
+      "text": "## 2.使用 AT 指令操作服务器\n\n![串口调试界面截图]\n\n具体操作步骤如下：\n\n第一步：查看是否获得 IP 地址：",
+      "source": "page_ocr"
+    }
+  ],
+  "text_layer_blocks": [
+    {
+      "id": "text_001",
+      "text": "ESP8266WIFI 模块\n超低功耗的UART-WiFi 模块SOC 模组\nwww.vollgo.com\n24",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 3
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "超低功耗的UART-WiFi 模块SOC 模组",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        381.239990234375,
+        55.34294891357422,
+        541.189453125,
+        65.32279968261719
+      ]
+    },
+    {
+      "text": "www.vollgo.com",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        820.5549926757812,
+        115.9471435546875,
+        832.363037109375
+      ]
+    },
+    {
+      "text": "24",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        529.9190063476562,
+        820.4359741210938,
+        538.9783935546875,
+        832.2440185546875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "## 2.使用 AT 指令操作服务器\n\n![串口调试界面截图]\n\n具体操作步骤如下：\n\n第一步：查看是否获得 IP 地址：\n",
+  "warnings": [],
+  "needs_review": false
+}

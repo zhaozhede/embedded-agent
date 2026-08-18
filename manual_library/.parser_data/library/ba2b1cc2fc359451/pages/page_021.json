@@ -1,0 +1,702 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 21,
+  "page_label": "21/59",
+  "section": {
+    "id": "",
+    "title": "8.1.5.2 Write mode for I2C   ",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.1 MCU Interface selection ",
+      "8.1.5 MCU I2C Interface ",
+      "8.1.5.2 Write mode for I2C   "
+    ],
+    "level": 4
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 60,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 21/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "Figure 8-8 : Definition of the Start and Stop Condition",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_004",
+      "text": "Figure 8-9 : Definition of the acknowledgement condition",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 12,
+      "end_line": 12
+    },
+    {
+      "id": "text_005",
+      "text": "Please be noted that the transmission of the data bit has some limitations.\n1. The data bit, which is transmitted during each SCL pulse, must keep at a stable state within the “HIGH”\nperiod of the clock pulse. Please refer to the  Figure 8-10 for graphical representations. Except in start or\nstop conditions, the data line can be switched only when the SCL is LOW.\n2. Both the data line (SDA) and the clock line (SCL) should be pulled up by external resistors.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 20
+    },
+    {
+      "id": "text_006",
+      "text": "Figure 8-10 : Definition of the data transfer condition",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 23
+    },
+    {
+      "id": "text_007",
+      "text": "SDA\nSCL\nData line is\nstable\nChange\nof data\nDATA OUTPUT\nBY RECEIVER\nDATA OUTPUT\nBY TRANSMITTER\nSCL FROM\nMASTER\nS",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 25,
+      "end_line": 37
+    },
+    {
+      "id": "text_008",
+      "text": "START\nCondition\nClock pulse for acknowledgement\n1\n8\n9\nNon-acknowledge\n2\nAcknowledge\nS",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 39,
+      "end_line": 48
+    },
+    {
+      "id": "text_009",
+      "text": "START condition\nSDA\nSCL\nP",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 50,
+      "end_line": 53
+    },
+    {
+      "id": "text_010",
+      "text": "STOP condition\nSDA\nSCL\ntHSTART\ntSSTOP",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 55,
+      "end_line": 59
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 21/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Figure 8-8 : Definition of the Start and Stop Condition",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        180.3000030517578,
+        72.37186431884766,
+        414.757080078125,
+        83.46400451660156
+      ]
+    },
+    {
+      "text": "Figure 8-9 : Definition of the acknowledgement condition",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        174.48841857910156,
+        253.03250122070312,
+        420.64080810546875,
+        264.1246337890625
+      ]
+    },
+    {
+      "text": "Please be noted that the transmission of the data bit has some limitations.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        491.6964416503906,
+        378.4950866699219,
+        503.8512878417969
+      ]
+    },
+    {
+      "text": "1. The data bit, which is transmitted during each SCL pulse, must keep at a stable state within the “HIGH”",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        504.20263671875,
+        541.3548583984375,
+        516.51123046875
+      ]
+    },
+    {
+      "text": "period of the clock pulse. Please refer to the  Figure 8-10 for graphical representations. Except in start or",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        68.21908569335938,
+        516.950439453125,
+        541.38037109375,
+        529.1113891601562
+      ]
+    },
+    {
+      "text": "stop conditions, the data line can be switched only when the SCL is LOW.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        68.2193603515625,
+        529.616455078125,
+        398.77001953125,
+        541.7713623046875
+      ]
+    },
+    {
+      "text": "2. Both the data line (SDA) and the clock line (SCL) should be pulled up by external resistors.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.000274658203125,
+        542.1226806640625,
+        475.75079345703125,
+        554.4312744140625
+      ]
+    },
+    {
+      "text": "Figure 8-10 : Definition of the data transfer condition",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        181.14016723632812,
+        583.8798828125,
+        416.44281005859375,
+        594.9719848632812
+      ]
+    },
+    {
+      "text": "SDA",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        113.81999969482422,
+        651.6118774414062,
+        136.38003540039062,
+        662.7039794921875
+      ]
+    },
+    {
+      "text": "SCL",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        113.81999969482422,
+        689.7117919921875,
+        134.6866455078125,
+        700.8038940429688
+      ]
+    },
+    {
+      "text": "Data line is",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        205.62322998046875,
+        725.1124877929688,
+        253.74928283691406,
+        736.20458984375
+      ]
+    },
+    {
+      "text": "stable",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        205.62322998046875,
+        736.5753784179688,
+        231.47482299804688,
+        747.66748046875
+      ]
+    },
+    {
+      "text": "Change",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        270.3023376464844,
+        725.1124877929688,
+        303.4023742675781,
+        736.20458984375
+      ]
+    },
+    {
+      "text": "of data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        270.29998779296875,
+        736.5718994140625,
+        297.8599853515625,
+        747.6640014648438
+      ]
+    },
+    {
+      "text": "DATA OUTPUT",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        81.72000122070312,
+        346.4095458984375,
+        141.4918212890625,
+        355.243408203125
+      ]
+    },
+    {
+      "text": "BY RECEIVER",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        85.31898498535156,
+        355.77008056640625,
+        139.43215942382812,
+        364.60394287109375
+      ]
+    },
+    {
+      "text": "DATA OUTPUT",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        84.48108673095703,
+        300.14947509765625,
+        144.25291442871094,
+        308.98333740234375
+      ]
+    },
+    {
+      "text": "BY TRANSMITTER",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        71.16246795654297,
+        309.510009765625,
+        142.19561767578125,
+        318.3438720703125
+      ]
+    },
+    {
+      "text": "SCL FROM",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        100.91989135742188,
+        402.98773193359375,
+        144.15953063964844,
+        411.82159423828125
+      ]
+    },
+    {
+      "text": "MASTER",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        107.82259368896484,
+        412.3482666015625,
+        142.21798706054688,
+        421.18212890625
+      ]
+    },
+    {
+      "text": "S",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        181.02313232421875,
+        427.11126708984375,
+        187.45660400390625,
+        435.94512939453125
+      ]
+    },
+    {
+      "text": "START",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        170.5800018310547,
+        447.8095397949219,
+        197.82371520996094,
+        456.6434020996094
+      ]
+    },
+    {
+      "text": "Condition",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        167.22042846679688,
+        455.171875,
+        201.76499938964844,
+        466.2640075683594
+      ]
+    },
+    {
+      "text": "Clock pulse for acknowledgement",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        358.197265625,
+        442.6368408203125,
+        497.632568359375,
+        453.7289733886719
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        234.23983764648438,
+        408.4786376953125,
+        242.60353088378906,
+        419.6609802246094
+      ]
+    },
+    {
+      "text": "8",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        396.23919677734375,
+        408.4786376953125,
+        401.810302734375,
+        419.6609802246094
+      ]
+    },
+    {
+      "text": "9",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        459.41229248046875,
+        408.4786376953125,
+        467.7759704589844,
+        419.6609802246094
+      ]
+    },
+    {
+      "text": "Non-acknowledge",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        405.1199951171875,
+        338.3095397949219,
+        465.7680358886719,
+        347.1434020996094
+      ]
+    },
+    {
+      "text": "2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        300.1199951171875,
+        408.47161865234375,
+        305.69110107421875,
+        419.6539306640625
+      ]
+    },
+    {
+      "text": "Acknowledge",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        409.44000244140625,
+        379.46954345703125,
+        455.8963623046875,
+        388.30340576171875
+      ]
+    },
+    {
+      "text": "S",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        124.9800033569336,
+        196.52940368652344,
+        131.41346740722656,
+        205.36326599121094
+      ]
+    },
+    {
+      "text": "START condition",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        98.16000366210938,
+        215.59188842773438,
+        158.25582885742188,
+        226.6840362548828
+      ]
+    },
+    {
+      "text": "SDA",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.20000076293945,
+        140.9315948486328,
+        84.56555938720703,
+        152.11392211914062
+      ]
+    },
+    {
+      "text": "SCL",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.19892120361328,
+        189.76905822753906,
+        83.48540496826172,
+        200.95138549804688
+      ]
+    },
+    {
+      "text": "P",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        388.67999267578125,
+        199.52940368652344,
+        395.11346435546875,
+        208.36326599121094
+      ]
+    },
+    {
+      "text": "STOP condition",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        364.9800109863281,
+        220.2295379638672,
+        416.78936767578125,
+        229.0634002685547
+      ]
+    },
+    {
+      "text": "SDA",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        472.6199951171875,
+        140.9315948486328,
+        493.2233581542969,
+        152.11392211914062
+      ]
+    },
+    {
+      "text": "SCL",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        472.6199951171875,
+        189.77162170410156,
+        492.11090087890625,
+        200.95394897460938
+      ]
+    },
+    {
+      "text": "tHSTART",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        135.3000030517578,
+        95.36949157714844,
+        158.19200134277344,
+        104.57537841796875
+      ]
+    },
+    {
+      "text": "tSSTOP",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        354.7799987792969,
+        95.18949890136719,
+        374.05499267578125,
+        104.3953857421875
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_021_001",
+      "caption": "Figure 8-8 : Definition of the Start and Stop Condition",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_021_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_021_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_021_001",
+        "figure_type": "other",
+        "title": "Figure 8-8 : Definition of the Start and Stop Condition",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_021_002",
+      "caption": "Figure 8-9 : Definition of the acknowledgement condition",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_021_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_021_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_021_002",
+        "figure_type": "other",
+        "title": "Figure 8-9 : Definition of the acknowledgement condition",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_021_003",
+      "caption": "Figure 8-10 for graphical representations. Except in start or",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_021_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_021_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_021_003",
+        "figure_type": "other",
+        "title": "Figure 8-10 for graphical representations. Except in start or",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_021_004",
+      "caption": "Figure 8-10 : Definition of the data transfer condition",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_021_004.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_021_004.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_021_004",
+        "figure_type": "other",
+        "title": "Figure 8-10 : Definition of the data transfer condition",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 21/59\nSep 2007\n\nSolomon Systech\n\nFigure 8-8 : Definition of the Start and Stop Condition\n\nFigure 8-9 : Definition of the acknowledgement condition\n\nPlease be noted that the transmission of the data bit has some limitations.\n1. The data bit, which is transmitted during each SCL pulse, must keep at a stable state within the “HIGH”\nperiod of the clock pulse. Please refer to the  Figure 8-10 for graphical representations. Except in start or\nstop conditions, the data line can be switched only when the SCL is LOW.\n2. Both the data line (SDA) and the clock line (SCL) should be pulled up by external resistors.\n\nFigure 8-10 : Definition of the data transfer condition\n\nSDA\nSCL\nData line is\nstable\nChange\nof data\nDATA OUTPUT\nBY RECEIVER\nDATA OUTPUT\nBY TRANSMITTER\nSCL FROM\nMASTER\nS\n\nSTART\nCondition\nClock pulse for acknowledgement\n1\n8\n9\nNon-acknowledge\n2\nAcknowledge\nS\n\nSTART condition\nSDA\nSCL\nP\n\nSTOP condition\nSDA\nSCL\ntHSTART\ntSSTOP\n\n#### Figure 8-8 : Definition of the Start and Stop Condition\n\n#### Figure 8-9 : Definition of the acknowledgement condition\n\n#### Figure 8-10 for graphical representations. Except in start or\n\n#### Figure 8-10 : Definition of the data transfer condition\n",
+  "warnings": [],
+  "needs_review": false
+}

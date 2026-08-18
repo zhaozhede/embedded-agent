@@ -1,0 +1,1631 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 44,
+  "page_label": "44/59",
+  "section": {
+    "id": "",
+    "title": "10.2.1 Horizontal Scroll Setup (26h/27h)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.2  Graphic Acceleration Command",
+      "10.2.1 Horizontal Scroll Setup (26h/27h)"
+    ],
+    "level": 3
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 99,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 44/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "10.2 Graphic Acceleration Command\n10.2.1 Horizontal Scroll Setup (26h/27h)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_003",
+      "text": "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the\nscrolling start page, end page and scrolling speed.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 12,
+      "end_line": 13
+    },
+    {
+      "id": "text_004",
+      "text": "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may\nbe corrupted.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 15,
+      "end_line": 16
+    },
+    {
+      "id": "text_005",
+      "text": "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7,\nFigure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 19
+    },
+    {
+      "id": "text_006",
+      "text": "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column\nOriginal Setting\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\nSEG5\n…\n…\n…\nSEG122\nSEG123\nSEG124\nSEG125\nSEG126\nSEG127\nAfter one scroll\nstep\nSEG127\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\n…\n…\n…\nSEG121\nSEG122\nSEG123\nSEG124\nSEG125\nSEG126",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 54
+    },
+    {
+      "id": "text_007",
+      "text": "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column\nOriginal\nSetting\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\nSEG5\n…\n…\n…\nSEG122\nSEG123\nSEG124\nSEG125\nSEG126\nSEG127\nAfter one\nscroll step\nSEG1\nSEG2\nSEG3\nSEG4\nSEG5\nSEG6\n…\n…\n…\nSEG123\nSEG124\nSEG125\nSEG126\nSEG127\nSEG0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 57,
+      "end_line": 91
+    },
+    {
+      "id": "text_008",
+      "text": "Figure 10-9 : Horizontal scrolling setup example",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 93,
+      "end_line": 93
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 44/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "10.2 Graphic Acceleration Command",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        254.5896453857422,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "10.2.1 Horizontal Scroll Setup (26h/27h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        113.09971618652344,
+        268.9079284667969,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        142.61642456054688,
+        541.3660278320312,
+        154.77127075195312
+      ]
+    },
+    {
+      "text": "scrolling start page, end page and scrolling speed.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        155.21047973632812,
+        275.9408874511719,
+        167.36532592773438
+      ]
+    },
+    {
+      "text": "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        180.53030395507812,
+        541.4043579101562,
+        192.68515014648438
+      ]
+    },
+    {
+      "text": "be corrupted.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.000030517578125,
+        193.12435913085938,
+        117.53031921386719,
+        205.27920532226562
+      ]
+    },
+    {
+      "text": "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7,",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.000030517578125,
+        218.44418334960938,
+        544.1076049804688,
+        230.61135864257812
+      ]
+    },
+    {
+      "text": "Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        231.05654907226562,
+        385.8987121582031,
+        243.21139526367188
+      ]
+    },
+    {
+      "text": "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        151.86000061035156,
+        262.3317565917969,
+        443.2427062988281,
+        273.42388916015625
+      ]
+    },
+    {
+      "text": "Original Setting",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        57.720001220703125,
+        297.8006896972656,
+        117.72122192382812,
+        307.7637023925781
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        128.6009979248047,
+        283.3046875,
+        138.56399536132812,
+        307.01971435546875
+      ]
+    },
+    {
+      "text": "SEG1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        156.56399536132812,
+        283.3046875,
+        166.52699279785156,
+        307.01971435546875
+      ]
+    },
+    {
+      "text": "SEG2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        184.52699279785156,
+        283.3046875,
+        194.489990234375,
+        307.01971435546875
+      ]
+    },
+    {
+      "text": "SEG3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        212.489990234375,
+        283.3046875,
+        222.45298767089844,
+        307.01971435546875
+      ]
+    },
+    {
+      "text": "SEG4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        240.50698852539062,
+        283.3046875,
+        250.46998596191406,
+        307.01971435546875
+      ]
+    },
+    {
+      "text": "SEG5",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        268.469970703125,
+        283.3046875,
+        278.4329833984375,
+        307.01971435546875
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.4329833984375,
+        283.2867431640625,
+        306.39599609375,
+        294.5367431640625
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        324.3329772949219,
+        283.2867431640625,
+        334.2959899902344,
+        294.5367431640625
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        352.2959899902344,
+        283.2867431640625,
+        362.2590026855469,
+        294.5367431640625
+      ]
+    },
+    {
+      "text": "SEG122",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        380.2590026855469,
+        283.29034423828125,
+        390.2220153808594,
+        316.019775390625
+      ]
+    },
+    {
+      "text": "SEG123",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        408.2220153808594,
+        283.29034423828125,
+        418.1850280761719,
+        316.019775390625
+      ]
+    },
+    {
+      "text": "SEG124",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        436.1850280761719,
+        283.29034423828125,
+        446.1480407714844,
+        316.019775390625
+      ]
+    },
+    {
+      "text": "SEG125",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        464.1480407714844,
+        283.29034423828125,
+        474.1110534667969,
+        316.019775390625
+      ]
+    },
+    {
+      "text": "SEG126",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        492.04803466796875,
+        283.29034423828125,
+        502.01104736328125,
+        316.019775390625
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        520.0650634765625,
+        283.29034423828125,
+        530.0280151367188,
+        316.019775390625
+      ]
+    },
+    {
+      "text": "After one scroll",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        58.31999969482422,
+        339.6806945800781,
+        117.12601470947266,
+        349.6437072753906
+      ]
+    },
+    {
+      "text": "step",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        79.31700134277344,
+        350.0036926269531,
+        96.08580017089844,
+        359.9667053222656
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        128.6009979248047,
+        335.25030517578125,
+        138.56399536132812,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        156.56399536132812,
+        344.26470947265625,
+        166.52699279785156,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        184.52699279785156,
+        344.26470947265625,
+        194.489990234375,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        212.489990234375,
+        344.26470947265625,
+        222.45298767089844,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        240.50698852539062,
+        344.26470947265625,
+        250.46998596191406,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        268.469970703125,
+        344.26470947265625,
+        278.4329833984375,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.4329833984375,
+        356.7297058105469,
+        306.39599609375,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        324.3329772949219,
+        356.7297058105469,
+        334.2959899902344,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        352.2959899902344,
+        356.7297058105469,
+        362.2590026855469,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG121",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        380.2590026855469,
+        335.25030517578125,
+        390.2220153808594,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG122",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        408.2220153808594,
+        335.25030517578125,
+        418.1850280761719,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG123",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        436.1850280761719,
+        335.25030517578125,
+        446.1480407714844,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG124",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        464.1480407714844,
+        335.25030517578125,
+        474.1110534667969,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG125",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        492.04803466796875,
+        335.25030517578125,
+        502.01104736328125,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "SEG126",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        520.0650634765625,
+        335.25030517578125,
+        530.0280151367188,
+        367.9797058105469
+      ]
+    },
+    {
+      "text": "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        155.4625244140625,
+        403.5199890136719,
+        439.7299499511719,
+        414.61212158203125
+      ]
+    },
+    {
+      "text": "Original",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        67.08000183105469,
+        435.26068115234375,
+        99.34500885009766,
+        445.22369384765625
+      ]
+    },
+    {
+      "text": "Setting",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        69.3030014038086,
+        445.58367919921875,
+        97.10940551757812,
+        455.54669189453125
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.06100463867188,
+        424.4847106933594,
+        135.0240020751953,
+        448.19970703125
+      ]
+    },
+    {
+      "text": "SEG1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        153.61801147460938,
+        424.4847106933594,
+        163.5810089111328,
+        448.19970703125
+      ]
+    },
+    {
+      "text": "SEG2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        182.1210174560547,
+        424.4847106933594,
+        192.08401489257812,
+        448.19970703125
+      ]
+    },
+    {
+      "text": "SEG3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        210.7410125732422,
+        424.4847106933594,
+        220.70401000976562,
+        448.19970703125
+      ]
+    },
+    {
+      "text": "SEG4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        239.3610076904297,
+        424.4847106933594,
+        249.32400512695312,
+        448.19970703125
+      ]
+    },
+    {
+      "text": "SEG5",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        267.9179992675781,
+        424.4847106933594,
+        277.8810119628906,
+        448.19970703125
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.4209899902344,
+        424.4667053222656,
+        306.3840026855469,
+        435.7167053222656
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        324.9779968261719,
+        424.4667053222656,
+        334.9410095214844,
+        435.7167053222656
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        353.5350036621094,
+        424.4667053222656,
+        363.4980163574219,
+        435.7167053222656
+      ]
+    },
+    {
+      "text": "SEG122",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        382.0920104980469,
+        424.4703063964844,
+        392.0550231933594,
+        457.19970703125
+      ]
+    },
+    {
+      "text": "SEG123",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        410.6490173339844,
+        424.4703063964844,
+        420.6120300292969,
+        457.19970703125
+      ]
+    },
+    {
+      "text": "SEG124",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        439.2060241699219,
+        424.4703063964844,
+        449.1690368652344,
+        457.19970703125
+      ]
+    },
+    {
+      "text": "SEG125",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        467.7090148925781,
+        424.4703063964844,
+        477.6720275878906,
+        457.19970703125
+      ]
+    },
+    {
+      "text": "SEG126",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        496.2660217285156,
+        424.4703063964844,
+        506.2290344238281,
+        457.19970703125
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        524.8860473632812,
+        424.4703063964844,
+        534.8489990234375,
+        457.19970703125
+      ]
+    },
+    {
+      "text": "After one",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        64.9800033569336,
+        483.860595703125,
+        101.49571228027344,
+        493.8236083984375
+      ]
+    },
+    {
+      "text": "scroll step",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.72000503540039,
+        494.18359375,
+        102.75569915771484,
+        504.1466064453125
+      ]
+    },
+    {
+      "text": "SEG1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        125.06100463867188,
+        473.6846923828125,
+        135.0240020751953,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "SEG2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        153.61801147460938,
+        473.6846923828125,
+        163.5810089111328,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "SEG3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        182.1210174560547,
+        473.6846923828125,
+        192.08401489257812,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "SEG4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        210.7410125732422,
+        473.6846923828125,
+        220.70401000976562,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "SEG5",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        239.3610076904297,
+        473.6846923828125,
+        249.32400512695312,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "SEG6",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        267.9179992675781,
+        473.6846923828125,
+        277.8810119628906,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.4209899902344,
+        473.66668701171875,
+        306.3840026855469,
+        484.91668701171875
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        324.9779968261719,
+        473.66668701171875,
+        334.9410095214844,
+        484.91668701171875
+      ]
+    },
+    {
+      "text": "…",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        353.5350036621094,
+        473.66668701171875,
+        363.4980163574219,
+        484.91668701171875
+      ]
+    },
+    {
+      "text": "SEG123",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        382.0920104980469,
+        473.6702880859375,
+        392.0550231933594,
+        506.3996887207031
+      ]
+    },
+    {
+      "text": "SEG124",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        410.6490173339844,
+        473.6702880859375,
+        420.6120300292969,
+        506.3996887207031
+      ]
+    },
+    {
+      "text": "SEG125",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        439.2060241699219,
+        473.6702880859375,
+        449.1690368652344,
+        506.3996887207031
+      ]
+    },
+    {
+      "text": "SEG126",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        467.7090148925781,
+        473.6702880859375,
+        477.6720275878906,
+        506.3996887207031
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        496.2660217285156,
+        473.6702880859375,
+        506.2290344238281,
+        506.3996887207031
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        524.8860473632812,
+        473.6846923828125,
+        534.8489990234375,
+        497.3996887207031
+      ]
+    },
+    {
+      "text": "Figure 10-9 : Horizontal scrolling setup example",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        193.1999969482422,
+        547.0919189453125,
+        401.8085021972656,
+        558.1840209960938
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.2 Graphic Acceleration Command",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        254.5896453857422,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "10.2.1 Horizontal Scroll Setup (26h/27h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        113.09971618652344,
+        268.9079284667969,
+        126.55171966552734
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_044_001",
+      "caption": "Figure 10-7,",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_044_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_044_001.json",
+      "vision_result": {
+        "figure_id": "Figure 10-7, Figure 10-8, Figure 10-9",
+        "figure_type": "chart",
+        "title": "水平滚动设置示例与说明",
+        "protocol": "SSD1306",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "horizontal_scroll_setup",
+        "sequence": [],
+        "key_values": {
+          "command_bytes": "5个连续字节",
+          "right_scroll_command": "26h",
+          "left_scroll_command": "27h",
+          "deactivate_command": "2Eh",
+          "columns_supported": "128列",
+          "example1_start_page": "PAGE5",
+          "example1_end_page": "PAGE7",
+          "example1_time_interval": "5帧",
+          "example1_scroll_direction": "向右水平滚动",
+          "example1_column_shift": "1列"
+        },
+        "semantic_description": "本图展示了SSD1306 OLED控制器的水平滚动命令设置方法。图10-7演示了向右滚动1列的SEG映射变化：原始设置中SEG0-SEG127顺序排列，滚动一步后SEG127移到最左端，其余SEG依次右移。图10-8演示了向左滚动1列的SEG映射变化：滚动一步后SEG0移到最右端，其余SEG依次左移。图10-9给出了水平滚动的实际应用示例，显示SOLOMON SYSTECH标志在水平滚动前后的效果对比，并附有示例代码：使用26h命令设置向右水平滚动，00h为虚拟字节，05h定义起始页地址为PAGE5，00h设置每5帧滚动一步，07h定义结束页地址为PAGE7，最后用2Fh激活滚动。该命令由5个连续字节组成，用于设置滚动起始页、结束页和滚动速度；发送前必须先用2Eh命令停用水平滚动，否则RAM内容可能损坏。",
+        "raw_visible_text": [
+          "10.2 Graphic Acceleration Command",
+          "10.2.1 Horizontal Scroll Setup (26h/27h)",
+          "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the scrolling start page, end page and scrolling speed.",
+          "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may be corrupted.",
+          "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7, Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+          "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG127",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG121",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG6",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "SEG0",
+          "Figure 10-9 : Horizontal scrolling setup example",
+          "Display before horizontal scrolling start",
+          "Display snap shot after horizontal scrolling start",
+          "Start page address",
+          "End page address",
+          "Example 1 : Partial screen horizontal right side scrolling with 1 column shift in every 5 frames",
+          "Sample code",
+          "26h // Right horizontal scroll",
+          "00h // Dummy byte",
+          "05h // Define PAGE5 as start page address",
+          "00h // Set time interval between each scroll step as 5 frames",
+          "07h // Define PAGE 7 end page address",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 44/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_044_002",
+      "caption": "Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_044_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_044_002.json",
+      "vision_result": {
+        "figure_id": "Figure 10-7, Figure 10-8, Figure 10-9",
+        "figure_type": "chart",
+        "title": "水平滚动设置示例与说明",
+        "protocol": "SSD1306",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "horizontal_scroll_setup",
+        "sequence": [],
+        "key_values": {
+          "command_bytes": "5个连续字节",
+          "right_scroll_command": "26h",
+          "left_scroll_command": "27h",
+          "deactivate_command": "2Eh",
+          "columns_supported": "128列",
+          "example1_start_page": "PAGE5",
+          "example1_end_page": "PAGE7",
+          "example1_time_interval": "5帧",
+          "example1_scroll_direction": "向右水平滚动",
+          "example1_column_shift": "1列"
+        },
+        "semantic_description": "本图展示了SSD1306 OLED控制器的水平滚动命令设置方法。图10-7演示了向右滚动1列的SEG映射变化：原始设置中SEG0-SEG127顺序排列，滚动一步后SEG127移到最左端，其余SEG依次右移。图10-8演示了向左滚动1列的SEG映射变化：滚动一步后SEG0移到最右端，其余SEG依次左移。图10-9给出了水平滚动的实际应用示例，显示SOLOMON SYSTECH标志在水平滚动前后的效果对比，并附有示例代码：使用26h命令设置向右水平滚动，00h为虚拟字节，05h定义起始页地址为PAGE5，00h设置每5帧滚动一步，07h定义结束页地址为PAGE7，最后用2Fh激活滚动。该命令由5个连续字节组成，用于设置滚动起始页、结束页和滚动速度；发送前必须先用2Eh命令停用水平滚动，否则RAM内容可能损坏。",
+        "raw_visible_text": [
+          "10.2 Graphic Acceleration Command",
+          "10.2.1 Horizontal Scroll Setup (26h/27h)",
+          "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the scrolling start page, end page and scrolling speed.",
+          "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may be corrupted.",
+          "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7, Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+          "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG127",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG121",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG6",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "SEG0",
+          "Figure 10-9 : Horizontal scrolling setup example",
+          "Display before horizontal scrolling start",
+          "Display snap shot after horizontal scrolling start",
+          "Start page address",
+          "End page address",
+          "Example 1 : Partial screen horizontal right side scrolling with 1 column shift in every 5 frames",
+          "Sample code",
+          "26h // Right horizontal scroll",
+          "00h // Dummy byte",
+          "05h // Define PAGE5 as start page address",
+          "00h // Set time interval between each scroll step as 5 frames",
+          "07h // Define PAGE 7 end page address",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 44/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_044_003",
+      "caption": "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_044_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_044_003.json",
+      "vision_result": {
+        "figure_id": "Figure 10-7, Figure 10-8, Figure 10-9",
+        "figure_type": "chart",
+        "title": "水平滚动设置示例与说明",
+        "protocol": "SSD1306",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "horizontal_scroll_setup",
+        "sequence": [],
+        "key_values": {
+          "command_bytes": "5个连续字节",
+          "right_scroll_command": "26h",
+          "left_scroll_command": "27h",
+          "deactivate_command": "2Eh",
+          "columns_supported": "128列",
+          "example1_start_page": "PAGE5",
+          "example1_end_page": "PAGE7",
+          "example1_time_interval": "5帧",
+          "example1_scroll_direction": "向右水平滚动",
+          "example1_column_shift": "1列"
+        },
+        "semantic_description": "本图展示了SSD1306 OLED控制器的水平滚动命令设置方法。图10-7演示了向右滚动1列的SEG映射变化：原始设置中SEG0-SEG127顺序排列，滚动一步后SEG127移到最左端，其余SEG依次右移。图10-8演示了向左滚动1列的SEG映射变化：滚动一步后SEG0移到最右端，其余SEG依次左移。图10-9给出了水平滚动的实际应用示例，显示SOLOMON SYSTECH标志在水平滚动前后的效果对比，并附有示例代码：使用26h命令设置向右水平滚动，00h为虚拟字节，05h定义起始页地址为PAGE5，00h设置每5帧滚动一步，07h定义结束页地址为PAGE7，最后用2Fh激活滚动。该命令由5个连续字节组成，用于设置滚动起始页、结束页和滚动速度；发送前必须先用2Eh命令停用水平滚动，否则RAM内容可能损坏。",
+        "raw_visible_text": [
+          "10.2 Graphic Acceleration Command",
+          "10.2.1 Horizontal Scroll Setup (26h/27h)",
+          "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the scrolling start page, end page and scrolling speed.",
+          "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may be corrupted.",
+          "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7, Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+          "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG127",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG121",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG6",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "SEG0",
+          "Figure 10-9 : Horizontal scrolling setup example",
+          "Display before horizontal scrolling start",
+          "Display snap shot after horizontal scrolling start",
+          "Start page address",
+          "End page address",
+          "Example 1 : Partial screen horizontal right side scrolling with 1 column shift in every 5 frames",
+          "Sample code",
+          "26h // Right horizontal scroll",
+          "00h // Dummy byte",
+          "05h // Define PAGE5 as start page address",
+          "00h // Set time interval between each scroll step as 5 frames",
+          "07h // Define PAGE 7 end page address",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 44/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_044_004",
+      "caption": "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_044_004.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_044_004.json",
+      "vision_result": {
+        "figure_id": "Figure 10-7, Figure 10-8, Figure 10-9",
+        "figure_type": "chart",
+        "title": "水平滚动设置示例与说明",
+        "protocol": "SSD1306",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "horizontal_scroll_setup",
+        "sequence": [],
+        "key_values": {
+          "command_bytes": "5个连续字节",
+          "right_scroll_command": "26h",
+          "left_scroll_command": "27h",
+          "deactivate_command": "2Eh",
+          "columns_supported": "128列",
+          "example1_start_page": "PAGE5",
+          "example1_end_page": "PAGE7",
+          "example1_time_interval": "5帧",
+          "example1_scroll_direction": "向右水平滚动",
+          "example1_column_shift": "1列"
+        },
+        "semantic_description": "本图展示了SSD1306 OLED控制器的水平滚动命令设置方法。图10-7演示了向右滚动1列的SEG映射变化：原始设置中SEG0-SEG127顺序排列，滚动一步后SEG127移到最左端，其余SEG依次右移。图10-8演示了向左滚动1列的SEG映射变化：滚动一步后SEG0移到最右端，其余SEG依次左移。图10-9给出了水平滚动的实际应用示例，显示SOLOMON SYSTECH标志在水平滚动前后的效果对比，并附有示例代码：使用26h命令设置向右水平滚动，00h为虚拟字节，05h定义起始页地址为PAGE5，00h设置每5帧滚动一步，07h定义结束页地址为PAGE7，最后用2Fh激活滚动。该命令由5个连续字节组成，用于设置滚动起始页、结束页和滚动速度；发送前必须先用2Eh命令停用水平滚动，否则RAM内容可能损坏。",
+        "raw_visible_text": [
+          "10.2 Graphic Acceleration Command",
+          "10.2.1 Horizontal Scroll Setup (26h/27h)",
+          "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the scrolling start page, end page and scrolling speed.",
+          "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may be corrupted.",
+          "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7, Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+          "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG127",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG121",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG6",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "SEG0",
+          "Figure 10-9 : Horizontal scrolling setup example",
+          "Display before horizontal scrolling start",
+          "Display snap shot after horizontal scrolling start",
+          "Start page address",
+          "End page address",
+          "Example 1 : Partial screen horizontal right side scrolling with 1 column shift in every 5 frames",
+          "Sample code",
+          "26h // Right horizontal scroll",
+          "00h // Dummy byte",
+          "05h // Define PAGE5 as start page address",
+          "00h // Set time interval between each scroll step as 5 frames",
+          "07h // Define PAGE 7 end page address",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 44/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_044_005",
+      "caption": "Figure 10-9 : Horizontal scrolling setup example",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_044_005.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_044_005.json",
+      "vision_result": {
+        "figure_id": "Figure 10-7, Figure 10-8, Figure 10-9",
+        "figure_type": "chart",
+        "title": "水平滚动设置示例与说明",
+        "protocol": "SSD1306",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "horizontal_scroll_setup",
+        "sequence": [],
+        "key_values": {
+          "command_bytes": "5个连续字节",
+          "right_scroll_command": "26h",
+          "left_scroll_command": "27h",
+          "deactivate_command": "2Eh",
+          "columns_supported": "128列",
+          "example1_start_page": "PAGE5",
+          "example1_end_page": "PAGE7",
+          "example1_time_interval": "5帧",
+          "example1_scroll_direction": "向右水平滚动",
+          "example1_column_shift": "1列"
+        },
+        "semantic_description": "本图展示了SSD1306 OLED控制器的水平滚动命令设置方法。图10-7演示了向右滚动1列的SEG映射变化：原始设置中SEG0-SEG127顺序排列，滚动一步后SEG127移到最左端，其余SEG依次右移。图10-8演示了向左滚动1列的SEG映射变化：滚动一步后SEG0移到最右端，其余SEG依次左移。图10-9给出了水平滚动的实际应用示例，显示SOLOMON SYSTECH标志在水平滚动前后的效果对比，并附有示例代码：使用26h命令设置向右水平滚动，00h为虚拟字节，05h定义起始页地址为PAGE5，00h设置每5帧滚动一步，07h定义结束页地址为PAGE7，最后用2Fh激活滚动。该命令由5个连续字节组成，用于设置滚动起始页、结束页和滚动速度；发送前必须先用2Eh命令停用水平滚动，否则RAM内容可能损坏。",
+        "raw_visible_text": [
+          "10.2 Graphic Acceleration Command",
+          "10.2.1 Horizontal Scroll Setup (26h/27h)",
+          "This command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the scrolling start page, end page and scrolling speed.",
+          "Before issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may be corrupted.",
+          "The SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7, Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:",
+          "Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG127",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG121",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column",
+          "Original Setting",
+          "SEG0",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG122",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "After one scroll step",
+          "SEG1",
+          "SEG2",
+          "SEG3",
+          "SEG4",
+          "SEG5",
+          "SEG6",
+          "SEG123",
+          "SEG124",
+          "SEG125",
+          "SEG126",
+          "SEG127",
+          "SEG0",
+          "Figure 10-9 : Horizontal scrolling setup example",
+          "Display before horizontal scrolling start",
+          "Display snap shot after horizontal scrolling start",
+          "Start page address",
+          "End page address",
+          "Example 1 : Partial screen horizontal right side scrolling with 1 column shift in every 5 frames",
+          "Sample code",
+          "26h // Right horizontal scroll",
+          "00h // Dummy byte",
+          "05h // Define PAGE5 as start page address",
+          "00h // Set time interval between each scroll step as 5 frames",
+          "07h // Define PAGE 7 end page address",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 44/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 44/59\nRev 1.0\nSSD1306\n\n10.2 Graphic Acceleration Command\n10.2.1 Horizontal Scroll Setup (26h/27h)\n\nThis command consists of 5 consecutive bytes to set up the horizontal scroll parameters and determines the\nscrolling start page, end page and scrolling speed.\n\nBefore issuing this command the horizontal scroll must be deactivated (2Eh). Otherwise, RAM content may\nbe corrupted.\n\nThe SSD1306 horizontal scroll is designed for 128 columns scrolling. The following two figures (Figure 10-7,\nFigure 10-8, Figure 10-9) show the examples of using the horizontal scroll:\n\nFigure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column\nOriginal Setting\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\nSEG5\n…\n…\n…\nSEG122\nSEG123\nSEG124\nSEG125\nSEG126\nSEG127\nAfter one scroll\nstep\nSEG127\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\n…\n…\n…\nSEG121\nSEG122\nSEG123\nSEG124\nSEG125\nSEG126\n\nFigure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column\nOriginal\nSetting\nSEG0\nSEG1\nSEG2\nSEG3\nSEG4\nSEG5\n…\n…\n…\nSEG122\nSEG123\nSEG124\nSEG125\nSEG126\nSEG127\nAfter one\nscroll step\nSEG1\nSEG2\nSEG3\nSEG4\nSEG5\nSEG6\n…\n…\n…\nSEG123\nSEG124\nSEG125\nSEG126\nSEG127\nSEG0\n\nFigure 10-9 : Horizontal scrolling setup example\n\n#### Figure 10-7,\n\n#### Figure 10-8, Figure 10-9) show the examples of using the horizontal scroll:\n\n#### Figure 10-7 : Horizontal scroll example: Scroll RIGHT by 1 column\n\n#### Figure 10-8 : Horizontal scroll example: Scroll LEFT by 1 column\n\n#### Figure 10-9 : Horizontal scrolling setup example\n",
+  "warnings": [],
+  "needs_review": false
+}

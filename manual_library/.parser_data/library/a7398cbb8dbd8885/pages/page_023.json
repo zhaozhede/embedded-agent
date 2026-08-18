@@ -1,0 +1,735 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 23,
+  "page_label": "23/25",
+  "section": {
+    "id": "",
+    "title": "7.3Designing Precautions",
+    "path": [
+      "7.Precautions When Using These OEL Display Module",
+      "7.3Designing Precautions"
+    ],
+    "level": 2
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 58,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n9)\nDo not apply input signals while the logic power is off.\n10) Pay sufficient attention to the working environments when handing OEL display modules to\nprevent occurrence of element breakage accidents by static electricity.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 8
+    },
+    {
+      "id": "text_002",
+      "text": "environments.\n* Protective film is being applied to the surface of the display panel of the OEL display\nmodule.\nBe careful since static electricity may be generated when exfoliating the\nprotective film.\n11) Protection film is being applied to the surface of the display panel and removes the protection\nfilm before assembling it.\nAt this time, if the OEL display module has been stored for a long\nperiod of time, residue adhesive material of the protection film may remain on the surface of\nthe display panel after removed of the film.\nIn such case, remove the residue material by\nthe method introduced in the above Section 5).\n12) If electric current is applied when the OEL display module is being dewed or when it is placed\nunder high humidity environments, the electrodes may be corroded and be careful to avoid\nthe above.\n7.2Storage Precautions\n1)\nWhen storing OEL display modules, put them in static electricity preventive bags avoiding\nexposure to direct sun light nor to lights of fluorescent lamps. and, also, avoiding high\ntemperature and high humidity environment or low temperature (less than 0 C)\nenvironments.\n(We recommend you to store these modules in the packaged state when\nthey were shipped from ZhongJingYuan technology Co.,Ltd.)\nAt that time, be careful not to let water drops adhere to the packages or bags nor let dewing occur with them.\n2)\nIf electric current is applied when water drops are adhering to the surface of the OEL display\nmodule, when the OEL display module is being dewed or when it is placed under high\nhumidity environments, the electrodes may be corroded and be careful about the above.\n7.3Designing Precautions\n1)\nThe absolute maximum ratings are the ratings which cannot be exceeded for OEL display\nmodule, and if these values are exceeded, panel damage may be happen.\n2)\nTo prevent occurrence of malfunctioning by noise, pay attention to satisfy the VIL and VIH\nspecifications and, at the same time, to make the signal line cable as short as possible.\n3)\nWe recommend you to install excess current preventive unit (fuses, etc.) to the power circuit\n(VDD).\n(Recommend value: 0.5A)\n4)\nPay sufficient attention to avoid occurrence of mutual noise interference with the neighboring\ndevices.\n5)\nAs for EMI, take necessary measures on the equipment side basically.\n6)\nWhen fastening the OEL display module, fasten the external plastic housing section.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 12,
+      "end_line": 57
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "23",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "9)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        117.24829864501953,
+        117.16605377197266,
+        131.23040771484375
+      ]
+    },
+    {
+      "text": "Do not apply input signals while the logic power is off.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        117.24829864501953,
+        359.0323486328125,
+        131.23040771484375
+      ]
+    },
+    {
+      "text": "10) Pay sufficient attention to the working environments when handing OEL display modules to",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        129.9683074951172,
+        532.9058227539062,
+        143.95040893554688
+      ]
+    },
+    {
+      "text": "prevent occurrence of element breakage accidents by static electricity.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        142.8083038330078,
+        429.4718933105469,
+        156.7904052734375
+      ]
+    },
+    {
+      "text": "* Be sure to make human body grounding when handling OEL display modules.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        155.64830017089844,
+        468.2311706542969,
+        169.63040161132812
+      ]
+    },
+    {
+      "text": "* Be sure to ground tools to use or assembly such as soldering irons.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        168.4873046875,
+        422.7522277832031,
+        182.4694061279297
+      ]
+    },
+    {
+      "text": "* To suppress generation of static electricity, avoid carrying out assembly work under dry",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        181.32830810546875,
+        532.6018676757812,
+        195.31040954589844
+      ]
+    },
+    {
+      "text": "environments.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.27999877929688,
+        194.16830444335938,
+        201.82992553710938,
+        208.15040588378906
+      ]
+    },
+    {
+      "text": "* Protective film is being applied to the surface of the display panel of the OEL display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        206.88729858398438,
+        532.7207641601562,
+        220.86940002441406
+      ]
+    },
+    {
+      "text": "module.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.27999877929688,
+        219.72830200195312,
+        175.43142700195312,
+        233.7104034423828
+      ]
+    },
+    {
+      "text": "Be careful since static electricity may be generated when exfoliating the",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        192.95899963378906,
+        219.72830200195312,
+        532.5928955078125,
+        233.7104034423828
+      ]
+    },
+    {
+      "text": "protective film.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.27999877929688,
+        232.56829833984375,
+        205.0732421875,
+        246.55039978027344
+      ]
+    },
+    {
+      "text": "11) Protection film is being applied to the surface of the display panel and removes the protection",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        245.40830993652344,
+        533.0032958984375,
+        259.3904113769531
+      ]
+    },
+    {
+      "text": "film before assembling it.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        258.1282958984375,
+        238.9130859375,
+        272.11041259765625
+      ]
+    },
+    {
+      "text": "At this time, if the OEL display module has been stored for a long",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        250.5590057373047,
+        258.1282958984375,
+        532.7905883789062,
+        272.11041259765625
+      ]
+    },
+    {
+      "text": "period of time, residue adhesive material of the protection film may remain on the surface of",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        270.9682922363281,
+        532.8657836914062,
+        284.9504089355469
+      ]
+    },
+    {
+      "text": "the display panel after removed of the film.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        283.80828857421875,
+        322.3132019042969,
+        297.7904052734375
+      ]
+    },
+    {
+      "text": "In such case, remove the residue material by",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        335.0400085449219,
+        283.80828857421875,
+        532.722900390625,
+        297.7904052734375
+      ]
+    },
+    {
+      "text": "the method introduced in the above Section 5).",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        296.6482849121094,
+        331.4326171875,
+        310.6304016113281
+      ]
+    },
+    {
+      "text": "12) If electric current is applied when the OEL display module is being dewed or when it is placed",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        309.4873046875,
+        532.7649536132812,
+        323.46942138671875
+      ]
+    },
+    {
+      "text": "under high humidity environments, the electrodes may be corroded and be careful to avoid",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        322.3282775878906,
+        532.8850708007812,
+        336.3103942871094
+      ]
+    },
+    {
+      "text": "the above.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        335.04827880859375,
+        174.83114624023438,
+        349.0303955078125
+      ]
+    },
+    {
+      "text": "7.2Storage Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        374.505615234375,
+        220.7147216796875,
+        393.964599609375
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        420.6082763671875,
+        117.16605377197266,
+        434.59039306640625
+      ]
+    },
+    {
+      "text": "When storing OEL display modules, put them in static electricity preventive bags avoiding",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        420.6082763671875,
+        532.909423828125,
+        434.59039306640625
+      ]
+    },
+    {
+      "text": "exposure to direct sun light nor to lights of fluorescent lamps. and, also, avoiding high",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        433.4472961425781,
+        532.765380859375,
+        447.4294128417969
+      ]
+    },
+    {
+      "text": "temperature and high humidity environment or low temperature (less than 0 C)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        446.7682800292969,
+        532.48583984375,
+        460.7503967285156
+      ]
+    },
+    {
+      "text": "environments.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        459.6082763671875,
+        191.2691650390625,
+        473.59039306640625
+      ]
+    },
+    {
+      "text": "(We recommend you to store these modules in the packaged state when",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        205.1999969482422,
+        459.6082763671875,
+        532.765380859375,
+        473.59039306640625
+      ]
+    },
+    {
+      "text": "they were shipped from ZhongJingYuan technology Co.,Ltd.)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        472.4472961425781,
+        384.766357421875,
+        486.4294128417969
+      ]
+    },
+    {
+      "text": "At that time, be careful not to let water drops adhere to the packages or bags nor let dewing occur with them.",
+      "size": 8.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        485.2306823730469,
+        449.2666015625,
+        496.0015869140625
+      ]
+    },
+    {
+      "text": "2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        501.00830078125,
+        117.16605377197266,
+        514.9904174804688
+      ]
+    },
+    {
+      "text": "If electric current is applied when water drops are adhering to the surface of the OEL display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        501.00830078125,
+        532.9617309570312,
+        514.9904174804688
+      ]
+    },
+    {
+      "text": "module, when the OEL display module is being dewed or when it is placed under high",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        513.8472900390625,
+        532.525390625,
+        527.829345703125
+      ]
+    },
+    {
+      "text": "humidity environments, the electrodes may be corroded and be careful about the above.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        526.5682983398438,
+        508.0711669921875,
+        540.5503540039062
+      ]
+    },
+    {
+      "text": "7.3Designing Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        578.8656005859375,
+        234.51473999023438,
+        598.3245849609375
+      ]
+    },
+    {
+      "text": "1)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        624.9683227539062,
+        117.16605377197266,
+        638.9503784179688
+      ]
+    },
+    {
+      "text": "The absolute maximum ratings are the ratings which cannot be exceeded for OEL display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        624.9683227539062,
+        532.9617309570312,
+        638.9503784179688
+      ]
+    },
+    {
+      "text": "module, and if these values are exceeded, panel damage may be happen.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        637.808349609375,
+        441.4698791503906,
+        651.7904052734375
+      ]
+    },
+    {
+      "text": "2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        650.5283203125,
+        117.16605377197266,
+        664.5103759765625
+      ]
+    },
+    {
+      "text": "To prevent occurrence of malfunctioning by noise, pay attention to satisfy the VIL and VIH",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        650.5283203125,
+        532.8662719726562,
+        665.4693603515625
+      ]
+    },
+    {
+      "text": "specifications and, at the same time, to make the signal line cable as short as possible.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        663.3683471679688,
+        496.0711975097656,
+        677.3504028320312
+      ]
+    },
+    {
+      "text": "3)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        676.2083129882812,
+        117.16605377197266,
+        690.1903686523438
+      ]
+    },
+    {
+      "text": "We recommend you to install excess current preventive unit (fuses, etc.) to the power circuit",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        676.2083129882812,
+        533.0485229492188,
+        690.1903686523438
+      ]
+    },
+    {
+      "text": "(VDD).",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        689.0473022460938,
+        152.99295043945312,
+        703.0293579101562
+      ]
+    },
+    {
+      "text": "(Recommend value: 0.5A)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        163.5590057373047,
+        689.0473022460938,
+        273.1656188964844,
+        703.0293579101562
+      ]
+    },
+    {
+      "text": "4)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        701.768310546875,
+        117.16605377197266,
+        715.7503662109375
+      ]
+    },
+    {
+      "text": "Pay sufficient attention to avoid occurrence of mutual noise interference with the neighboring",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        701.768310546875,
+        532.9077758789062,
+        715.7503662109375
+      ]
+    },
+    {
+      "text": "devices.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        714.7283325195312,
+        163.91128540039062,
+        728.7103881835938
+      ]
+    },
+    {
+      "text": "5)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        727.4473266601562,
+        117.16605377197266,
+        741.4293823242188
+      ]
+    },
+    {
+      "text": "As for EMI, take necessary measures on the equipment side basically.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        727.4473266601562,
+        423.95220947265625,
+        741.4293823242188
+      ]
+    },
+    {
+      "text": "6)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        740.2872924804688,
+        117.16605377197266,
+        754.2693481445312
+      ]
+    },
+    {
+      "text": "When fastening the OEL display module, fasten the external plastic housing section.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        129.72000122070312,
+        740.2872924804688,
+        485.5097351074219,
+        754.2693481445312
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "7.2Storage Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        374.505615234375,
+        220.7147216796875,
+        393.964599609375
+      ]
+    },
+    {
+      "text": "7.3Designing Precautions",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        578.8656005859375,
+        234.51473999023438,
+        598.3245849609375
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "* Be sure to make human body grounding when handling OEL display modules.\n* Be sure to ground tools to use or assembly such as soldering irons.\n* To suppress generation of static electricity, avoid carrying out assembly work under dry",
+      "start_line": 9,
+      "end_line": 11
+    }
+  ],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n9)\nDo not apply input signals while the logic power is off.\n10) Pay sufficient attention to the working environments when handing OEL display modules to\nprevent occurrence of element breakage accidents by static electricity.\n\nenvironments.\n* Protective film is being applied to the surface of the display panel of the OEL display\nmodule.\nBe careful since static electricity may be generated when exfoliating the\nprotective film.\n11) Protection film is being applied to the surface of the display panel and removes the protection\nfilm before assembling it.\nAt this time, if the OEL display module has been stored for a long\nperiod of time, residue adhesive material of the protection film may remain on the surface of\nthe display panel after removed of the film.\nIn such case, remove the residue material by\nthe method introduced in the above Section 5).\n12) If electric current is applied when the OEL display module is being dewed or when it is placed\nunder high humidity environments, the electrodes may be corroded and be careful to avoid\nthe above.\n7.2Storage Precautions\n1)\nWhen storing OEL display modules, put them in static electricity preventive bags avoiding\nexposure to direct sun light nor to lights of fluorescent lamps. and, also, avoiding high\ntemperature and high humidity environment or low temperature (less than 0 C)\nenvironments.\n(We recommend you to store these modules in the packaged state when\nthey were shipped from ZhongJingYuan technology Co.,Ltd.)\nAt that time, be careful not to let water drops adhere to the packages or bags nor let dewing occur with them.\n2)\nIf electric current is applied when water drops are adhering to the surface of the OEL display\nmodule, when the OEL display module is being dewed or when it is placed under high\nhumidity environments, the electrodes may be corroded and be careful about the above.\n7.3Designing Precautions\n1)\nThe absolute maximum ratings are the ratings which cannot be exceeded for OEL display\nmodule, and if these values are exceeded, panel damage may be happen.\n2)\nTo prevent occurrence of malfunctioning by noise, pay attention to satisfy the VIL and VIH\nspecifications and, at the same time, to make the signal line cable as short as possible.\n3)\nWe recommend you to install excess current preventive unit (fuses, etc.) to the power circuit\n(VDD).\n(Recommend value: 0.5A)\n4)\nPay sufficient attention to avoid occurrence of mutual noise interference with the neighboring\ndevices.\n5)\nAs for EMI, take necessary measures on the equipment side basically.\n6)\nWhen fastening the OEL display module, fasten the external plastic housing section.\n\n```c\n* Be sure to make human body grounding when handling OEL display modules.\n* Be sure to ground tools to use or assembly such as soldering irons.\n* To suppress generation of static electricity, avoid carrying out assembly work under dry\n```\n",
+  "warnings": [],
+  "needs_review": false
+}

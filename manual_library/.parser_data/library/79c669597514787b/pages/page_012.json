@@ -1,0 +1,260 @@
+{
+  "doc_id": "79c669597514787b",
+  "page": 12,
+  "page_label": "12/26",
+  "section": {
+    "id": "",
+    "title": "WiFi 天线",
+    "path": [
+      "WiFi 天线"
+    ],
+    "level": 1
+  },
+  "page_type": "figure",
+  "needs_vision": true,
+  "needs_page_ocr": true,
+  "page_ocr_reason": "页面包含图片，需要识别图片中的文字",
+  "page_ocr_result": {
+    "status": "parsed",
+    "text_markdown": "## 1.5. 尺寸\n\n![图 3 尺寸图](image)\n\nUnit: mm[mil]\n\n- 模块宽度：16.00 [629.921] mm\n- 模块高度：24.00 [944.882] mm\n- 引脚间距（纵向）：2.00 [78.740] mm\n- 引脚边距（顶部）：1.00 [39.37] mm\n- 引脚边距（底部/左侧）：1.50 [59.055] mm\n- 底部引脚横向间距：3.00 [118.110] mm\n\n1）ESP8266 模块 PCB 封装可以提供，请联系客服索取；",
+    "raw_visible_text": [
+      "ESP8266WIFI 模块",
+      "超低功耗的UART-WiFi 模块SOC 模组",
+      "1.5. 尺寸",
+      "16.00 [629.921]",
+      "1.00 [39.37]",
+      "2.00 [78.740]",
+      "Unit :mm[mil]",
+      "24.00 [944.882]",
+      "1.50 [59.055]",
+      "3.00 [118.110]",
+      "3.00 [118.110]",
+      "图 3 尺寸图",
+      "1）ESP8266 模块PCB 封装可以提供，请联系客服索取；",
+      "www.vollgo.com",
+      "12"
+    ],
+    "tables": [],
+    "uncertain_parts": [],
+    "confidence": 0.95,
+    "prompt_version": "page-ocr-v1.1"
+  },
+  "raw_line_count": 9,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "start_line": 0,
+      "end_line": 14,
+      "text": "## 1.5. 尺寸\n\n![图 3 尺寸图](image)\n\nUnit: mm[mil]\n\n- 模块宽度：16.00 [629.921] mm\n- 模块高度：24.00 [944.882] mm\n- 引脚间距（纵向）：2.00 [78.740] mm\n- 引脚边距（顶部）：1.00 [39.37] mm\n- 引脚边距（底部/左侧）：1.50 [59.055] mm\n- 底部引脚横向间距：3.00 [118.110] mm\n\n1）ESP8266 模块 PCB 封装可以提供，请联系客服索取；",
+      "source": "page_ocr"
+    }
+  ],
+  "text_layer_blocks": [
+    {
+      "id": "text_001",
+      "text": "ESP8266WIFI 模块\n超低功耗的UART-WiFi 模块SOC 模组\nwww.vollgo.com\n12\n1.5.\n尺寸\n图3\n尺寸图\n1）ESP8266 模块PCB 封装可以提供，请联系客服索取；",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 8
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "超低功耗的UART-WiFi 模块SOC 模组",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        381.239990234375,
+        55.34294891357422,
+        541.189453125,
+        65.32279968261719
+      ]
+    },
+    {
+      "text": "www.vollgo.com",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        820.5549926757812,
+        115.9471435546875,
+        832.363037109375
+      ]
+    },
+    {
+      "text": "12",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        529.9190063476562,
+        820.4359741210938,
+        538.9783935546875,
+        832.2440185546875
+      ]
+    },
+    {
+      "text": "1.5.",
+      "size": 14.050000190734863,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        106.20245361328125,
+        84.03070068359375,
+        125.50714874267578
+      ]
+    },
+    {
+      "text": "尺寸",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        96.0,
+        109.18104553222656,
+        124.08985137939453,
+        123.44180297851562
+      ]
+    },
+    {
+      "text": "图3",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        262.32000732421875,
+        676.5692138671875,
+        282.8522033691406,
+        689.7927856445312
+      ]
+    },
+    {
+      "text": "尺寸图",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        302.8800048828125,
+        678.0219116210938,
+        332.869140625,
+        688.1211547851562
+      ]
+    },
+    {
+      "text": "1）ESP8266 模块PCB 封装可以提供，请联系客服索取；",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        706.9175415039062,
+        325.084716796875,
+        721.0563354492188
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "1.5.",
+      "size": 14.050000190734863,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        106.20245361328125,
+        84.03070068359375,
+        125.50714874267578
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "79c669597514787b_figure_012_001",
+      "caption": "图3\n尺寸图",
+      "image_path": "figures/images/79c669597514787b_figure_012_001.png",
+      "json_path": "figures/json/79c669597514787b_figure_012_001.json",
+      "vision_result": {
+        "figure_id": "图3",
+        "figure_type": "other",
+        "title": "尺寸图",
+        "protocol": "",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "overall_width_mm": 16.0,
+          "overall_width_mil": 629.921,
+          "overall_height_mm": 24.0,
+          "overall_height_mil": 944.882,
+          "pad_pitch_mm": 2.0,
+          "pad_pitch_mil": 78.74,
+          "pad_width_mm": 1.0,
+          "pad_width_mil": 39.37,
+          "edge_to_first_pad_left_mm": 1.5,
+          "edge_to_first_pad_left_mil": 59.055,
+          "edge_to_first_pad_bottom_left_mm": 3.0,
+          "edge_to_first_pad_bottom_left_mil": 118.11,
+          "edge_to_first_pad_bottom_right_mm": 3.0,
+          "edge_to_first_pad_bottom_right_mil": 118.11,
+          "unit": "mm[mil]",
+          "pad_count_left_side": 8,
+          "pad_count_right_side": 8,
+          "pad_count_bottom_side": 6,
+          "total_pads": 22
+        },
+        "semantic_description": "ESP8266 WiFi模块的PCB封装尺寸图，采用双列直插加底部引脚的封装形式。模块整体尺寸为16.00mm x 24.00mm。左右两侧各8个半圆形焊盘，间距2.00mm，焊盘宽度1.00mm。底部有6个方形焊盘。标注尺寸同时以毫米和密尔(mil)为单位显示。该图为PCB设计提供机械封装参考，文档注明PCB封装文件可联系客服索取。",
+        "raw_visible_text": [
+          "ESP8266WIFI 模块",
+          "超低功耗的 UART-WiFi 模块 SOC 模组",
+          "1.5. 尺寸",
+          "16.00 [629.921]",
+          "1.00 [39.37]",
+          "2.00 [78.740]",
+          "1.50 [59.055]",
+          "Unit:mm[mil]",
+          "24.00 [944.882]",
+          "3.00 [118.110]",
+          "3.00 [118.110]",
+          "图 3 尺寸图",
+          "1）ESP8266 模块 PCB 封装可以提供，请联系客服索取；",
+          "www.vollgo.com",
+          "12"
+        ],
+        "uncertain_parts": [
+          "左侧第1个焊盘到边缘的距离标注是否为1.50mm存在视觉模糊，需确认",
+          "底部焊盘的具体功能定义未在图中给出"
+        ],
+        "confidence": 0.92,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "## 1.5. 尺寸\n\n![图 3 尺寸图](image)\n\nUnit: mm[mil]\n\n- 模块宽度：16.00 [629.921] mm\n- 模块高度：24.00 [944.882] mm\n- 引脚间距（纵向）：2.00 [78.740] mm\n- 引脚边距（顶部）：1.00 [39.37] mm\n- 引脚边距（底部/左侧）：1.50 [59.055] mm\n- 底部引脚横向间距：3.00 [118.110] mm\n\n1）ESP8266 模块 PCB 封装可以提供，请联系客服索取；\n\n#### 图3\n尺寸图\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,462 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 67,
+  "page_label": "67/69",
+  "section": {
+    "id": "",
+    "title": "附录 B",
+    "path": [
+      "附录 B"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 38,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "附录 B\nB.\n附录 B\nESP8266 AT 指令中的提示信息说明如下：\n提示信息\n说明\nready\nAT 固件成功启动\nERROR\n指令输⼊入错误，或者指令执⾏行行出错\nWIFI CONNECTED\nESP8266 station 连接到 AP\nWIFI GOT IP\nESP8266 station 获取到 IP 地址\nWIFI DISCONNECT\nESP8266 station 的 WiFi 连接断开\nbusy s...\nbusy sending，表示系统正在发送数据的过程中，⽆无法响应当前输⼊入\nbusy p...\nbusy processing，表示系统正在处理理前⼀一条指令，⽆无法响应当前输⼊入\n<conn_id>,CONNECT\n建⽴立了了 <conn_id> 号⽹网络连接\n<conn_id>,CLOSED\n<conn_id> 号⽹网络连接断开\n+IPD\n接收到⽹网络数据\n+STA_CONNECTED:<sta_mac>\n有 station 连⼊入 ESP8266 softAP\n+DIST_STA_IP:<sta_mac>,<sta_ip>\nESP8266 softAP 给连⼊入的 station 分配 IP 地址\n+STA_DISCONNECTED:<sta_mac>\nstation 从 ESP8266 softAP 断开连接\nEspressif\n/!",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 37
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "附录 B",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        554.2034912109375,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "B.",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        28.346460342407227,
+        74.91999816894531,
+        59.77046203613281,
+        113.06399536132812
+      ]
+    },
+    {
+      "text": "附录 B",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        488.2294921875,
+        72.19999694824219,
+        592.5494995117188,
+        116.99999237060547
+      ]
+    },
+    {
+      "text": "ESP8266 AT 指令中的提示信息说明如下：",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        100.0,
+        131.39999389648438,
+        290.2900085449219,
+        145.39999389648438
+      ]
+    },
+    {
+      "text": "提示信息",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        171.0,
+        156.4600067138672,
+        207.0,
+        169.05999755859375
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        421.0,
+        156.4600067138672,
+        439.0,
+        169.05999755859375
+      ]
+    },
+    {
+      "text": "ready",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        177.0,
+        181.30499267578125,
+        199.5,
+        190.718994140625
+      ]
+    },
+    {
+      "text": "AT 固件成功启动",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        180.4600067138672,
+        347.5639953613281,
+        193.05999755859375
+      ]
+    },
+    {
+      "text": "ERROR",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        177.0,
+        204.30499267578125,
+        199.5,
+        213.718994140625
+      ]
+    },
+    {
+      "text": "指令输⼊入错误，或者指令执⾏行行出错",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        203.4600067138672,
+        416.0,
+        216.05999755859375
+      ]
+    },
+    {
+      "text": "WIFI CONNECTED",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        157.0,
+        227.30499267578125,
+        220.0,
+        236.718994140625
+      ]
+    },
+    {
+      "text": "ESP8266 station 连接到 AP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        225.4600067138672,
+        389.3690185546875,
+        238.05999755859375
+      ]
+    },
+    {
+      "text": "WIFI GOT IP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        249.30499267578125,
+        213.5,
+        258.718994140625
+      ]
+    },
+    {
+      "text": "ESP8266 station 获取到 IP 地址",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        248.4600067138672,
+        406.1990051269531,
+        261.05999755859375
+      ]
+    },
+    {
+      "text": "WIFI DISCONNECT",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        155.0,
+        272.30499267578125,
+        222.5,
+        281.718994140625
+      ]
+    },
+    {
+      "text": "ESP8266 station 的 WiFi 连接断开",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        271.4599914550781,
+        415.072998046875,
+        284.05999755859375
+      ]
+    },
+    {
+      "text": "busy s...",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        168.0,
+        295.30499267578125,
+        208.5,
+        304.718994140625
+      ]
+    },
+    {
+      "text": "busy sending，表示系统正在发送数据的过程中，⽆无法响应当前输⼊入",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        293.4599914550781,
+        548.4979858398438,
+        306.05999755859375
+      ]
+    },
+    {
+      "text": "busy p...",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        168.0,
+        317.30499267578125,
+        208.5,
+        326.718994140625
+      ]
+    },
+    {
+      "text": "busy processing，表示系统正在处理理前⼀一条指令，⽆无法响应当前输⼊入",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        316.4599914550781,
+        551.3419799804688,
+        329.05999755859375
+      ]
+    },
+    {
+      "text": "<conn_id>,CONNECT",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        150.0,
+        340.30499267578125,
+        226.5,
+        349.718994140625
+      ]
+    },
+    {
+      "text": "建⽴立了了 <conn_id> 号⽹网络连接",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        339.4599914550781,
+        399.47601318359375,
+        352.05999755859375
+      ]
+    },
+    {
+      "text": "<conn_id>,CLOSED",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        153.0,
+        363.30499267578125,
+        225.0,
+        372.718994140625
+      ]
+    },
+    {
+      "text": "<conn_id> 号⽹网络连接断开",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        361.4599914550781,
+        387.9739990234375,
+        374.05999755859375
+      ]
+    },
+    {
+      "text": "+IPD",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        180.0,
+        385.30499267578125,
+        198.0,
+        394.718994140625
+      ]
+    },
+    {
+      "text": "接收到⽹网络数据",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        384.4599914550781,
+        344.0,
+        397.05999755859375
+      ]
+    },
+    {
+      "text": "+STA_CONNECTED:<sta_mac>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        408.30499267578125,
+        243.0,
+        417.718994140625
+      ]
+    },
+    {
+      "text": "有 station 连⼊入 ESP8266 softAP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        407.4599914550781,
+        406.1990051269531,
+        420.05999755859375
+      ]
+    },
+    {
+      "text": "+DIST_STA_IP:<sta_mac>,<sta_ip>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        119.0,
+        431.30499267578125,
+        258.5,
+        440.718994140625
+      ]
+    },
+    {
+      "text": "ESP8266 softAP 给连⼊入的 station 分配 IP 地址",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        429.4599914550781,
+        463.8710021972656,
+        442.05999755859375
+      ]
+    },
+    {
+      "text": "+STA_DISCONNECTED:<sta_mac>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        128.0,
+        453.30499267578125,
+        249.5,
+        462.718994140625
+      ]
+    },
+    {
+      "text": "station 从 ESP8266 softAP 断开连接",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        281.0,
+        452.4599914550781,
+        424.1990051269531,
+        465.05999755859375
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        307.4499816894531,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "60 62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        319.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "B.",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        28.346460342407227,
+        74.91999816894531,
+        59.77046203613281,
+        113.06399536132812
+      ]
+    },
+    {
+      "text": "附录 B",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        488.2294921875,
+        72.19999694824219,
+        592.5494995117188,
+        116.99999237060547
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "附录 B\nB.\n附录 B\nESP8266 AT 指令中的提示信息说明如下：\n提示信息\n说明\nready\nAT 固件成功启动\nERROR\n指令输⼊入错误，或者指令执⾏行行出错\nWIFI CONNECTED\nESP8266 station 连接到 AP\nWIFI GOT IP\nESP8266 station 获取到 IP 地址\nWIFI DISCONNECT\nESP8266 station 的 WiFi 连接断开\nbusy s...\nbusy sending，表示系统正在发送数据的过程中，⽆无法响应当前输⼊入\nbusy p...\nbusy processing，表示系统正在处理理前⼀一条指令，⽆无法响应当前输⼊入\n<conn_id>,CONNECT\n建⽴立了了 <conn_id> 号⽹网络连接\n<conn_id>,CLOSED\n<conn_id> 号⽹网络连接断开\n+IPD\n接收到⽹网络数据\n+STA_CONNECTED:<sta_mac>\n有 station 连⼊入 ESP8266 softAP\n+DIST_STA_IP:<sta_mac>,<sta_ip>\nESP8266 softAP 给连⼊入的 station 分配 IP 地址\n+STA_DISCONNECTED:<sta_mac>\nstation 从 ESP8266 softAP 断开连接\nEspressif\n/!\n",
+  "warnings": [],
+  "needs_review": false
+}

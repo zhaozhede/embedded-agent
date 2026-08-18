@@ -1,0 +1,548 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 52,
+  "page_label": "52/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "figure",
+  "needs_vision": true,
+  "raw_line_count": 13,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "图 4-8 波形图 4\nESP8266 Slave\n调试串口输出日志如图 4-9 所示：",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 4
+    },
+    {
+      "id": "text_003",
+      "text": "图 4-9 调试串口输出日志 2\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 6,
+      "end_line": 8
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "图 4-8 波形图 4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        302.489990234375,
+        252.5580291748047,
+        367.0110168457031,
+        265.15802001953125
+      ]
+    },
+    {
+      "text": "ESP8266 Slave",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        272.2879943847656,
+        205.55299377441406,
+        285.3999938964844
+      ]
+    },
+    {
+      "text": "调试串口输出日志如图 4-9 所示：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        292.3190002441406,
+        294.3340148925781,
+        307.718994140625
+      ]
+    },
+    {
+      "text": "图 4-9 调试串口输出日志 2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        272.3370056152344,
+        695.0060424804688,
+        381.8580322265625,
+        707.6060180664062
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "43 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_052_001",
+      "caption": "图 4-8 波形图 4",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_052_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_052_001.json",
+      "vision_result": {
+        "figure_id": "图 4-8",
+        "figure_type": "waveform",
+        "title": "波形图 4",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "input",
+            "description": "SPI时钟信号，连续时钟脉冲"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "output",
+            "description": "主入从出，数据值为 0xFF, 0xFF"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "input",
+            "description": "主出从入，数据值为 0x01（黄色框标记）, 0x99（紫色框标记）"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "input",
+            "description": "片选使能信号，低电平有效"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI Slave 模式下的写操作",
+        "sequence": [
+          {
+            "phase": "命令阶段",
+            "description": "MOSI发送命令字节 0x01（黄色框标记）"
+          },
+          {
+            "phase": "数据阶段",
+            "description": "MOSI发送数据字节 0x99（紫色框标记）"
+          },
+          {
+            "phase": "响应阶段",
+            "description": "MISO返回 0xFF, 0xFF"
+          }
+        ],
+        "key_values": {
+          "MOSI_command": "0x01",
+          "MOSI_data": "0x99",
+          "MISO_response": [
+            "0xFF",
+            "0xFF"
+          ],
+          "ENABLE_polarity": "active_low"
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI Slave时的通信时序。ENABLE信号拉低后，CLOCK产生时钟脉冲，主机通过MOSI线先发送命令0x01，再发送数据0x99；同时从机通过MISO线返回0xFF。此波形与下方图4-9的调试日志相对应，日志中显示SPI_SLV_WR_BUF_DONE中断，表明从机完成了写缓冲区操作。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0xFF",
+          "0x01",
+          "0x99",
+          "图 4-8 波形图 4",
+          "ESP8266 Slave",
+          "调试串口输出日志如图 4-9 所示:",
+          "========== spi init slave ==========",
+          "mode : softAP(1a:fe:34:a1:32:d7)",
+          "add if1",
+          "dhcp server start:(ip:192.168.4.1,mask:255.255.255.0,gw:192.168.4.1)",
+          "bcn 100",
+          "spi_slave_isr_sta SPI_SLAVE[0x47f401f2]",
+          "spi_slave_isr_sta : SPI_SLV_WR_BUF_DONE",
+          "FUNC[spi_slave_isr_sta],line[108]",
+          "SPI_ADDR [0xd3000000]",
+          "SPI_CMD [0x00049002]",
+          "SPI_CTRL [0x0028a000]",
+          "SPI_CTRL2 [0x00800011]",
+          "SPI_CLOCK [0x00000000]",
+          "SPI_RD_STATUS [0x0000008a]",
+          "SPI_WR_STATUS [0x00000083]",
+          "SPI_USER [0xd1000040]",
+          "SPI_USER1 [0x1dfeff00]",
+          "SPI_USER2 [0x70000004]",
+          "SPI_PIN [0x0008001e]",
+          "SPI_SLAVE [0x45f201fd]",
+          "SPI_SLAVE1 [0x3aff1c70]",
+          "SPI_SLAVE2 [0x00000000]",
+          "ADDR[0x60000140],Value[0x58d6d5d4]",
+          "ADDR[0x60000144],Value[0x5c555657]",
+          "ADDR[0x60000148],Value[0x60595a5b]",
+          "ADDR[0x6000014c],Value[0x645d5e5f]",
+          "ADDR[0x60000150],Value[0x68616263]",
+          "ADDR[0x60000154],Value[0x6c656667]",
+          "ADDR[0x60000158],Value[0x70696a6b]",
+          "ADDR[0x6000015c],Value[0x746d6e6f]",
+          "ADDR[0x60000160],Value[0x35343332]",
+          "ADDR[0x60000164],Value[0x39383736]",
+          "ADDR[0x60000168],Value[0x3d3c3b3a]",
+          "ADDR[0x6000016c],Value[0x11103f3e]",
+          "ADDR[0x60000170],Value[0x15141312]",
+          "ADDR[0x60000174],Value[0x19181716]",
+          "ADDR[0x60000178],Value[0x1d1c1b1a]",
+          "ADDR[0x6000017c],Value[0x21201f1e]",
+          "spi_slave_isr_sta SPI_SLAVE[0x45f201fd]",
+          "spi_slave_isr_sta : SPI_SLV_RD_BUF_DONE",
+          "spi_slave_isr_sta : SPI_SLV_RD_STA_DONE [R=0x0000008a,W=0x00000099]",
+          "spi_slave_isr_sta : SPI_SLV_WR_STA_DONE [R=0x0000008a,W=0x00000099]",
+          "图 4-9 调试串口输出日志 2",
+          "Espressif",
+          "43/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_052_002",
+      "caption": "图 4-9 所示：",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_052_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_052_002.json",
+      "vision_result": {
+        "figure_id": "图 4-8",
+        "figure_type": "waveform",
+        "title": "波形图 4",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "input",
+            "description": "SPI时钟信号，连续时钟脉冲"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "output",
+            "description": "主入从出，数据值为 0xFF, 0xFF"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "input",
+            "description": "主出从入，数据值为 0x01（黄色框标记）, 0x99（紫色框标记）"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "input",
+            "description": "片选使能信号，低电平有效"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI Slave 模式下的写操作",
+        "sequence": [
+          {
+            "phase": "命令阶段",
+            "description": "MOSI发送命令字节 0x01（黄色框标记）"
+          },
+          {
+            "phase": "数据阶段",
+            "description": "MOSI发送数据字节 0x99（紫色框标记）"
+          },
+          {
+            "phase": "响应阶段",
+            "description": "MISO返回 0xFF, 0xFF"
+          }
+        ],
+        "key_values": {
+          "MOSI_command": "0x01",
+          "MOSI_data": "0x99",
+          "MISO_response": [
+            "0xFF",
+            "0xFF"
+          ],
+          "ENABLE_polarity": "active_low"
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI Slave时的通信时序。ENABLE信号拉低后，CLOCK产生时钟脉冲，主机通过MOSI线先发送命令0x01，再发送数据0x99；同时从机通过MISO线返回0xFF。此波形与下方图4-9的调试日志相对应，日志中显示SPI_SLV_WR_BUF_DONE中断，表明从机完成了写缓冲区操作。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0xFF",
+          "0x01",
+          "0x99",
+          "图 4-8 波形图 4",
+          "ESP8266 Slave",
+          "调试串口输出日志如图 4-9 所示:",
+          "========== spi init slave ==========",
+          "mode : softAP(1a:fe:34:a1:32:d7)",
+          "add if1",
+          "dhcp server start:(ip:192.168.4.1,mask:255.255.255.0,gw:192.168.4.1)",
+          "bcn 100",
+          "spi_slave_isr_sta SPI_SLAVE[0x47f401f2]",
+          "spi_slave_isr_sta : SPI_SLV_WR_BUF_DONE",
+          "FUNC[spi_slave_isr_sta],line[108]",
+          "SPI_ADDR [0xd3000000]",
+          "SPI_CMD [0x00049002]",
+          "SPI_CTRL [0x0028a000]",
+          "SPI_CTRL2 [0x00800011]",
+          "SPI_CLOCK [0x00000000]",
+          "SPI_RD_STATUS [0x0000008a]",
+          "SPI_WR_STATUS [0x00000083]",
+          "SPI_USER [0xd1000040]",
+          "SPI_USER1 [0x1dfeff00]",
+          "SPI_USER2 [0x70000004]",
+          "SPI_PIN [0x0008001e]",
+          "SPI_SLAVE [0x45f201fd]",
+          "SPI_SLAVE1 [0x3aff1c70]",
+          "SPI_SLAVE2 [0x00000000]",
+          "ADDR[0x60000140],Value[0x58d6d5d4]",
+          "ADDR[0x60000144],Value[0x5c555657]",
+          "ADDR[0x60000148],Value[0x60595a5b]",
+          "ADDR[0x6000014c],Value[0x645d5e5f]",
+          "ADDR[0x60000150],Value[0x68616263]",
+          "ADDR[0x60000154],Value[0x6c656667]",
+          "ADDR[0x60000158],Value[0x70696a6b]",
+          "ADDR[0x6000015c],Value[0x746d6e6f]",
+          "ADDR[0x60000160],Value[0x35343332]",
+          "ADDR[0x60000164],Value[0x39383736]",
+          "ADDR[0x60000168],Value[0x3d3c3b3a]",
+          "ADDR[0x6000016c],Value[0x11103f3e]",
+          "ADDR[0x60000170],Value[0x15141312]",
+          "ADDR[0x60000174],Value[0x19181716]",
+          "ADDR[0x60000178],Value[0x1d1c1b1a]",
+          "ADDR[0x6000017c],Value[0x21201f1e]",
+          "spi_slave_isr_sta SPI_SLAVE[0x45f201fd]",
+          "spi_slave_isr_sta : SPI_SLV_RD_BUF_DONE",
+          "spi_slave_isr_sta : SPI_SLV_RD_STA_DONE [R=0x0000008a,W=0x00000099]",
+          "spi_slave_isr_sta : SPI_SLV_WR_STA_DONE [R=0x0000008a,W=0x00000099]",
+          "图 4-9 调试串口输出日志 2",
+          "Espressif",
+          "43/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_052_003",
+      "caption": "图 4-9 调试串口输出日志 2",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_052_003.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_052_003.json",
+      "vision_result": {
+        "figure_id": "图 4-8",
+        "figure_type": "waveform",
+        "title": "波形图 4",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "input",
+            "description": "SPI时钟信号，连续时钟脉冲"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "output",
+            "description": "主入从出，数据值为 0xFF, 0xFF"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "input",
+            "description": "主出从入，数据值为 0x01（黄色框标记）, 0x99（紫色框标记）"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "input",
+            "description": "片选使能信号，低电平有效"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI Slave 模式下的写操作",
+        "sequence": [
+          {
+            "phase": "命令阶段",
+            "description": "MOSI发送命令字节 0x01（黄色框标记）"
+          },
+          {
+            "phase": "数据阶段",
+            "description": "MOSI发送数据字节 0x99（紫色框标记）"
+          },
+          {
+            "phase": "响应阶段",
+            "description": "MISO返回 0xFF, 0xFF"
+          }
+        ],
+        "key_values": {
+          "MOSI_command": "0x01",
+          "MOSI_data": "0x99",
+          "MISO_response": [
+            "0xFF",
+            "0xFF"
+          ],
+          "ENABLE_polarity": "active_low"
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI Slave时的通信时序。ENABLE信号拉低后，CLOCK产生时钟脉冲，主机通过MOSI线先发送命令0x01，再发送数据0x99；同时从机通过MISO线返回0xFF。此波形与下方图4-9的调试日志相对应，日志中显示SPI_SLV_WR_BUF_DONE中断，表明从机完成了写缓冲区操作。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0xFF",
+          "0x01",
+          "0x99",
+          "图 4-8 波形图 4",
+          "ESP8266 Slave",
+          "调试串口输出日志如图 4-9 所示:",
+          "========== spi init slave ==========",
+          "mode : softAP(1a:fe:34:a1:32:d7)",
+          "add if1",
+          "dhcp server start:(ip:192.168.4.1,mask:255.255.255.0,gw:192.168.4.1)",
+          "bcn 100",
+          "spi_slave_isr_sta SPI_SLAVE[0x47f401f2]",
+          "spi_slave_isr_sta : SPI_SLV_WR_BUF_DONE",
+          "FUNC[spi_slave_isr_sta],line[108]",
+          "SPI_ADDR [0xd3000000]",
+          "SPI_CMD [0x00049002]",
+          "SPI_CTRL [0x0028a000]",
+          "SPI_CTRL2 [0x00800011]",
+          "SPI_CLOCK [0x00000000]",
+          "SPI_RD_STATUS [0x0000008a]",
+          "SPI_WR_STATUS [0x00000083]",
+          "SPI_USER [0xd1000040]",
+          "SPI_USER1 [0x1dfeff00]",
+          "SPI_USER2 [0x70000004]",
+          "SPI_PIN [0x0008001e]",
+          "SPI_SLAVE [0x45f201fd]",
+          "SPI_SLAVE1 [0x3aff1c70]",
+          "SPI_SLAVE2 [0x00000000]",
+          "ADDR[0x60000140],Value[0x58d6d5d4]",
+          "ADDR[0x60000144],Value[0x5c555657]",
+          "ADDR[0x60000148],Value[0x60595a5b]",
+          "ADDR[0x6000014c],Value[0x645d5e5f]",
+          "ADDR[0x60000150],Value[0x68616263]",
+          "ADDR[0x60000154],Value[0x6c656667]",
+          "ADDR[0x60000158],Value[0x70696a6b]",
+          "ADDR[0x6000015c],Value[0x746d6e6f]",
+          "ADDR[0x60000160],Value[0x35343332]",
+          "ADDR[0x60000164],Value[0x39383736]",
+          "ADDR[0x60000168],Value[0x3d3c3b3a]",
+          "ADDR[0x6000016c],Value[0x11103f3e]",
+          "ADDR[0x60000170],Value[0x15141312]",
+          "ADDR[0x60000174],Value[0x19181716]",
+          "ADDR[0x60000178],Value[0x1d1c1b1a]",
+          "ADDR[0x6000017c],Value[0x21201f1e]",
+          "spi_slave_isr_sta SPI_SLAVE[0x45f201fd]",
+          "spi_slave_isr_sta : SPI_SLV_RD_BUF_DONE",
+          "spi_slave_isr_sta : SPI_SLV_RD_STA_DONE [R=0x0000008a,W=0x00000099]",
+          "spi_slave_isr_sta : SPI_SLV_WR_STA_DONE [R=0x0000008a,W=0x00000099]",
+          "图 4-9 调试串口输出日志 2",
+          "Espressif",
+          "43/102",
+          "2020.10",
+          "反馈文档意见"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "4. SPI 模块使用说明\n\n图 4-8 波形图 4\nESP8266 Slave\n调试串口输出日志如图 4-9 所示：\n\n图 4-9 调试串口输出日志 2\nEspressif\n/\n\n#### 图 4-8 波形图 4\n\n#### 图 4-9 所示：\n\n#### 图 4-9 调试串口输出日志 2\n",
+  "warnings": [],
+  "needs_review": false
+}

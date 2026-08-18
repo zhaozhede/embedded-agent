@@ -1,0 +1,668 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 49,
+  "page_label": "49/59",
+  "section": {
+    "id": "",
+    "title": "13 AC CHARACTERISTICS",
+    "path": [
+      "13 AC CHARACTERISTICS"
+    ],
+    "level": 1
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 89,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 49/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "13 AC CHARACTERISTICS",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_004",
+      "text": "Conditions:\nVoltage referenced to VSS\nVDD=1.65 to3.3V\nTA = 25°C",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 11,
+      "end_line": 14
+    },
+    {
+      "id": "text_005",
+      "text": "Table 13-1 : AC Characteristics\nSymbol Parameter\nTest Condition\nMin\nTyp\nMax Unit\nFOSC (1) Oscillation Frequency of Display\nTiming Generator\nVDD = 2.8V",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 24
+    },
+    {
+      "id": "text_006",
+      "text": "333\n370\n407\nkHz\nFFRM\nFrame Frequency for 64 MUX\nMode\n128x64 Graphic Display Mode,\nDisplay ON, Internal Oscillator\nEnabled\n-\nFOSC x 1/(DxKx64)\n(2)\n-\nHz\nRES#\nReset low pulse width",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 42
+    },
+    {
+      "id": "text_007",
+      "text": "3\n-\n-\nus",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 44,
+      "end_line": 47
+    },
+    {
+      "id": "text_008",
+      "text": "Note\n(1) FOSC stands for the frequency value of the internal oscillator and the value is measured when command D5h A[7:4] is\nin default value.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 50,
+      "end_line": 52
+    },
+    {
+      "id": "text_009",
+      "text": "(2) D: divide ratio (default value = 1)\nK: number of display clocks (default value = 54)\nPlease refer to Table 9-1 (Set Display Clock Divide Ratio/Oscillator Frequency, D5h) for detailed description",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 54,
+      "end_line": 56
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 49/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "13 AC CHARACTERISTICS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        217.10035705566406,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Conditions:",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        100.73653411865234,
+        111.75260925292969,
+        112.89139556884766
+      ]
+    },
+    {
+      "text": "Voltage referenced to VSS",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00341796875,
+        113.27571868896484,
+        205.0050048828125,
+        125.9593734741211
+      ]
+    },
+    {
+      "text": "VDD=1.65 to3.3V",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00545501708984,
+        124.97652435302734,
+        162.58499145507812,
+        137.6593780517578
+      ]
+    },
+    {
+      "text": "TA = 25°C",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.0,
+        138.29653930664062,
+        137.74998474121094,
+        150.97938537597656
+      ]
+    },
+    {
+      "text": "Table 13-1 : AC Characteristics",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        228.5399932861328,
+        170.11184692382812,
+        366.5696105957031,
+        181.20399475097656
+      ]
+    },
+    {
+      "text": "Symbol Parameter",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.00160217285156,
+        188.04763793945312,
+        140.22169494628906,
+        199.13978576660156
+      ]
+    },
+    {
+      "text": "Test Condition",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        218.11517333984375,
+        188.04763793945312,
+        284.35137939453125,
+        199.13978576660156
+      ]
+    },
+    {
+      "text": "Min",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        362.18475341796875,
+        188.04763793945312,
+        382.5113220214844,
+        199.13978576660156
+      ]
+    },
+    {
+      "text": "Typ",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        392.18865966796875,
+        188.04763793945312,
+        411.964111328125,
+        199.13978576660156
+      ]
+    },
+    {
+      "text": "Max Unit",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        470.1783447265625,
+        188.04763793945312,
+        519.0960083007812,
+        199.13978576660156
+      ]
+    },
+    {
+      "text": "FOSC (1) Oscillation Frequency of Display",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        198.58599853515625,
+        214.3477020263672,
+        211.0240020751953
+      ]
+    },
+    {
+      "text": "Timing Generator",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        92.16000366210938,
+        209.23190307617188,
+        159.40499877929688,
+        220.3240509033203
+      ]
+    },
+    {
+      "text": "VDD = 2.8V",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.16000366210938,
+        199.8207244873047,
+        262.9764404296875,
+        210.63572692871094
+      ]
+    },
+    {
+      "text": "333",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        362.1574401855469,
+        199.93112182617188,
+        379.7225341796875,
+        211.0232696533203
+      ]
+    },
+    {
+      "text": "370",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        392.1573486328125,
+        199.93112182617188,
+        409.7224426269531,
+        211.0232696533203
+      ]
+    },
+    {
+      "text": "407",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        470.153076171875,
+        199.93112182617188,
+        487.7181701660156,
+        211.0232696533203
+      ]
+    },
+    {
+      "text": "kHz",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        500.1600036621094,
+        199.8207244873047,
+        515.1342163085938,
+        209.78372192382812
+      ]
+    },
+    {
+      "text": "FFRM",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        222.25186157226562,
+        76.90499877929688,
+        233.34400939941406
+      ]
+    },
+    {
+      "text": "Frame Frequency for 64 MUX",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        92.16000366210938,
+        222.14073181152344,
+        204.9011688232422,
+        232.10372924804688
+      ]
+    },
+    {
+      "text": "Mode",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        92.16000366210938,
+        232.5177459716797,
+        115.41060638427734,
+        242.48074340820312
+      ]
+    },
+    {
+      "text": "128x64 Graphic Display Mode,",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.16000366210938,
+        222.14073181152344,
+        334.34912109375,
+        232.10372924804688
+      ]
+    },
+    {
+      "text": "Display ON, Internal Oscillator",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.16000366210938,
+        232.5177459716797,
+        333.86669921875,
+        242.48074340820312
+      ]
+    },
+    {
+      "text": "Enabled",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.16000366210938,
+        242.8407440185547,
+        249.98492431640625,
+        252.80374145507812
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        362.1600036621094,
+        222.25186157226562,
+        368.02471923828125,
+        233.34400939941406
+      ]
+    },
+    {
+      "text": "FOSC x 1/(DxKx64)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        392.1600036621094,
+        222.14073181152344,
+        463.3518981933594,
+        232.9557342529297
+      ]
+    },
+    {
+      "text": "(2)",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        392.1600036621094,
+        231.17372131347656,
+        400.6145935058594,
+        237.8157196044922
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        470.1600036621094,
+        222.25186157226562,
+        476.02471923828125,
+        233.34400939941406
+      ]
+    },
+    {
+      "text": "Hz",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        500.1600036621094,
+        222.14073181152344,
+        512.909423828125,
+        232.10372924804688
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        252.79190063476562,
+        77.50499725341797,
+        263.884033203125
+      ]
+    },
+    {
+      "text": "Reset low pulse width",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        92.16000366210938,
+        253.7007293701172,
+        174.13291931152344,
+        263.6637268066406
+      ]
+    },
+    {
+      "text": "3",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        362.1600036621094,
+        253.81185913085938,
+        369.7000732421875,
+        264.90399169921875
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        392.1549072265625,
+        253.81185913085938,
+        398.0216369628906,
+        264.90399169921875
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        470.1556396484375,
+        253.81185913085938,
+        476.0223693847656,
+        264.90399169921875
+      ]
+    },
+    {
+      "text": "us",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        500.1600036621094,
+        253.7007293701172,
+        510.3876037597656,
+        263.6637268066406
+      ]
+    },
+    {
+      "text": "Note",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        287.1118469238281,
+        76.54900360107422,
+        298.2039794921875
+      ]
+    },
+    {
+      "text": "(1) FOSC stands for the frequency value of the internal oscillator and the value is measured when command D5h A[7:4] is",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        303.70599365234375,
+        535.5231323242188,
+        316.14398193359375
+      ]
+    },
+    {
+      "text": "in default value.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        53.999881744384766,
+        316.9956970214844,
+        121.24199676513672,
+        328.08782958984375
+      ]
+    },
+    {
+      "text": "(2) D: divide ratio (default value = 1)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        342.6460266113281,
+        200.85081481933594,
+        355.0840148925781
+      ]
+    },
+    {
+      "text": "K: number of display clocks (default value = 54)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        354.166015625,
+        259.704345703125,
+        366.60400390625
+      ]
+    },
+    {
+      "text": "Please refer to Table 9-1 (Set Display Clock Divide Ratio/Oscillator Frequency, D5h) for detailed description",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.00383758544922,
+        366.97186279296875,
+        502.63470458984375,
+        378.06689453125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "13 AC CHARACTERISTICS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        217.10035705566406,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Conditions:",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        100.73653411865234,
+        111.75260925292969,
+        112.89139556884766
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "P 49/59\nSep 2007\n\nSolomon Systech\n\n13 AC CHARACTERISTICS\n\nConditions:\nVoltage referenced to VSS\nVDD=1.65 to3.3V\nTA = 25°C\n\nTable 13-1 : AC Characteristics\nSymbol Parameter\nTest Condition\nMin\nTyp\nMax Unit\nFOSC (1) Oscillation Frequency of Display\nTiming Generator\nVDD = 2.8V\n\n333\n370\n407\nkHz\nFFRM\nFrame Frequency for 64 MUX\nMode\n128x64 Graphic Display Mode,\nDisplay ON, Internal Oscillator\nEnabled\n-\nFOSC x 1/(DxKx64)\n(2)\n-\nHz\nRES#\nReset low pulse width\n\n3\n-\n-\nus\n\nNote\n(1) FOSC stands for the frequency value of the internal oscillator and the value is measured when command D5h A[7:4] is\nin default value.\n\n(2) D: divide ratio (default value = 1)\nK: number of display clocks (default value = 54)\nPlease refer to Table 9-1 (Set Display Clock Divide Ratio/Oscillator Frequency, D5h) for detailed description\n",
+  "warnings": [],
+  "needs_review": false
+}

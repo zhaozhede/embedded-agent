@@ -1,0 +1,358 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 46,
+  "page_label": "46/59",
+  "section": {
+    "id": "",
+    "title": "10.2.5 Set Vertical Scroll Area(A3h)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.2  Graphic Acceleration Command",
+      "10.2.5 Set Vertical Scroll Area(A3h)"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 35,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 46/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "10.2.3 Deactivate Scroll (2Eh)\nThis command stops the motion of scrolling.  After sending 2Eh command to deactivate the scrolling action,\nthe ram data needs to be rewritten.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 10,
+      "end_line": 12
+    },
+    {
+      "id": "text_003",
+      "text": "10.2.4 Activate Scroll (2Fh)\nThis command starts the motion of scrolling and should only be issued after the scroll setup parameters have\nbeen defined by the scrolling setup commands :26h/27h/29h/2Ah . The setting in the last scrolling setup\ncommand overwrites the setting in the previous scrolling setup commands.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 17
+    },
+    {
+      "id": "text_004",
+      "text": "The following actions are prohibited after the scrolling is activated\n1.\nRAM access (Data write or read)\n2.\nChanging the horizontal scroll setup parameters",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 20,
+      "end_line": 24
+    },
+    {
+      "id": "text_005",
+      "text": "10.2.5 Set Vertical Scroll Area(A3h)\nThis command consists of 3 consecutive bytes to set up the vertical scroll area. For the continuous vertical\nscroll function (command 29/2Ah), the number of rows that in vertical scrolling can be set smaller or equal to\nthe MUX ratio.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 30,
+      "end_line": 33
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 46/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "10.2.3 Deactivate Scroll (2Eh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        106.61967468261719,
+        215.27523803710938,
+        120.0716781616211
+      ]
+    },
+    {
+      "text": "This command stops the motion of scrolling.  After sending 2Eh command to deactivate the scrolling action,",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        123.47652435302734,
+        541.4900512695312,
+        135.63137817382812
+      ]
+    },
+    {
+      "text": "the ram data needs to be rewritten.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        136.13644409179688,
+        208.54348754882812,
+        148.29129028320312
+      ]
+    },
+    {
+      "text": "10.2.4 Activate Scroll (2Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        173.33970642089844,
+        203.30638122558594,
+        186.7917022705078
+      ]
+    },
+    {
+      "text": "This command starts the motion of scrolling and should only be issued after the scroll setup parameters have",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        190.19650268554688,
+        534.9789428710938,
+        202.35134887695312
+      ]
+    },
+    {
+      "text": "been defined by the scrolling setup commands :26h/27h/29h/2Ah . The setting in the last scrolling setup",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        202.85641479492188,
+        514.4879760742188,
+        215.01126098632812
+      ]
+    },
+    {
+      "text": "command overwrites the setting in the previous scrolling setup commands.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        215.51632690429688,
+        386.0361633300781,
+        227.67117309570312
+      ]
+    },
+    {
+      "text": "The following actions are prohibited after the scrolling is activated",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        253.43020629882812,
+        350.2809753417969,
+        265.5850524902344
+      ]
+    },
+    {
+      "text": "1.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00721740722656,
+        265.87054443359375,
+        83.33857727050781,
+        278.1791076660156
+      ]
+    },
+    {
+      "text": "RAM access (Data write or read)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        108.0106430053711,
+        266.0242614746094,
+        256.3592224121094,
+        278.1791076660156
+      ]
+    },
+    {
+      "text": "2.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0072250366211,
+        278.53045654296875,
+        83.33858489990234,
+        290.8390197753906
+      ]
+    },
+    {
+      "text": "Changing the horizontal scroll setup parameters",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        108.01065063476562,
+        278.6841735839844,
+        323.9805603027344,
+        290.8390197753906
+      ]
+    },
+    {
+      "text": "10.2.5 Set Vertical Scroll Area(A3h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        381.4797058105469,
+        247.64393615722656,
+        394.93170166015625
+      ]
+    },
+    {
+      "text": "This command consists of 3 consecutive bytes to set up the vertical scroll area. For the continuous vertical",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        398.3365173339844,
+        541.3318481445312,
+        410.4913635253906
+      ]
+    },
+    {
+      "text": "scroll function (command 29/2Ah), the number of rows that in vertical scrolling can be set smaller or equal to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        410.9964599609375,
+        541.3833618164062,
+        423.15130615234375
+      ]
+    },
+    {
+      "text": "the MUX ratio.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        423.59051513671875,
+        129.5850067138672,
+        435.745361328125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.2.3 Deactivate Scroll (2Eh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        106.61967468261719,
+        215.27523803710938,
+        120.0716781616211
+      ]
+    },
+    {
+      "text": "10.2.4 Activate Scroll (2Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        173.33970642089844,
+        203.30638122558594,
+        186.7917022705078
+      ]
+    },
+    {
+      "text": "10.2.5 Set Vertical Scroll Area(A3h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        381.4797058105469,
+        247.64393615722656,
+        394.93170166015625
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "Sep 2007\nP 46/59\nRev 1.0\nSSD1306\n\n10.2.3 Deactivate Scroll (2Eh)\nThis command stops the motion of scrolling.  After sending 2Eh command to deactivate the scrolling action,\nthe ram data needs to be rewritten.\n\n10.2.4 Activate Scroll (2Fh)\nThis command starts the motion of scrolling and should only be issued after the scroll setup parameters have\nbeen defined by the scrolling setup commands :26h/27h/29h/2Ah . The setting in the last scrolling setup\ncommand overwrites the setting in the previous scrolling setup commands.\n\nThe following actions are prohibited after the scrolling is activated\n1.\nRAM access (Data write or read)\n2.\nChanging the horizontal scroll setup parameters\n\n10.2.5 Set Vertical Scroll Area(A3h)\nThis command consists of 3 consecutive bytes to set up the vertical scroll area. For the continuous vertical\nscroll function (command 29/2Ah), the number of rows that in vertical scrolling can be set smaller or equal to\nthe MUX ratio.\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,742 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 37,
+  "page_label": "37/59",
+  "section": {
+    "id": "",
+    "title": "10.1.15  Set Display Offset (D3h)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.1 Fundamental Command",
+      "10.1.15  Set Display Offset (D3h)"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 60,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 37/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "10.1.9  Entire Display ON   (A4h/A5h)\nA4h command enable display outputs according to the GDDRAM contents.\nIf A5h command is issued, then by using A4h command, the display will resume to the GDDRAM contents.\nIn other words, A4h command resumes the display from entire display “ON” stage.\nA5h command forces the entire display to be “ON”, regardless of the contents of the display data RAM.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 13
+    },
+    {
+      "id": "text_004",
+      "text": "10.1.10  Set Normal/Inverse Display (A6h/A7h)\nThis command sets the display to be either normal or inverse. In normal display a RAM data of 1 indicates an\n“ON” pixel while in inverse display a RAM data of 0 indicates an “ON” pixel.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 15,
+      "end_line": 17
+    },
+    {
+      "id": "text_005",
+      "text": "10.1.11  Set Multiplex Ratio (A8h)\nThis command switches the default 63 multiplex mode to any multiplex ratio, ranging from 16 to 63. The\noutput pads COM0~COM63 will be switched to the corresponding COM signal.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 21
+    },
+    {
+      "id": "text_006",
+      "text": "10.1.12 Set Display ON/OFF (AEh/AFh)\nThese single byte commands are used to turn the OLED panel display ON or OFF.\nWhen the display is ON, the selected circuits by Set Master Configuration command will be turned ON.\nWhen the display is OFF, those circuits will be turned OFF and the segment and common output are in high\nimpedance state. These commands set the display to one of the two states:\no AEh : Display OFF\no AFh : Display ON",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 29
+    },
+    {
+      "id": "text_007",
+      "text": "Figure 10-6 :Transition between different modes",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 31,
+      "end_line": 31
+    },
+    {
+      "id": "text_008",
+      "text": "10.1.13 Set Page Start Address for Page Addressing Mode (B0h~B7h)\nThis command positions the page start address from 0 to 7 in GDDRAM under Page Addressing Mode.\nPlease refer to Table 9-1  and Section 10.1.3  for details.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 36,
+      "end_line": 38
+    },
+    {
+      "id": "text_009",
+      "text": "10.1.14  Set COM Output Scan Direction (C0h/C8h)\nThis command sets the scan direction of the COM output, allowing layout flexibility in the OLED module\ndesign. Additionally, the display will show once this command is issued. For example, if this command is\nsent during normal display then the graphic display will be vertically flipped immediately. Please refer to\nTable 10-3 for details.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 40,
+      "end_line": 44
+    },
+    {
+      "id": "text_010",
+      "text": "10.1.15  Set Display Offset (D3h)\nThis is a double byte command. The second command specifies the mapping of the display start line to one of\nCOM0~COM63 (assuming that COM0 is the display start line then the display start line register is equal to 0).",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 46,
+      "end_line": 48
+    },
+    {
+      "id": "text_011",
+      "text": "For example, to move the COM16 towards the COM0 direction by 16 lines the 6-bit data in the second byte\nshould be given as 010000b. To move in the opposite direction by 16 lines the 6-bit data should be given by\n64 – 16, so the second byte would be 100000b. The following two tables (Table 10-1, Table 10-2) show the\nexample of setting the command C0h/C8h and D3h.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 50,
+      "end_line": 53
+    },
+    {
+      "id": "text_012",
+      "text": "Normal mode\nSleep mode\nAFh\nAEh",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 56,
+      "end_line": 59
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 37/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "10.1.9  Entire Display ON   (A4h/A5h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        257.9111328125,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "A4h command enable display outputs according to the GDDRAM contents.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        390.36126708984375,
+        101.3113784790039
+      ]
+    },
+    {
+      "text": "If A5h command is issued, then by using A4h command, the display will resume to the GDDRAM contents.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        101.8164291381836,
+        533.9927978515625,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "In other words, A4h command resumes the display from entire display “ON” stage.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        114.41048431396484,
+        426.74456787109375,
+        126.56534576416016
+      ]
+    },
+    {
+      "text": "A5h command forces the entire display to be “ON”, regardless of the contents of the display data RAM.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        127.07039642333984,
+        514.60546875,
+        139.22525024414062
+      ]
+    },
+    {
+      "text": "10.1.10  Set Normal/Inverse Display (A6h/A7h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        163.1396942138672,
+        298.003173828125,
+        176.59169006347656
+      ]
+    },
+    {
+      "text": "This command sets the display to be either normal or inverse. In normal display a RAM data of 1 indicates an",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        179.99655151367188,
+        539.8265991210938,
+        192.15139770507812
+      ]
+    },
+    {
+      "text": "“ON” pixel while in inverse display a RAM data of 0 indicates an “ON” pixel.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        192.65646362304688,
+        402.2955017089844,
+        204.81130981445312
+      ]
+    },
+    {
+      "text": "10.1.11  Set Multiplex Ratio (A8h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        229.85972595214844,
+        231.9336395263672,
+        243.3117218017578
+      ]
+    },
+    {
+      "text": "This command switches the default 63 multiplex mode to any multiplex ratio, ranging from 16 to 63. The",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        246.71640014648438,
+        520.7620239257812,
+        258.8712463378906
+      ]
+    },
+    {
+      "text": "output pads COM0~COM63 will be switched to the corresponding COM signal.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        259.3763122558594,
+        412.96502685546875,
+        271.5311584472656
+      ]
+    },
+    {
+      "text": "10.1.12 Set Display ON/OFF (AEh/AFh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        296.5797119140625,
+        262.91046142578125,
+        310.0317077636719
+      ]
+    },
+    {
+      "text": "These single byte commands are used to turn the OLED panel display ON or OFF.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        313.4365539550781,
+        426.1417541503906,
+        325.5914001464844
+      ]
+    },
+    {
+      "text": "When the display is ON, the selected circuits by Set Master Configuration command will be turned ON.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        326.09649658203125,
+        519.9165649414062,
+        338.2513427734375
+      ]
+    },
+    {
+      "text": "When the display is OFF, those circuits will be turned OFF and the segment and common output are in high",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        338.6905517578125,
+        541.3648071289062,
+        350.84539794921875
+      ]
+    },
+    {
+      "text": "impedance state. These commands set the display to one of the two states:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        351.3504943847656,
+        382.68841552734375,
+        363.5053405761719
+      ]
+    },
+    {
+      "text": "o AEh : Display OFF",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        363.8567199707031,
+        160.63555908203125,
+        376.165283203125
+      ]
+    },
+    {
+      "text": "o AFh : Display ON",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999996185302734,
+        376.4507751464844,
+        155.71102905273438,
+        388.75933837890625
+      ]
+    },
+    {
+      "text": "Figure 10-6 :Transition between different modes",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        191.57460021972656,
+        406.7569885253906,
+        403.5808410644531,
+        417.84912109375
+      ]
+    },
+    {
+      "text": "10.1.13 Set Page Start Address for Page Addressing Mode (B0h~B7h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        482.15972900390625,
+        412.0550231933594,
+        495.6117248535156
+      ]
+    },
+    {
+      "text": "This command positions the page start address from 0 to 7 in GDDRAM under Page Addressing Mode.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        499.01654052734375,
+        541.361572265625,
+        511.17138671875
+      ]
+    },
+    {
+      "text": "Please refer to Table 9-1  and Section 10.1.3  for details.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        511.6764831542969,
+        304.816650390625,
+        523.8314208984375
+      ]
+    },
+    {
+      "text": "10.1.14  Set COM Output Scan Direction (C0h/C8h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        548.8796997070312,
+        323.89190673828125,
+        562.3316650390625
+      ]
+    },
+    {
+      "text": "This command sets the scan direction of the COM output, allowing layout flexibility in the OLED module",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        565.7365112304688,
+        541.2942504882812,
+        577.8914184570312
+      ]
+    },
+    {
+      "text": "design. Additionally, the display will show once this command is issued. For example, if this command is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        578.396484375,
+        541.4373168945312,
+        590.5513916015625
+      ]
+    },
+    {
+      "text": "sent during normal display then the graphic display will be vertically flipped immediately. Please refer to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        590.990478515625,
+        541.458984375,
+        603.1453857421875
+      ]
+    },
+    {
+      "text": "Table 10-3 for details.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        603.656494140625,
+        154.5021514892578,
+        615.8114013671875
+      ]
+    },
+    {
+      "text": "10.1.15  Set Display Offset (D3h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        639.7197265625,
+        223.94395446777344,
+        653.1716918945312
+      ]
+    },
+    {
+      "text": "This is a double byte command. The second command specifies the mapping of the display start line to one of",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        656.5764770507812,
+        541.64697265625,
+        668.7313842773438
+      ]
+    },
+    {
+      "text": "COM0~COM63 (assuming that COM0 is the display start line then the display start line register is equal to 0).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        669.2364501953125,
+        546.8963623046875,
+        681.391357421875
+      ]
+    },
+    {
+      "text": "For example, to move the COM16 towards the COM0 direction by 16 lines the 6-bit data in the second byte",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        694.4904174804688,
+        541.3473510742188,
+        706.6453247070312
+      ]
+    },
+    {
+      "text": "should be given as 010000b. To move in the opposite direction by 16 lines the 6-bit data should be given by",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        707.150390625,
+        541.3582153320312,
+        719.3052978515625
+      ]
+    },
+    {
+      "text": "64 – 16, so the second byte would be 100000b. The following two tables (Table 10-1, Table 10-2) show the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        719.7444458007812,
+        541.3226928710938,
+        731.911376953125
+      ]
+    },
+    {
+      "text": "example of setting the command C0h/C8h and D3h.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00177001953125,
+        732.4164428710938,
+        285.9630432128906,
+        744.5713500976562
+      ]
+    },
+    {
+      "text": "Normal mode",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        138.24000549316406,
+        438.671875,
+        196.00978088378906,
+        449.7640075683594
+      ]
+    },
+    {
+      "text": "Sleep mode",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        409.67999267578125,
+        439.0318603515625,
+        459.1673583984375,
+        450.1239929199219
+      ]
+    },
+    {
+      "text": "AFh",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        290.1000061035156,
+        422.47186279296875,
+        310.42156982421875,
+        433.5639953613281
+      ]
+    },
+    {
+      "text": "AEh",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        287.39459228515625,
+        456.3094177246094,
+        305.72918701171875,
+        467.40155029296875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.1.9  Entire Display ON   (A4h/A5h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        257.9111328125,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "10.1.10  Set Normal/Inverse Display (A6h/A7h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        163.1396942138672,
+        298.003173828125,
+        176.59169006347656
+      ]
+    },
+    {
+      "text": "10.1.11  Set Multiplex Ratio (A8h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        229.85972595214844,
+        231.9336395263672,
+        243.3117218017578
+      ]
+    },
+    {
+      "text": "10.1.12 Set Display ON/OFF (AEh/AFh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        296.5797119140625,
+        262.91046142578125,
+        310.0317077636719
+      ]
+    },
+    {
+      "text": "10.1.13 Set Page Start Address for Page Addressing Mode (B0h~B7h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        482.15972900390625,
+        412.0550231933594,
+        495.6117248535156
+      ]
+    },
+    {
+      "text": "10.1.14  Set COM Output Scan Direction (C0h/C8h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        548.8796997070312,
+        323.89190673828125,
+        562.3316650390625
+      ]
+    },
+    {
+      "text": "10.1.15  Set Display Offset (D3h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        639.7197265625,
+        223.94395446777344,
+        653.1716918945312
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_037_001",
+      "caption": "Figure 10-6 :Transition between different modes",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_037_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_037_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_037_001",
+        "figure_type": "other",
+        "title": "Figure 10-6 :Transition between different modes",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 37/59\nSep 2007\n\nSolomon Systech\n\n10.1.9  Entire Display ON   (A4h/A5h)\nA4h command enable display outputs according to the GDDRAM contents.\nIf A5h command is issued, then by using A4h command, the display will resume to the GDDRAM contents.\nIn other words, A4h command resumes the display from entire display “ON” stage.\nA5h command forces the entire display to be “ON”, regardless of the contents of the display data RAM.\n\n10.1.10  Set Normal/Inverse Display (A6h/A7h)\nThis command sets the display to be either normal or inverse. In normal display a RAM data of 1 indicates an\n“ON” pixel while in inverse display a RAM data of 0 indicates an “ON” pixel.\n\n10.1.11  Set Multiplex Ratio (A8h)\nThis command switches the default 63 multiplex mode to any multiplex ratio, ranging from 16 to 63. The\noutput pads COM0~COM63 will be switched to the corresponding COM signal.\n\n10.1.12 Set Display ON/OFF (AEh/AFh)\nThese single byte commands are used to turn the OLED panel display ON or OFF.\nWhen the display is ON, the selected circuits by Set Master Configuration command will be turned ON.\nWhen the display is OFF, those circuits will be turned OFF and the segment and common output are in high\nimpedance state. These commands set the display to one of the two states:\no AEh : Display OFF\no AFh : Display ON\n\nFigure 10-6 :Transition between different modes\n\n10.1.13 Set Page Start Address for Page Addressing Mode (B0h~B7h)\nThis command positions the page start address from 0 to 7 in GDDRAM under Page Addressing Mode.\nPlease refer to Table 9-1  and Section 10.1.3  for details.\n\n10.1.14  Set COM Output Scan Direction (C0h/C8h)\nThis command sets the scan direction of the COM output, allowing layout flexibility in the OLED module\ndesign. Additionally, the display will show once this command is issued. For example, if this command is\nsent during normal display then the graphic display will be vertically flipped immediately. Please refer to\nTable 10-3 for details.\n\n10.1.15  Set Display Offset (D3h)\nThis is a double byte command. The second command specifies the mapping of the display start line to one of\nCOM0~COM63 (assuming that COM0 is the display start line then the display start line register is equal to 0).\n\nFor example, to move the COM16 towards the COM0 direction by 16 lines the 6-bit data in the second byte\nshould be given as 010000b. To move in the opposite direction by 16 lines the 6-bit data should be given by\n64 – 16, so the second byte would be 100000b. The following two tables (Table 10-1, Table 10-2) show the\nexample of setting the command C0h/C8h and D3h.\n\nNormal mode\nSleep mode\nAFh\nAEh\n\n#### Figure 10-6 :Transition between different modes\n",
+  "warnings": [],
+  "needs_review": false
+}

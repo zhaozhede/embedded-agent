@@ -1,0 +1,1081 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 55,
+  "page_label": "55/59",
+  "section": {
+    "id": "",
+    "title": "14 Application Example",
+    "path": [
+      "14 Application Example"
+    ],
+    "level": 1
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 119,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 55/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "The configuration for 8080-parallel interface mode is shown in the following diagram:\n(VDD=2.8V, VCC =12V, IREF=12.5uA)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_004",
+      "text": "Pin connected to MCU interface: D[7:0], E, R/W#, D/C#, CS#, RES#\nPin internally connected to VSS: BS0, CL\nPin internally connected to VDD: CLS\nC2P, C2N, C1P, C1N, VBREF, FB should be left open.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 45,
+      "end_line": 48
+    },
+    {
+      "id": "text_005",
+      "text": "C1: 1.0uF (1)\nC2: 2.2uF (1)\nC3: 2.2uF (1)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 50,
+      "end_line": 52
+    },
+    {
+      "id": "text_006",
+      "text": "Voltage at IREF = VCC – 2.5V. For VCC = 12V, IREF = 12.5uA:\nR1 = (Voltage at IREF - VSS) / IREF\n= (12-2.5) / 12.5u\n=760KΩ",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 57,
+      "end_line": 60
+    },
+    {
+      "id": "text_007",
+      "text": "Note\n(1) The capacitor value is recommended value. Select appropriate value against module application.\n14 Application Example",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 65
+    },
+    {
+      "id": "text_008",
+      "text": "Figure 14-1 : Application Example of SSD1306Z",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 67,
+      "end_line": 67
+    },
+    {
+      "id": "text_009",
+      "text": "DISPLAY PANEL\n128 x 64\nCOM62\nCOM60\n.\n.\nCOM2\nCOM0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 70,
+      "end_line": 77
+    },
+    {
+      "id": "text_010",
+      "text": "SEG0\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\nSEG127",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 82,
+      "end_line": 95
+    },
+    {
+      "id": "text_011",
+      "text": "COM1\nCOM3\n.\n.\nCOM61\nCOM63\nSSD1306Z",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 100,
+      "end_line": 106
+    },
+    {
+      "id": "text_012",
+      "text": "BGGND            VCC   VCOMH   IREF   D[7:0]   E (RD#)  R/W#(W/R#)  D/C#   RES#   CS#    BS1   BS2      VDD     VBAT  VBREF      FR            VSS                 C1N   C1P   C2N  C2P\nR1\nD[7:0]   E (RD#)  R/W# (W/R#)   D/C#    RES#    CS#                          VDD                                           VSS\nC1\nC2\nVSS\n[GND]\nC3\nVCC",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 110,
+      "end_line": 118
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 55/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "The configuration for 8080-parallel interface mode is shown in the following diagram:",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        63.2400016784668,
+        136.03189086914062,
+        412.16357421875,
+        147.12403869628906
+      ]
+    },
+    {
+      "text": "(VDD=2.8V, VCC =12V, IREF=12.5uA)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        63.2400016784668,
+        147.49185180664062,
+        216.3383331298828,
+        159.31935119628906
+      ]
+    },
+    {
+      "text": "Pin connected to MCU interface: D[7:0], E, R/W#, D/C#, CS#, RES#",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.2400016784668,
+        535.7607421875,
+        316.25701904296875,
+        545.7236938476562
+      ]
+    },
+    {
+      "text": "Pin internally connected to VSS: BS0, CL",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.24000549316406,
+        546.1377563476562,
+        213.9639129638672,
+        556.9556884765625
+      ]
+    },
+    {
+      "text": "Pin internally connected to VDD: CLS",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.24000549316406,
+        556.4607543945312,
+        200.8455047607422,
+        567.2757568359375
+      ]
+    },
+    {
+      "text": "C2P, C2N, C1P, C1N, VBREF, FB should be left open.",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.23999786376953,
+        566.7807006835938,
+        258.9705505371094,
+        577.595703125
+      ]
+    },
+    {
+      "text": "C1: 1.0uF (1)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.24299621582031,
+        586.1337280273438,
+        110.79000091552734,
+        597.4437255859375
+      ]
+    },
+    {
+      "text": "C2: 2.2uF (1)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.24300003051758,
+        596.5136108398438,
+        110.79000091552734,
+        607.8236694335938
+      ]
+    },
+    {
+      "text": "C3: 2.2uF (1)",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.24300003051758,
+        606.8336791992188,
+        110.03459930419922,
+        618.1466674804688
+      ]
+    },
+    {
+      "text": "Voltage at IREF = VCC – 2.5V. For VCC = 12V, IREF = 12.5uA:",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.2400016784668,
+        659.9006958007812,
+        284.5748596191406,
+        670.7156982421875
+      ]
+    },
+    {
+      "text": "R1 = (Voltage at IREF - VSS) / IREF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.23699951171875,
+        670.220703125,
+        185.9418182373047,
+        681.0357055664062
+      ]
+    },
+    {
+      "text": "= (12-2.5) / 12.5u",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.24000549316406,
+        680.5407104492188,
+        142.1372833251953,
+        691.355712890625
+      ]
+    },
+    {
+      "text": "=760KΩ",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.2400016784668,
+        691.5807495117188,
+        114.8124008178711,
+        702.395751953125
+      ]
+    },
+    {
+      "text": "Note",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        63.2400016784668,
+        722.78369140625,
+        83.48820495605469,
+        732.7466430664062
+      ]
+    },
+    {
+      "text": "(1) The capacitor value is recommended value. Select appropriate value against module application.",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        63.2400016784668,
+        731.6336669921875,
+        421.1025085449219,
+        742.9436645507812
+      ]
+    },
+    {
+      "text": "14 Application Example",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        188.47198486328125,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Figure 14-1 : Application Example of SSD1306Z",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        193.25796508789062,
+        107.70792388916016,
+        401.90435791015625,
+        118.80006408691406
+      ]
+    },
+    {
+      "text": "DISPLAY PANEL",
+      "size": 13.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        221.8864288330078,
+        198.9205322265625,
+        344.7245178222656,
+        214.39639282226562
+      ]
+    },
+    {
+      "text": "128 x 64",
+      "size": 13.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        253.5651092529297,
+        215.23516845703125,
+        305.14501953125,
+        230.71102905273438
+      ]
+    },
+    {
+      "text": "COM62",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        120.32981872558594,
+        293.262451171875,
+        129.16368103027344,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM60",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        129.7541961669922,
+        293.262451171875,
+        138.5880584716797,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        139.17857360839844,
+        317.50482177734375,
+        148.01243591308594,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        148.6588134765625,
+        317.50482177734375,
+        157.49267578125,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM2",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        158.08319091796875,
+        297.28753662109375,
+        166.91705322265625,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        167.5634307861328,
+        297.28753662109375,
+        176.3972930908203,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        214.7890625,
+        300.40447998046875,
+        223.6229248046875,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        224.26930236816406,
+        317.50482177734375,
+        233.10316467285156,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        233.6936798095703,
+        317.50482177734375,
+        242.5275421142578,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        243.17391967773438,
+        317.50482177734375,
+        252.00778198242188,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        252.59031677246094,
+        317.50482177734375,
+        261.4241943359375,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        262.070556640625,
+        317.50482177734375,
+        270.9044189453125,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        271.4869689941406,
+        317.50482177734375,
+        280.3208312988281,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        280.90338134765625,
+        317.50482177734375,
+        289.73724365234375,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        290.38360595703125,
+        317.50482177734375,
+        299.21746826171875,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        299.8000183105469,
+        317.50482177734375,
+        308.6338806152344,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        309.2802734375,
+        317.50482177734375,
+        318.1141357421875,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        318.6966857910156,
+        317.50482177734375,
+        327.5305480957031,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        328.17694091796875,
+        317.50482177734375,
+        337.01080322265625,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        337.5933532714844,
+        292.3670654296875,
+        346.4272155761719,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM1",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        384.866943359375,
+        297.28753662109375,
+        393.7008056640625,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM3",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        394.29132080078125,
+        297.28753662109375,
+        403.12518310546875,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        403.77154541015625,
+        317.50482177734375,
+        412.60540771484375,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": ".",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        413.1959228515625,
+        317.50482177734375,
+        422.02978515625,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM61",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        422.62030029296875,
+        293.262451171875,
+        431.45416259765625,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "COM63",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        432.10052490234375,
+        293.262451171875,
+        440.93438720703125,
+        321.47967529296875
+      ]
+    },
+    {
+      "text": "SSD1306Z",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        241.74000549316406,
+        352.77569580078125,
+        354.4007568359375,
+        379.34368896484375
+      ]
+    },
+    {
+      "text": "BGGND            VCC   VCOMH   IREF   D[7:0]   E (RD#)  R/W#(W/R#)  D/C#   RES#   CS#    BS1   BS2      VDD     VBAT  VBREF      FR            VSS                 C1N   C1P   C2N  C2P",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        74.58000183105469,
+        406.4936828613281,
+        491.709716796875,
+        413.72802734375
+      ]
+    },
+    {
+      "text": "R1",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        161.8800048828125,
+        437.3936767578125,
+        170.01754760742188,
+        444.60791015625
+      ]
+    },
+    {
+      "text": "D[7:0]   E (RD#)  R/W# (W/R#)   D/C#    RES#    CS#                          VDD                                           VSS",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        162.0,
+        487.0735778808594,
+        418.9200134277344,
+        494.30792236328125
+      ]
+    },
+    {
+      "text": "C1",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        390.1199951171875,
+        446.4295349121094,
+        399.4501953125,
+        455.2633972167969
+      ]
+    },
+    {
+      "text": "C2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        100.07891845703125,
+        462.37188720703125,
+        111.94499969482422,
+        473.4640197753906
+      ]
+    },
+    {
+      "text": "VSS",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        149.4600067138672,
+        497.4537048339844,
+        161.22000122070312,
+        504.68792724609375
+      ]
+    },
+    {
+      "text": "[GND]",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        149.4600067138672,
+        504.53369140625,
+        167.9940185546875,
+        511.1756896972656
+      ]
+    },
+    {
+      "text": "C3",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        98.58000183105469,
+        428.5918884277344,
+        112.42499542236328,
+        439.68402099609375
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 6.0,
+      "is_bold": false,
+      "bbox": [
+        117.18000030517578,
+        492.8936767578125,
+        128.39999389648438,
+        500.1279296875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "14 Application Example",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        188.47198486328125,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Figure 14-1 : Application Example of SSD1306Z",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        193.25796508789062,
+        107.70792388916016,
+        401.90435791015625,
+        118.80006408691406
+      ]
+    },
+    {
+      "text": "DISPLAY PANEL",
+      "size": 13.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        221.8864288330078,
+        198.9205322265625,
+        344.7245178222656,
+        214.39639282226562
+      ]
+    },
+    {
+      "text": "128 x 64",
+      "size": 13.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        253.5651092529297,
+        215.23516845703125,
+        305.14501953125,
+        230.71102905273438
+      ]
+    },
+    {
+      "text": "SSD1306Z",
+      "size": 24.0,
+      "is_bold": false,
+      "bbox": [
+        241.74000549316406,
+        352.77569580078125,
+        354.4007568359375,
+        379.34368896484375
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_055_001",
+      "caption": "Figure 14-1 : Application Example of SSD1306Z",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_055_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_055_001.json",
+      "vision_result": {
+        "figure_id": "Figure 14-1",
+        "figure_type": "schematic",
+        "title": "SSD1306Z 应用实例",
+        "protocol": "8080-parallel",
+        "signals": [
+          {
+            "signal_name": "D[7:0]",
+            "direction": "bidirectional",
+            "description": "8位并行数据总线"
+          },
+          {
+            "signal_name": "E (RD#)",
+            "direction": "input",
+            "description": "读使能信号，低电平有效"
+          },
+          {
+            "signal_name": "R/W# (W/R#)",
+            "direction": "input",
+            "description": "读写选择信号，低电平写，高电平读"
+          },
+          {
+            "signal_name": "D/C#",
+            "direction": "input",
+            "description": "数据/命令选择信号"
+          },
+          {
+            "signal_name": "RES#",
+            "direction": "input",
+            "description": "复位信号，低电平有效"
+          },
+          {
+            "signal_name": "CS#",
+            "direction": "input",
+            "description": "片选信号，低电平有效"
+          },
+          {
+            "signal_name": "BS1",
+            "direction": "input",
+            "description": "总线接口选择引脚1"
+          },
+          {
+            "signal_name": "BS2",
+            "direction": "input",
+            "description": "总线接口选择引脚2"
+          },
+          {
+            "signal_name": "CLS",
+            "direction": "input",
+            "description": "内部连接至VDD"
+          },
+          {
+            "signal_name": "BS0",
+            "direction": "input",
+            "description": "内部连接至VSS"
+          },
+          {
+            "signal_name": "CL",
+            "direction": "input",
+            "description": "内部连接至VSS"
+          }
+        ],
+        "modules": [
+          {
+            "module_name": "SSD1306Z",
+            "type": "OLED控制器/驱动器",
+            "description": "128x64点阵OLED显示驱动芯片"
+          },
+          {
+            "module_name": "DISPLAY PANEL",
+            "type": "显示面板",
+            "description": "128 x 64 OLED显示面板"
+          }
+        ],
+        "connections": [
+          {
+            "from": "SSD1306Z.COM0-COM63",
+            "to": "DISPLAY PANEL.COM0-COM63",
+            "type": "行驱动信号"
+          },
+          {
+            "from": "SSD1306Z.SEG0-SEG127",
+            "to": "DISPLAY PANEL.SEG0-SEG127",
+            "type": "列驱动信号"
+          },
+          {
+            "from": "VCC",
+            "to": "SSD1306Z.VCC",
+            "type": "供电"
+          },
+          {
+            "from": "VDD",
+            "to": "SSD1306Z.VDD",
+            "type": "供电"
+          },
+          {
+            "from": "VSS [GND]",
+            "to": "SSD1306Z.VSS",
+            "type": "地"
+          },
+          {
+            "from": "VCC",
+            "to": "C2, C3",
+            "to_node": "BGGND",
+            "type": "去耦电容"
+          },
+          {
+            "from": "R1",
+            "to": "SSD1306Z.IREF",
+            "type": "参考电流设定电阻"
+          },
+          {
+            "from": "VSS [GND]",
+            "to": "R1",
+            "type": "参考电流地"
+          },
+          {
+            "from": "C1",
+            "between": [
+              "SSD1306Z.VBAT",
+              "SSD1306Z.VSS"
+            ],
+            "type": "电荷泵电容"
+          }
+        ],
+        "operation": "8080并行接口模式应用电路",
+        "sequence": [],
+        "key_values": {
+          "VDD": "2.8V",
+          "VCC": "12V",
+          "IREF": "12.5uA",
+          "C1": "1.0uF",
+          "C2": "2.2uF",
+          "C3": "2.2uF",
+          "R1": "760KΩ",
+          "IREF引脚电压": "VCC - 2.5V = 9.5V",
+          "显示分辨率": "128 x 64"
+        },
+        "semantic_description": "本图为SSD1306Z OLED驱动芯片在8080并行接口模式下的典型应用原理图。图中展示了SSD1306Z与128x64 OLED显示面板的连接方式，包括COM行驱动（COM0-COM63共64路）和SEG列驱动（SEG0-SEG127共128路）的连接。电源部分：VDD=2.8V为逻辑电源，VCC=12V为模拟/驱动电源，VSS为地。外围元件包括：C1（1.0uF）连接在VBAT与VSS之间作为电荷泵电容；C2、C3（均为2.2uF）连接在VCC与BGGND之间用于电源去耦；R1（760KΩ）连接在IREF引脚与VSS之间，用于设定参考电流IREF=12.5uA。MCU接口引脚包括D[7:0]数据总线、E（RD#）读使能、R/W#读写选择、D/C#数据命令选择、CS#片选、RES#复位。BS1和BS2用于总线接口模式选择。BS0和CL内部连接至VSS，CLS内部连接至VDD。C2P、C2N、C1P、C1N、VBREF、FR引脚应悬空处理。",
+        "raw_visible_text": [
+          "14 Application Example",
+          "Figure 14-1 : Application Example of SSD1306Z",
+          "The configuration for 8080-parallel interface mode is shown in the following diagram:",
+          "(VDD=2.8V, VCC =12V, IREF=12.5uA)",
+          "DISPLAY PANEL",
+          "128 x 64",
+          "COM62 COM60 . . . COM2 COM0",
+          "SEG0",
+          "SEG127",
+          "COM1 COM3 . . . COM61 COM63",
+          "SSD1306Z",
+          "BGGND VCC VCOMH IREF D[7:0] E (RD#) R/W#(W/R#) D/C# RES# CS# BS1 BS2 VDD VBAT VBREF FR VSS C1N C1P C2N C2P",
+          "C3",
+          "R1",
+          "C2",
+          "C1",
+          "VCC",
+          "D[7:0] E (RD#) R/W# (W/R#) D/C# RES# CS#",
+          "VDD",
+          "VSS [GND]",
+          "Pin connected to MCU interface: D[7:0], E, R/W#, D/C#, CS#, RES#",
+          "Pin internally connected to VSS: BS0, CL",
+          "Pin internally connected to VDD: CLS",
+          "C2P, C2N, C1P, C1N, VBREF, FB should be left open.",
+          "C1: 1.0uF (1)",
+          "C2: 2.2uF (1)",
+          "C3: 2.2uF (1)",
+          "Voltage at IREF = VCC – 2.5V. For VCC = 12V, IREF = 12.5uA:",
+          "R1 = (Voltage at IREF - VSS) / IREF",
+          "= (12-2.5) / 12.5u",
+          "=760KΩ",
+          "Note",
+          "(1) The capacitor value is recommended value. Select appropriate value against module application.",
+          "SSD1306",
+          "Rev 1.0",
+          "P 55/59",
+          "Sep 2007",
+          "Solomon Systech"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "P 55/59\nSep 2007\n\nSolomon Systech\n\nThe configuration for 8080-parallel interface mode is shown in the following diagram:\n(VDD=2.8V, VCC =12V, IREF=12.5uA)\n\nPin connected to MCU interface: D[7:0], E, R/W#, D/C#, CS#, RES#\nPin internally connected to VSS: BS0, CL\nPin internally connected to VDD: CLS\nC2P, C2N, C1P, C1N, VBREF, FB should be left open.\n\nC1: 1.0uF (1)\nC2: 2.2uF (1)\nC3: 2.2uF (1)\n\nVoltage at IREF = VCC – 2.5V. For VCC = 12V, IREF = 12.5uA:\nR1 = (Voltage at IREF - VSS) / IREF\n= (12-2.5) / 12.5u\n=760KΩ\n\nNote\n(1) The capacitor value is recommended value. Select appropriate value against module application.\n14 Application Example\n\nFigure 14-1 : Application Example of SSD1306Z\n\nDISPLAY PANEL\n128 x 64\nCOM62\nCOM60\n.\n.\nCOM2\nCOM0\n\nSEG0\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\n.\nSEG127\n\nCOM1\nCOM3\n.\n.\nCOM61\nCOM63\nSSD1306Z\n\nBGGND            VCC   VCOMH   IREF   D[7:0]   E (RD#)  R/W#(W/R#)  D/C#   RES#   CS#    BS1   BS2      VDD     VBAT  VBREF      FR            VSS                 C1N   C1P   C2N  C2P\nR1\nD[7:0]   E (RD#)  R/W# (W/R#)   D/C#    RES#    CS#                          VDD                                           VSS\nC1\nC2\nVSS\n[GND]\nC3\nVCC\n\n#### Figure 14-1 : Application Example of SSD1306Z\n",
+  "warnings": [],
+  "needs_review": false
+}

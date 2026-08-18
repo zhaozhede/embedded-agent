@@ -1,0 +1,1077 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 6,
+  "page_label": "6/59",
+  "section": {
+    "id": "",
+    "title": "3 ORDERING INFORMATION ",
+    "path": [
+      "3 ORDERING INFORMATION "
+    ],
+    "level": 1
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 89,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 6/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "1\nGENERAL DESCRIPTION\nSSD1306 is a single-chip CMOS OLED/PLED driver with controller for organic / polymer light emitting\ndiode dot-matrix graphic display system. It consists of 128 segments and 64commons. This IC is\ndesigned for Common Cathode type OLED panel.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 13
+    },
+    {
+      "id": "text_003",
+      "text": "The SSD1306 embeds with contrast control, display RAM and oscillator, which reduces the number of\nexternal components and power consumption. It has 256-step brightness control. Data/Commands are\nsent from general MCU through the hardware selectable 6800/8000 series compatible Parallel Interface,\nI2C interface or Serial Peripheral Interface. It is suitable for many compact portable applications, such as\nmobile phone sub-display, MP3 player and calculator, etc.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 15,
+      "end_line": 19
+    },
+    {
+      "id": "text_004",
+      "text": "2\nFEATURES\n•\nResolution: 128 x 64 dot matrix panel\n•\nPower supply",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 26
+    },
+    {
+      "id": "text_005",
+      "text": "•\nFor matrix display\no OLED driving output voltage, 15V maximum\no Segment maximum source current: 100uA\no Common maximum sink current: 15mA\no 256 step contrast brightness current control\n•\nEmbedded 128 x 64 bit SRAM display buffer\n•\nPin selectable MCU Interfaces:\no 8-bit 6800/8080-series parallel interface\no 3 /4 wire Serial Peripheral Interface\no I2C Interface\n•\nScreen saving continuous scrolling function in both horizontal and vertical direction\n•\nRAM write synchronization signal\n•\nProgrammable Frame Rate and Multiplexing Ratio\n•\nRow Re-mapping and Column Re-mapping\n•\nOn-Chip Oscillator\n•\nChip layout for COG & COF\n•\nWide range of operating temperature: -40°C to 85°C",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 29,
+      "end_line": 55
+    },
+    {
+      "id": "text_006",
+      "text": "3\nORDERING INFORMATION\nTable 3-1: Ordering Information\nOrdering Part Number SEG\nCOM\nPackage Form Reference Remark\nSSD1306Z\n128\n64\nCOG\n8\no\nMin SEG pad pitch : 47um\no\nMin COM pad pitch : 40um\no\nDie thickness: 300 +/- 25um\nSSD1306TR1\n104\n48\nTAB\n11, 56\no\n35mm film, 4 sprocket hole, Folding TAB\no\n8-bit 80 / 8-bit 68 / SPI / I2C interface\no\nSEG, COM lead pitch 0.1mm x 0.997\n=0.0997mm\no\nDie thickness: 457 +/- 25um",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 57,
+      "end_line": 87
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.68548583984375,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 6/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        400.9885559082031,
+        789.7537841796875,
+        426.3122863769531,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.37322998046875,
+        789.7537841796875,
+        468.13226318359375,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.211181640625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        64.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "GENERAL DESCRIPTION",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        84.46772766113281,
+        225.7463836669922,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "SSD1306 is a single-chip CMOS OLED/PLED driver with controller for organic / polymer light emitting",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        101.1565170288086,
+        541.3908081054688,
+        113.3113784790039
+      ]
+    },
+    {
+      "text": "diode dot-matrix graphic display system. It consists of 128 segments and 64commons. This IC is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        113.8164291381836,
+        541.4334716796875,
+        125.9712905883789
+      ]
+    },
+    {
+      "text": "designed for Common Cathode type OLED panel.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00003051757812,
+        126.41048431396484,
+        295.581298828125,
+        138.56533813476562
+      ]
+    },
+    {
+      "text": "The SSD1306 embeds with contrast control, display RAM and oscillator, which reduces the number of",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00003051757812,
+        151.73031616210938,
+        541.3894653320312,
+        163.88516235351562
+      ]
+    },
+    {
+      "text": "external components and power consumption. It has 256-step brightness control. Data/Commands are",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00003051757812,
+        164.32437133789062,
+        541.3399658203125,
+        176.47921752929688
+      ]
+    },
+    {
+      "text": "sent from general MCU through the hardware selectable 6800/8000 series compatible Parallel Interface,",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00003051757812,
+        176.98428344726562,
+        541.3785400390625,
+        189.13912963867188
+      ]
+    },
+    {
+      "text": "I2C interface or Serial Peripheral Interface. It is suitable for many compact portable applications, such as",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00003051757812,
+        188.20489501953125,
+        541.394287109375,
+        201.81137084960938
+      ]
+    },
+    {
+      "text": "mobile phone sub-display, MP3 player and calculator, etc.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00807189941406,
+        202.25057983398438,
+        331.4522705078125,
+        214.40542602539062
+      ]
+    },
+    {
+      "text": "2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        238.31968688964844,
+        64.83599853515625,
+        251.7716827392578
+      ]
+    },
+    {
+      "text": "FEATURES",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        238.48768615722656,
+        144.09840393066406,
+        251.7716827392578
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.37999725341797,
+        255.8027801513672,
+        90.4724349975586,
+        268.05645751953125
+      ]
+    },
+    {
+      "text": "Resolution: 128 x 64 dot matrix panel",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37639617919922,
+        255.95651245117188,
+        270.0481262207031,
+        268.1113586425781
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.38017272949219,
+        269.2423095703125,
+        90.47242736816406,
+        281.4959716796875
+      ]
+    },
+    {
+      "text": "Power supply",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37638854980469,
+        269.3960266113281,
+        163.31044006347656,
+        281.5508728027344
+      ]
+    },
+    {
+      "text": "o VDD = 1.65V to 3.3V   for IC logic",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.37260437011719,
+        281.9022216796875,
+        291.3642578125,
+        294.8560485839844
+      ]
+    },
+    {
+      "text": "o VCC = 7V to 15V       for Panel driving",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.3765869140625,
+        294.562744140625,
+        313.83184814453125,
+        307.5160217285156
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.37784576416016,
+        307.94744873046875,
+        90.47010040283203,
+        320.20111083984375
+      ]
+    },
+    {
+      "text": "For matrix display",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37406158447266,
+        308.1011657714844,
+        184.42372131347656,
+        320.2560119628906
+      ]
+    },
+    {
+      "text": "o OLED driving output voltage, 15V maximum",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.37028503417969,
+        320.6073913574219,
+        346.29095458984375,
+        332.91595458984375
+      ]
+    },
+    {
+      "text": "o Segment maximum source current: 100uA",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.37030029296875,
+        333.267333984375,
+        326.08221435546875,
+        345.5758972167969
+      ]
+    },
+    {
+      "text": "o Common maximum sink current: 15mA",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.37030029296875,
+        345.9272766113281,
+        318.4764709472656,
+        358.23583984375
+      ]
+    },
+    {
+      "text": "o 256 step contrast brightness current control",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.37030029296875,
+        358.5213317871094,
+        332.2979431152344,
+        370.82989501953125
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.36687469482422,
+        371.9608459472656,
+        90.4591293334961,
+        384.2145080566406
+      ]
+    },
+    {
+      "text": "Embedded 128 x 64 bit SRAM display buffer",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.36309051513672,
+        372.11456298828125,
+        303.88629150390625,
+        384.2694091796875
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.36686706542969,
+        385.4003601074219,
+        90.45912170410156,
+        397.6540222167969
+      ]
+    },
+    {
+      "text": "Pin selectable MCU Interfaces:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.36308288574219,
+        385.5540771484375,
+        240.8555450439453,
+        397.70892333984375
+      ]
+    },
+    {
+      "text": "o 8-bit 6800/8080-series parallel interface",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.35929870605469,
+        398.060302734375,
+        315.3536071777344,
+        410.3688659667969
+      ]
+    },
+    {
+      "text": "o 3 /4 wire Serial Peripheral Interface",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.35931396484375,
+        410.65435791015625,
+        296.3780822753906,
+        422.9629211425781
+      ]
+    },
+    {
+      "text": "o I2C Interface",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        118.35931396484375,
+        422.0248718261719,
+        195.4649200439453,
+        435.6313781738281
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.37748718261719,
+        436.7623291015625,
+        90.46974182128906,
+        449.0159912109375
+      ]
+    },
+    {
+      "text": "Screen saving continuous scrolling function in both horizontal and vertical direction",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37370300292969,
+        436.9160461425781,
+        473.5202941894531,
+        449.0708923339844
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.37750244140625,
+        450.20281982421875,
+        90.4724349975586,
+        462.45648193359375
+      ]
+    },
+    {
+      "text": "RAM write synchronization signal",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37639617919922,
+        450.3565368652344,
+        255.62469482421875,
+        462.5113830566406
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.38017272949219,
+        463.642822265625,
+        90.4724349975586,
+        475.896484375
+      ]
+    },
+    {
+      "text": "Programmable Frame Rate and Multiplexing Ratio",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37639617919922,
+        463.7965393066406,
+        469.9457092285156,
+        475.9513854980469
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.38017272949219,
+        477.0227966308594,
+        90.4724349975586,
+        489.2764587402344
+      ]
+    },
+    {
+      "text": "Row Re-mapping and Column Re-mapping",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37639617919922,
+        477.176513671875,
+        295.0342102050781,
+        489.33135986328125
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.38017272949219,
+        490.4627990722656,
+        90.4724349975586,
+        502.7164611816406
+      ]
+    },
+    {
+      "text": "On-Chip Oscillator",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37639617919922,
+        490.61651611328125,
+        187.7475128173828,
+        502.7713623046875
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        82.38017272949219,
+        503.90234375,
+        90.47242736816406,
+        516.156005859375
+      ]
+    },
+    {
+      "text": "Chip layout for COG & COF",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.37638854980469,
+        504.0560607910156,
+        231.73011779785156,
+        516.2109375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        82.80000305175781,
+        518.2716064453125,
+        90.20478057861328,
+        529.4539184570312
+      ]
+    },
+    {
+      "text": "Wide range of operating temperature: -40°C to 85°C",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        100.80000305175781,
+        517.5565185546875,
+        334.7850036621094,
+        529.71142578125
+      ]
+    },
+    {
+      "text": "3",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        554.1597290039062,
+        64.83599853515625,
+        567.6116943359375
+      ]
+    },
+    {
+      "text": "ORDERING INFORMATION",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        554.3276977539062,
+        241.35958862304688,
+        567.6116943359375
+      ]
+    },
+    {
+      "text": "Table 3-1: Ordering Information",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        225.83999633789062,
+        577.5718383789062,
+        369.1911315917969,
+        588.6639404296875
+      ]
+    },
+    {
+      "text": "Ordering Part Number SEG",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        53.22544860839844,
+        598.2731323242188,
+        181.2550048828125,
+        609.4253540039062
+      ]
+    },
+    {
+      "text": "COM",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        191.21688842773438,
+        598.333251953125,
+        218.19676208496094,
+        609.4253540039062
+      ]
+    },
+    {
+      "text": "Package Form Reference Remark",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        227.22274780273438,
+        598.2731323242188,
+        378.750244140625,
+        609.365234375
+      ]
+    },
+    {
+      "text": "SSD1306Z",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        53.220001220703125,
+        624.4918823242188,
+        100.23583221435547,
+        635.583984375
+      ]
+    },
+    {
+      "text": "128",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        166.67044067382812,
+        624.4918823242188,
+        181.7084503173828,
+        635.583984375
+      ]
+    },
+    {
+      "text": "64",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.1372528076172,
+        624.7323608398438,
+        214.7163543701172,
+        635.824462890625
+      ]
+    },
+    {
+      "text": "COG",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        247.61102294921875,
+        624.7323608398438,
+        271.29931640625,
+        635.824462890625
+      ]
+    },
+    {
+      "text": "8",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        293.2200012207031,
+        624.4918823242188,
+        300.76507568359375,
+        635.583984375
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.2157897949219,
+        612.82861328125,
+        350.0033264160156,
+        624.0109252929688
+      ]
+    },
+    {
+      "text": "Min SEG pad pitch : 47um",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.22174072265625,
+        612.9689331054688,
+        469.7432556152344,
+        624.06103515625
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.225830078125,
+        624.2914428710938,
+        350.01336669921875,
+        635.4737548828125
+      ]
+    },
+    {
+      "text": "Min COM pad pitch : 40um",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.2317810058594,
+        624.4317626953125,
+        473.6551513671875,
+        635.5238647460938
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.2358703613281,
+        635.814453125,
+        350.0234069824219,
+        646.9967651367188
+      ]
+    },
+    {
+      "text": "Die thickness: 300 +/- 25um",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.2418212890625,
+        635.951904296875,
+        470.2650146484375,
+        647.046875
+      ]
+    },
+    {
+      "text": "SSD1306TR1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        53.220001220703125,
+        670.9318237304688,
+        111.80693054199219,
+        682.02392578125
+      ]
+    },
+    {
+      "text": "104",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        166.6614227294922,
+        670.9318237304688,
+        181.69342041015625,
+        682.02392578125
+      ]
+    },
+    {
+      "text": "48",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        202.1372528076172,
+        671.232421875,
+        214.70835876464844,
+        682.3245239257812
+      ]
+    },
+    {
+      "text": "TAB",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        248.14309692382812,
+        671.232421875,
+        270.7071228027344,
+        682.3245239257812
+      ]
+    },
+    {
+      "text": "11, 56",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        293.2200012207031,
+        670.9318237304688,
+        320.8051452636719,
+        682.02392578125
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.2158508300781,
+        647.8156127929688,
+        350.0033874511719,
+        658.9979248046875
+      ]
+    },
+    {
+      "text": "35mm film, 4 sprocket hole, Folding TAB",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.2218017578125,
+        647.9559326171875,
+        528.7903442382812,
+        659.0480346679688
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.22589111328125,
+        659.2785034179688,
+        350.013427734375,
+        670.4608154296875
+      ]
+    },
+    {
+      "text": "8-bit 80 / 8-bit 68 / SPI / I2C interface",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.2318420410156,
+        658.0660400390625,
+        515.5482788085938,
+        670.5109252929688
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.2203063964844,
+        670.7945556640625,
+        350.0078430175781,
+        681.9768676757812
+      ]
+    },
+    {
+      "text": "SEG, COM lead pitch 0.1mm x 0.997",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.22625732421875,
+        670.9348754882812,
+        513.1944580078125,
+        682.0269775390625
+      ]
+    },
+    {
+      "text": "=0.0997mm",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.22625732421875,
+        682.3977661132812,
+        410.4144592285156,
+        693.4898681640625
+      ]
+    },
+    {
+      "text": "o",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        341.2303466796875,
+        693.7804565429688,
+        350.01788330078125,
+        704.9627685546875
+      ]
+    },
+    {
+      "text": "Die thickness: 457 +/- 25um",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        359.2362976074219,
+        693.9119262695312,
+        470.2650146484375,
+        705.0128784179688
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        64.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "GENERAL DESCRIPTION",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        84.46772766113281,
+        225.7463836669922,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        238.31968688964844,
+        64.83599853515625,
+        251.7716827392578
+      ]
+    },
+    {
+      "text": "FEATURES",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        238.48768615722656,
+        144.09840393066406,
+        251.7716827392578
+      ]
+    },
+    {
+      "text": "3",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        554.1597290039062,
+        64.83599853515625,
+        567.6116943359375
+      ]
+    },
+    {
+      "text": "ORDERING INFORMATION",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        554.3276977539062,
+        241.35958862304688,
+        567.6116943359375
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "o VDD = 1.65V to 3.3V",
+          "for IC logic"
+        ],
+        [
+          "o VCC = 7V to 15V",
+          "for Panel driving"
+        ]
+      ],
+      "start_line": 27,
+      "end_line": 28
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "Sep 2007\nP 6/59\nRev 1.0\nSSD1306\n\n1\nGENERAL DESCRIPTION\nSSD1306 is a single-chip CMOS OLED/PLED driver with controller for organic / polymer light emitting\ndiode dot-matrix graphic display system. It consists of 128 segments and 64commons. This IC is\ndesigned for Common Cathode type OLED panel.\n\nThe SSD1306 embeds with contrast control, display RAM and oscillator, which reduces the number of\nexternal components and power consumption. It has 256-step brightness control. Data/Commands are\nsent from general MCU through the hardware selectable 6800/8000 series compatible Parallel Interface,\nI2C interface or Serial Peripheral Interface. It is suitable for many compact portable applications, such as\nmobile phone sub-display, MP3 player and calculator, etc.\n\n2\nFEATURES\n•\nResolution: 128 x 64 dot matrix panel\n•\nPower supply\n\n•\nFor matrix display\no OLED driving output voltage, 15V maximum\no Segment maximum source current: 100uA\no Common maximum sink current: 15mA\no 256 step contrast brightness current control\n•\nEmbedded 128 x 64 bit SRAM display buffer\n•\nPin selectable MCU Interfaces:\no 8-bit 6800/8080-series parallel interface\no 3 /4 wire Serial Peripheral Interface\no I2C Interface\n•\nScreen saving continuous scrolling function in both horizontal and vertical direction\n•\nRAM write synchronization signal\n•\nProgrammable Frame Rate and Multiplexing Ratio\n•\nRow Re-mapping and Column Re-mapping\n•\nOn-Chip Oscillator\n•\nChip layout for COG & COF\n•\nWide range of operating temperature: -40°C to 85°C\n\n3\nORDERING INFORMATION\nTable 3-1: Ordering Information\nOrdering Part Number SEG\nCOM\nPackage Form Reference Remark\nSSD1306Z\n128\n64\nCOG\n8\no\nMin SEG pad pitch : 47um\no\nMin COM pad pitch : 40um\no\nDie thickness: 300 +/- 25um\nSSD1306TR1\n104\n48\nTAB\n11, 56\no\n35mm film, 4 sprocket hole, Folding TAB\no\n8-bit 80 / 8-bit 68 / SPI / I2C interface\no\nSEG, COM lead pitch 0.1mm x 0.997\n=0.0997mm\no\nDie thickness: 457 +/- 25um\n\n| o VDD = 1.65V to 3.3V | for IC logic |\n| --- | --- |\n| o VCC = 7V to 15V | for Panel driving |\n",
+  "warnings": [],
+  "needs_review": false
+}

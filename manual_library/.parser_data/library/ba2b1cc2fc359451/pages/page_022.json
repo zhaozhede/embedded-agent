@@ -1,0 +1,1014 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 22,
+  "page_label": "22/59",
+  "section": {
+    "id": "",
+    "title": "8.3 Oscillator Circuit and Display Time Generator",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.3 Oscillator Circuit and Display Time Generator"
+    ],
+    "level": 2
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 76,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 22/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "8.2\nCommand Decoder\nThis module determines whether the input data is interpreted as data or command. Data is interpreted based\nupon the input of the D/C# pin.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 12
+    },
+    {
+      "id": "text_003",
+      "text": "If D/C# pin is HIGH, D[7:0] is interpreted as display data written to Graphic Display Data RAM (GDDRAM).\nIf it is LOW, the input at D[7:0] is interpreted as a command.  Then data input will be decoded and written to\nthe corresponding command register.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 16
+    },
+    {
+      "id": "text_004",
+      "text": "8.3\nOscillator Circuit and Display Time Generator\nFigure 8-11 : Oscillator Circuit and Display Time Generator\nDivider\nInternal\nOscillator\nFosc\nM\nU\nX\nCL\nCLK\nDCLK\nDisplay\nClock\nCLS",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 33
+    },
+    {
+      "id": "text_005",
+      "text": "oscillator is selected, its output frequency Fosc can be changed by command D5h A[7:4].",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 40,
+      "end_line": 40
+    },
+    {
+      "id": "text_006",
+      "text": "The display clock (DCLK) for the Display Timing Generator is derived from CLK. The division factor “D”\ncan be programmed from 1 to 16 by command D5h\nDCLK = FOSC / D",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 42,
+      "end_line": 44
+    },
+    {
+      "id": "text_007",
+      "text": "The frame frequency of display is determined by the following formula.\nMux\nof\nNo.\nK\nD\nF\nF\nosc\nFRM\n×\n×\n=",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 46,
+      "end_line": 58
+    },
+    {
+      "id": "text_008",
+      "text": "where\n•\nD stands for clock divide ratio. It is set by command D5h A[3:0]. The divide ratio has the range from 1 to\n16.\n•\nK is the number of display clocks per row.  The value is derived by\nK = Phase 1 period + Phase 2 period + BANK0 pulse width\n=  2 + 2 + 50 = 54 at power on reset\n(Please refer to Section 8.6 “Segment Drivers / Common Drivers” for the details of the “Phase”)\n•\nNumber of multiplex ratio is set by command A8h.  The power on reset value is 63 (i.e. 64MUX).\n•\nFOSC is the oscillator frequency. It can be changed by command D5h A[7:4]. The higher the register\nsetting results in higher frequency.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 60,
+      "end_line": 73
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 22/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "8.2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Command Decoder",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        186.96478271484375,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "This module determines whether the input data is interpreted as data or command. Data is interpreted based",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        541.4208374023438,
+        101.3113784790039
+      ]
+    },
+    {
+      "text": "upon the input of the D/C# pin.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.010955810546875,
+        101.8164291381836,
+        194.56480407714844,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "If D/C# pin is HIGH, D[7:0] is interpreted as display data written to Graphic Display Data RAM (GDDRAM).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.010955810546875,
+        127.07039642333984,
+        544.2196044921875,
+        139.22525024414062
+      ]
+    },
+    {
+      "text": "If it is LOW, the input at D[7:0] is interpreted as a command.  Then data input will be decoded and written to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.01097106933594,
+        139.73031616210938,
+        541.4876098632812,
+        151.88516235351562
+      ]
+    },
+    {
+      "text": "the corresponding command register.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.01097106933594,
+        152.32437133789062,
+        220.48533630371094,
+        164.47921752929688
+      ]
+    },
+    {
+      "text": "8.3",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        189.59971618652344,
+        73.83599853515625,
+        203.0517120361328
+      ]
+    },
+    {
+      "text": "Oscillator Circuit and Display Time Generator",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        189.76771545410156,
+        327.6480712890625,
+        203.0517120361328
+      ]
+    },
+    {
+      "text": "Figure 8-11 : Oscillator Circuit and Display Time Generator",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        167.39999389648438,
+        212.47189331054688,
+        427.65545654296875,
+        223.5640411376953
+      ]
+    },
+    {
+      "text": "Divider",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        362.6400146484375,
+        292.4448547363281,
+        387.0321350097656,
+        301.30938720703125
+      ]
+    },
+    {
+      "text": "Internal",
+      "size": 9.890399932861328,
+      "is_bold": false,
+      "bbox": [
+        198.17999267578125,
+        253.26611328125,
+        229.09005737304688,
+        264.2163391113281
+      ]
+    },
+    {
+      "text": "Oscillator",
+      "size": 9.890399932861328,
+      "is_bold": false,
+      "bbox": [
+        193.9771728515625,
+        264.730712890625,
+        232.95074462890625,
+        275.6809387207031
+      ]
+    },
+    {
+      "text": "Fosc",
+      "size": 9.890399932861328,
+      "is_bold": false,
+      "bbox": [
+        204.1134033203125,
+        276.06671142578125,
+        222.7818603515625,
+        287.0169372558594
+      ]
+    },
+    {
+      "text": "M",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        287.2200012207031,
+        288.3648376464844,
+        294.3367004394531,
+        297.2293701171875
+      ]
+    },
+    {
+      "text": "U",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        287.5802307128906,
+        297.4856262207031,
+        293.36004638671875,
+        306.35015869140625
+      ]
+    },
+    {
+      "text": "X",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        287.46014404296875,
+        307.3831481933594,
+        293.2399597167969,
+        316.2476806640625
+      ]
+    },
+    {
+      "text": "CL",
+      "size": 9.890399932861328,
+      "is_bold": false,
+      "bbox": [
+        135.60000610351562,
+        304.986083984375,
+        148.24209594726562,
+        315.9363098144531
+      ]
+    },
+    {
+      "text": "CLK",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        307.9800109863281,
+        288.3648376464844,
+        324.02264404296875,
+        297.2293701171875
+      ]
+    },
+    {
+      "text": "DCLK",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        428.28369140625,
+        288.3648376464844,
+        450.0260925292969,
+        297.2293701171875
+      ]
+    },
+    {
+      "text": "Display",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        423.0001525878906,
+        306.1819763183594,
+        447.8886413574219,
+        315.0465087890625
+      ]
+    },
+    {
+      "text": "Clock",
+      "size": 8.006499290466309,
+      "is_bold": false,
+      "bbox": [
+        422.8160400390625,
+        315.4228820800781,
+        441.9438781738281,
+        324.28741455078125
+      ]
+    },
+    {
+      "text": "CLS",
+      "size": 9.890399932861328,
+      "is_bold": false,
+      "bbox": [
+        281.82000732421875,
+        341.3460998535156,
+        299.9188537597656,
+        352.29632568359375
+      ]
+    },
+    {
+      "text": "This module is an on-chip LOW power RC oscillator circuitry.  The operation clock (CLK) can be generated",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        385.9164733886719,
+        541.3844604492188,
+        398.0713195800781
+      ]
+    },
+    {
+      "text": "either from internal oscillator or external source CL pin.  This selection is done by CLS pin.  If CLS pin is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        398.576416015625,
+        541.3768310546875,
+        410.73126220703125
+      ]
+    },
+    {
+      "text": "pulled HIGH, internal oscillator is chosen and CL should be left open.  Pulling CLS pin LOW disables",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        411.17047119140625,
+        541.4022827148438,
+        423.3253173828125
+      ]
+    },
+    {
+      "text": "internal oscillator and external clock must be connected to CL pins for proper operation.  When the internal",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.000030517578125,
+        423.8304138183594,
+        541.4503784179688,
+        435.9852600097656
+      ]
+    },
+    {
+      "text": "oscillator is selected, its output frequency Fosc can be changed by command D5h A[7:4].",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.000030517578125,
+        436.4903564453125,
+        449.85430908203125,
+        448.64520263671875
+      ]
+    },
+    {
+      "text": "The display clock (DCLK) for the Display Timing Generator is derived from CLK. The division factor “D”",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        460.61651611328125,
+        541.388916015625,
+        472.7713623046875
+      ]
+    },
+    {
+      "text": "can be programmed from 1 to 16 by command D5h",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        473.2105712890625,
+        285.9809875488281,
+        485.36541748046875
+      ]
+    },
+    {
+      "text": "DCLK = FOSC / D",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        257.3385925292969,
+        485.8705139160156,
+        337.9723205566406,
+        498.676025390625
+      ]
+    },
+    {
+      "text": "The frame frequency of display is determined by the following formula.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.003204345703125,
+        511.1305236816406,
+        373.54974365234375,
+        523.285400390625
+      ]
+    },
+    {
+      "text": "Mux",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        338.2799987792969,
+        542.054443359375,
+        360.89129638671875,
+        555.3052368164062
+      ]
+    },
+    {
+      "text": "of",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        324.23919677734375,
+        542.054443359375,
+        334.210205078125,
+        555.3052368164062
+      ]
+    },
+    {
+      "text": "No.",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        305.09918212890625,
+        542.054443359375,
+        322.718994140625,
+        555.3052368164062
+      ]
+    },
+    {
+      "text": "K",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        285.4205017089844,
+        542.054443359375,
+        297.0553283691406,
+        555.3052368164062
+      ]
+    },
+    {
+      "text": "D",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        266.46002197265625,
+        542.054443359375,
+        275.10235595703125,
+        555.3052368164062
+      ]
+    },
+    {
+      "text": "F",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        305.5779724121094,
+        524.769775390625,
+        312.2333068847656,
+        538.0205688476562
+      ]
+    },
+    {
+      "text": "F",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        230.09515380859375,
+        532.7537231445312,
+        236.75047302246094,
+        546.0045166015625
+      ]
+    },
+    {
+      "text": "osc",
+      "size": 6.982500076293945,
+      "is_bold": false,
+      "bbox": [
+        311.3399963378906,
+        532.2181396484375,
+        320.64764404296875,
+        539.9478149414062
+      ]
+    },
+    {
+      "text": "FRM",
+      "size": 6.982500076293945,
+      "is_bold": false,
+      "bbox": [
+        236.04071044921875,
+        540.1363525390625,
+        250.78775024414062,
+        547.8660278320312
+      ]
+    },
+    {
+      "text": "×",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        296.1000061035156,
+        543.1437377929688,
+        302.6715393066406,
+        555.1137084960938
+      ]
+    },
+    {
+      "text": "×",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        276.7804260253906,
+        543.1437377929688,
+        283.3519592285156,
+        555.1137084960938
+      ]
+    },
+    {
+      "text": "=",
+      "size": 11.970000267028809,
+      "is_bold": false,
+      "bbox": [
+        255.72518920898438,
+        533.843017578125,
+        262.2967224121094,
+        545.81298828125
+      ]
+    },
+    {
+      "text": "where",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.003265380859375,
+        555.7720947265625,
+        83.55593872070312,
+        567.927001953125
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.003265380859375,
+        569.0029907226562,
+        62.095523834228516,
+        581.2566528320312
+      ]
+    },
+    {
+      "text": "D stands for clock divide ratio. It is set by command D5h A[3:0]. The divide ratio has the range from 1 to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99948120117188,
+        569.1566772460938,
+        539.29736328125,
+        581.3115844726562
+      ]
+    },
+    {
+      "text": "16.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99948120117188,
+        581.816650390625,
+        88.54524230957031,
+        593.9715576171875
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00326156616211,
+        595.1024169921875,
+        62.095523834228516,
+        607.3560791015625
+      ]
+    },
+    {
+      "text": "K is the number of display clocks per row.  The value is derived by",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99948120117188,
+        595.256103515625,
+        373.5586242675781,
+        607.4110107421875
+      ]
+    },
+    {
+      "text": "K = Phase 1 period + Phase 2 period + BANK0 pulse width",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99571228027344,
+        607.9160766601562,
+        355.6962585449219,
+        620.0709838867188
+      ]
+    },
+    {
+      "text": "=  2 + 2 + 50 = 54 at power on reset",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99571228027344,
+        620.5101318359375,
+        259.0920715332031,
+        632.6650390625
+      ]
+    },
+    {
+      "text": "(Please refer to Section 8.6 “Segment Drivers / Common Drivers” for the details of the “Phase”)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99571228027344,
+        633.1700439453125,
+        516.6350708007812,
+        645.3314208984375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00384521484375,
+        646.4074096679688,
+        62.09610366821289,
+        658.6610717773438
+      ]
+    },
+    {
+      "text": "Number of multiplex ratio is set by command A8h.  The power on reset value is 63 (i.e. 64MUX).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00006103515625,
+        646.5610961914062,
+        506.1206359863281,
+        658.7160034179688
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00384521484375,
+        659.846923828125,
+        62.09610366821289,
+        672.1005859375
+      ]
+    },
+    {
+      "text": "FOSC is the oscillator frequency. It can be changed by command D5h A[7:4]. The higher the register",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00006103515625,
+        659.9964599609375,
+        512.8822631835938,
+        672.7959594726562
+      ]
+    },
+    {
+      "text": "setting results in higher frequency.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0089111328125,
+        672.6564331054688,
+        227.2705078125,
+        684.8113403320312
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Command Decoder",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        186.96478271484375,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "8.3",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        189.59971618652344,
+        73.83599853515625,
+        203.0517120361328
+      ]
+    },
+    {
+      "text": "Oscillator Circuit and Display Time Generator",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        189.76771545410156,
+        327.6480712890625,
+        203.0517120361328
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "This module is an on-chip LOW power RC oscillator circuitry.",
+          "The operation clock (CLK) can be generated"
+        ],
+        [
+          "either from internal oscillator or external source CL pin.",
+          "This selection is done by CLS pin.",
+          "If CLS pin is"
+        ],
+        [
+          "pulled HIGH, internal oscillator is chosen and CL should be left open.",
+          "Pulling CLS pin LOW disables"
+        ],
+        [
+          "internal oscillator and external clock must be connected to CL pins for proper operation.",
+          "When the internal"
+        ]
+      ],
+      "start_line": 36,
+      "end_line": 39
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_022_001",
+      "caption": "Figure 8-11 : Oscillator Circuit and Display Time Generator",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_022_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_022_001.json",
+      "vision_result": {
+        "figure_id": "Figure 8-11",
+        "figure_type": "block_diagram",
+        "title": "振荡器电路与显示时序发生器",
+        "protocol": "",
+        "signals": [
+          {
+            "name": "CL",
+            "direction": "input",
+            "description": "外部时钟输入引脚"
+          },
+          {
+            "name": "CLS",
+            "direction": "input",
+            "description": "时钟选择信号，HIGH选择内部振荡器，LOW选择外部时钟"
+          },
+          {
+            "name": "Fosc",
+            "direction": "output",
+            "description": "内部振荡器输出频率"
+          },
+          {
+            "name": "CLK",
+            "direction": "output",
+            "description": "MUX输出的工作时钟"
+          },
+          {
+            "name": "DCLK",
+            "direction": "output",
+            "description": "分频后的显示时钟"
+          }
+        ],
+        "modules": [
+          {
+            "name": "Internal Oscillator",
+            "sub_name": "Fosc",
+            "type": "内部振荡器",
+            "description": "片上低功耗RC振荡器"
+          },
+          {
+            "name": "MUX",
+            "type": "二选一多路选择器",
+            "description": "根据CLS信号选择内部振荡器或外部CL时钟"
+          },
+          {
+            "name": "Divider",
+            "type": "时钟分频器",
+            "description": "对CLK进行分频产生显示时钟DCLK"
+          }
+        ],
+        "connections": [
+          {
+            "from": "Internal Oscillator",
+            "to": "MUX",
+            "signal": "Fosc",
+            "direction": "→",
+            "label": ""
+          },
+          {
+            "from": "CL",
+            "to": "MUX",
+            "signal": "外部时钟",
+            "direction": "→",
+            "label": ""
+          },
+          {
+            "from": "CLS",
+            "to": "MUX",
+            "signal": "选择控制",
+            "direction": "→",
+            "label": ""
+          },
+          {
+            "from": "MUX",
+            "to": "Divider",
+            "signal": "CLK",
+            "direction": "→",
+            "label": ""
+          },
+          {
+            "from": "Divider",
+            "to": "DCLK输出",
+            "signal": "DCLK/Display Clock",
+            "direction": "→",
+            "label": ""
+          }
+        ],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "DCLK_formula": "DCLK = F_OSC / D",
+          "FRM_formula": "F_FRM = F_osc / (D × K × No.of Mux)",
+          "D_range": "1 到 16",
+          "D_command": "D5h A[3:0]",
+          "K_default": "54 (上电复位值)",
+          "K_formula": "Phase 1 period + Phase 2 period + BANK0 pulse width = 2 + 2 + 50",
+          "Mux_default": "63 (即64MUX)",
+          "Mux_command": "A8h",
+          "Fosc_command": "D5h A[7:4]"
+        },
+        "semantic_description": "该框图展示了SSD1306显示驱动芯片的时钟产生架构。系统包含一个片上低功耗RC内部振荡器，通过CLS引脚控制的多路选择器(MUX)来选择使用内部振荡器(Fosc)或外部CL引脚输入的时钟。选中的时钟作为CLK送入分频器(Divider)，产生显示时钟DCLK。DCLK的频率由公式 DCLK = F_OSC / D 决定，其中分频系数D可通过命令D5h编程设置为1到16。显示帧频进一步由 F_FRM = F_osc / (D × K × No.of Mux) 决定，K为每行显示时钟数（上电复位默认54），No.of Mux为多路复用比（上电复位默认63即64MUX）。内部振荡频率Fosc也可通过命令D5h的A[7:4]位进行调节。",
+        "raw_visible_text": [
+          "Figure 8-11 : Oscillator Circuit and Display Time Generator",
+          "Internal Oscillator Fosc",
+          "CL",
+          "MUX",
+          "CLK",
+          "Divider",
+          "DCLK",
+          "Display Clock",
+          "CLS"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 22/59\nRev 1.0\nSSD1306\n\n8.2\nCommand Decoder\nThis module determines whether the input data is interpreted as data or command. Data is interpreted based\nupon the input of the D/C# pin.\n\nIf D/C# pin is HIGH, D[7:0] is interpreted as display data written to Graphic Display Data RAM (GDDRAM).\nIf it is LOW, the input at D[7:0] is interpreted as a command.  Then data input will be decoded and written to\nthe corresponding command register.\n\n8.3\nOscillator Circuit and Display Time Generator\nFigure 8-11 : Oscillator Circuit and Display Time Generator\nDivider\nInternal\nOscillator\nFosc\nM\nU\nX\nCL\nCLK\nDCLK\nDisplay\nClock\nCLS\n\noscillator is selected, its output frequency Fosc can be changed by command D5h A[7:4].\n\nThe display clock (DCLK) for the Display Timing Generator is derived from CLK. The division factor “D”\ncan be programmed from 1 to 16 by command D5h\nDCLK = FOSC / D\n\nThe frame frequency of display is determined by the following formula.\nMux\nof\nNo.\nK\nD\nF\nF\nosc\nFRM\n×\n×\n=\n\nwhere\n•\nD stands for clock divide ratio. It is set by command D5h A[3:0]. The divide ratio has the range from 1 to\n16.\n•\nK is the number of display clocks per row.  The value is derived by\nK = Phase 1 period + Phase 2 period + BANK0 pulse width\n=  2 + 2 + 50 = 54 at power on reset\n(Please refer to Section 8.6 “Segment Drivers / Common Drivers” for the details of the “Phase”)\n•\nNumber of multiplex ratio is set by command A8h.  The power on reset value is 63 (i.e. 64MUX).\n•\nFOSC is the oscillator frequency. It can be changed by command D5h A[7:4]. The higher the register\nsetting results in higher frequency.\n\n| This module is an on-chip LOW power RC oscillator circuitry. | The operation clock (CLK) can be generated |\n| --- | --- |\n| either from internal oscillator or external source CL pin. | This selection is done by CLS pin. | If CLS pin is |\n| pulled HIGH, internal oscillator is chosen and CL should be left open. | Pulling CLS pin LOW disables |\n| internal oscillator and external clock must be connected to CL pins for proper operation. | When the internal |\n\n#### Figure 8-11 : Oscillator Circuit and Display Time Generator\n",
+  "warnings": [],
+  "needs_review": false
+}

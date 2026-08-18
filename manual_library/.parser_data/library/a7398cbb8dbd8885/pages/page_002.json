@@ -1,0 +1,280 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 2,
+  "page_label": "2/25",
+  "section": {
+    "id": "",
+    "title": "Part Name:OLED Display Module",
+    "path": [
+      "Part Name:OLED Display Module"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {
+    "status": "parsed",
+    "text_markdown": "## Revised History\n\n| Part Number | Revision | Revision Content | Revised on |\n|:---|:---|:---|:---|\n| ZJY091I0400WG01 | A | New | 2020-06-06 |\n",
+    "raw_visible_text": [
+      "郑州中景园电子技术有限公司",
+      "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "ZHONGJINGYUAN",
+      "TEL：18601955397",
+      "Revised History",
+      "Part Number",
+      "Revision",
+      "Revision Content",
+      "Revised on",
+      "ZJY091I0400WG01",
+      "A",
+      "New",
+      "2020-06-06",
+      "2",
+      "https://oled-zjy.taobao.com"
+    ],
+    "tables": [
+      {
+        "headers": [
+          "Part Number",
+          "Revision",
+          "Revision Content",
+          "Revised on"
+        ],
+        "rows": [
+          [
+            "ZJY091I0400WG01",
+            "A",
+            "New",
+            "2020-06-06"
+          ]
+        ]
+      }
+    ],
+    "uncertain_parts": [],
+    "confidence": 0.99,
+    "prompt_version": "page-ocr-v1.1"
+  },
+  "raw_line_count": 16,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "start_line": 0,
+      "end_line": 5,
+      "text": "## Revised History\n\n| Part Number | Revision | Revision Content | Revised on |\n|:---|:---|:---|:---|\n| ZJY091I0400WG01 | A | New | 2020-06-06 |",
+      "source": "page_ocr"
+    }
+  ],
+  "text_layer_blocks": [
+    {
+      "id": "text_001",
+      "text": "郑州中景园电子技术有限公司\nZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD\nTEL：18601955397\n2\nhttps://oled-zjy.taobao.com\nRevised\nRevised History\nHistory\nPart Number\nRevision\nRevision Content\nRevised on\nZJY091I0400WG01\nA\nNew\n2020-06-06",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 15
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        299.15899658203125,
+        767.8159790039062,
+        303.7129821777344,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "Revised",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        72.4800033569336,
+        125.70199584960938,
+        110.3626480102539,
+        141.8419952392578
+      ]
+    },
+    {
+      "text": "Revised History",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        125.22200012207031,
+        148.43789672851562,
+        141.8419952392578
+      ]
+    },
+    {
+      "text": "History",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        112.55899810791016,
+        125.22200012207031,
+        147.9569091796875,
+        141.36199951171875
+      ]
+    },
+    {
+      "text": "Part Number",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        93.83999633789062,
+        153.83245849609375,
+        149.8685302734375,
+        168.33705139160156
+      ]
+    },
+    {
+      "text": "Revision",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        192.1199951171875,
+        153.83245849609375,
+        228.55877685546875,
+        168.33705139160156
+      ]
+    },
+    {
+      "text": "Revision Content",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        303.8399963378906,
+        153.83245849609375,
+        377.533935546875,
+        168.33705139160156
+      ]
+    },
+    {
+      "text": "Revised on",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        471.8399963378906,
+        153.83245849609375,
+        519.0810546875,
+        168.33705139160156
+      ]
+    },
+    {
+      "text": "ZJY091I0400WG01",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        81.5999984741211,
+        172.4324493408203,
+        162.24485778808594,
+        186.93704223632812
+      ]
+    },
+    {
+      "text": "A",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        207.24000549316406,
+        172.56829833984375,
+        213.2801055908203,
+        186.55039978027344
+      ]
+    },
+    {
+      "text": "New",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        236.52000427246094,
+        172.56829833984375,
+        255.86024475097656,
+        186.55039978027344
+      ]
+    },
+    {
+      "text": "2020-06-06",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        470.8800048828125,
+        172.56829833984375,
+        519.8458862304688,
+        186.55039978027344
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "## Revised History\n\n| Part Number | Revision | Revision Content | Revised on |\n|:---|:---|:---|:---|\n| ZJY091I0400WG01 | A | New | 2020-06-06 |\n",
+  "warnings": [],
+  "needs_review": false
+}

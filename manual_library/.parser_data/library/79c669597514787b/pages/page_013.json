@@ -1,0 +1,470 @@
+{
+  "doc_id": "79c669597514787b",
+  "page": 13,
+  "page_label": "13/26",
+  "section": {
+    "id": "",
+    "title": "推荐炉温曲线",
+    "path": [
+      "推荐炉温曲线"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 18,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "WiFi 天线\nESP8266 支持三种天线接口形式：板载PCB 天线、IPEX 接口和邮票孔接口，板载PCB 天线和IPEX\n接口天线客户可直接使用，无需添加任何匹配电路。如果客户需要在大板上设计天线部分，可使用ESP8266\n邮票孔天线接口，这种设计时大板需要预留匹配电路，如下：\n图4\nWiFi 射频参考电路图\n注:\n1、以上虚线框的部分需要进行天线匹配，以实际天线匹配的电子元器件参数为准；\n2、以上为RF 走线要做50 欧姆阻抗，禁止90 度直角走线，长度不能超过15mm；\n1.6.\n推荐炉温曲线\nRefer to IPC/JEDEC standard；Peak Temperature : <250°C；Number of Times: ≤2 times；\n图5\n推荐回流曲线图",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 17
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "超低功耗的UART-WiFi 模块SOC 模组",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        381.239990234375,
+        55.34294891357422,
+        541.189453125,
+        65.32279968261719
+      ]
+    },
+    {
+      "text": "www.vollgo.com",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        820.5549926757812,
+        115.9471435546875,
+        832.363037109375
+      ]
+    },
+    {
+      "text": "13",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        529.9190063476562,
+        820.4359741210938,
+        538.9783935546875,
+        832.2440185546875
+      ]
+    },
+    {
+      "text": "WiFi 天线",
+      "size": 14.050000190734863,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        90.60244750976562,
+        123.48985290527344,
+        109.90715026855469
+      ]
+    },
+    {
+      "text": "ESP8266 支持三种天线接口形式：板载PCB 天线、IPEX 接口和邮票孔接口，板载PCB 天线和IPEX",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        75.0,
+        129.71749877929688,
+        541.998291015625,
+        143.85635375976562
+      ]
+    },
+    {
+      "text": "接口天线客户可直接使用，无需添加任何匹配电路。如果客户需要在大板上设计天线部分，可使用ESP8266",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        145.31748962402344,
+        541.5947265625,
+        159.4563446044922
+      ]
+    },
+    {
+      "text": "邮票孔天线接口，这种设计时大板需要预留匹配电路，如下：",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        162.9134521484375,
+        337.44024658203125,
+        173.39480590820312
+      ]
+    },
+    {
+      "text": "图4",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        198.95899963378906,
+        348.96923828125,
+        219.49119567871094,
+        362.1927795410156
+      ]
+    },
+    {
+      "text": "WiFi 射频参考电路图",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        239.52000427246094,
+        348.96923828125,
+        332.0270690917969,
+        362.1927795410156
+      ]
+    },
+    {
+      "text": "注:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        363.7174987792969,
+        69.1843032836914,
+        377.8563537597656
+      ]
+    },
+    {
+      "text": "1、以上虚线框的部分需要进行天线匹配，以实际天线匹配的电子元器件参数为准；",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        379.3175048828125,
+        438.6090087890625,
+        393.45635986328125
+      ]
+    },
+    {
+      "text": "2、以上为RF 走线要做50 欧姆阻抗，禁止90 度直角走线，长度不能超过15mm；",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        394.9175109863281,
+        446.77001953125,
+        409.0563659667969
+      ]
+    },
+    {
+      "text": "1.6.",
+      "size": 14.050000190734863,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        428.5214538574219,
+        84.03070068359375,
+        447.8261413574219
+      ]
+    },
+    {
+      "text": "推荐炉温曲线",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        96.0,
+        431.6210632324219,
+        180.36880493164062,
+        445.8818054199219
+      ]
+    },
+    {
+      "text": "Refer to IPC/JEDEC standard；Peak Temperature : <250°C；Number of Times: ≤2 times；",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        64.44000244140625,
+        468.2277526855469,
+        491.8900146484375,
+        482.1158142089844
+      ]
+    },
+    {
+      "text": "图5",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        222.0,
+        733.8092651367188,
+        242.53219604492188,
+        747.0328369140625
+      ]
+    },
+    {
+      "text": "推荐回流曲线图",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        262.5589904785156,
+        735.261962890625,
+        332.5060729980469,
+        745.3612060546875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "ESP8266WIFI 模块",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        411.239990234375,
+        32.124298095703125,
+        541.4293823242188,
+        53.050697326660156
+      ]
+    },
+    {
+      "text": "WiFi 天线",
+      "size": 14.050000190734863,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        90.60244750976562,
+        123.48985290527344,
+        109.90715026855469
+      ]
+    },
+    {
+      "text": "1.6.",
+      "size": 14.050000190734863,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        428.5214538574219,
+        84.03070068359375,
+        447.8261413574219
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "79c669597514787b_figure_013_001",
+      "caption": "图4\nWiFi 射频参考电路图",
+      "image_path": "figures/images/79c669597514787b_figure_013_001.png",
+      "json_path": "figures/json/79c669597514787b_figure_013_001.json",
+      "vision_result": {
+        "figure_id": "图4",
+        "figure_type": "schematic",
+        "title": "WiFi 射频参考电路图",
+        "protocol": "",
+        "signals": [],
+        "modules": [
+          {
+            "name": "ANT",
+            "type": "antenna_connector",
+            "description": "天线接口，3引脚连接器，引脚2接地"
+          },
+          {
+            "name": "模块",
+            "type": "esp8266_module",
+            "description": "ESP8266 WiFi模块，ANT引脚接天线"
+          }
+        ],
+        "connections": [
+          {
+            "from": "ANT.1",
+            "to": "匹配网络输入",
+            "type": "rf_signal",
+            "net": "天线信号"
+          },
+          {
+            "from": "匹配网络输出",
+            "to": "模块.ANT",
+            "type": "rf_signal",
+            "net": "ANT"
+          },
+          {
+            "from": "ANT.2",
+            "to": "GND",
+            "type": "ground",
+            "net": "GND"
+          },
+          {
+            "from": "C1.2",
+            "to": "GND",
+            "type": "ground",
+            "net": "GND"
+          },
+          {
+            "from": "C3.2",
+            "to": "GND",
+            "type": "ground",
+            "net": "GND"
+          }
+        ],
+        "operation": "天线匹配网络，用于邮票孔天线接口的大板设计",
+        "sequence": [],
+        "key_values": {
+          "matching_components": {
+            "C1": "并联接地电容，参数以实际天线匹配为准",
+            "C2": "串联电容，参数以实际天线匹配为准",
+            "C3": "并联接地电容，参数以实际天线匹配为准"
+          },
+          "rf_trace_requirements": {
+            "impedance": "50欧姆",
+            "routing": "禁止90度直角走线",
+            "max_length": "15mm"
+          }
+        },
+        "semantic_description": "ESP8266邮票孔天线接口的射频参考匹配电路。虚线框内为π型匹配网络（C1并联-C2串联-C3并联），需根据实际天线调整参数。RF走线需50欧姆阻抗控制，禁止直角走线，长度不超过15mm。板载PCB天线和IPEX接口无需额外匹配电路。",
+        "raw_visible_text": [
+          "ANT",
+          "GND",
+          "C1",
+          "C2",
+          "C3",
+          "GND",
+          "GND",
+          "模块",
+          "3",
+          "2",
+          "1",
+          "1",
+          "2",
+          "1",
+          "2",
+          "1",
+          "2",
+          "ANT",
+          "2",
+          "1"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "79c669597514787b_figure_013_002",
+      "caption": "图5\n推荐回流曲线图",
+      "image_path": "figures/images/79c669597514787b_figure_013_002.png",
+      "json_path": "figures/json/79c669597514787b_figure_013_002.json",
+      "vision_result": {
+        "figure_id": "图4",
+        "figure_type": "schematic",
+        "title": "WiFi 射频参考电路图",
+        "protocol": "",
+        "signals": [],
+        "modules": [
+          {
+            "name": "ANT",
+            "type": "antenna_connector",
+            "description": "天线接口，3引脚连接器，引脚2接地"
+          },
+          {
+            "name": "模块",
+            "type": "esp8266_module",
+            "description": "ESP8266 WiFi模块，ANT引脚接天线"
+          }
+        ],
+        "connections": [
+          {
+            "from": "ANT.1",
+            "to": "匹配网络输入",
+            "type": "rf_signal",
+            "net": "天线信号"
+          },
+          {
+            "from": "匹配网络输出",
+            "to": "模块.ANT",
+            "type": "rf_signal",
+            "net": "ANT"
+          },
+          {
+            "from": "ANT.2",
+            "to": "GND",
+            "type": "ground",
+            "net": "GND"
+          },
+          {
+            "from": "C1.2",
+            "to": "GND",
+            "type": "ground",
+            "net": "GND"
+          },
+          {
+            "from": "C3.2",
+            "to": "GND",
+            "type": "ground",
+            "net": "GND"
+          }
+        ],
+        "operation": "天线匹配网络，用于邮票孔天线接口的大板设计",
+        "sequence": [],
+        "key_values": {
+          "matching_components": {
+            "C1": "并联接地电容，参数以实际天线匹配为准",
+            "C2": "串联电容，参数以实际天线匹配为准",
+            "C3": "并联接地电容，参数以实际天线匹配为准"
+          },
+          "rf_trace_requirements": {
+            "impedance": "50欧姆",
+            "routing": "禁止90度直角走线",
+            "max_length": "15mm"
+          }
+        },
+        "semantic_description": "ESP8266邮票孔天线接口的射频参考匹配电路。虚线框内为π型匹配网络（C1并联-C2串联-C3并联），需根据实际天线调整参数。RF走线需50欧姆阻抗控制，禁止直角走线，长度不超过15mm。板载PCB天线和IPEX接口无需额外匹配电路。",
+        "raw_visible_text": [
+          "ANT",
+          "GND",
+          "C1",
+          "C2",
+          "C3",
+          "GND",
+          "GND",
+          "模块",
+          "3",
+          "2",
+          "1",
+          "1",
+          "2",
+          "1",
+          "2",
+          "1",
+          "2",
+          "ANT",
+          "2",
+          "1"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "WiFi 天线\nESP8266 支持三种天线接口形式：板载PCB 天线、IPEX 接口和邮票孔接口，板载PCB 天线和IPEX\n接口天线客户可直接使用，无需添加任何匹配电路。如果客户需要在大板上设计天线部分，可使用ESP8266\n邮票孔天线接口，这种设计时大板需要预留匹配电路，如下：\n图4\nWiFi 射频参考电路图\n注:\n1、以上虚线框的部分需要进行天线匹配，以实际天线匹配的电子元器件参数为准；\n2、以上为RF 走线要做50 欧姆阻抗，禁止90 度直角走线，长度不能超过15mm；\n1.6.\n推荐炉温曲线\nRefer to IPC/JEDEC standard；Peak Temperature : <250°C；Number of Times: ≤2 times；\n图5\n推荐回流曲线图\n\n#### 图4\nWiFi 射频参考电路图\n\n#### 图5\n推荐回流曲线图\n",
+  "warnings": [],
+  "needs_review": false
+}

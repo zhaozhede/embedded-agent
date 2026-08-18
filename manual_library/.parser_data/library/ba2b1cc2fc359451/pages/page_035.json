@@ -1,0 +1,1149 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 35,
+  "page_label": "35/59",
+  "section": {
+    "id": "",
+    "title": "10.1.4 Set Column Address (21h)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.1 Fundamental Command",
+      "10.1.4 Set Column Address (21h)"
+    ],
+    "level": 3
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 120,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 35/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "Horizontal addressing mode (A[1:0]=00b)\nIn horizontal addressing mode, after the display RAM is read/written, the column address pointer is increased",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_004",
+      "text": "page and column address point for horizontal addressing mode is shown in Figure 10-3. When both column\nand page address pointers reach the end address, the pointers are reset to column start address and page start\naddress (Dotted line in Figure 10-3.)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 15
+    },
+    {
+      "id": "text_005",
+      "text": "Figure 10-3 : Address Pointer Movement of Horizontal addressing mode",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 17,
+      "end_line": 17
+    },
+    {
+      "id": "text_006",
+      "text": "COL0\nCOL 1\n…..\nCOL 126 COL 127\nPAGE0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 23
+    },
+    {
+      "id": "text_007",
+      "text": "PAGE1",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 29,
+      "end_line": 29
+    },
+    {
+      "id": "text_008",
+      "text": ":\n:\n:\n:\n:\n:\nPAGE6",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 35,
+      "end_line": 41
+    },
+    {
+      "id": "text_009",
+      "text": "PAGE7",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 47,
+      "end_line": 47
+    },
+    {
+      "id": "text_010",
+      "text": "Vertical addressing mode: (A[1:0]=01b)\nIn vertical addressing mode, after the display RAM is read/written, the page address pointer is increased\nautomatically by 1.  If the page address pointer reaches the page end address, the page address pointer is reset\nto page start address and column address pointer is increased by 1. The sequence of movement of the page\nand column address point for vertical addressing mode is shown in Figure 10-4. When both column and page\naddress pointers reach the end address, the pointers are reset to column start address and page start address\n(Dotted line in Figure 10-4.)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 55,
+      "end_line": 61
+    },
+    {
+      "id": "text_011",
+      "text": "Figure 10-4 : Address Pointer Movement of Vertical addressing mode",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 63
+    },
+    {
+      "id": "text_012",
+      "text": "COL0\nCOL 1\n…..\nCOL 126 COL 127\nPAGE0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 65,
+      "end_line": 69
+    },
+    {
+      "id": "text_013",
+      "text": "…..",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 72,
+      "end_line": 72
+    },
+    {
+      "id": "text_014",
+      "text": "PAGE1",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 75,
+      "end_line": 75
+    },
+    {
+      "id": "text_015",
+      "text": "…..",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 78,
+      "end_line": 78
+    },
+    {
+      "id": "text_016",
+      "text": ":",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 81,
+      "end_line": 81
+    },
+    {
+      "id": "text_017",
+      "text": ":",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 84,
+      "end_line": 84
+    },
+    {
+      "id": "text_018",
+      "text": "PAGE6",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 87,
+      "end_line": 87
+    },
+    {
+      "id": "text_019",
+      "text": "…..",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 90,
+      "end_line": 90
+    },
+    {
+      "id": "text_020",
+      "text": "PAGE7",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 93,
+      "end_line": 93
+    },
+    {
+      "id": "text_021",
+      "text": "…..",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 96,
+      "end_line": 96
+    },
+    {
+      "id": "text_022",
+      "text": "In normal display data RAM read or write and horizontal / vertical addressing mode, the following steps are\nrequired to define the RAM access pointer location:\n•\nSet the column start and end address of the target display location by command 21h.\n•\nSet the page start and end address of the target display location by command 22h.\nExample is shown in Figure 10-5.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 102,
+      "end_line": 108
+    },
+    {
+      "id": "text_023",
+      "text": "10.1.4 Set Column Address (21h)\nThis triple byte command specifies column start address and end address of the display data RAM. This",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 110,
+      "end_line": 111
+    },
+    {
+      "id": "text_024",
+      "text": "enabled by command 20h, after finishing read/write one column data, it is incremented automatically to the\nnext column address.  Whenever the column address pointer finishes accessing the end column address, it is\nreset back to start column address and the row address is incremented to the next row.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 114,
+      "end_line": 116
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 35/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Horizontal addressing mode (A[1:0]=00b)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        72.35640716552734,
+        242.92498779296875,
+        84.51126861572266
+      ]
+    },
+    {
+      "text": "In horizontal addressing mode, after the display RAM is read/written, the column address pointer is increased",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00312805175781,
+        85.01631927490234,
+        541.4017944335938,
+        97.17118072509766
+      ]
+    },
+    {
+      "text": "automatically by 1.  If the column address pointer reaches column end address, the column address pointer is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.003143310546875,
+        97.67623138427734,
+        541.3184814453125,
+        109.83109283447266
+      ]
+    },
+    {
+      "text": "reset to column start address and page address pointer is increased by 1.  The sequence of movement of the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00312805175781,
+        110.2702865600586,
+        541.2864379882812,
+        122.4251480102539
+      ]
+    },
+    {
+      "text": "page and column address point for horizontal addressing mode is shown in Figure 10-3. When both column",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00312805175781,
+        122.9301986694336,
+        541.360107421875,
+        135.09140014648438
+      ]
+    },
+    {
+      "text": "and page address pointers reach the end address, the pointers are reset to column start address and page start",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00079345703125,
+        135.59646606445312,
+        541.3104858398438,
+        147.75131225585938
+      ]
+    },
+    {
+      "text": "address (Dotted line in Figure 10-3.)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00079345703125,
+        148.25637817382812,
+        217.50672912597656,
+        160.41134643554688
+      ]
+    },
+    {
+      "text": "Figure 10-3 : Address Pointer Movement of Horizontal addressing mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        139.44000244140625,
+        179.59188842773438,
+        455.6520080566406,
+        190.6840362548828
+      ]
+    },
+    {
+      "text": "COL0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        217.5008087158203,
+        197.40744018554688,
+        245.0898895263672,
+        208.4995880126953
+      ]
+    },
+    {
+      "text": "COL 1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        259.4435119628906,
+        197.40744018554688,
+        286.95648193359375,
+        208.4995880126953
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8812561035156,
+        197.40744018554688,
+        326.4192810058594,
+        208.4995880126953
+      ]
+    },
+    {
+      "text": "COL 126 COL 127",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        340.83306884765625,
+        197.40744018554688,
+        424.0914306640625,
+        208.4995880126953
+      ]
+    },
+    {
+      "text": "PAGE0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        209.41189575195312,
+        197.67713928222656,
+        220.50404357910156
+      ]
+    },
+    {
+      "text": "PAGE1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        221.41189575195312,
+        197.67713928222656,
+        232.50404357910156
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        178.25999450683594,
+        233.41189575195312,
+        183.52650451660156,
+        244.50404357910156
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        228.6656036376953,
+        233.41189575195312,
+        233.93211364746094,
+        244.50404357910156
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        271.8668212890625,
+        233.41189575195312,
+        277.1333312988281,
+        244.50404357910156
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        315.06805419921875,
+        233.41189575195312,
+        320.3345642089844,
+        244.50404357910156
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        358.269287109375,
+        233.41189575195312,
+        363.5357971191406,
+        244.50404357910156
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        401.47052001953125,
+        233.41189575195312,
+        406.7370300292969,
+        244.50404357910156
+      ]
+    },
+    {
+      "text": "PAGE6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        245.41189575195312,
+        197.67713928222656,
+        256.5040283203125
+      ]
+    },
+    {
+      "text": "PAGE7",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        257.3518981933594,
+        197.67713928222656,
+        268.44403076171875
+      ]
+    },
+    {
+      "text": "Vertical addressing mode: (A[1:0]=01b)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        294.7704772949219,
+        234.2849884033203,
+        306.9313659667969
+      ]
+    },
+    {
+      "text": "In vertical addressing mode, after the display RAM is read/written, the page address pointer is increased",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00437927246094,
+        307.4364318847656,
+        541.3548583984375,
+        319.5912780761719
+      ]
+    },
+    {
+      "text": "automatically by 1.  If the page address pointer reaches the page end address, the page address pointer is reset",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00439453125,
+        320.0963439941406,
+        541.3382568359375,
+        332.2511901855469
+      ]
+    },
+    {
+      "text": "to page start address and column address pointer is increased by 1. The sequence of movement of the page",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00439453125,
+        332.6903991699219,
+        541.3659057617188,
+        344.8452453613281
+      ]
+    },
+    {
+      "text": "and column address point for vertical addressing mode is shown in Figure 10-4. When both column and page",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00437927246094,
+        345.350341796875,
+        541.3895263671875,
+        357.5113830566406
+      ]
+    },
+    {
+      "text": "address pointers reach the end address, the pointers are reset to column start address and page start address",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00244140625,
+        358.0164794921875,
+        541.36181640625,
+        370.17132568359375
+      ]
+    },
+    {
+      "text": "(Dotted line in Figure 10-4.)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00244140625,
+        370.6764221191406,
+        181.68963623046875,
+        382.83135986328125
+      ]
+    },
+    {
+      "text": "Figure 10-4 : Address Pointer Movement of Vertical addressing mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        147.83999633789062,
+        401.9518737792969,
+        447.2628173828125,
+        413.04400634765625
+      ]
+    },
+    {
+      "text": "COL0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        217.5040283203125,
+        419.8275451660156,
+        245.0930938720703,
+        430.919677734375
+      ]
+    },
+    {
+      "text": "COL 1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        259.44671630859375,
+        419.8275451660156,
+        286.9596862792969,
+        430.919677734375
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.88446044921875,
+        419.8275451660156,
+        326.4224853515625,
+        430.919677734375
+      ]
+    },
+    {
+      "text": "COL 126 COL 127",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        340.8362731933594,
+        419.8275451660156,
+        424.0946350097656,
+        430.919677734375
+      ]
+    },
+    {
+      "text": "PAGE0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        431.8318786621094,
+        197.67214965820312,
+        442.92401123046875
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8660888671875,
+        431.8318786621094,
+        326.45220947265625,
+        442.92401123046875
+      ]
+    },
+    {
+      "text": "PAGE1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        443.8318786621094,
+        197.67214965820312,
+        454.92401123046875
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8660888671875,
+        443.8318786621094,
+        326.45220947265625,
+        454.92401123046875
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        178.25999450683594,
+        455.7718811035156,
+        183.52650451660156,
+        466.864013671875
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        315.06005859375,
+        455.7718811035156,
+        320.3265686035156,
+        466.864013671875
+      ]
+    },
+    {
+      "text": "PAGE6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        467.7718811035156,
+        197.67214965820312,
+        478.864013671875
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8660888671875,
+        467.7718811035156,
+        326.45220947265625,
+        478.864013671875
+      ]
+    },
+    {
+      "text": "PAGE7",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        164.0399932861328,
+        479.7718811035156,
+        197.67214965820312,
+        490.864013671875
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8660888671875,
+        479.7718811035156,
+        326.45220947265625,
+        490.864013671875
+      ]
+    },
+    {
+      "text": "In normal display data RAM read or write and horizontal / vertical addressing mode, the following steps are",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        529.7904052734375,
+        532.1097412109375,
+        541.9453125
+      ]
+    },
+    {
+      "text": "required to define the RAM access pointer location:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        542.4503784179688,
+        284.9753112792969,
+        554.6052856445312
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99623107910156,
+        555.7362060546875,
+        80.08848571777344,
+        567.9898681640625
+      ]
+    },
+    {
+      "text": "Set the column start and end address of the target display location by command 21h.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99244689941406,
+        555.889892578125,
+        464.1337890625,
+        568.0447998046875
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99623107910156,
+        569.1757202148438,
+        80.08848571777344,
+        581.4293823242188
+      ]
+    },
+    {
+      "text": "Set the page start and end address of the target display location by command 22h.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99244689941406,
+        569.3294067382812,
+        451.805419921875,
+        581.4843139648438
+      ]
+    },
+    {
+      "text": "Example is shown in Figure 10-5.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.98905944824219,
+        581.9344482421875,
+        205.92274475097656,
+        594.0914306640625
+      ]
+    },
+    {
+      "text": "10.1.4 Set Column Address (21h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        619.19970703125,
+        231.6756134033203,
+        632.6516723632812
+      ]
+    },
+    {
+      "text": "This triple byte command specifies column start address and end address of the display data RAM. This",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        636.0565185546875,
+        541.466796875,
+        648.21142578125
+      ]
+    },
+    {
+      "text": "command also sets the column address pointer to column start address.  This pointer is used to define the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        648.7164306640625,
+        541.340576171875,
+        660.871337890625
+      ]
+    },
+    {
+      "text": "current read/write column address in graphic display data RAM.  If horizontal address increment mode is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        661.3104858398438,
+        541.3890380859375,
+        673.4653930664062
+      ]
+    },
+    {
+      "text": "enabled by command 20h, after finishing read/write one column data, it is incremented automatically to the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        673.970458984375,
+        541.4857177734375,
+        686.1253662109375
+      ]
+    },
+    {
+      "text": "next column address.  Whenever the column address pointer finishes accessing the end column address, it is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        686.5645141601562,
+        541.3316040039062,
+        698.7194213867188
+      ]
+    },
+    {
+      "text": "reset back to start column address and the row address is incremented to the next row.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        699.2244262695312,
+        440.4443664550781,
+        711.3793334960938
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.1.4 Set Column Address (21h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        619.19970703125,
+        231.6756134033203,
+        632.6516723632812
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "automatically by 1.",
+          "If the column address pointer reaches column end address, the column address pointer is"
+        ],
+        [
+          "reset to column start address and page address pointer is increased by 1.",
+          "The sequence of movement of the"
+        ]
+      ],
+      "start_line": 11,
+      "end_line": 12
+    },
+    {
+      "id": "table_002",
+      "rows": [
+        [
+          "command also sets the column address pointer to column start address.",
+          "This pointer is used to define the"
+        ],
+        [
+          "current read/write column address in graphic display data RAM.",
+          "If horizontal address increment mode is"
+        ]
+      ],
+      "start_line": 112,
+      "end_line": 113
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_001",
+      "caption": "Figure 10-3. When both column",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_001",
+        "figure_type": "other",
+        "title": "Figure 10-3. When both column",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_002",
+      "caption": "Figure 10-3.)",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_002",
+        "figure_type": "other",
+        "title": "Figure 10-3.)",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_003",
+      "caption": "Figure 10-3 : Address Pointer Movement of Horizontal addressing mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_003",
+        "figure_type": "other",
+        "title": "Figure 10-3 : Address Pointer Movement of Horizontal addressing mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_004",
+      "caption": "Figure 10-4. When both column and page",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_004.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_004.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_004",
+        "figure_type": "other",
+        "title": "Figure 10-4. When both column and page",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_005",
+      "caption": "Figure 10-4.)",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_005.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_005.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_005",
+        "figure_type": "other",
+        "title": "Figure 10-4.)",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_006",
+      "caption": "Figure 10-4 : Address Pointer Movement of Vertical addressing mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_006.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_006.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_006",
+        "figure_type": "other",
+        "title": "Figure 10-4 : Address Pointer Movement of Vertical addressing mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_035_007",
+      "caption": "Figure 10-5. \n \n10.1.4 Set Column Address (21h)",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_035_007.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_035_007.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_035_007",
+        "figure_type": "other",
+        "title": "Figure 10-5. \n \n10.1.4 Set Column Address (21h)",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 35/59\nSep 2007\n\nSolomon Systech\n\nHorizontal addressing mode (A[1:0]=00b)\nIn horizontal addressing mode, after the display RAM is read/written, the column address pointer is increased\n\npage and column address point for horizontal addressing mode is shown in Figure 10-3. When both column\nand page address pointers reach the end address, the pointers are reset to column start address and page start\naddress (Dotted line in Figure 10-3.)\n\nFigure 10-3 : Address Pointer Movement of Horizontal addressing mode\n\nCOL0\nCOL 1\n…..\nCOL 126 COL 127\nPAGE0\n\nPAGE1\n\n:\n:\n:\n:\n:\n:\nPAGE6\n\nPAGE7\n\nVertical addressing mode: (A[1:0]=01b)\nIn vertical addressing mode, after the display RAM is read/written, the page address pointer is increased\nautomatically by 1.  If the page address pointer reaches the page end address, the page address pointer is reset\nto page start address and column address pointer is increased by 1. The sequence of movement of the page\nand column address point for vertical addressing mode is shown in Figure 10-4. When both column and page\naddress pointers reach the end address, the pointers are reset to column start address and page start address\n(Dotted line in Figure 10-4.)\n\nFigure 10-4 : Address Pointer Movement of Vertical addressing mode\n\nCOL0\nCOL 1\n…..\nCOL 126 COL 127\nPAGE0\n\n…..\n\nPAGE1\n\n…..\n\n:\n\n:\n\nPAGE6\n\n…..\n\nPAGE7\n\n…..\n\nIn normal display data RAM read or write and horizontal / vertical addressing mode, the following steps are\nrequired to define the RAM access pointer location:\n•\nSet the column start and end address of the target display location by command 21h.\n•\nSet the page start and end address of the target display location by command 22h.\nExample is shown in Figure 10-5.\n\n10.1.4 Set Column Address (21h)\nThis triple byte command specifies column start address and end address of the display data RAM. This\n\nenabled by command 20h, after finishing read/write one column data, it is incremented automatically to the\nnext column address.  Whenever the column address pointer finishes accessing the end column address, it is\nreset back to start column address and the row address is incremented to the next row.\n\n| automatically by 1. | If the column address pointer reaches column end address, the column address pointer is |\n| --- | --- |\n| reset to column start address and page address pointer is increased by 1. | The sequence of movement of the |\n\n| command also sets the column address pointer to column start address. | This pointer is used to define the |\n| --- | --- |\n| current read/write column address in graphic display data RAM. | If horizontal address increment mode is |\n\n#### Figure 10-3. When both column\n\n#### Figure 10-3.)\n\n#### Figure 10-3 : Address Pointer Movement of Horizontal addressing mode\n\n#### Figure 10-4. When both column and page\n\n#### Figure 10-4.)\n\n#### Figure 10-4 : Address Pointer Movement of Vertical addressing mode\n\n#### Figure 10-5. \n \n10.1.4 Set Column Address (21h)\n",
+  "warnings": [],
+  "needs_review": false
+}

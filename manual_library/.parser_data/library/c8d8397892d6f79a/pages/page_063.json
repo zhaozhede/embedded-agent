@@ -1,0 +1,615 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 63,
+  "page_label": "63/69",
+  "section": {
+    "id": "",
+    "title": "AT+CIPSNTPTIME—查询 SNTP 时间",
+    "path": [
+      "AT+CIPSNTPTIME—查询 SNTP 时间"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 54,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "5. TCP/IP 功能 AT 指令\n5.2.27. AT+CIPRECVLEN—被动接收模式时，查询缓存 TCP 数据的⻓长度\n5.2.28. AT+CIPSNTPCFG—设置时域和 SNTP 服务器器\n5.2.29. AT+CIPSNTPTIME—查询 SNTP 时间\n查询指令\nAT+CIPRECVLEN?\n响应\n+CIPRECVLEN:<data length of link0>,<data length of link1>,<data length of\nlink2>,<data length of link3>,<data length of link4>\nOK\n参数说明\n<data length of link>：被动接收模式时，该连接缓存的 TCP 数据⻓长度\n示例例\nAT+CIPRECVLEN?\n+CIPRECVLEN:100,,,,,\nOK\n指令\n查询指令：\nAT+CIPSNTPCFG?\n设置指令：\nAT+CIPSNTPCFG=<enable>[,<timezone>][,<SNTP\nserver0>,<SNTP server1>,<SNTP server2>]\n响应\n+CIPSNTPCFG:<enable>,<timezone>,<SN\nTP server0>[,<SNTP server1>,<SNTP\nserver2>]\nOK\nOK\n参数说明\n• <enable>：\n‣\n0：SNTP 未使能；\n‣\n1：SNTP 使能。\n• <timezone>：时域，范围：[-11,13]；若 SNTP 使能，此参数必填；否则，⽆无需填写；\n• <SNTP server0>：第⼀一个 SNTP 服务器器，可不不填；\n• <SNTP server1>：第⼆二个 SNTP 服务器器，可不不填；\n• <SNTP server2>：第三个 SNTP 服务器器，可不不填。\n说明\n设置指令若未填写 SNTP server，则默认使⽤用\n\"cn.ntp.org.cn\",\"ntp.sjtu.edu.cn\",\"us.pool.ntp.org\"\n示例例\nAT+CIPSNTPCFG=1,8,\"cn.ntp.org.cn\",\"ntp.sjtu.edu.cn\",\"us.pool.ntp.org\"\n查询指令\nAT+CIPSNTPTIME?\n响应\n+CIPSNTPTIME:<time>\nOK\nEspressif",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 53
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "5. TCP/IP 功能 AT 指令",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        482.26348876953125,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "5.2.27. AT+CIPRECVLEN—被动接收模式时，查询缓存 TCP 数据的⻓长度",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        75.27999877929688,
+        417.12799072265625,
+        92.08000183105469
+      ]
+    },
+    {
+      "text": "5.2.28. AT+CIPSNTPCFG—设置时域和 SNTP 服务器器",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        268.2799987792969,
+        318.2359924316406,
+        285.0799865722656
+      ]
+    },
+    {
+      "text": "5.2.29. AT+CIPSNTPTIME—查询 SNTP 时间",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        598.280029296875,
+        274.02801513671875,
+        615.0800170898438
+      ]
+    },
+    {
+      "text": "查询指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        111.45999908447266,
+        163.0,
+        124.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPRECVLEN?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        114.30500030517578,
+        257.0,
+        123.71900177001953
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        136.0,
+        149.4600067138672,
+        154.0,
+        162.05999755859375
+      ]
+    },
+    {
+      "text": "+CIPRECVLEN:<data length of link0>,<data length of link1>,<data length of",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        138.30499267578125,
+        527.0,
+        147.718994140625
+      ]
+    },
+    {
+      "text": "link2>,<data length of link3>,<data length of link4>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        148.2969970703125,
+        430.50201416015625,
+        158.91700744628906
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        166.30499267578125,
+        203.0,
+        175.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        184.4600067138672,
+        163.0,
+        197.05999755859375
+      ]
+    },
+    {
+      "text": "<data length of link>：被动接收模式时，该连接缓存的 TCP 数据⻓长度",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        184.4600067138672,
+        481.5140075683594,
+        197.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        136.0,
+        220.4600067138672,
+        154.0,
+        233.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPRECVLEN?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        206.30499267578125,
+        261.5,
+        215.718994140625
+      ]
+    },
+    {
+      "text": "+CIPRECVLEN:100,,,,,",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        221.2969970703125,
+        286.50201416015625,
+        231.91700744628906
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        239.30499267578125,
+        203.0,
+        248.718994140625
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        312.4599914550781,
+        153.0,
+        325.05999755859375
+      ]
+    },
+    {
+      "text": "查询指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        304.4599914550781,
+        239.5019989013672,
+        317.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPCFG?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        325.30499267578125,
+        255.0,
+        334.718994140625
+      ]
+    },
+    {
+      "text": "设置指令：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        361.0,
+        299.4599914550781,
+        408.50201416015625,
+        312.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPCFG=<enable>[,<timezone>][,<SNTP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        361.0,
+        320.30499267578125,
+        554.5,
+        329.718994140625
+      ]
+    },
+    {
+      "text": "server0>,<SNTP server1>,<SNTP server2>]",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        361.0,
+        331.30499267578125,
+        536.5,
+        340.718994140625
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        366.4599914550781,
+        153.0,
+        379.05999755859375
+      ]
+    },
+    {
+      "text": "+CIPSNTPCFG:<enable>,<timezone>,<SN",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        350.30499267578125,
+        349.5,
+        359.718994140625
+      ]
+    },
+    {
+      "text": "TP server0>[,<SNTP server1>,<SNTP",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        361.30499267578125,
+        345.0,
+        370.718994140625
+      ]
+    },
+    {
+      "text": "server2>]",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        372.30499267578125,
+        237.0,
+        381.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        389.30499267578125,
+        201.0,
+        398.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        361.0,
+        370.30499267578125,
+        370.0,
+        379.718994140625
+      ]
+    },
+    {
+      "text": "参数说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        126.0,
+        459.4599914550781,
+        162.0,
+        472.05999755859375
+      ]
+    },
+    {
+      "text": "• <enable>：",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        407.16729736328125,
+        252.5,
+        416.7253112792969
+      ]
+    },
+    {
+      "text": "‣",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        206.0,
+        425.16729736328125,
+        209.8070068359375,
+        434.7091064453125
+      ]
+    },
+    {
+      "text": "0：SNTP 未使能；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        423.4599914550781,
+        295.18402099609375,
+        436.05999755859375
+      ]
+    },
+    {
+      "text": "‣",
+      "size": 8.100000381469727,
+      "is_bold": false,
+      "bbox": [
+        206.0,
+        438.16729736328125,
+        209.8070068359375,
+        447.7091064453125
+      ]
+    },
+    {
+      "text": "1：SNTP 使能。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        436.4599914550781,
+        286.18402099609375,
+        449.05999755859375
+      ]
+    },
+    {
+      "text": "• <timezone>：时域，范围：[-11,13]；若 SNTP 使能，此参数必填；否则，⽆无需填写；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        455.4599914550781,
+        542.3720092773438,
+        468.05999755859375
+      ]
+    },
+    {
+      "text": "• <SNTP server0>：第⼀一个 SNTP 服务器器，可不不填；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        474.4599914550781,
+        404.18603515625,
+        487.05999755859375
+      ]
+    },
+    {
+      "text": "• <SNTP server1>：第⼆二个 SNTP 服务器器，可不不填；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        494.4599914550781,
+        404.18603515625,
+        507.05999755859375
+      ]
+    },
+    {
+      "text": "• <SNTP server2>：第三个 SNTP 服务器器，可不不填。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        513.4600219726562,
+        401.6839904785156,
+        526.0599975585938
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        539.4600219726562,
+        153.0,
+        552.0599975585938
+      ]
+    },
+    {
+      "text": "设置指令若未填写 SNTP server，则默认使⽤用",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        535.4600219726562,
+        372.5040283203125,
+        548.0599975585938
+      ]
+    },
+    {
+      "text": "\"cn.ntp.org.cn\",\"ntp.sjtu.edu.cn\",\"us.pool.ntp.org\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        548.3049926757812,
+        421.5,
+        557.718994140625
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        566.4600219726562,
+        153.0,
+        579.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPCFG=1,8,\"cn.ntp.org.cn\",\"ntp.sjtu.edu.cn\",\"us.pool.ntp.org\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        192.0,
+        569.3049926757812,
+        502.5,
+        578.718994140625
+      ]
+    },
+    {
+      "text": "查询指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        127.0,
+        634.4600219726562,
+        163.0,
+        647.0599975585938
+      ]
+    },
+    {
+      "text": "AT+CIPSNTPTIME?",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        637.3049926757812,
+        261.5,
+        646.718994140625
+      ]
+    },
+    {
+      "text": "响应",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        136.0,
+        667.4600219726562,
+        154.0,
+        680.0599975585938
+      ]
+    },
+    {
+      "text": "+CIPSNTPTIME:<time>",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        661.3049926757812,
+        284.0,
+        670.718994140625
+      ]
+    },
+    {
+      "text": "OK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        194.0,
+        678.3049926757812,
+        203.0,
+        687.718994140625
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        318.57000732421875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "56",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        304.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "5. TCP/IP 功能 AT 指令\n5.2.27. AT+CIPRECVLEN—被动接收模式时，查询缓存 TCP 数据的⻓长度\n5.2.28. AT+CIPSNTPCFG—设置时域和 SNTP 服务器器\n5.2.29. AT+CIPSNTPTIME—查询 SNTP 时间\n查询指令\nAT+CIPRECVLEN?\n响应\n+CIPRECVLEN:<data length of link0>,<data length of link1>,<data length of\nlink2>,<data length of link3>,<data length of link4>\nOK\n参数说明\n<data length of link>：被动接收模式时，该连接缓存的 TCP 数据⻓长度\n示例例\nAT+CIPRECVLEN?\n+CIPRECVLEN:100,,,,,\nOK\n指令\n查询指令：\nAT+CIPSNTPCFG?\n设置指令：\nAT+CIPSNTPCFG=<enable>[,<timezone>][,<SNTP\nserver0>,<SNTP server1>,<SNTP server2>]\n响应\n+CIPSNTPCFG:<enable>,<timezone>,<SN\nTP server0>[,<SNTP server1>,<SNTP\nserver2>]\nOK\nOK\n参数说明\n• <enable>：\n‣\n0：SNTP 未使能；\n‣\n1：SNTP 使能。\n• <timezone>：时域，范围：[-11,13]；若 SNTP 使能，此参数必填；否则，⽆无需填写；\n• <SNTP server0>：第⼀一个 SNTP 服务器器，可不不填；\n• <SNTP server1>：第⼆二个 SNTP 服务器器，可不不填；\n• <SNTP server2>：第三个 SNTP 服务器器，可不不填。\n说明\n设置指令若未填写 SNTP server，则默认使⽤用\n\"cn.ntp.org.cn\",\"ntp.sjtu.edu.cn\",\"us.pool.ntp.org\"\n示例例\nAT+CIPSNTPCFG=1,8,\"cn.ntp.org.cn\",\"ntp.sjtu.edu.cn\",\"us.pool.ntp.org\"\n查询指令\nAT+CIPSNTPTIME?\n响应\n+CIPSNTPTIME:<time>\nOK\nEspressif\n",
+  "warnings": [],
+  "needs_review": false
+}

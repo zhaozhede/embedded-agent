@@ -1,0 +1,183 @@
+{
+  "figure_id": "Figure 14-1",
+  "figure_type": "schematic",
+  "title": "SSD1306Z 应用实例",
+  "protocol": "8080-parallel",
+  "signals": [
+    {
+      "signal_name": "D[7:0]",
+      "direction": "bidirectional",
+      "description": "8位并行数据总线"
+    },
+    {
+      "signal_name": "E (RD#)",
+      "direction": "input",
+      "description": "读使能信号，低电平有效"
+    },
+    {
+      "signal_name": "R/W# (W/R#)",
+      "direction": "input",
+      "description": "读写选择信号，低电平写，高电平读"
+    },
+    {
+      "signal_name": "D/C#",
+      "direction": "input",
+      "description": "数据/命令选择信号"
+    },
+    {
+      "signal_name": "RES#",
+      "direction": "input",
+      "description": "复位信号，低电平有效"
+    },
+    {
+      "signal_name": "CS#",
+      "direction": "input",
+      "description": "片选信号，低电平有效"
+    },
+    {
+      "signal_name": "BS1",
+      "direction": "input",
+      "description": "总线接口选择引脚1"
+    },
+    {
+      "signal_name": "BS2",
+      "direction": "input",
+      "description": "总线接口选择引脚2"
+    },
+    {
+      "signal_name": "CLS",
+      "direction": "input",
+      "description": "内部连接至VDD"
+    },
+    {
+      "signal_name": "BS0",
+      "direction": "input",
+      "description": "内部连接至VSS"
+    },
+    {
+      "signal_name": "CL",
+      "direction": "input",
+      "description": "内部连接至VSS"
+    }
+  ],
+  "modules": [
+    {
+      "module_name": "SSD1306Z",
+      "type": "OLED控制器/驱动器",
+      "description": "128x64点阵OLED显示驱动芯片"
+    },
+    {
+      "module_name": "DISPLAY PANEL",
+      "type": "显示面板",
+      "description": "128 x 64 OLED显示面板"
+    }
+  ],
+  "connections": [
+    {
+      "from": "SSD1306Z.COM0-COM63",
+      "to": "DISPLAY PANEL.COM0-COM63",
+      "type": "行驱动信号"
+    },
+    {
+      "from": "SSD1306Z.SEG0-SEG127",
+      "to": "DISPLAY PANEL.SEG0-SEG127",
+      "type": "列驱动信号"
+    },
+    {
+      "from": "VCC",
+      "to": "SSD1306Z.VCC",
+      "type": "供电"
+    },
+    {
+      "from": "VDD",
+      "to": "SSD1306Z.VDD",
+      "type": "供电"
+    },
+    {
+      "from": "VSS [GND]",
+      "to": "SSD1306Z.VSS",
+      "type": "地"
+    },
+    {
+      "from": "VCC",
+      "to": "C2, C3",
+      "to_node": "BGGND",
+      "type": "去耦电容"
+    },
+    {
+      "from": "R1",
+      "to": "SSD1306Z.IREF",
+      "type": "参考电流设定电阻"
+    },
+    {
+      "from": "VSS [GND]",
+      "to": "R1",
+      "type": "参考电流地"
+    },
+    {
+      "from": "C1",
+      "between": [
+        "SSD1306Z.VBAT",
+        "SSD1306Z.VSS"
+      ],
+      "type": "电荷泵电容"
+    }
+  ],
+  "operation": "8080并行接口模式应用电路",
+  "sequence": [],
+  "key_values": {
+    "VDD": "2.8V",
+    "VCC": "12V",
+    "IREF": "12.5uA",
+    "C1": "1.0uF",
+    "C2": "2.2uF",
+    "C3": "2.2uF",
+    "R1": "760KΩ",
+    "IREF引脚电压": "VCC - 2.5V = 9.5V",
+    "显示分辨率": "128 x 64"
+  },
+  "semantic_description": "本图为SSD1306Z OLED驱动芯片在8080并行接口模式下的典型应用原理图。图中展示了SSD1306Z与128x64 OLED显示面板的连接方式，包括COM行驱动（COM0-COM63共64路）和SEG列驱动（SEG0-SEG127共128路）的连接。电源部分：VDD=2.8V为逻辑电源，VCC=12V为模拟/驱动电源，VSS为地。外围元件包括：C1（1.0uF）连接在VBAT与VSS之间作为电荷泵电容；C2、C3（均为2.2uF）连接在VCC与BGGND之间用于电源去耦；R1（760KΩ）连接在IREF引脚与VSS之间，用于设定参考电流IREF=12.5uA。MCU接口引脚包括D[7:0]数据总线、E（RD#）读使能、R/W#读写选择、D/C#数据命令选择、CS#片选、RES#复位。BS1和BS2用于总线接口模式选择。BS0和CL内部连接至VSS，CLS内部连接至VDD。C2P、C2N、C1P、C1N、VBREF、FR引脚应悬空处理。",
+  "raw_visible_text": [
+    "14 Application Example",
+    "Figure 14-1 : Application Example of SSD1306Z",
+    "The configuration for 8080-parallel interface mode is shown in the following diagram:",
+    "(VDD=2.8V, VCC =12V, IREF=12.5uA)",
+    "DISPLAY PANEL",
+    "128 x 64",
+    "COM62 COM60 . . . COM2 COM0",
+    "SEG0",
+    "SEG127",
+    "COM1 COM3 . . . COM61 COM63",
+    "SSD1306Z",
+    "BGGND VCC VCOMH IREF D[7:0] E (RD#) R/W#(W/R#) D/C# RES# CS# BS1 BS2 VDD VBAT VBREF FR VSS C1N C1P C2N C2P",
+    "C3",
+    "R1",
+    "C2",
+    "C1",
+    "VCC",
+    "D[7:0] E (RD#) R/W# (W/R#) D/C# RES# CS#",
+    "VDD",
+    "VSS [GND]",
+    "Pin connected to MCU interface: D[7:0], E, R/W#, D/C#, CS#, RES#",
+    "Pin internally connected to VSS: BS0, CL",
+    "Pin internally connected to VDD: CLS",
+    "C2P, C2N, C1P, C1N, VBREF, FB should be left open.",
+    "C1: 1.0uF (1)",
+    "C2: 2.2uF (1)",
+    "C3: 2.2uF (1)",
+    "Voltage at IREF = VCC – 2.5V. For VCC = 12V, IREF = 12.5uA:",
+    "R1 = (Voltage at IREF - VSS) / IREF",
+    "= (12-2.5) / 12.5u",
+    "=760KΩ",
+    "Note",
+    "(1) The capacitor value is recommended value. Select appropriate value against module application.",
+    "SSD1306",
+    "Rev 1.0",
+    "P 55/59",
+    "Sep 2007",
+    "Solomon Systech"
+  ],
+  "uncertain_parts": [],
+  "confidence": 0.95,
+  "status": "parsed"
+}

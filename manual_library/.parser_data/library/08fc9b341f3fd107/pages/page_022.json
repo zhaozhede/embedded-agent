@@ -1,0 +1,525 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 22,
+  "page_label": "22/116",
+  "section": {
+    "id": "",
+    "title": "ESP8266 FLASH 端软件下载",
+    "path": [
+      "SDIO 通信 SPI 兼容模式",
+      "DEMO 实现方案",
+      "ESP8266 FLASH 端软件下载"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 45,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "3. SDIO 通信 SPI 兼容模式\n•\n运行 SDIO communication demo\\ 中的 BinToArray.exe 选择 SDIO\ncommunication demo\\esp_iot_sdk_v0.9.3_sdio_demo\\bin 中的\neagle.app.v6.flash.bin 将其转换为 ANSI C 格式的数组。转换后的文件会保存\n在 D:\\中，BinToArray.exe 的目标路径一定是 D 盘不能修改。如果没有 D 盘，\n只能用有 D 盘的虚拟机，或连个 U 盘名叫 D，或分一个 D 盘，或者直接去网上\n找个 BIN 转数组的工具。\n•\n假如电脑有 D 盘，把 D:\\ 中的 hexarray.c 以 eagle_fw.h 命名，并且把数组名定\n义为 const unsigned char eagle_fw[] =.......，替换掉 SDIO communication\ndemo\\STM32\\ Eagle_Wifi_Driver\\ egl_drv_simulation\\ 中的 eagle_fw.h，（可\n以先从老的 eagle_fw.h 中复制出数组名和文件名，修改 hexarray.c 后替换掉老\n的 eagle_fw.h）。eagle.app.v6.flash.bin 是芯片在启动前先要载入 ESP8266 内\n存的部分，这里需要转成数组，通过 STM32 写入 ESP8266。\n•\n用 IAR 平台打开 SDIO communication demo\\STM32\\IAR\\ 中的\nEglWB.ewp.eww，编译工程。\n3.2.3.\nESP8266 FLASH 端软件下载\n1. 用串口线连接 ESP_IOT Reference board 和电脑 ，连上 5V 电源。板子上 J67 连\n接右边的两针（使能 HSPI 接口上的 FLASH 芯片），J66 连接左边的两针（断\n开 SPI 接口上的 FLASH 芯片）。将 MTD0、GPIO0、GPIO2 这 3 个跳线设置为：\n0、0、1（上、上、下）的 UART 模式。\n2. 双击 SDIO communication demo\\XTCOM_UTIL 目录下 XTCOM_UTIL.exe，\n点击 Tools -> Config Device 选择 Com 口，Baud Rate：115200，点击\nOpen，出现 open Success，点击 Connect，然后按 H Flash 板电源，出现连接\n成功。\n3. 点击 API TEST(A)->(5) HSpiFlash Image Download，选择 SDIO\ncommunication demo\\XTCOM_UTIL 目录下的 eagle.app.v6.irom0text.bin 然\n后 Offset：0x40000，点击 DownLoad，下载完成。\n3.2.4.\nESP8266 FLASH 端软件下载\n使用排线针连接 ESP_IOT Reference board 和红龙开发板具体连线如下：\n红龙开发板 JP1 中：\nESP_IOT 板中 J62 排针从下往上数\nGND -> 1 VSS/GND\nSPI_CLK -> 4 SDIO_CLK\nSPI_MOSI -> 5 SDIO_CMD\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 40
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "3. SDIO 通信 SPI 兼容模式",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        424.0820007324219,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "•",
+      "size": 9.899999618530273,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        74.1746826171875,
+        144.9810028076172,
+        85.856689453125
+      ]
+    },
+    {
+      "text": "运行 SDIO communication demo\\ 中的 BinToArray.exe 选择 SDIO",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        72.60000610351562,
+        485.3600158691406,
+        88.00000762939453
+      ]
+    },
+    {
+      "text": "communication demo\\esp_iot_sdk_v0.9.3_sdio_demo\\bin 中的",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        92.11898803710938,
+        473.9090270996094,
+        107.51898956298828
+      ]
+    },
+    {
+      "text": "eagle.app.v6.flash.bin 将其转换为 ANSI C 格式的数组。转换后的文件会保存",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        111.63796997070312,
+        528.8870239257812,
+        127.03797149658203
+      ]
+    },
+    {
+      "text": "在 D:\\中，BinToArray.exe 的目标路径一定是 D 盘不能修改。如果没有 D 盘，",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        131.15701293945312,
+        530.7459716796875,
+        146.55702209472656
+      ]
+    },
+    {
+      "text": "只能用有 D 盘的虚拟机，或连个 U 盘名叫 D，或分一个 D 盘，或者直接去网上",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        150.67599487304688,
+        535.7509765625,
+        166.0760040283203
+      ]
+    },
+    {
+      "text": "找个 BIN 转数组的工具。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        170.19497680664062,
+        279.9020080566406,
+        185.59498596191406
+      ]
+    },
+    {
+      "text": "•",
+      "size": 9.899999618530273,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        194.2886962890625,
+        144.9810028076172,
+        205.970703125
+      ]
+    },
+    {
+      "text": "假如电脑有 D 盘，把 D:\\ 中的 hexarray.c 以 eagle_fw.h 命名，并且把数组名定",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        192.71499633789062,
+        537.4340209960938,
+        208.11500549316406
+      ]
+    },
+    {
+      "text": "义为 const unsigned char eagle_fw[] =.......，替换掉 SDIO communication",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        212.23300170898438,
+        526.7529907226562,
+        227.6330108642578
+      ]
+    },
+    {
+      "text": "demo\\STM32\\ Eagle_Wifi_Driver\\ egl_drv_simulation\\ 中的 eagle_fw.h，（可",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        231.75302124023438,
+        538.7100219726562,
+        247.1530303955078
+      ]
+    },
+    {
+      "text": "以先从老的 eagle_fw.h 中复制出数组名和文件名，修改 hexarray.c 后替换掉老",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        251.27200317382812,
+        536.4110107421875,
+        266.6719970703125
+      ]
+    },
+    {
+      "text": "的 eagle_fw.h）。eagle.app.v6.flash.bin 是芯片在启动前先要载入 ESP8266 内",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        270.7909851074219,
+        540.7559814453125,
+        286.19097900390625
+      ]
+    },
+    {
+      "text": "存的部分，这里需要转成数组，通过 STM32 写入 ESP8266。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        290.3099670410156,
+        454.5929870605469,
+        305.7099609375
+      ]
+    },
+    {
+      "text": "•",
+      "size": 9.899999618530273,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        314.4036865234375,
+        144.9810028076172,
+        326.085693359375
+      ]
+    },
+    {
+      "text": "用 IAR 平台打开 SDIO communication demo\\STM32\\IAR\\ 中的",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        312.8290100097656,
+        469.4100036621094,
+        328.22900390625
+      ]
+    },
+    {
+      "text": "EglWB.ewp.eww，编译工程。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        332.3479919433594,
+        308.0400085449219,
+        347.74798583984375
+      ]
+    },
+    {
+      "text": "3.2.3.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        364.48699951171875,
+        83.8823013305664,
+        378.791015625
+      ]
+    },
+    {
+      "text": "ESP8266 FLASH 端软件下载",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        363.4670104980469,
+        254.86199951171875,
+        380.2669982910156
+      ]
+    },
+    {
+      "text": "1. 用串口线连接 ESP_IOT Reference board 和电脑 ，连上 5V 电源。板子上 J67 连",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        391.9150085449219,
+        539.3150024414062,
+        407.31500244140625
+      ]
+    },
+    {
+      "text": "接右边的两针（使能 HSPI 接口上的 FLASH 芯片），J66 连接左边的两针（断",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        411.4339904785156,
+        530.6909790039062,
+        426.833984375
+      ]
+    },
+    {
+      "text": "开 SPI 接口上的 FLASH 芯片）。将 MTD0、GPIO0、GPIO2 这 3 个跳线设置为：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        430.9530029296875,
+        541.1420288085938,
+        446.3529968261719
+      ]
+    },
+    {
+      "text": "0、0、1（上、上、下）的 UART 模式。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        450.47198486328125,
+        352.7110290527344,
+        465.8719787597656
+      ]
+    },
+    {
+      "text": "2. 双击 SDIO communication demo\\XTCOM_UTIL 目录下 XTCOM_UTIL.exe，",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        472.99200439453125,
+        533.166015625,
+        488.3919982910156
+      ]
+    },
+    {
+      "text": "点击 Tools -> Config Device 选择 Com 口，Baud Rate：115200，点击",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        492.510986328125,
+        504.0270080566406,
+        507.9109802246094
+      ]
+    },
+    {
+      "text": "Open，出现 open Success，点击 Connect，然后按 H Flash 板电源，出现连接",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        512.030029296875,
+        538.2260131835938,
+        527.4299926757812
+      ]
+    },
+    {
+      "text": "成功。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        531.5490112304688,
+        190.26300048828125,
+        546.948974609375
+      ]
+    },
+    {
+      "text": "3. 点击 API TEST(A)->(5) HSpiFlash Image Download，选择 SDIO",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        553.7490234375,
+        474.1620178222656,
+        569.1489868164062
+      ]
+    },
+    {
+      "text": "communication demo\\XTCOM_UTIL 目录下的 eagle.app.v6.irom0text.bin 然",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        573.2680053710938,
+        537.2689819335938,
+        588.66796875
+      ]
+    },
+    {
+      "text": "后 Offset：0x40000，点击 DownLoad，下载完成。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        154.2050018310547,
+        592.7870483398438,
+        406.02801513671875,
+        608.18701171875
+      ]
+    },
+    {
+      "text": "3.2.4.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        624.9259643554688,
+        83.8823013305664,
+        639.22998046875
+      ]
+    },
+    {
+      "text": "ESP8266 FLASH 端软件下载",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        623.906005859375,
+        254.86199951171875,
+        640.7059936523438
+      ]
+    },
+    {
+      "text": "使用排线针连接 ESP_IOT Reference board 和红龙开发板具体连线如下：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        652.3540649414062,
+        479.3650207519531,
+        667.7540283203125
+      ]
+    },
+    {
+      "text": "红龙开发板 JP1 中：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        676.2730102539062,
+        230.5780029296875,
+        691.6729736328125
+      ]
+    },
+    {
+      "text": "ESP_IOT 板中 J62 排针从下往上数",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        700.1920166015625,
+        297.4140319824219,
+        715.5919799804688
+      ]
+    },
+    {
+      "text": "GND -> 1 VSS/GND",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        723.2119750976562,
+        216.60801696777344,
+        736.1920166015625
+      ]
+    },
+    {
+      "text": "SPI_CLK -> 4 SDIO_CLK",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        743.4802856445312,
+        239.62001037597656,
+        756.4603271484375
+      ]
+    },
+    {
+      "text": "SPI_MOSI -> 5 SDIO_CMD",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        763.7483520507812,
+        248.92601013183594,
+        776.7283935546875
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "13 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "3. SDIO 通信 SPI 兼容模式\n•\n运行 SDIO communication demo\\ 中的 BinToArray.exe 选择 SDIO\ncommunication demo\\esp_iot_sdk_v0.9.3_sdio_demo\\bin 中的\neagle.app.v6.flash.bin 将其转换为 ANSI C 格式的数组。转换后的文件会保存\n在 D:\\中，BinToArray.exe 的目标路径一定是 D 盘不能修改。如果没有 D 盘，\n只能用有 D 盘的虚拟机，或连个 U 盘名叫 D，或分一个 D 盘，或者直接去网上\n找个 BIN 转数组的工具。\n•\n假如电脑有 D 盘，把 D:\\ 中的 hexarray.c 以 eagle_fw.h 命名，并且把数组名定\n义为 const unsigned char eagle_fw[] =.......，替换掉 SDIO communication\ndemo\\STM32\\ Eagle_Wifi_Driver\\ egl_drv_simulation\\ 中的 eagle_fw.h，（可\n以先从老的 eagle_fw.h 中复制出数组名和文件名，修改 hexarray.c 后替换掉老\n的 eagle_fw.h）。eagle.app.v6.flash.bin 是芯片在启动前先要载入 ESP8266 内\n存的部分，这里需要转成数组，通过 STM32 写入 ESP8266。\n•\n用 IAR 平台打开 SDIO communication demo\\STM32\\IAR\\ 中的\nEglWB.ewp.eww，编译工程。\n3.2.3.\nESP8266 FLASH 端软件下载\n1. 用串口线连接 ESP_IOT Reference board 和电脑 ，连上 5V 电源。板子上 J67 连\n接右边的两针（使能 HSPI 接口上的 FLASH 芯片），J66 连接左边的两针（断\n开 SPI 接口上的 FLASH 芯片）。将 MTD0、GPIO0、GPIO2 这 3 个跳线设置为：\n0、0、1（上、上、下）的 UART 模式。\n2. 双击 SDIO communication demo\\XTCOM_UTIL 目录下 XTCOM_UTIL.exe，\n点击 Tools -> Config Device 选择 Com 口，Baud Rate：115200，点击\nOpen，出现 open Success，点击 Connect，然后按 H Flash 板电源，出现连接\n成功。\n3. 点击 API TEST(A)->(5) HSpiFlash Image Download，选择 SDIO\ncommunication demo\\XTCOM_UTIL 目录下的 eagle.app.v6.irom0text.bin 然\n后 Offset：0x40000，点击 DownLoad，下载完成。\n3.2.4.\nESP8266 FLASH 端软件下载\n使用排线针连接 ESP_IOT Reference board 和红龙开发板具体连线如下：\n红龙开发板 JP1 中：\nESP_IOT 板中 J62 排针从下往上数\nGND -> 1 VSS/GND\nSPI_CLK -> 4 SDIO_CLK\nSPI_MOSI -> 5 SDIO_CMD\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

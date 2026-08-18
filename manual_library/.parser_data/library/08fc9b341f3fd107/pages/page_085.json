@@ -1,0 +1,488 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 85,
+  "page_label": "85/116",
+  "section": {
+    "id": "",
+    "title": "切换打印函数输出端口",
+    "path": [
+      "UART 接口说明",
+      "参数配置",
+      "切换打印函数输出端口"
+    ],
+    "level": 3
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "raw_line_count": 37,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "11. UART 接口说明\n#define UART_PARITY      (BIT(0))  校验类型设置 1：奇校验；0：偶校验\n接口：void UART_SetParity(uint8 uart_no, UartParityMode\nParity_mode);\n11.3.3. 数据位\n#define UART_BIT_NUM  0x00000003  //数据位长度占用两个 bits：\n设置这两个 bits 可以配置数据长度 0：5 bits；1：6 bits；2：7 bits；3：8 bits\n#define UART_BIT_NUM_S  2  // 寄存器偏移为 2（第 2 bit 开始）\n接口：void UART_SetWordLength(uint8 uart_no, UartBitsNum4Char\nlen)\n11.3.4. 停止位\n#define UART_STOP_BIT_NUM   0x00000003  //数据位长度占用两个 bits\n设置这两个 bits 可以配置停止位长度 1：1bits；2：1.5 bits；3：2 bits\n#define UART_STOP_BIT_NUM_S  4  //寄存器偏移为 4（第 4 bit 开始）\n接口：void UART_SetStopBits(uint8 uart_no, UartStopBitsNum\nbit_num);\n11.3.5. 反相\nUART 各个信号输入与输出信号，可在内部进行反向配置。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 17
+    },
+    {
+      "id": "text_002",
+      "text": "将对应寄存器置位，可以将对应信号线反向输出／输入。\n接口：void UART_SetLineInverse(uint8 uart_no,\nUART_LineLevelInverse inverse_mask);\n11.3.6. 切换打印函数输出端口\n默认情况下，系统打印函数 os_printf 从 uart0 口输出内容，通过以下接口可以设置\n从 UART0 或者 UART1 口输出打印。\nvoid UART_SetPrintPort(uint8 uart_no);\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 24,
+      "end_line": 32
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "11. UART 接口说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        456.24200439453125,
+        34.016029357910156,
+        541.1420288085938,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "#define UART_PARITY      (BIT(0))  校验类型设置 1：奇校验；0：偶校验",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        72.60000610351562,
+        473.1280212402344,
+        88.00000762939453
+      ]
+    },
+    {
+      "text": "接口：void UART_SetParity(uint8 uart_no, UartParityMode",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        96.51901245117188,
+        488.91204833984375,
+        111.91901397705078
+      ]
+    },
+    {
+      "text": "Parity_mode);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.48702239990234,
+        214.72999572753906,
+        125.52202606201172
+      ]
+    },
+    {
+      "text": "11.3.3. 数据位",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        138.91897583007812,
+        135.7139892578125,
+        155.71897888183594
+      ]
+    },
+    {
+      "text": "#define UART_BIT_NUM  0x00000003  //数据位长度占用两个 bits：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        167.01901245117188,
+        455.6490173339844,
+        182.4190216064453
+      ]
+    },
+    {
+      "text": "设置这两个 bits 可以配置数据长度 0：5 bits；1：6 bits；2：7 bits；3：8 bits",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        190.93801879882812,
+        503.73004150390625,
+        206.33802795410156
+      ]
+    },
+    {
+      "text": "#define UART_BIT_NUM_S  2  // 寄存器偏移为 2（第 2 bit 开始）",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        214.85702514648438,
+        444.03302001953125,
+        230.2570343017578
+      ]
+    },
+    {
+      "text": "接口：void UART_SetWordLength(uint8 uart_no, UartBitsNum4Char",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        238.77597045898438,
+        528.5186767578125,
+        254.1759796142578
+      ]
+    },
+    {
+      "text": "len)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        254.74398803710938,
+        155.32029724121094,
+        267.77899169921875
+      ]
+    },
+    {
+      "text": "11.3.4. 停止位",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        281.1759948730469,
+        135.7139892578125,
+        297.9759826660156
+      ]
+    },
+    {
+      "text": "#define UART_STOP_BIT_NUM   0x00000003  //数据位长度占用两个 bits",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        309.2759704589844,
+        481.33404541015625,
+        324.67596435546875
+      ]
+    },
+    {
+      "text": "设置这两个 bits 可以配置停止位长度 1：1bits；2：1.5 bits；3：2 bits",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        333.19500732421875,
+        466.6600341796875,
+        348.5950012207031
+      ]
+    },
+    {
+      "text": "#define UART_STOP_BIT_NUM_S  4  //寄存器偏移为 4（第 4 bit 开始）",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        357.114990234375,
+        474.6020202636719,
+        372.5149841308594
+      ]
+    },
+    {
+      "text": "接口：void UART_SetStopBits(uint8 uart_no, UartStopBitsNum",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        381.03399658203125,
+        508.7153625488281,
+        396.4339904785156
+      ]
+    },
+    {
+      "text": "bit_num);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        397.0010070800781,
+        188.32569885253906,
+        410.0360107421875
+      ]
+    },
+    {
+      "text": "11.3.5. 反相",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        423.4339904785156,
+        123.71399688720703,
+        440.2339782714844
+      ]
+    },
+    {
+      "text": "UART 各个信号输入与输出信号，可在内部进行反向配置。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        451.53399658203125,
+        412.9580078125,
+        466.9339904785156
+      ]
+    },
+    {
+      "text": "#define UART_DTR_INV  (BIT(24))",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        474.55401611328125,
+        288.1410217285156,
+        487.53399658203125
+      ]
+    },
+    {
+      "text": "#define UART_RTS_INV  (BIT(23))",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        494.822021484375,
+        287.6020202636719,
+        507.802001953125
+      ]
+    },
+    {
+      "text": "#define UART_TXD_INV  (BIT(22))",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        515.0899658203125,
+        287.1180114746094,
+        528.0700073242188
+      ]
+    },
+    {
+      "text": "#define UART_DSR_INV  (BIT(21))",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        535.3579711914062,
+        288.95501708984375,
+        548.3380126953125
+      ]
+    },
+    {
+      "text": "#define UART_CTS_INV  (BIT(20))",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        555.6259765625,
+        287.9430236816406,
+        568.6060180664062
+      ]
+    },
+    {
+      "text": "#define UART_RXD_INV  (BIT(19))",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        575.8939819335938,
+        288.3390197753906,
+        588.8740234375
+      ]
+    },
+    {
+      "text": "将对应寄存器置位，可以将对应信号线反向输出／输入。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        597.06103515625,
+        403.916015625,
+        612.4609985351562
+      ]
+    },
+    {
+      "text": "接口：void UART_SetLineInverse(uint8 uart_no,",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        620.6610107421875,
+        422.9010009765625,
+        636.0609741210938
+      ]
+    },
+    {
+      "text": "UART_LineLevelInverse inverse_mask);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        636.541015625,
+        366.5550231933594,
+        649.6640014648438
+      ]
+    },
+    {
+      "text": "11.3.6. 切换打印函数输出端口",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        663.06103515625,
+        219.7139892578125,
+        679.8610229492188
+      ]
+    },
+    {
+      "text": "默认情况下，系统打印函数 os_printf 从 uart0 口输出内容，通过以下接口可以设置",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        691.1610107421875,
+        540.9530029296875,
+        706.5609741210938
+      ]
+    },
+    {
+      "text": "从 UART0 或者 UART1 口输出打印。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        709.0800170898438,
+        308.3480224609375,
+        724.47998046875
+      ]
+    },
+    {
+      "text": "void UART_SetPrintPort(uint8 uart_no);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        731.27880859375,
+        379.75701904296875,
+        744.4017944335938
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "76 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "#define UART_DTR_INV",
+          "(BIT(24))"
+        ],
+        [
+          "#define UART_RTS_INV",
+          "(BIT(23))"
+        ],
+        [
+          "#define UART_TXD_INV",
+          "(BIT(22))"
+        ],
+        [
+          "#define UART_DSR_INV",
+          "(BIT(21))"
+        ],
+        [
+          "#define UART_CTS_INV",
+          "(BIT(20))"
+        ],
+        [
+          "#define UART_RXD_INV",
+          "(BIT(19))"
+        ]
+      ],
+      "start_line": 18,
+      "end_line": 23
+    }
+  ],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "#define UART_DTR_INV  (BIT(24)) \n#define UART_RTS_INV  (BIT(23)) \n#define UART_TXD_INV  (BIT(22)) \n#define UART_DSR_INV  (BIT(21)) \n#define UART_CTS_INV  (BIT(20)) \n#define UART_RXD_INV  (BIT(19)) ",
+      "start_line": 18,
+      "end_line": 23
+    }
+  ],
+  "figures": [],
+  "markdown": "11. UART 接口说明\n#define UART_PARITY      (BIT(0))  校验类型设置 1：奇校验；0：偶校验\n接口：void UART_SetParity(uint8 uart_no, UartParityMode\nParity_mode);\n11.3.3. 数据位\n#define UART_BIT_NUM  0x00000003  //数据位长度占用两个 bits：\n设置这两个 bits 可以配置数据长度 0：5 bits；1：6 bits；2：7 bits；3：8 bits\n#define UART_BIT_NUM_S  2  // 寄存器偏移为 2（第 2 bit 开始）\n接口：void UART_SetWordLength(uint8 uart_no, UartBitsNum4Char\nlen)\n11.3.4. 停止位\n#define UART_STOP_BIT_NUM   0x00000003  //数据位长度占用两个 bits\n设置这两个 bits 可以配置停止位长度 1：1bits；2：1.5 bits；3：2 bits\n#define UART_STOP_BIT_NUM_S  4  //寄存器偏移为 4（第 4 bit 开始）\n接口：void UART_SetStopBits(uint8 uart_no, UartStopBitsNum\nbit_num);\n11.3.5. 反相\nUART 各个信号输入与输出信号，可在内部进行反向配置。\n\n将对应寄存器置位，可以将对应信号线反向输出／输入。\n接口：void UART_SetLineInverse(uint8 uart_no,\nUART_LineLevelInverse inverse_mask);\n11.3.6. 切换打印函数输出端口\n默认情况下，系统打印函数 os_printf 从 uart0 口输出内容，通过以下接口可以设置\n从 UART0 或者 UART1 口输出打印。\nvoid UART_SetPrintPort(uint8 uart_no);\nEspressif\n/\n\n| #define UART_DTR_INV | (BIT(24)) |\n| --- | --- |\n| #define UART_RTS_INV | (BIT(23)) |\n| #define UART_TXD_INV | (BIT(22)) |\n| #define UART_DSR_INV | (BIT(21)) |\n| #define UART_CTS_INV | (BIT(20)) |\n| #define UART_RXD_INV | (BIT(19)) |\n\n```c\n#define UART_DTR_INV  (BIT(24)) \n#define UART_RTS_INV  (BIT(23)) \n#define UART_TXD_INV  (BIT(22)) \n#define UART_DSR_INV  (BIT(21)) \n#define UART_CTS_INV  (BIT(20)) \n#define UART_RXD_INV  (BIT(19)) \n```\n",
+  "warnings": [],
+  "needs_review": false
+}

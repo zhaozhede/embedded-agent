@@ -1,0 +1,7 @@
+{
+  "figure_id": "08fc9b341f3fd107_figure_044_002",
+  "figure_type": "other",
+  "title": "图 4-3 为测试 Demo 的硬件连接图。主机和从机通过 HSPI 连接，MTCK 管脚为SPI。",
+  "status": "parsed",
+  "semantic_description": ""
+}

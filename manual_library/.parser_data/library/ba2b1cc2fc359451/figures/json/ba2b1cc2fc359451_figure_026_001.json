@@ -1,0 +1,78 @@
+{
+  "figure_id": "Figure 8-15",
+  "figure_type": "schematic",
+  "title": "I_REF 电流设置通过电阻值",
+  "protocol": "",
+  "signals": [
+    "I_REF",
+    "V_CC",
+    "V_SS"
+  ],
+  "modules": [
+    {
+      "name": "SSD1306",
+      "type": "集成电路芯片",
+      "pins": [
+        {
+          "name": "I_REF",
+          "description": "参考电流引脚，该引脚电压 = V_CC - 2.5V"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "SSD1306.I_REF引脚",
+      "to": "R1上端",
+      "type": "电气连接"
+    },
+    {
+      "from": "R1下端",
+      "to": "V_SS",
+      "type": "电气连接"
+    }
+  ],
+  "operation": "",
+  "sequence": [],
+  "key_values": {
+    "I_REF典型值": "12.5uA",
+    "I_REF推荐范围": "12.5 ± 2uA",
+    "I_REF引脚电压": "V_CC - 2.5V",
+    "R1计算示例_V_CC": "12V",
+    "R1计算结果": "760KΩ",
+    "I_SEG最大值条件": "最大对比度255时 I_SEG = 100uA",
+    "对比度设置范围": "0~255",
+    "对比度设置命令": "81h",
+    "默认缩放因子": "8"
+  },
+  "semantic_description": "本图为SSD1306芯片的I_REF参考电流设置原理图。芯片的I_REF引脚通过外部电阻R1连接到地(V_SS)，用于设定段驱动电流的参考电流值。I_REF引脚内部具有V_CC - 2.5V的固定电压降，因此流过R1的电流由(V_CC - 2.5V)/R1决定。文档推荐将I_REF设置为12.5±2uA，以在最大对比度255时获得100uA的段电流I_SEG。图中给出了当V_CC=12V时的计算示例：R1 = (12-2.5)/12.5uA = 760KΩ。段电流I_SEG与参考电流的关系为：I_SEG = Contrast/256 × I_REF × scale factor，其中对比度通过命令81h设置，范围0-255，默认缩放因子为8。",
+  "raw_visible_text": [
+    "8.8 SEG/COM Driving block",
+    "This block is used to derive the incoming power sources into the different levels of internal use voltage and current.",
+    "V_CC is the most positive voltage supply.",
+    "V_COMH is the Common deselected level. It is internally regulated.",
+    "V_LSS is the ground path of the analog and panel current.",
+    "I_REF is a reference current source for segment current drivers I_SEG. The relationship between reference current and segment current of a color is:",
+    "I_SEG = Contrast / 256 x I_REF x scale factor",
+    "in which",
+    "the contrast (0~255) is set by Set Contrast command 81h; and",
+    "the scale factor is 8 by default.",
+    "The magnitude of I_REF is controlled by the value of resistor, which is connected between I_REF pin and V_SS as shown in Figure 8-15. It is recommended to set I_REF to 12.5 ± 2uA so as to achieve I_SEG = 100uA at maximum contrast 255.",
+    "Figure 8-15 : I_REF Current Setting by Resistor Value",
+    "SSD1306",
+    "I_REF ~ 12.5uA",
+    "I_REF (voltage at this pin = V_CC - 2.5)",
+    "R1",
+    "V_SS",
+    "Since the voltage at I_REF pin is V_CC - 2.5V, the value of resistor R1 can be found as below:",
+    "For I_REF = 12.5uA, V_CC =12V:",
+    "R1 = (Voltage at I_REF - V_SS) / I_REF",
+    "= (12 - 2.5) / 12.5uA",
+    "= 760KΩ",
+    "Solomon Systech",
+    "Sep 2007 P 26/59 Rev 1.0 SSD1306"
+  ],
+  "uncertain_parts": [],
+  "confidence": 0.98,
+  "status": "parsed"
+}

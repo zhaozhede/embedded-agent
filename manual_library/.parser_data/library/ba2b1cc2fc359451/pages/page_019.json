@@ -1,0 +1,484 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 19,
+  "page_label": "19/59",
+  "section": {
+    "id": "",
+    "title": "8.1.5 MCU I2C Interface ",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.1 MCU Interface selection ",
+      "8.1.5 MCU I2C Interface "
+    ],
+    "level": 3
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 65,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 19/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "8.1.5\nMCU I2C Interface\nThe I2C communication interface consists of slave address bit SA0, I2C-bus data signal SDA (SDAOUT/D2 for\noutput and SDAIN/D1 for input) and I2C-bus clock signal SCL (D0). Both the data and clock signals must be\nconnected to pull-up resistors. RES# is used for the initialization of device.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 10,
+      "end_line": 14
+    },
+    {
+      "id": "text_004",
+      "text": "a) Slave address bit (SA0)\nSSD1306 has to recognize the slave address before transmitting or receiving any information by the\nI2C-bus. The device will respond to the slave address following by the slave address bit (“SA0” bit)\nand the read/write select bit (“R/W#” bit) with the following byte format,\nb7 b6 b5 b4 b3 b2 b1     b0\n0  1  1   1  1   0  SA0 R/W#\n“SA0” bit provides an extension bit for the slave address. Either “0111100” or “0111101”, can be\nselected as the slave address of SSD1306. D/C# pin acts as SA0 for slave address selection.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 23
+    },
+    {
+      "id": "text_005",
+      "text": "b) I2C-bus data signal (SDA)\nSDA acts as a communication channel between the transmitter and the receiver. The data and the\nacknowledgement are sent through the SDA.\nIt should be noticed that the ITO track resistance and the pulled-up resistance at “SDA” pin becomes\na voltage potential divider. As a result, the acknowledgement would not be possible to attain a valid\nlogic 0 level in “SDA”.\n“SDAIN” and “SDAOUT” are tied together and serve as SDA. The “SDAIN” pin must be connected to\nact as SDA. The “SDAOUT” pin may be disconnected. When “SDAOUT” pin is disconnected, the\nacknowledgement signal will be ignored in the I2C-bus.\nc) I2C-bus clock signal (SCL)\nThe transmission of information in the I2C-bus is following a clock signal, SCL. Each transmission of\ndata bit is taken place during a single clock period of SCL.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 37
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 19/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "8.1.5",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        95.75968933105469,
+        81.33599853515625,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "MCU I2C Interface",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        93.5999984741211,
+        93.98948669433594,
+        198.27598571777344,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "The I2C communication interface consists of slave address bit SA0, I2C-bus data signal SDA (SDAOUT/D2 for",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        111.16485595703125,
+        537.4008178710938,
+        125.4160385131836
+      ]
+    },
+    {
+      "text": "output and SDAIN/D1 for input) and I2C-bus clock signal SCL (D0). Both the data and clock signals must be",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00201416015625,
+        123.82489013671875,
+        529.5306396484375,
+        138.07601928710938
+      ]
+    },
+    {
+      "text": "connected to pull-up resistors. RES# is used for the initialization of device.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.997802734375,
+        137.93643188476562,
+        386.8553466796875,
+        150.09127807617188
+      ]
+    },
+    {
+      "text": "a) Slave address bit (SA0)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        161.90281677246094,
+        196.93260192871094,
+        174.21139526367188
+      ]
+    },
+    {
+      "text": "SSD1306 has to recognize the slave address before transmitting or receiving any information by the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.9962158203125,
+        174.65060424804688,
+        532.0245971679688,
+        186.80545043945312
+      ]
+    },
+    {
+      "text": "I2C-bus. The device will respond to the slave address following by the slave address bit (“SA0” bit)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.9962158203125,
+        185.8648681640625,
+        530.9581298828125,
+        199.47134399414062
+      ]
+    },
+    {
+      "text": "and the read/write select bit (“R/W#” bit) with the following byte format,",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99711608886719,
+        199.97640991210938,
+        418.1058349609375,
+        212.13125610351562
+      ]
+    },
+    {
+      "text": "b7 b6 b5 b4 b3 b2 b1     b0",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99711608886719,
+        212.57046508789062,
+        195.7954559326172,
+        225.37600708007812
+      ]
+    },
+    {
+      "text": "0  1  1   1  1   0  SA0 R/W#",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.0,
+        225.23654174804688,
+        212.7970428466797,
+        237.39138793945312
+      ]
+    },
+    {
+      "text": "“SA0” bit provides an extension bit for the slave address. Either “0111100” or “0111101”, can be",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.0,
+        237.89645385742188,
+        522.5319213867188,
+        250.05130004882812
+      ]
+    },
+    {
+      "text": "selected as the slave address of SSD1306. D/C# pin acts as SA0 for slave address selection.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99998474121094,
+        250.49050903320312,
+        495.70428466796875,
+        262.6453552246094
+      ]
+    },
+    {
+      "text": "“R/W#” bit is used to determine the operation mode of the I2C-bus interface.  R/W#=1, it is in read",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99998474121094,
+        261.70489501953125,
+        528.36474609375,
+        275.3113708496094
+      ]
+    },
+    {
+      "text": "mode.  R/W#=0, it is in write mode.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.003662109375,
+        275.8164367675781,
+        257.2685546875,
+        287.9712829589844
+      ]
+    },
+    {
+      "text": "b) I2C-bus data signal (SDA)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0074462890625,
+        286.96490478515625,
+        208.36370849609375,
+        300.5713806152344
+      ]
+    },
+    {
+      "text": "SDA acts as a communication channel between the transmitter and the receiver. The data and the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99711608886719,
+        301.0764465332031,
+        519.8355712890625,
+        313.2312927246094
+      ]
+    },
+    {
+      "text": "acknowledgement are sent through the SDA.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99711608886719,
+        313.7363586425781,
+        292.7801513671875,
+        325.8912048339844
+      ]
+    },
+    {
+      "text": "It should be noticed that the ITO track resistance and the pulled-up resistance at “SDA” pin becomes",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99713134765625,
+        326.3304138183594,
+        536.2836303710938,
+        338.4852600097656
+      ]
+    },
+    {
+      "text": "a voltage potential divider. As a result, the acknowledgement would not be possible to attain a valid",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99711608886719,
+        338.9903564453125,
+        532.0518798828125,
+        351.14520263671875
+      ]
+    },
+    {
+      "text": "logic 0 level in “SDA”.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99710083007812,
+        351.58441162109375,
+        198.44984436035156,
+        363.7392578125
+      ]
+    },
+    {
+      "text": "“SDAIN” and “SDAOUT” are tied together and serve as SDA. The “SDAIN” pin must be connected to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99710083007812,
+        364.2443542480469,
+        532.21337890625,
+        377.0560302734375
+      ]
+    },
+    {
+      "text": "act as SDA. The “SDAOUT” pin may be disconnected. When “SDAOUT” pin is disconnected, the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00601196289062,
+        376.9164733886719,
+        512.2200927734375,
+        389.7160339355469
+      ]
+    },
+    {
+      "text": "acknowledgement signal will be ignored in the I2C-bus.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00396728515625,
+        388.06488037109375,
+        340.31475830078125,
+        401.67138671875
+      ]
+    },
+    {
+      "text": "c) I2C-bus clock signal (SCL)",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00091552734375,
+        400.7248840332031,
+        212.04966735839844,
+        414.33135986328125
+      ]
+    },
+    {
+      "text": "The transmission of information in the I2C-bus is following a clock signal, SCL. Each transmission of",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99711608886719,
+        413.3848876953125,
+        540.8493041992188,
+        426.9913635253906
+      ]
+    },
+    {
+      "text": "data bit is taken place during a single clock period of SCL.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00288391113281,
+        427.4305725097656,
+        351.21270751953125,
+        439.5854187011719
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.1.5",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        95.75968933105469,
+        81.33599853515625,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "MCU I2C Interface",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        93.5999984741211,
+        93.98948669433594,
+        198.27598571777344,
+        109.2116928100586
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "“R/W#” bit is used to determine the operation mode of the I2C-bus interface.",
+          "R/W#=1, it is in read"
+        ],
+        [
+          "mode.",
+          "R/W#=0, it is in write mode."
+        ]
+      ],
+      "start_line": 24,
+      "end_line": 25
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "P 19/59\nSep 2007\n\nSolomon Systech\n\n8.1.5\nMCU I2C Interface\nThe I2C communication interface consists of slave address bit SA0, I2C-bus data signal SDA (SDAOUT/D2 for\noutput and SDAIN/D1 for input) and I2C-bus clock signal SCL (D0). Both the data and clock signals must be\nconnected to pull-up resistors. RES# is used for the initialization of device.\n\na) Slave address bit (SA0)\nSSD1306 has to recognize the slave address before transmitting or receiving any information by the\nI2C-bus. The device will respond to the slave address following by the slave address bit (“SA0” bit)\nand the read/write select bit (“R/W#” bit) with the following byte format,\nb7 b6 b5 b4 b3 b2 b1     b0\n0  1  1   1  1   0  SA0 R/W#\n“SA0” bit provides an extension bit for the slave address. Either “0111100” or “0111101”, can be\nselected as the slave address of SSD1306. D/C# pin acts as SA0 for slave address selection.\n\nb) I2C-bus data signal (SDA)\nSDA acts as a communication channel between the transmitter and the receiver. The data and the\nacknowledgement are sent through the SDA.\nIt should be noticed that the ITO track resistance and the pulled-up resistance at “SDA” pin becomes\na voltage potential divider. As a result, the acknowledgement would not be possible to attain a valid\nlogic 0 level in “SDA”.\n“SDAIN” and “SDAOUT” are tied together and serve as SDA. The “SDAIN” pin must be connected to\nact as SDA. The “SDAOUT” pin may be disconnected. When “SDAOUT” pin is disconnected, the\nacknowledgement signal will be ignored in the I2C-bus.\nc) I2C-bus clock signal (SCL)\nThe transmission of information in the I2C-bus is following a clock signal, SCL. Each transmission of\ndata bit is taken place during a single clock period of SCL.\n\n| “R/W#” bit is used to determine the operation mode of the I2C-bus interface. | R/W#=1, it is in read |\n| --- | --- |\n| mode. | R/W#=0, it is in write mode. |\n",
+  "warnings": [],
+  "needs_review": false
+}

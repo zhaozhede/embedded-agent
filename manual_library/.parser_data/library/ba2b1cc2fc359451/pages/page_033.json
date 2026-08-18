@@ -1,0 +1,833 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 33,
+  "page_label": "33/59",
+  "section": {
+    "id": "",
+    "title": "9.1 Data Read / Write",
+    "path": [
+      "9 COMMAND TABLE ",
+      "9.1 Data Read / Write"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 78,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 33/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "Table 9-2 : Read Command Table\nBit Pattern\nCommand\nDescription\nD7D6D5D4D3D2D1D0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 13
+    },
+    {
+      "id": "text_004",
+      "text": "Status Register Read",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 16
+    },
+    {
+      "id": "text_005",
+      "text": "D[7] :\nReserved\nD[6] :\n“1” for display OFF / “0” for display ON\nD[5] :\nReserved\nD[4]  :\nReserved\nD[3]  :\nReserved\nD[2]  :\nReserved\nD[1]  :\nReserved\nD[0]  :\nReserved",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 33
+    },
+    {
+      "id": "text_006",
+      "text": "Note\n(1) Patterns other than those given in the Command Table are prohibited to enter the chip as a command; as unexpected\nresults can occur.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 35,
+      "end_line": 37
+    },
+    {
+      "id": "text_007",
+      "text": "9.1\nData Read / Write\nTo read data from the GDDRAM, select HIGH for both the R/W# (WR#) pin and the D/C# pin for 6800-\nseries parallel mode and select LOW for the E (RD#) pin and HIGH for the D/C# pin for 8080-series parallel\nmode. No data read is provided in serial mode operation.\nIn normal data read mode the GDDRAM column address pointer will be increased automatically by one after\neach data read.\nAlso, a dummy read is required before the first data read.\nTo write data to the GDDRAM, select LOW for the R/W# (WR#) pin and HIGH for the D/C# pin for both\n6800-series parallel mode and 8080-series parallel mode. The serial interface mode is always in write mode.\nThe GDDRAM column address pointer will be increased automatically by one after each data write.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 40,
+      "end_line": 50
+    },
+    {
+      "id": "text_008",
+      "text": "Table 9-3 : Address increment table (Automatic)\nD/C#\nR/W# (WR#)\nComment\nAddress Increment\n0\n0\nWrite Command\nNo\n0\n1\nRead Status\nNo\n1\n0\nWrite Data\nYes\n1\n1\nRead Data\nYes",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 52,
+      "end_line": 72
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 33/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Table 9-2 : Read Command Table",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        223.67999267578125,
+        78.37186431884766,
+        371.3998107910156,
+        89.46400451660156
+      ]
+    },
+    {
+      "text": "Bit Pattern",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        60.24375915527344,
+        96.3677749633789,
+        110.28866577148438,
+        107.45991516113281
+      ]
+    },
+    {
+      "text": "Command",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        168.25938415527344,
+        96.3677749633789,
+        215.85438537597656,
+        107.45991516113281
+      ]
+    },
+    {
+      "text": "Description",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        336.289794921875,
+        96.3677749633789,
+        388.2835388183594,
+        107.45991516113281
+      ]
+    },
+    {
+      "text": "D7D6D5D4D3D2D1D0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        60.2400016784668,
+        108.1918716430664,
+        149.02500915527344,
+        120.01937103271484
+      ]
+    },
+    {
+      "text": "Status Register Read",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        168.23333740234375,
+        110.17581939697266,
+        256.73095703125,
+        121.26795959472656
+      ]
+    },
+    {
+      "text": "D[7] :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2286682128906,
+        108.1918716430664,
+        362.0335388183594,
+        120.01937103271484
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2489318847656,
+        108.1918716430664,
+        412.00238037109375,
+        119.28401184082031
+      ]
+    },
+    {
+      "text": "D[6] :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2390441894531,
+        119.71488189697266,
+        362.9072570800781,
+        130.80702209472656
+      ]
+    },
+    {
+      "text": "“1” for display OFF / “0” for display ON",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2208557128906,
+        119.71488189697266,
+        536.6972045898438,
+        130.80702209472656
+      ]
+    },
+    {
+      "text": "D[5] :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2390441894531,
+        131.17184448242188,
+        361.06500244140625,
+        142.9993438720703
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2403259277344,
+        131.17184448242188,
+        412.001708984375,
+        142.2639923095703
+      ]
+    },
+    {
+      "text": "D[4]  :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2354431152344,
+        142.69186401367188,
+        362.68499755859375,
+        154.5193634033203
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2400817871094,
+        142.69186401367188,
+        412.00146484375,
+        153.7840118408203
+      ]
+    },
+    {
+      "text": "D[3]  :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2422180175781,
+        154.15188598632812,
+        362.68499755859375,
+        165.97938537597656
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2400817871094,
+        154.15188598632812,
+        412.00146484375,
+        165.24403381347656
+      ]
+    },
+    {
+      "text": "D[2]  :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2422180175781,
+        165.67184448242188,
+        362.68499755859375,
+        177.4993438720703
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2400817871094,
+        165.67184448242188,
+        412.00146484375,
+        176.7639923095703
+      ]
+    },
+    {
+      "text": "D[1]  :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2422180175781,
+        177.13186645507812,
+        362.68499755859375,
+        188.95936584472656
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2400817871094,
+        177.13186645507812,
+        412.00146484375,
+        188.22401428222656
+      ]
+    },
+    {
+      "text": "D[0]  :",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        336.2422180175781,
+        188.65188598632812,
+        362.68499755859375,
+        200.47938537597656
+      ]
+    },
+    {
+      "text": "Reserved",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        372.2400817871094,
+        188.65188598632812,
+        412.00146484375,
+        199.74403381347656
+      ]
+    },
+    {
+      "text": "Note",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        212.29513549804688,
+        76.54900360107422,
+        223.3872833251953
+      ]
+    },
+    {
+      "text": "(1) Patterns other than those given in the Command Table are prohibited to enter the chip as a command; as unexpected",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        222.2860107421875,
+        530.365966796875,
+        234.72401428222656
+      ]
+    },
+    {
+      "text": "results can occur.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.001678466796875,
+        235.15487670898438,
+        126.22785949707031,
+        246.2470245361328
+      ]
+    },
+    {
+      "text": "9.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        281.63970947265625,
+        73.83599853515625,
+        295.0917053222656
+      ]
+    },
+    {
+      "text": "Data Read / Write",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        281.8077087402344,
+        181.03196716308594,
+        295.0917053222656
+      ]
+    },
+    {
+      "text": "To read data from the GDDRAM, select HIGH for both the R/W# (WR#) pin and the D/C# pin for 6800-",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        298.4965515136719,
+        538.7315673828125,
+        310.6513977050781
+      ]
+    },
+    {
+      "text": "series parallel mode and select LOW for the E (RD#) pin and HIGH for the D/C# pin for 8080-series parallel",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        311.1564636230469,
+        541.3888549804688,
+        323.3113098144531
+      ]
+    },
+    {
+      "text": "mode. No data read is provided in serial mode operation.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        323.7505187988281,
+        307.0296936035156,
+        335.9053649902344
+      ]
+    },
+    {
+      "text": "In normal data read mode the GDDRAM column address pointer will be increased automatically by one after",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        336.41046142578125,
+        541.3755493164062,
+        348.5653076171875
+      ]
+    },
+    {
+      "text": "each data read.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        349.0704040527344,
+        125.25688934326172,
+        361.2252502441406
+      ]
+    },
+    {
+      "text": "Also, a dummy read is required before the first data read.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        361.6644592285156,
+        311.195556640625,
+        373.8193054199219
+      ]
+    },
+    {
+      "text": "To write data to the GDDRAM, select LOW for the R/W# (WR#) pin and HIGH for the D/C# pin for both",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        374.32440185546875,
+        541.3757934570312,
+        386.479248046875
+      ]
+    },
+    {
+      "text": "6800-series parallel mode and 8080-series parallel mode. The serial interface mode is always in write mode.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00001525878906,
+        386.9843444824219,
+        541.3836059570312,
+        399.1391906738281
+      ]
+    },
+    {
+      "text": "The GDDRAM column address pointer will be increased automatically by one after each data write.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.011016845703125,
+        399.5783996582031,
+        498.1902770996094,
+        411.7332458496094
+      ]
+    },
+    {
+      "text": "Table 9-3 : Address increment table (Automatic)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        192.66000366210938,
+        440.5918884277344,
+        402.39666748046875,
+        451.68402099609375
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        151.55795288085938,
+        458.5877990722656,
+        176.3153533935547,
+        469.679931640625
+      ]
+    },
+    {
+      "text": "R/W# (WR#)",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        188.9856414794922,
+        458.5877990722656,
+        247.9713592529297,
+        469.679931640625
+      ]
+    },
+    {
+      "text": "Comment",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        261.0625,
+        458.5877990722656,
+        305.84088134765625,
+        469.679931640625
+      ]
+    },
+    {
+      "text": "Address Increment",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        348.21044921875,
+        458.5877990722656,
+        432.6058349609375,
+        469.679931640625
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        151.55999755859375,
+        474.1318664550781,
+        159.10406494140625,
+        485.2239990234375
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        188.9987335205078,
+        474.1318664550781,
+        196.5428009033203,
+        485.2239990234375
+      ]
+    },
+    {
+      "text": "Write Command",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        260.9964599609375,
+        474.1318664550781,
+        330.5281982421875,
+        485.2239990234375
+      ]
+    },
+    {
+      "text": "No",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        348.1182861328125,
+        474.1318664550781,
+        362.92584228515625,
+        485.2239990234375
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        151.55999755859375,
+        486.1318664550781,
+        159.09002685546875,
+        497.2239990234375
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        188.9846954345703,
+        486.1318664550781,
+        196.5147247314453,
+        497.2239990234375
+      ]
+    },
+    {
+      "text": "Read Status",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        260.9683837890625,
+        486.1318664550781,
+        311.11346435546875,
+        497.2239990234375
+      ]
+    },
+    {
+      "text": "No",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        348.1523742675781,
+        486.1318664550781,
+        362.931884765625,
+        497.2239990234375
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        151.55999755859375,
+        498.1318664550781,
+        159.10105895996094,
+        509.2239990234375
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        188.9957275390625,
+        498.1318664550781,
+        196.5367889404297,
+        509.2239990234375
+      ]
+    },
+    {
+      "text": "Write Data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        260.9904479980469,
+        498.1318664550781,
+        307.65264892578125,
+        509.2239990234375
+      ]
+    },
+    {
+      "text": "Yes",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        348.1083984375,
+        498.1318664550781,
+        366.1824951171875,
+        509.2239990234375
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        151.55999755859375,
+        510.0718078613281,
+        159.08802795410156,
+        521.1639404296875
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        188.98269653320312,
+        510.0718078613281,
+        196.51072692871094,
+        521.1639404296875
+      ]
+    },
+    {
+      "text": "Read Data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        260.9643859863281,
+        510.0718078613281,
+        305.4422607421875,
+        521.1639404296875
+      ]
+    },
+    {
+      "text": "Yes",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        348.1124572753906,
+        510.0718078613281,
+        368.7576904296875,
+        521.1639404296875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "9.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        281.63970947265625,
+        73.83599853515625,
+        295.0917053222656
+      ]
+    },
+    {
+      "text": "Data Read / Write",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        281.8077087402344,
+        181.03196716308594,
+        295.0917053222656
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "P 33/59\nSep 2007\n\nSolomon Systech\n\nTable 9-2 : Read Command Table\nBit Pattern\nCommand\nDescription\nD7D6D5D4D3D2D1D0\n\nStatus Register Read\n\nD[7] :\nReserved\nD[6] :\n“1” for display OFF / “0” for display ON\nD[5] :\nReserved\nD[4]  :\nReserved\nD[3]  :\nReserved\nD[2]  :\nReserved\nD[1]  :\nReserved\nD[0]  :\nReserved\n\nNote\n(1) Patterns other than those given in the Command Table are prohibited to enter the chip as a command; as unexpected\nresults can occur.\n\n9.1\nData Read / Write\nTo read data from the GDDRAM, select HIGH for both the R/W# (WR#) pin and the D/C# pin for 6800-\nseries parallel mode and select LOW for the E (RD#) pin and HIGH for the D/C# pin for 8080-series parallel\nmode. No data read is provided in serial mode operation.\nIn normal data read mode the GDDRAM column address pointer will be increased automatically by one after\neach data read.\nAlso, a dummy read is required before the first data read.\nTo write data to the GDDRAM, select LOW for the R/W# (WR#) pin and HIGH for the D/C# pin for both\n6800-series parallel mode and 8080-series parallel mode. The serial interface mode is always in write mode.\nThe GDDRAM column address pointer will be increased automatically by one after each data write.\n\nTable 9-3 : Address increment table (Automatic)\nD/C#\nR/W# (WR#)\nComment\nAddress Increment\n0\n0\nWrite Command\nNo\n0\n1\nRead Status\nNo\n1\n0\nWrite Data\nYes\n1\n1\nRead Data\nYes\n",
+  "warnings": [],
+  "needs_review": false
+}

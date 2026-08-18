@@ -1,0 +1,530 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 20,
+  "page_label": "20/25",
+  "section": {
+    "id": "",
+    "title": "6.3.3Pattern Check (Display On) in Active Area",
+    "path": [
+      "6.Outgoing Quality Control Specifications",
+      "6.3Criteria & Acceptable Quality Level",
+      "6.3.3Pattern Check (Display On) in Active Area"
+    ],
+    "level": 3
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 42,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\nScratches, Fiber, Line-Shape Defect\n(On Polarizer)\nMinor\nW ≤0.1\nIgnore\nW > 0.1\nL ≤2\nn ≤1\nL > 2\nn = 0\nDirt, Black Spot, Foreign Material,\n(On Polarizer)\nMinor\nΦ ≤0.1\nIgnore\n0.1 < Φ ≤0.25\nn ≤1\n0.25 < Φ\nn = 0\nDent, Bubbles, White spot\n(Any Transparent Spot on Polarizer)\nMinor\nΦ ≤0.5\nIgnore if no Influence on Display\n0.5 < Φ\nn = 0\nFingerprint, Flow Mark\n(On Polarizer)\nMinor\nNot Allowable\n*\nProtective film should not be tear off when cosmetic check.\n** Definition of W & L & Φ (Unit: mm): Φ = (a + b) / 2\nW\nL\nb: Minor Axis\na: Major Axis",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 41
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "20",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "Scratches, Fiber, Line-Shape Defect",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        142.0800018310547,
+        130.56829833984375,
+        290.16864013671875,
+        144.55039978027344
+      ]
+    },
+    {
+      "text": "(On Polarizer)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        143.2873077392578,
+        244.84423828125,
+        157.2694091796875
+      ]
+    },
+    {
+      "text": "Minor",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        323.15899658203125,
+        136.9282989501953,
+        349.1144104003906,
+        150.910400390625
+      ]
+    },
+    {
+      "text": "W ≤0.1",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        117.7282943725586,
+        416.0472412109375,
+        131.7104034423828
+      ]
+    },
+    {
+      "text": "Ignore",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        117.7282943725586,
+        508.3512268066406,
+        131.7104034423828
+      ]
+    },
+    {
+      "text": "W > 0.1",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        130.56829833984375,
+        416.0472412109375,
+        144.55039978027344
+      ]
+    },
+    {
+      "text": "L ≤2",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        393.9590148925781,
+        143.2873077392578,
+        413.6466979980469,
+        157.2694091796875
+      ]
+    },
+    {
+      "text": "n ≤1",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        143.2873077392578,
+        501.7276916503906,
+        157.2694091796875
+      ]
+    },
+    {
+      "text": "L > 2",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        393.9590148925781,
+        156.12831115722656,
+        413.6466979980469,
+        170.11041259765625
+      ]
+    },
+    {
+      "text": "n = 0",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        156.12831115722656,
+        501.7276916503906,
+        170.11041259765625
+      ]
+    },
+    {
+      "text": "Dirt, Black Spot, Foreign Material,",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        144.60000610351562,
+        175.9282989501953,
+        287.4805603027344,
+        189.910400390625
+      ]
+    },
+    {
+      "text": "(On Polarizer)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        188.64830017089844,
+        244.84423828125,
+        202.63040161132812
+      ]
+    },
+    {
+      "text": "Minor",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        323.15899658203125,
+        182.2873077392578,
+        349.1144104003906,
+        196.2694091796875
+      ]
+    },
+    {
+      "text": "Φ ≤0.1",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        169.44830322265625,
+        414.60723876953125,
+        183.43040466308594
+      ]
+    },
+    {
+      "text": "Ignore",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        169.44830322265625,
+        508.3512268066406,
+        183.43040466308594
+      ]
+    },
+    {
+      "text": "0.1 < Φ ≤0.25",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        182.2873077392578,
+        443.16693115234375,
+        196.2694091796875
+      ]
+    },
+    {
+      "text": "n ≤1",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        182.2873077392578,
+        501.7276916503906,
+        196.2694091796875
+      ]
+    },
+    {
+      "text": "0.25 < Φ",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        195.12831115722656,
+        420.01153564453125,
+        209.11041259765625
+      ]
+    },
+    {
+      "text": "n = 0",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        195.12831115722656,
+        501.7276916503906,
+        209.11041259765625
+      ]
+    },
+    {
+      "text": "Dent, Bubbles, White spot",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        160.1999969482422,
+        261.1282958984375,
+        271.568115234375,
+        275.11041259765625
+      ]
+    },
+    {
+      "text": "(Any Transparent Spot on Polarizer)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.8800048828125,
+        273.9682922363281,
+        291.0442810058594,
+        287.9504089355469
+      ]
+    },
+    {
+      "text": "Minor",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        323.15899658203125,
+        267.6082763671875,
+        349.1144104003906,
+        281.59039306640625
+      ]
+    },
+    {
+      "text": "Φ ≤0.5",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        208.44830322265625,
+        414.60723876953125,
+        222.43040466308594
+      ]
+    },
+    {
+      "text": "Ignore if no Influence on Display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        221.16830444335938,
+        533.8019409179688,
+        235.15040588378906
+      ]
+    },
+    {
+      "text": "0.5 < Φ",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        383.5199890136719,
+        234.00830078125,
+        414.7315368652344,
+        247.9904022216797
+      ]
+    },
+    {
+      "text": "n = 0",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        480.9590148925781,
+        234.00830078125,
+        501.7276916503906,
+        247.9904022216797
+      ]
+    },
+    {
+      "text": "Fingerprint, Flow Mark",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        167.39999389648438,
+        340.0872802734375,
+        264.30340576171875,
+        354.06939697265625
+      ]
+    },
+    {
+      "text": "(On Polarizer)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        352.92828369140625,
+        244.84423828125,
+        366.910400390625
+      ]
+    },
+    {
+      "text": "Minor",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        323.15899658203125,
+        346.4472961425781,
+        349.1144104003906,
+        360.4294128417969
+      ]
+    },
+    {
+      "text": "Not Allowable",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        434.6400146484375,
+        346.4472961425781,
+        494.6714782714844,
+        360.4294128417969
+      ]
+    },
+    {
+      "text": "*",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        368.7682800292969,
+        140.2041015625,
+        382.7503967285156
+      ]
+    },
+    {
+      "text": "Protective film should not be tear off when cosmetic check.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        150.72000122070312,
+        368.7682800292969,
+        403.551025390625,
+        382.7503967285156
+      ]
+    },
+    {
+      "text": "** Definition of W & L & Φ (Unit: mm): Φ = (a + b) / 2",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        381.6082763671875,
+        364.9277038574219,
+        395.59039306640625
+      ]
+    },
+    {
+      "text": "W",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        214.32000732421875,
+        469.92828369140625,
+        223.6100616455078,
+        483.910400390625
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        191.27999877929688,
+        408.9682922363281,
+        195.66900634765625,
+        422.9504089355469
+      ]
+    },
+    {
+      "text": "b: Minor Axis",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        397.91900634765625,
+        458.64727783203125,
+        454.0853271484375,
+        472.62939453125
+      ]
+    },
+    {
+      "text": "a: Major Axis",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        398.2799987792969,
+        494.1683044433594,
+        453.60430908203125,
+        508.1504211425781
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\nScratches, Fiber, Line-Shape Defect\n(On Polarizer)\nMinor\nW ≤0.1\nIgnore\nW > 0.1\nL ≤2\nn ≤1\nL > 2\nn = 0\nDirt, Black Spot, Foreign Material,\n(On Polarizer)\nMinor\nΦ ≤0.1\nIgnore\n0.1 < Φ ≤0.25\nn ≤1\n0.25 < Φ\nn = 0\nDent, Bubbles, White spot\n(Any Transparent Spot on Polarizer)\nMinor\nΦ ≤0.5\nIgnore if no Influence on Display\n0.5 < Φ\nn = 0\nFingerprint, Flow Mark\n(On Polarizer)\nMinor\nNot Allowable\n*\nProtective film should not be tear off when cosmetic check.\n** Definition of W & L & Φ (Unit: mm): Φ = (a + b) / 2\nW\nL\nb: Minor Axis\na: Major Axis\n",
+  "warnings": [],
+  "needs_review": false
+}

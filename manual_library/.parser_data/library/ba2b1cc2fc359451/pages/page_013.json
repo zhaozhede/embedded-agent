@@ -1,0 +1,1546 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 13,
+  "page_label": "13/59",
+  "section": {
+    "id": "",
+    "title": "7 PIN DESCRIPTION",
+    "path": [
+      "7 PIN DESCRIPTION"
+    ],
+    "level": 1
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 105,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 13/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "7\nPIN DESCRIPTION",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 10,
+      "end_line": 11
+    },
+    {
+      "id": "text_004",
+      "text": "Key:\nI = Input\nNC = Not Connected\nO =Output\nPull LOW= connect to Ground\nI/O = Bi-directional (input/output)\nPull HIGH= connect to VDD\nP = Power pin",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 20
+    },
+    {
+      "id": "text_005",
+      "text": "Figure 7-1 Pin Description\nPin Name\nType\nDescription\nVDD\nP\nPower supply pin for core logic operation.\nVCC\nP\nPower supply for panel driving voltage.  This is also the most positive power voltage\nsupply pin.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 33
+    },
+    {
+      "id": "text_006",
+      "text": "VSS\nP\nThis is a ground pin.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 35,
+      "end_line": 37
+    },
+    {
+      "id": "text_007",
+      "text": "VLSS\nP\nThis is an analog ground pin. It should be connected to VSS externally.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 39,
+      "end_line": 41
+    },
+    {
+      "id": "text_008",
+      "text": "VCOMH\nO\nThe pin for COM signal deselected voltage level.\nA capacitor should be connected between this pin and VSS.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 46
+    },
+    {
+      "id": "text_009",
+      "text": "VBAT\nP\nReserved pin.  It should be connected to VDD.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 48,
+      "end_line": 50
+    },
+    {
+      "id": "text_010",
+      "text": "BGGND\nP\nReserved pin.  It should be connected to ground.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 52,
+      "end_line": 54
+    },
+    {
+      "id": "text_011",
+      "text": "C1P/C1N\nC2P/C2N\nI\nReserved pin.  It should be kept NC.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 56,
+      "end_line": 59
+    },
+    {
+      "id": "text_012",
+      "text": "VBREF\nP\nReserved pin.  It should be kept NC.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 61,
+      "end_line": 63
+    },
+    {
+      "id": "text_013",
+      "text": "BS[2:0]",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 65,
+      "end_line": 65
+    },
+    {
+      "id": "text_014",
+      "text": "I\nMCU bus interface selection pins. Please refer to Table 7-1 for the details of setting.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 67,
+      "end_line": 68
+    },
+    {
+      "id": "text_015",
+      "text": "IREF",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 70,
+      "end_line": 70
+    },
+    {
+      "id": "text_016",
+      "text": "I\nThis is segment output current reference pin.\nA resistor should be connected between this pin and VSS to maintain the IREF current at\n12.5 uA.  Please refer to Figure 8-15 for the details of resistor value.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 72,
+      "end_line": 75
+    },
+    {
+      "id": "text_017",
+      "text": "FR\nO\nThis pin outputs RAM write synchronization signal.  Proper timing between MCU data\nwriting and frame display timing can be achieved to prevent tearing effect.\nIt should be kept NC if it is not used. Please refer to Section 8.4 for details usage.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 77,
+      "end_line": 81
+    },
+    {
+      "id": "text_018",
+      "text": "CL\nI\nThis is external clock input pin.\nWhen internal clock is enabled (i.e. HIGH in CLS pin), this pin is not used and should be\nconnected to VSS. When internal clock is disabled (i.e. LOW in CLS pin), this pin is the\nexternal clock source input pin.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 83,
+      "end_line": 88
+    },
+    {
+      "id": "text_019",
+      "text": "CLS\nI\nThis is internal clock enable pin. When it is pulled HIGH (i.e. connect to VDD), internal\nclock is enabled. When it is pulled LOW, the internal clock is disabled; an external clock\nsource must be connected to the CL pin for normal operation.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 90,
+      "end_line": 94
+    },
+    {
+      "id": "text_020",
+      "text": "RES#\nI\nThis pin is reset signal input.  When the pin is pulled LOW, initialization of the chip is\nexecuted. Keep this pin HIGH (i.e. connect to VDD) during normal operation.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 96,
+      "end_line": 99
+    },
+    {
+      "id": "text_021",
+      "text": "CS#\nI\nThis pin is the chip select input. (active LOW)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 101,
+      "end_line": 103
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 13/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "7",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        95.75968933105469,
+        64.83599853515625,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "PIN DESCRIPTION",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        95.92768859863281,
+        187.04403686523438,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "Key:",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        124.19649505615234,
+        79.30890655517578,
+        136.35134887695312
+      ]
+    },
+    {
+      "text": "I = Input",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        160.0800018310547,
+        137.17184448242188,
+        197.695068359375,
+        148.2639923095703
+      ]
+    },
+    {
+      "text": "NC = Not Connected",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.53131103515625,
+        137.17184448242188,
+        395.88067626953125,
+        148.2639923095703
+      ]
+    },
+    {
+      "text": "O =Output",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        160.0800018310547,
+        149.17184448242188,
+        205.7421875,
+        160.2639923095703
+      ]
+    },
+    {
+      "text": "Pull LOW= connect to Ground",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.47222900390625,
+        149.17184448242188,
+        435.0357360839844,
+        160.2639923095703
+      ]
+    },
+    {
+      "text": "I/O = Bi-directional (input/output)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        160.0800018310547,
+        161.11184692382812,
+        297.67669677734375,
+        172.20399475097656
+      ]
+    },
+    {
+      "text": "Pull HIGH= connect to VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.49530029296875,
+        161.11184692382812,
+        423.2850036621094,
+        172.93934631347656
+      ]
+    },
+    {
+      "text": "P = Power pin",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        160.0800018310547,
+        173.11184692382812,
+        219.563720703125,
+        184.20399475097656
+      ]
+    },
+    {
+      "text": "Figure 7-1 Pin Description",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        245.39999389648438,
+        202.7007293701172,
+        349.4004821777344,
+        212.66372680664062
+      ]
+    },
+    {
+      "text": "Pin Name",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        61.86000061035156,
+        224.29190063476562,
+        106.40392303466797,
+        235.38404846191406
+      ]
+    },
+    {
+      "text": "Type",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        125.13631439208984,
+        224.29190063476562,
+        149.3546600341797,
+        235.38404846191406
+      ]
+    },
+    {
+      "text": "Description",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        165.6321563720703,
+        224.29190063476562,
+        217.6259307861328,
+        235.38404846191406
+      ]
+    },
+    {
+      "text": "VDD",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        240.97189331054688,
+        80.98500061035156,
+        252.7993927001953
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09805297851562,
+        240.97189331054688,
+        133.15814208984375,
+        252.0640411376953
+      ]
+    },
+    {
+      "text": "Power supply pin for core logic operation.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.56784057617188,
+        240.97189331054688,
+        337.3348083496094,
+        252.0640411376953
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        267.9718933105469,
+        80.26499938964844,
+        279.7994079589844
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.0994873046875,
+        267.9718933105469,
+        133.16058349609375,
+        279.06402587890625
+      ]
+    },
+    {
+      "text": "Power supply for panel driving voltage.  This is also the most positive power voltage",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.57028198242188,
+        267.9718933105469,
+        507.7579345703125,
+        279.06402587890625
+      ]
+    },
+    {
+      "text": "supply pin.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.6053466796875,
+        279.4347839355469,
+        215.08416748046875,
+        290.52691650390625
+      ]
+    },
+    {
+      "text": "VSS",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        302.8918762207031,
+        78.82499694824219,
+        314.7193908691406
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.10237121582031,
+        302.8918762207031,
+        133.16246032714844,
+        313.9840087890625
+      ]
+    },
+    {
+      "text": "This is a ground pin.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5721435546875,
+        302.8918762207031,
+        255.71011352539062,
+        313.9840087890625
+      ]
+    },
+    {
+      "text": "VLSS",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        326.411865234375,
+        82.78499603271484,
+        338.2393798828125
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.1044692993164,
+        326.411865234375,
+        133.19561767578125,
+        337.5039978027344
+      ]
+    },
+    {
+      "text": "This is an analog ground pin. It should be connected to VSS externally.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60531616210938,
+        326.411865234375,
+        449.6928405761719,
+        338.2393798828125
+      ]
+    },
+    {
+      "text": "VCOMH",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        349.87188720703125,
+        91.06499481201172,
+        361.69940185546875
+      ]
+    },
+    {
+      "text": "O",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09793090820312,
+        349.87188720703125,
+        134.84739685058594,
+        360.9640197753906
+      ]
+    },
+    {
+      "text": "The pin for COM signal deselected voltage level.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.583740234375,
+        349.87188720703125,
+        370.4175109863281,
+        360.9640197753906
+      ]
+    },
+    {
+      "text": "A capacitor should be connected between this pin and VSS.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60379028320312,
+        361.3918762207031,
+        408.0448303222656,
+        373.2193908691406
+      ]
+    },
+    {
+      "text": "VBAT",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        384.85186767578125,
+        84.58499908447266,
+        396.67938232421875
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.10087585449219,
+        384.85186767578125,
+        133.19003295898438,
+        395.9440002441406
+      ]
+    },
+    {
+      "text": "Reserved pin.  It should be connected to VDD.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59970092773438,
+        384.85186767578125,
+        349.364990234375,
+        396.67938232421875
+      ]
+    },
+    {
+      "text": "BGGND",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        408.3118591308594,
+        99.97608184814453,
+        419.40399169921875
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.13129425048828,
+        408.3118591308594,
+        133.1853790283203,
+        419.40399169921875
+      ]
+    },
+    {
+      "text": "Reserved pin.  It should be connected to ground.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59506225585938,
+        408.3118591308594,
+        362.0472412109375,
+        419.40399169921875
+      ]
+    },
+    {
+      "text": "C1P/C1N",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        431.8318786621094,
+        103.31976318359375,
+        442.92401123046875
+      ]
+    },
+    {
+      "text": "C2P/C2N",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        443.2947692871094,
+        103.31976318359375,
+        454.38690185546875
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09622192382812,
+        431.8318786621094,
+        130.95692443847656,
+        442.92401123046875
+      ]
+    },
+    {
+      "text": "Reserved pin.  It should be kept NC.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59103393554688,
+        431.8318786621094,
+        313.9933776855469,
+        442.92401123046875
+      ]
+    },
+    {
+      "text": "VBREF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        455.2918701171875,
+        87.82499694824219,
+        467.119384765625
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.10440826416016,
+        455.2918701171875,
+        133.1985626220703,
+        466.3840026855469
+      ]
+    },
+    {
+      "text": "Reserved pin.  It should be kept NC.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60824584960938,
+        455.2918701171875,
+        319.0214538574219,
+        466.3840026855469
+      ]
+    },
+    {
+      "text": "BS[2:0]",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        478.7518615722656,
+        96.04923248291016,
+        489.843994140625
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09622192382812,
+        478.7518615722656,
+        130.93487548828125,
+        489.843994140625
+      ]
+    },
+    {
+      "text": "MCU bus interface selection pins. Please refer to Table 7-1 for the details of setting.",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        165.56900024414062,
+        478.7518615722656,
+        507.13641357421875,
+        489.843994140625
+      ]
+    },
+    {
+      "text": "IREF",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        502.2717590332031,
+        79.60499572753906,
+        514.0992431640625
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09579467773438,
+        502.2717590332031,
+        130.9564971923828,
+        513.3638916015625
+      ]
+    },
+    {
+      "text": "This is segment output current reference pin.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59060668945312,
+        502.2717590332031,
+        352.2745666503906,
+        513.3638916015625
+      ]
+    },
+    {
+      "text": "A resistor should be connected between this pin and VSS to maintain the IREF current at",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5966339111328,
+        513.7318725585938,
+        533.2472534179688,
+        525.559326171875
+      ]
+    },
+    {
+      "text": "12.5 uA.  Please refer to Figure 8-15 for the details of resistor value.",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        165.59735107421875,
+        525.2518920898438,
+        443.6539611816406,
+        536.3470458984375
+      ]
+    },
+    {
+      "text": "FR",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        548.7117919921875,
+        76.6154556274414,
+        559.8038940429688
+      ]
+    },
+    {
+      "text": "O",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.11426544189453,
+        548.7117919921875,
+        134.8717498779297,
+        559.8038940429688
+      ]
+    },
+    {
+      "text": "This pin outputs RAM write synchronization signal.  Proper timing between MCU data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.6051025390625,
+        548.7117919921875,
+        533.3030395507812,
+        559.8038940429688
+      ]
+    },
+    {
+      "text": "writing and frame display timing can be achieved to prevent tearing effect.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59706115722656,
+        560.2348022460938,
+        469.3566589355469,
+        571.326904296875
+      ]
+    },
+    {
+      "text": "It should be kept NC if it is not used. Please refer to Section 8.4 for details usage.",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        165.59706115722656,
+        571.69189453125,
+        493.63775634765625,
+        582.789794921875
+      ]
+    },
+    {
+      "text": "CL",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        595.1519165039062,
+        77.13648986816406,
+        606.2440185546875
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.08721923828125,
+        595.1519165039062,
+        130.91184997558594,
+        606.2440185546875
+      ]
+    },
+    {
+      "text": "This is external clock input pin.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.54595947265625,
+        595.1519165039062,
+        294.913330078125,
+        606.2440185546875
+      ]
+    },
+    {
+      "text": "When internal clock is enabled (i.e. HIGH in CLS pin), this pin is not used and should be",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59706115722656,
+        606.6748657226562,
+        525.2197875976562,
+        617.7669677734375
+      ]
+    },
+    {
+      "text": "connected to VSS. When internal clock is disabled (i.e. LOW in CLS pin), this pin is the",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59707641601562,
+        618.1318969726562,
+        518.7639770507812,
+        629.9593505859375
+      ]
+    },
+    {
+      "text": "external clock source input pin.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60479736328125,
+        629.6549072265625,
+        293.9770812988281,
+        640.7470092773438
+      ]
+    },
+    {
+      "text": "CLS",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        653.1118774414062,
+        82.6845703125,
+        664.2039794921875
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.06216430664062,
+        653.1118774414062,
+        130.88479614257812,
+        664.2039794921875
+      ]
+    },
+    {
+      "text": "This is internal clock enable pin. When it is pulled HIGH (i.e. connect to VDD), internal",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.5169219970703,
+        653.1118774414062,
+        533.2678833007812,
+        664.9393310546875
+      ]
+    },
+    {
+      "text": "clock is enabled. When it is pulled LOW, the internal clock is disabled; an external clock",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60098266601562,
+        664.6348876953125,
+        533.1798095703125,
+        675.7269897460938
+      ]
+    },
+    {
+      "text": "source must be connected to the CL pin for normal operation.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.60098266601562,
+        676.0977783203125,
+        414.50787353515625,
+        687.1898803710938
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        699.6118774414062,
+        87.76972198486328,
+        710.7039794921875
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09622192382812,
+        711.1348876953125,
+        130.9609375,
+        722.2269897460938
+      ]
+    },
+    {
+      "text": "This pin is reset signal input.  When the pin is pulled LOW, initialization of the chip is",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59706115722656,
+        699.6118774414062,
+        533.2328491210938,
+        710.7039794921875
+      ]
+    },
+    {
+      "text": "executed. Keep this pin HIGH (i.e. connect to VDD) during normal operation.",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59706115722656,
+        711.0718994140625,
+        478.6216735839844,
+        722.8993530273438
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        61.86000061035156,
+        734.5319213867188,
+        81.6454849243164,
+        745.6240234375
+      ]
+    },
+    {
+      "text": "I",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        125.09622192382812,
+        740.2933959960938,
+        130.9609375,
+        751.385498046875
+      ]
+    },
+    {
+      "text": "This pin is the chip select input. (active LOW)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        165.59706115722656,
+        734.5319213867188,
+        353.9670104980469,
+        745.6240234375
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "7",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        95.75968933105469,
+        64.83599853515625,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "PIN DESCRIPTION",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        95.92768859863281,
+        187.04403686523438,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "Key:",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        124.19649505615234,
+        79.30890655517578,
+        136.35134887695312
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_013_001",
+      "caption": "Figure 7-1 Pin Description",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_013_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_013_001.json",
+      "vision_result": {
+        "figure_id": "Figure 7-1",
+        "figure_type": "other",
+        "title": "引脚描述",
+        "protocol": "",
+        "signals": [
+          {
+            "signal_name": "V_DD",
+            "direction": "power",
+            "description": "核心逻辑操作电源引脚"
+          },
+          {
+            "signal_name": "V_CC",
+            "direction": "power",
+            "description": "面板驱动电压电源，也是最正电源电压引脚"
+          },
+          {
+            "signal_name": "V_SS",
+            "direction": "power",
+            "description": "地引脚"
+          },
+          {
+            "signal_name": "V_LSS",
+            "direction": "power",
+            "description": "模拟地引脚，应外部连接到V_SS"
+          },
+          {
+            "signal_name": "V_COMH",
+            "direction": "output",
+            "description": "COM信号未选中电压电平引脚，需在此引脚与V_SS之间连接电容"
+          },
+          {
+            "signal_name": "V_BAT",
+            "direction": "power",
+            "description": "保留引脚，应连接到V_DD"
+          },
+          {
+            "signal_name": "BGGND",
+            "direction": "power",
+            "description": "保留引脚，应连接到地"
+          },
+          {
+            "signal_name": "C1P/C1N, C2P/C2N",
+            "direction": "input",
+            "description": "保留引脚，应保持NC（不连接）"
+          },
+          {
+            "signal_name": "V_BREF",
+            "direction": "power",
+            "description": "保留引脚，应保持NC（不连接）"
+          },
+          {
+            "signal_name": "BS[2:0]",
+            "direction": "input",
+            "description": "MCU总线接口选择引脚，设置细节参见表7-1"
+          },
+          {
+            "signal_name": "I_REF",
+            "direction": "input",
+            "description": "段输出电流参考引脚，需在此引脚与V_SS之间连接电阻以维持I_REF电流在12.5uA"
+          },
+          {
+            "signal_name": "FR",
+            "direction": "output",
+            "description": "RAM写同步信号输出，不使用时保持NC"
+          },
+          {
+            "signal_name": "CL",
+            "direction": "input",
+            "description": "外部时钟输入引脚，内部时钟使能时应连接到V_SS"
+          },
+          {
+            "signal_name": "CLS",
+            "direction": "input",
+            "description": "内部时钟使能引脚，拉高使能内部时钟，拉低禁用内部时钟"
+          },
+          {
+            "signal_name": "RES#",
+            "direction": "input",
+            "description": "复位信号输入，低电平有效，正常工作时保持高电平"
+          },
+          {
+            "signal_name": "CS#",
+            "direction": "input",
+            "description": "片选输入，低电平有效"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "I_REF_current": "12.5 uA",
+          "BS_width": "3 bits [2:0]"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动芯片的引脚描述表（图7-1），采用表格形式列出了芯片各引脚的名称、类型和功能说明。表格上方提供了类型缩写键值说明：I=输入、O=输出、I/O=双向、P=电源引脚、NC=不连接、Pull LOW=接地、Pull HIGH=接V_DD。表格包含16组引脚，涵盖电源引脚（V_DD、V_CC、V_SS、V_LSS）、模拟/保留引脚（V_COMH、V_BAT、BGGND、C1P/C1N/C2P/C2N、V_BREF）、接口配置引脚（BS[2:0]）、参考电流引脚（I_REF）、时钟相关引脚（CL、CLS）、控制信号引脚（FR、RES#、CS#）。其中特别说明了I_REF需要外接电阻到V_SS以产生12.5uA参考电流，CLS用于选择内部/外部时钟源，RES#为低电平复位、正常工作时需接高电平。",
+        "raw_visible_text": [
+          "7 PIN DESCRIPTION",
+          "Key:",
+          "I = Input",
+          "O = Output",
+          "I/O = Bi-directional (input/output)",
+          "P = Power pin",
+          "NC = Not Connected",
+          "Pull LOW= connect to Ground",
+          "Pull HIGH= connect to V_DD",
+          "Figure 7-1 Pin Description",
+          "Pin Name",
+          "Type",
+          "Description",
+          "V_DD",
+          "P",
+          "Power supply pin for core logic operation.",
+          "V_CC",
+          "P",
+          "Power supply for panel driving voltage. This is also the most positive power voltage supply pin.",
+          "V_SS",
+          "P",
+          "This is a ground pin.",
+          "V_LSS",
+          "P",
+          "This is an analog ground pin. It should be connected to V_SS externally.",
+          "V_COMH",
+          "O",
+          "The pin for COM signal deselected voltage level. A capacitor should be connected between this pin and V_SS.",
+          "V_BAT",
+          "P",
+          "Reserved pin. It should be connected to V_DD.",
+          "BGGND",
+          "P",
+          "Reserved pin. It should be connected to ground.",
+          "C1P/C1N C2P/C2N",
+          "I",
+          "Reserved pin. It should be kept NC.",
+          "V_BREF",
+          "P",
+          "Reserved pin. It should be kept NC.",
+          "BS[2:0]",
+          "I",
+          "MCU bus interface selection pins. Please refer to Table 7-1 for the details of setting.",
+          "I_REF",
+          "I",
+          "This is segment output current reference pin. A resistor should be connected between this pin and V_SS to maintain the I_REF current at 12.5 uA. Please refer to Figure 8-15 for the details of resistor value.",
+          "FR",
+          "O",
+          "This pin outputs RAM write synchronization signal. Proper timing between MCU data writing and frame display timing can be achieved to prevent tearing effect. It should be kept NC if it is not used. Please refer to Section 8.4 for details usage.",
+          "CL",
+          "I",
+          "This is external clock input pin. When internal clock is enabled (i.e. HIGH in CLS pin), this pin is not used and should be connected to V_SS. When internal clock is disabled (i.e. LOW in CLS pin), this pin is the external clock source input pin.",
+          "CLS",
+          "I",
+          "This is internal clock enable pin. When it is pulled HIGH (i.e. connect to V_DD), internal clock is enabled. When it is pulled LOW, the internal clock is disabled; an external clock source must be connected to the CL pin for normal operation.",
+          "RES#",
+          "I",
+          "This pin is reset signal input. When the pin is pulled LOW, initialization of the chip is executed. Keep this pin HIGH (i.e. connect to V_DD) during normal operation.",
+          "CS#",
+          "I",
+          "This pin is the chip select input. (active LOW)",
+          "SSD1306",
+          "Rev 1.0",
+          "P 13/59",
+          "Sep 2007",
+          "Solomon Systech"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_013_002",
+      "caption": "Figure 8-15 for the details of resistor value.",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_013_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_013_002.json",
+      "vision_result": {
+        "figure_id": "Figure 7-1",
+        "figure_type": "other",
+        "title": "引脚描述",
+        "protocol": "",
+        "signals": [
+          {
+            "signal_name": "V_DD",
+            "direction": "power",
+            "description": "核心逻辑操作电源引脚"
+          },
+          {
+            "signal_name": "V_CC",
+            "direction": "power",
+            "description": "面板驱动电压电源，也是最正电源电压引脚"
+          },
+          {
+            "signal_name": "V_SS",
+            "direction": "power",
+            "description": "地引脚"
+          },
+          {
+            "signal_name": "V_LSS",
+            "direction": "power",
+            "description": "模拟地引脚，应外部连接到V_SS"
+          },
+          {
+            "signal_name": "V_COMH",
+            "direction": "output",
+            "description": "COM信号未选中电压电平引脚，需在此引脚与V_SS之间连接电容"
+          },
+          {
+            "signal_name": "V_BAT",
+            "direction": "power",
+            "description": "保留引脚，应连接到V_DD"
+          },
+          {
+            "signal_name": "BGGND",
+            "direction": "power",
+            "description": "保留引脚，应连接到地"
+          },
+          {
+            "signal_name": "C1P/C1N, C2P/C2N",
+            "direction": "input",
+            "description": "保留引脚，应保持NC（不连接）"
+          },
+          {
+            "signal_name": "V_BREF",
+            "direction": "power",
+            "description": "保留引脚，应保持NC（不连接）"
+          },
+          {
+            "signal_name": "BS[2:0]",
+            "direction": "input",
+            "description": "MCU总线接口选择引脚，设置细节参见表7-1"
+          },
+          {
+            "signal_name": "I_REF",
+            "direction": "input",
+            "description": "段输出电流参考引脚，需在此引脚与V_SS之间连接电阻以维持I_REF电流在12.5uA"
+          },
+          {
+            "signal_name": "FR",
+            "direction": "output",
+            "description": "RAM写同步信号输出，不使用时保持NC"
+          },
+          {
+            "signal_name": "CL",
+            "direction": "input",
+            "description": "外部时钟输入引脚，内部时钟使能时应连接到V_SS"
+          },
+          {
+            "signal_name": "CLS",
+            "direction": "input",
+            "description": "内部时钟使能引脚，拉高使能内部时钟，拉低禁用内部时钟"
+          },
+          {
+            "signal_name": "RES#",
+            "direction": "input",
+            "description": "复位信号输入，低电平有效，正常工作时保持高电平"
+          },
+          {
+            "signal_name": "CS#",
+            "direction": "input",
+            "description": "片选输入，低电平有效"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "I_REF_current": "12.5 uA",
+          "BS_width": "3 bits [2:0]"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动芯片的引脚描述表（图7-1），采用表格形式列出了芯片各引脚的名称、类型和功能说明。表格上方提供了类型缩写键值说明：I=输入、O=输出、I/O=双向、P=电源引脚、NC=不连接、Pull LOW=接地、Pull HIGH=接V_DD。表格包含16组引脚，涵盖电源引脚（V_DD、V_CC、V_SS、V_LSS）、模拟/保留引脚（V_COMH、V_BAT、BGGND、C1P/C1N/C2P/C2N、V_BREF）、接口配置引脚（BS[2:0]）、参考电流引脚（I_REF）、时钟相关引脚（CL、CLS）、控制信号引脚（FR、RES#、CS#）。其中特别说明了I_REF需要外接电阻到V_SS以产生12.5uA参考电流，CLS用于选择内部/外部时钟源，RES#为低电平复位、正常工作时需接高电平。",
+        "raw_visible_text": [
+          "7 PIN DESCRIPTION",
+          "Key:",
+          "I = Input",
+          "O = Output",
+          "I/O = Bi-directional (input/output)",
+          "P = Power pin",
+          "NC = Not Connected",
+          "Pull LOW= connect to Ground",
+          "Pull HIGH= connect to V_DD",
+          "Figure 7-1 Pin Description",
+          "Pin Name",
+          "Type",
+          "Description",
+          "V_DD",
+          "P",
+          "Power supply pin for core logic operation.",
+          "V_CC",
+          "P",
+          "Power supply for panel driving voltage. This is also the most positive power voltage supply pin.",
+          "V_SS",
+          "P",
+          "This is a ground pin.",
+          "V_LSS",
+          "P",
+          "This is an analog ground pin. It should be connected to V_SS externally.",
+          "V_COMH",
+          "O",
+          "The pin for COM signal deselected voltage level. A capacitor should be connected between this pin and V_SS.",
+          "V_BAT",
+          "P",
+          "Reserved pin. It should be connected to V_DD.",
+          "BGGND",
+          "P",
+          "Reserved pin. It should be connected to ground.",
+          "C1P/C1N C2P/C2N",
+          "I",
+          "Reserved pin. It should be kept NC.",
+          "V_BREF",
+          "P",
+          "Reserved pin. It should be kept NC.",
+          "BS[2:0]",
+          "I",
+          "MCU bus interface selection pins. Please refer to Table 7-1 for the details of setting.",
+          "I_REF",
+          "I",
+          "This is segment output current reference pin. A resistor should be connected between this pin and V_SS to maintain the I_REF current at 12.5 uA. Please refer to Figure 8-15 for the details of resistor value.",
+          "FR",
+          "O",
+          "This pin outputs RAM write synchronization signal. Proper timing between MCU data writing and frame display timing can be achieved to prevent tearing effect. It should be kept NC if it is not used. Please refer to Section 8.4 for details usage.",
+          "CL",
+          "I",
+          "This is external clock input pin. When internal clock is enabled (i.e. HIGH in CLS pin), this pin is not used and should be connected to V_SS. When internal clock is disabled (i.e. LOW in CLS pin), this pin is the external clock source input pin.",
+          "CLS",
+          "I",
+          "This is internal clock enable pin. When it is pulled HIGH (i.e. connect to V_DD), internal clock is enabled. When it is pulled LOW, the internal clock is disabled; an external clock source must be connected to the CL pin for normal operation.",
+          "RES#",
+          "I",
+          "This pin is reset signal input. When the pin is pulled LOW, initialization of the chip is executed. Keep this pin HIGH (i.e. connect to V_DD) during normal operation.",
+          "CS#",
+          "I",
+          "This pin is the chip select input. (active LOW)",
+          "SSD1306",
+          "Rev 1.0",
+          "P 13/59",
+          "Sep 2007",
+          "Solomon Systech"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "P 13/59\nSep 2007\n\nSolomon Systech\n\n7\nPIN DESCRIPTION\n\nKey:\nI = Input\nNC = Not Connected\nO =Output\nPull LOW= connect to Ground\nI/O = Bi-directional (input/output)\nPull HIGH= connect to VDD\nP = Power pin\n\nFigure 7-1 Pin Description\nPin Name\nType\nDescription\nVDD\nP\nPower supply pin for core logic operation.\nVCC\nP\nPower supply for panel driving voltage.  This is also the most positive power voltage\nsupply pin.\n\nVSS\nP\nThis is a ground pin.\n\nVLSS\nP\nThis is an analog ground pin. It should be connected to VSS externally.\n\nVCOMH\nO\nThe pin for COM signal deselected voltage level.\nA capacitor should be connected between this pin and VSS.\n\nVBAT\nP\nReserved pin.  It should be connected to VDD.\n\nBGGND\nP\nReserved pin.  It should be connected to ground.\n\nC1P/C1N\nC2P/C2N\nI\nReserved pin.  It should be kept NC.\n\nVBREF\nP\nReserved pin.  It should be kept NC.\n\nBS[2:0]\n\nI\nMCU bus interface selection pins. Please refer to Table 7-1 for the details of setting.\n\nIREF\n\nI\nThis is segment output current reference pin.\nA resistor should be connected between this pin and VSS to maintain the IREF current at\n12.5 uA.  Please refer to Figure 8-15 for the details of resistor value.\n\nFR\nO\nThis pin outputs RAM write synchronization signal.  Proper timing between MCU data\nwriting and frame display timing can be achieved to prevent tearing effect.\nIt should be kept NC if it is not used. Please refer to Section 8.4 for details usage.\n\nCL\nI\nThis is external clock input pin.\nWhen internal clock is enabled (i.e. HIGH in CLS pin), this pin is not used and should be\nconnected to VSS. When internal clock is disabled (i.e. LOW in CLS pin), this pin is the\nexternal clock source input pin.\n\nCLS\nI\nThis is internal clock enable pin. When it is pulled HIGH (i.e. connect to VDD), internal\nclock is enabled. When it is pulled LOW, the internal clock is disabled; an external clock\nsource must be connected to the CL pin for normal operation.\n\nRES#\nI\nThis pin is reset signal input.  When the pin is pulled LOW, initialization of the chip is\nexecuted. Keep this pin HIGH (i.e. connect to VDD) during normal operation.\n\nCS#\nI\nThis pin is the chip select input. (active LOW)\n\n#### Figure 7-1 Pin Description\n\n#### Figure 8-15 for the details of resistor value.\n",
+  "warnings": [],
+  "needs_review": false
+}

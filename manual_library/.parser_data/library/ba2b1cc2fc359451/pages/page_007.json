@@ -1,0 +1,1156 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 7,
+  "page_label": "7/59",
+  "section": {
+    "id": "",
+    "title": "4  BLOCK DIAGRAM",
+    "path": [
+      "4  BLOCK DIAGRAM"
+    ],
+    "level": 1
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 74,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 7/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "4\nBLOCK DIAGRAM",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_004",
+      "text": "Figure 4-1 SSD1306 Block Diagram",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 12,
+      "end_line": 12
+    },
+    {
+      "id": "text_005",
+      "text": "Common\nDriver\nOscillator\nGraphic Display Data\nRAM (GDDRAM)\nMCU\nInterface\nCommand\nDecoder\nRES#\nCS#\nD/C#\nE (RD#)\nR/W#(WR#)\nBS2\nBS1\nBS0\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nCurrent Control\nVoltage Control\nVDD\nSEG0\nSEG1\n|\n|\nSEG126\nSEG127\nCL\nCLS\nCOM1\nCOM3\n|\n|\nCOM61\nCOM63\nCOM62\nCOM60\n|\n|\nCOM2\nCOM0\nDisplay Controller\nTE\nVSS\nVLSS\nCommon\nDriver\nSegment\nDriver\nVCC\nVCOMH\nIREF",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 72
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0823974609375,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 7/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        175.08750915527344,
+        792.0337524414062,
+        200.4112548828125,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.7116241455078,
+        792.0337524414062,
+        246.91551208496094,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "4",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        64.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "BLOCK DIAGRAM",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        84.46772766113281,
+        186.40318298339844,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "Figure 4-1 SSD1306 Block Diagram",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        227.75999450683594,
+        119.12071228027344,
+        367.052978515625,
+        129.08370971679688
+      ]
+    },
+    {
+      "text": "Common",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        419.17340087890625,
+        267.3930969238281,
+        432.64947509765625,
+        312.7197265625
+      ]
+    },
+    {
+      "text": "Driver",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        433.818115234375,
+        274.2225341796875,
+        447.294189453125,
+        305.999755859375
+      ]
+    },
+    {
+      "text": "Oscillator",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        258.3734130859375,
+        491.4959411621094,
+        271.8494873046875,
+        539.5797119140625
+      ]
+    },
+    {
+      "text": "Graphic Display Data",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        252.85882568359375,
+        245.3336181640625,
+        266.33489990234375,
+        351.3589172363281
+      ]
+    },
+    {
+      "text": "RAM (GDDRAM)",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        267.3818054199219,
+        251.8130340576172,
+        280.8578796386719,
+        344.8211975097656
+      ]
+    },
+    {
+      "text": "MCU",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        161.4134063720703,
+        283.4266357421875,
+        174.88946533203125,
+        311.15972900390625
+      ]
+    },
+    {
+      "text": "Interface",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        171.73654174804688,
+        277.970458984375,
+        185.2126007080078,
+        321.233642578125
+      ]
+    },
+    {
+      "text": "Command",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        160.21340942382812,
+        480.6910095214844,
+        173.68946838378906,
+        531.359619140625
+      ]
+    },
+    {
+      "text": "Decoder",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        170.17132568359375,
+        488.3807373046875,
+        183.6473846435547,
+        529.621826171875
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        94.26000213623047,
+        195.85311889648438,
+        122.71002960205078,
+        209.3291778564453
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        102.00076293945312,
+        209.53610229492188,
+        123.0162582397461,
+        223.0121612548828
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        97.01848602294922,
+        220.93051147460938,
+        123.3662338256836,
+        234.4065704345703
+      ]
+    },
+    {
+      "text": "E (RD#)",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        80.27316284179688,
+        230.70584106445312,
+        121.9456787109375,
+        244.18190002441406
+      ]
+    },
+    {
+      "text": "R/W#(WR#)",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        58.31467819213867,
+        242.11239624023438,
+        121.1691665649414,
+        255.5884552001953
+      ]
+    },
+    {
+      "text": "BS2",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        93.59164428710938,
+        257.7675476074219,
+        114.60713958740234,
+        271.2436218261719
+      ]
+    },
+    {
+      "text": "BS1",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        94.73392486572266,
+        268.8697814941406,
+        115.74942016601562,
+        282.3458557128906
+      ]
+    },
+    {
+      "text": "BS0",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        94.43013000488281,
+        280.9337463378906,
+        115.44562530517578,
+        294.4098205566406
+      ]
+    },
+    {
+      "text": "D7",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        303.9781799316406,
+        113.8197021484375,
+        317.4542541503906
+      ]
+    },
+    {
+      "text": "D6",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        313.2787170410156,
+        113.8197021484375,
+        326.7547912597656
+      ]
+    },
+    {
+      "text": "D5",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        322.57928466796875,
+        113.8197021484375,
+        336.05535888671875
+      ]
+    },
+    {
+      "text": "D4",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        331.8798522949219,
+        113.8197021484375,
+        345.3559265136719
+      ]
+    },
+    {
+      "text": "D3",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        341.24127197265625,
+        113.8197021484375,
+        354.71734619140625
+      ]
+    },
+    {
+      "text": "D2",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        350.48095703125,
+        113.8197021484375,
+        363.95703125
+      ]
+    },
+    {
+      "text": "D1",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        359.8423767089844,
+        113.8197021484375,
+        373.3184509277344
+      ]
+    },
+    {
+      "text": "D0",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        98.92633056640625,
+        369.3255310058594,
+        113.8197021484375,
+        382.8016052246094
+      ]
+    },
+    {
+      "text": "Current Control",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        344.7734069824219,
+        470.46099853515625,
+        358.2494812011719,
+        547.9195556640625
+      ]
+    },
+    {
+      "text": "Voltage Control",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        358.74859619140625,
+        467.6173400878906,
+        372.22467041015625,
+        546.3033447265625
+      ]
+    },
+    {
+      "text": "VDD",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        100.0199966430664,
+        407.2931213378906,
+        120.4105224609375,
+        423.9195861816406
+      ]
+    },
+    {
+      "text": "SEG0",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        511.0806884765625,
+        349.6216125488281,
+        530.466796875,
+        358.6410217285156
+      ]
+    },
+    {
+      "text": "SEG1",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        511.0806884765625,
+        359.0402526855469,
+        530.466796875,
+        368.0596618652344
+      ]
+    },
+    {
+      "text": "|",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        511.0806884765625,
+        368.22259521484375,
+        512.7073364257812,
+        377.24200439453125
+      ]
+    },
+    {
+      "text": "|",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        511.0806884765625,
+        377.6412353515625,
+        512.7073364257812,
+        386.66064453125
+      ]
+    },
+    {
+      "text": "SEG126",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        511.0806884765625,
+        387.0028381347656,
+        538.6680908203125,
+        396.0222473144531
+      ]
+    },
+    {
+      "text": "SEG127",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        511.0806884765625,
+        396.29925537109375,
+        538.6680908203125,
+        405.31866455078125
+      ]
+    },
+    {
+      "text": "CL",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        246.7333984375,
+        628.3344116210938,
+        260.20947265625,
+        643.8596801757812
+      ]
+    },
+    {
+      "text": "CLS",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        262.9971923828125,
+        625.4033813476562,
+        276.4732666015625,
+        647.8212280273438
+      ]
+    },
+    {
+      "text": "COM1",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.4999084472656,
+        434.2801818847656,
+        531.107421875,
+        443.2995910644531
+      ]
+    },
+    {
+      "text": "COM3",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.4999084472656,
+        443.57659912109375,
+        531.107421875,
+        452.59600830078125
+      ]
+    },
+    {
+      "text": "|",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.4999084472656,
+        452.8730163574219,
+        510.12652587890625,
+        461.8924255371094
+      ]
+    },
+    {
+      "text": "|",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.4999084472656,
+        462.16943359375,
+        510.12652587890625,
+        471.1888427734375
+      ]
+    },
+    {
+      "text": "COM61",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.4999084472656,
+        471.5310363769531,
+        535.189453125,
+        480.5504455566406
+      ]
+    },
+    {
+      "text": "COM63",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.4999084472656,
+        480.82745361328125,
+        535.189453125,
+        489.84686279296875
+      ]
+    },
+    {
+      "text": "COM62",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.739990234375,
+        265.38006591796875,
+        535.42626953125,
+        274.39947509765625
+      ]
+    },
+    {
+      "text": "COM60",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.739990234375,
+        274.67645263671875,
+        535.42626953125,
+        283.69586181640625
+      ]
+    },
+    {
+      "text": "|",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.739990234375,
+        284.03802490234375,
+        510.3666076660156,
+        293.05743408203125
+      ]
+    },
+    {
+      "text": "|",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.739990234375,
+        293.27740478515625,
+        510.3666076660156,
+        302.29681396484375
+      ]
+    },
+    {
+      "text": "COM2",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.739990234375,
+        302.63897705078125,
+        531.4061279296875,
+        311.65838623046875
+      ]
+    },
+    {
+      "text": "COM0",
+      "size": 8.14034652709961,
+      "is_bold": false,
+      "bbox": [
+        508.739990234375,
+        311.93536376953125,
+        531.4061279296875,
+        320.95477294921875
+      ]
+    },
+    {
+      "text": "Display Controller",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        335.9533996582031,
+        262.06884765625,
+        349.4294738769531,
+        352.9797058105469
+      ]
+    },
+    {
+      "text": "TE",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        212.1734161376953,
+        624.5535278320312,
+        225.64947509765625,
+        639.479736328125
+      ]
+    },
+    {
+      "text": "VSS",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        105.83999633789062,
+        435.8531188964844,
+        123.68042755126953,
+        452.4795837402344
+      ]
+    },
+    {
+      "text": "VLSS",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        101.16000366210938,
+        447.25311279296875,
+        123.86194610595703,
+        463.87957763671875
+      ]
+    },
+    {
+      "text": "Common",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        419.4734191894531,
+        440.9320373535156,
+        432.9494934082031,
+        486.1796875
+      ]
+    },
+    {
+      "text": "Driver",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        434.1181335449219,
+        447.6278076171875,
+        447.5942077636719,
+        479.4596862792969
+      ]
+    },
+    {
+      "text": "Segment",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        419.1812438964844,
+        355.5419006347656,
+        432.6573181152344,
+        398.10272216796875
+      ]
+    },
+    {
+      "text": "Driver",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        433.8259582519531,
+        361.0030212402344,
+        447.3020324707031,
+        392.7680358886719
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        100.86000061035156,
+        423.49310302734375,
+        120.56452941894531,
+        440.1195983886719
+      ]
+    },
+    {
+      "text": "VCOMH",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        345.07342529296875,
+        620.6473999023438,
+        361.69989013671875,
+        653.8796997070312
+      ]
+    },
+    {
+      "text": "IREF",
+      "size": 12.162694931030273,
+      "is_bold": false,
+      "bbox": [
+        358.4533996582031,
+        627.7564086914062,
+        375.07989501953125,
+        646.7396850585938
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "4",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        64.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "BLOCK DIAGRAM",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        84.46772766113281,
+        186.40318298339844,
+        97.7517318725586
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_007_001",
+      "caption": "Figure 4-1 SSD1306 Block Diagram",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_007_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_007_001.json",
+      "vision_result": {
+        "figure_id": "Figure 4-1",
+        "figure_type": "block_diagram",
+        "title": "SSD1306 功能框图",
+        "protocol": "",
+        "signals": [
+          "RES#",
+          "CS#",
+          "D/C#",
+          "E (RD#)",
+          "R/W#(WR#)",
+          "BS2",
+          "BS1",
+          "BS0",
+          "D7",
+          "D6",
+          "D5",
+          "D4",
+          "D3",
+          "D2",
+          "D1",
+          "D0",
+          "V_DD",
+          "V_CC",
+          "V_SS",
+          "V_LSS",
+          "TE",
+          "CL",
+          "CLS",
+          "V_COMH",
+          "I_REF",
+          "COM62",
+          "COM60",
+          "COM2",
+          "COM0",
+          "SEG0",
+          "SEG1",
+          "SEG126",
+          "SEG127",
+          "COM1",
+          "COM3",
+          "COM61",
+          "COM63"
+        ],
+        "modules": [
+          {
+            "name": "MCU Interface",
+            "type": "interface",
+            "description": "微控制器接口，负责与外部MCU通信"
+          },
+          {
+            "name": "Command Decoder",
+            "type": "decoder",
+            "description": "命令解码器，解析来自MCU的命令"
+          },
+          {
+            "name": "Graphic Display Data RAM (GDDRAM)",
+            "type": "memory",
+            "description": "图形显示数据RAM，存储显示数据"
+          },
+          {
+            "name": "Display Controller",
+            "type": "controller",
+            "description": "显示控制器，控制显示时序和数据输出"
+          },
+          {
+            "name": "Oscillator",
+            "type": "clock",
+            "description": "振荡器，提供系统时钟"
+          },
+          {
+            "name": "Current Control Voltage Control",
+            "type": "power",
+            "description": "电流控制/电压控制模块，管理显示驱动电压和电流"
+          },
+          {
+            "name": "Common Driver",
+            "type": "driver",
+            "description": "公共驱动器（行驱动），驱动COM信号"
+          },
+          {
+            "name": "Segment Driver",
+            "type": "driver",
+            "description": "段驱动器（列驱动），驱动SEG信号"
+          }
+        ],
+        "connections": [
+          {
+            "from": "外部引脚",
+            "to": "MCU Interface",
+            "signals": [
+              "RES#",
+              "CS#",
+              "D/C#",
+              "E (RD#)",
+              "R/W#(WR#)",
+              "BS2",
+              "BS1",
+              "BS0",
+              "D7-D0"
+            ],
+            "direction": "bidirectional",
+            "type": "control_data"
+          },
+          {
+            "from": "MCU Interface",
+            "to": "Command Decoder",
+            "signals": [],
+            "direction": "unidirectional",
+            "type": "command"
+          },
+          {
+            "from": "MCU Interface",
+            "to": "GDDRAM",
+            "signals": [],
+            "direction": "bidirectional",
+            "type": "data"
+          },
+          {
+            "from": "GDDRAM",
+            "to": "Display Controller",
+            "signals": [],
+            "direction": "unidirectional",
+            "type": "data"
+          },
+          {
+            "from": "Display Controller",
+            "to": "Common Driver",
+            "signals": [],
+            "direction": "unidirectional",
+            "type": "control"
+          },
+          {
+            "from": "Display Controller",
+            "to": "Segment Driver",
+            "signals": [],
+            "direction": "unidirectional",
+            "type": "control"
+          },
+          {
+            "from": "Common Driver",
+            "to": "外部引脚",
+            "signals": [
+              "COM62",
+              "COM60",
+              "COM2",
+              "COM0"
+            ],
+            "direction": "output",
+            "type": "drive"
+          },
+          {
+            "from": "Common Driver",
+            "to": "外部引脚",
+            "signals": [
+              "COM1",
+              "COM3",
+              "COM61",
+              "COM63"
+            ],
+            "direction": "output",
+            "type": "drive"
+          },
+          {
+            "from": "Segment Driver",
+            "to": "外部引脚",
+            "signals": [
+              "SEG0",
+              "SEG1",
+              "SEG126",
+              "SEG127"
+            ],
+            "direction": "output",
+            "type": "drive"
+          },
+          {
+            "from": "外部引脚",
+            "to": "Oscillator",
+            "signals": [
+              "CL",
+              "CLS"
+            ],
+            "direction": "input",
+            "type": "clock"
+          },
+          {
+            "from": "Oscillator",
+            "to": "内部模块",
+            "signals": [],
+            "direction": "output",
+            "type": "clock"
+          },
+          {
+            "from": "外部引脚",
+            "to": "Current Control Voltage Control",
+            "signals": [
+              "V_COMH",
+              "I_REF"
+            ],
+            "direction": "input",
+            "type": "reference"
+          },
+          {
+            "from": "Current Control Voltage Control",
+            "to": "Common Driver",
+            "signals": [],
+            "direction": "output",
+            "type": "power_control"
+          },
+          {
+            "from": "Current Control Voltage Control",
+            "to": "Segment Driver",
+            "signals": [],
+            "direction": "output",
+            "type": "power_control"
+          },
+          {
+            "from": "外部引脚",
+            "to": "内部模块",
+            "signals": [
+              "V_DD",
+              "V_CC",
+              "V_SS",
+              "V_LSS"
+            ],
+            "direction": "input",
+            "type": "power"
+          }
+        ],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "数据总线宽度": "8位 (D0-D7)",
+          "COM信号数量": "64 (COM0-COM63)",
+          "SEG信号数量": "128 (SEG0-SEG127)",
+          "总线选择引脚": "BS0, BS1, BS2",
+          "电源引脚": "V_DD, V_CC, V_SS, V_LSS"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动芯片的功能框图，展示了芯片内部各功能模块及其连接关系。左侧为与外部微控制器(MCU)的接口，包括控制信号（RES#复位、CS#片选、D/C#数据/命令选择、读写控制）、总线模式选择信号（BS0-BS2）以及8位双向数据总线（D0-D7）。MCU接口将命令送入命令解码器，将显示数据写入GDDRAM（图形显示数据RAM）。显示控制器从GDDRAM读取数据，并控制公共驱动器（Common Driver）和段驱动器（Segment Driver）输出COM和SEG信号驱动OLED面板。芯片内部还包含振荡器提供时钟、电流/电压控制模块管理驱动电源。右侧输出分为两组COM信号（偶数COM0/COM2/.../COM62和奇数COM1/COM3/.../COM63）以及SEG信号（SEG0-SEG127）。底部有外部参考电压V_COMH和参考电流I_REF输入，以及时钟输入CL/CLS和测试使能TE引脚。",
+        "raw_visible_text": [
+          "4 BLOCK DIAGRAM",
+          "Figure 4-1 SSD1306 Block Diagram",
+          "RES#",
+          "CS#",
+          "D/C#",
+          "E (RD#)",
+          "R/W#(WR#)",
+          "BS2",
+          "BS1",
+          "BS0",
+          "D7",
+          "D6",
+          "D5",
+          "D4",
+          "D3",
+          "D2",
+          "D1",
+          "D0",
+          "MCU Interface",
+          "Command Decoder",
+          "V_DD",
+          "V_CC",
+          "V_SS",
+          "V_LSS",
+          "Graphic Display Data RAM (GDDRAM)",
+          "Oscillator",
+          "Display Controller",
+          "Current Control Voltage Control",
+          "Common Driver",
+          "Segment Driver",
+          "Common Driver",
+          "TE",
+          "CL",
+          "CLS",
+          "V_COMH",
+          "I_REF",
+          "COM62",
+          "COM60",
+          "COM2",
+          "COM0",
+          "SEG0",
+          "SEG1",
+          "SEG126",
+          "SEG127",
+          "COM1",
+          "COM3",
+          "COM61",
+          "COM63",
+          "SSD1306",
+          "Rev 1.0",
+          "P 7/59",
+          "Sep 2007",
+          "Solomon Systech"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "P 7/59\nSep 2007\n\nSolomon Systech\n\n4\nBLOCK DIAGRAM\n\nFigure 4-1 SSD1306 Block Diagram\n\nCommon\nDriver\nOscillator\nGraphic Display Data\nRAM (GDDRAM)\nMCU\nInterface\nCommand\nDecoder\nRES#\nCS#\nD/C#\nE (RD#)\nR/W#(WR#)\nBS2\nBS1\nBS0\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nCurrent Control\nVoltage Control\nVDD\nSEG0\nSEG1\n|\n|\nSEG126\nSEG127\nCL\nCLS\nCOM1\nCOM3\n|\n|\nCOM61\nCOM63\nCOM62\nCOM60\n|\n|\nCOM2\nCOM0\nDisplay Controller\nTE\nVSS\nVLSS\nCommon\nDriver\nSegment\nDriver\nVCC\nVCOMH\nIREF\n\n#### Figure 4-1 SSD1306 Block Diagram\n",
+  "warnings": [],
+  "needs_review": false
+}

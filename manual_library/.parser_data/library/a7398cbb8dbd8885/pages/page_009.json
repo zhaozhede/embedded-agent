@@ -1,0 +1,792 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 9,
+  "page_label": "9/25",
+  "section": {
+    "id": "",
+    "title": "2.Absolute Maximum Ratings",
+    "path": [
+      "2.Absolute Maximum Ratings"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 66,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n2. Absolute Maximum Ratings\nParameter\nSymbol\nMin\nMax\nUnit\nNotes\nSupply Voltage for Display\nVCC\n3\n5\nV\n1, 2\nSupply Voltage for Logic\nSCL/SDA\n1.65\n3.3\nV\nOperating Temperature\nTOP\n-40\n80\nC\nStorage Temperature\nTSTG\n-40\n85\nC\n3\nLife Time (120 cd/m2)\n10,000\n-\nhour\n4\nLife Time (80 cd/m2)\n30,000\n-\nhour\n4\nLife Time (60 cd/m2)\n50,000\n-\nhour\n4\nNote 1: All the above voltages are on the basis of “GND = 0V”.\nNote 2: When this module is used beyond the above absolute maximum ratings, permanent breakage\nof the module may occur.\nAlso, for normal operations, it is desirable to use this module under\nthe conditions according to Section 3. “Optics & Electrical Characteristics”.\nIf this module is\nused beyond these conditions, malfunctioning of the module can occur and the reliability of\nthe module may deteriorate.\nNote 3: The defined temperature ranges do not include the polarizer.\nThe maximum withstood\ntemperature of the polarizer should be 80C.\nNote 4: VCC = 3.3 V, Ta = 25°C, 50% Checkerboard.\nSoftware configuration follows Section 4.4 Initialization.\nEnd of lifetime is specified as 50% of initial brightness reached.\nThe average operating\nlifetime at room temperature is estimated by the accelerated operation at high temperature\nconditions.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 65
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "9",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        299.15899658203125,
+        767.8159790039062,
+        303.7129821777344,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "2. Absolute Maximum Ratings",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        116.08394622802734,
+        344.254150390625,
+        146.55055236816406
+      ]
+    },
+    {
+      "text": "Parameter",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        144.60000610351562,
+        165.9514617919922,
+        190.1871795654297,
+        180.4560546875
+      ]
+    },
+    {
+      "text": "Symbol",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        266.8800048828125,
+        165.9514617919922,
+        298.9590759277344,
+        180.4560546875
+      ]
+    },
+    {
+      "text": "Min",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        335.2799987792969,
+        165.9514617919922,
+        352.5202941894531,
+        180.4560546875
+      ]
+    },
+    {
+      "text": "Max",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        388.44000244140625,
+        165.9514617919922,
+        407.5154724121094,
+        180.4560546875
+      ]
+    },
+    {
+      "text": "Unit",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        442.32000732421875,
+        165.9514617919922,
+        460.9349670410156,
+        180.4560546875
+      ]
+    },
+    {
+      "text": "Notes",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        492.6000061035156,
+        165.9514617919922,
+        518.1185302734375,
+        180.4560546875
+      ]
+    },
+    {
+      "text": "Supply Voltage for Display",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        112.44000244140625,
+        184.6873016357422,
+        222.76190185546875,
+        198.66940307617188
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        274.44000244140625,
+        184.6873016357422,
+        291.40911865234375,
+        198.66940307617188
+      ]
+    },
+    {
+      "text": "3",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        341.2799987792969,
+        184.6873016357422,
+        346.56768798828125,
+        198.66940307617188
+      ]
+    },
+    {
+      "text": "5",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        395.2799987792969,
+        184.6873016357422,
+        400.56768798828125,
+        198.66940307617188
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        448.5589904785156,
+        184.6873016357422,
+        454.484130859375,
+        198.66940307617188
+      ]
+    },
+    {
+      "text": "1, 2",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        497.6400146484375,
+        184.6873016357422,
+        513.127685546875,
+        198.66940307617188
+      ]
+    },
+    {
+      "text": "Supply Voltage for Logic",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        116.75900268554688,
+        203.2873077392578,
+        218.2478485107422,
+        217.2694091796875
+      ]
+    },
+    {
+      "text": "SCL/SDA",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        264.8399963378906,
+        203.2873077392578,
+        300.9989013671875,
+        217.2694091796875
+      ]
+    },
+    {
+      "text": "1.65",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        334.67999267578125,
+        203.2873077392578,
+        353.16693115234375,
+        217.2694091796875
+      ]
+    },
+    {
+      "text": "3.3",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        391.32000732421875,
+        203.2873077392578,
+        404.5272521972656,
+        217.2694091796875
+      ]
+    },
+    {
+      "text": "V",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        448.5589904785156,
+        203.2873077392578,
+        454.484130859375,
+        217.2694091796875
+      ]
+    },
+    {
+      "text": "Operating Temperature",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        117.83999633789062,
+        221.64830017089844,
+        217.3500518798828,
+        235.63040161132812
+      ]
+    },
+    {
+      "text": "TOP",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        276.239990234375,
+        221.64830017089844,
+        289.4939880371094,
+        235.63040161132812
+      ]
+    },
+    {
+      "text": "-40",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        337.0799865722656,
+        221.64830017089844,
+        350.8876953125,
+        235.63040161132812
+      ]
+    },
+    {
+      "text": "80",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        392.6400146484375,
+        221.64830017089844,
+        403.2073974609375,
+        235.63040161132812
+      ]
+    },
+    {
+      "text": "C",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        446.7590026855469,
+        221.88729858398438,
+        456.40985107421875,
+        235.86940002441406
+      ]
+    },
+    {
+      "text": "Storage Temperature",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        122.87999725341797,
+        240.00830078125,
+        212.30905151367188,
+        253.9904022216797
+      ]
+    },
+    {
+      "text": "TSTG",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        275.15899658203125,
+        240.00830078125,
+        290.75457763671875,
+        253.9904022216797
+      ]
+    },
+    {
+      "text": "-40",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        337.0799865722656,
+        240.00830078125,
+        350.88720703125,
+        253.9904022216797
+      ]
+    },
+    {
+      "text": "85",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        392.6400146484375,
+        240.00830078125,
+        403.2073974609375,
+        253.9904022216797
+      ]
+    },
+    {
+      "text": "C",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        446.7590026855469,
+        240.24830627441406,
+        456.40985107421875,
+        254.23040771484375
+      ]
+    },
+    {
+      "text": "3",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        502.67999267578125,
+        240.00830078125,
+        507.9676818847656,
+        253.9904022216797
+      ]
+    },
+    {
+      "text": "Life Time (120 cd/m2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        121.80000305175781,
+        258.3682861328125,
+        213.16635131835938,
+        272.35040283203125
+      ]
+    },
+    {
+      "text": "10,000",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        329.3999938964844,
+        258.3682861328125,
+        358.4459533691406,
+        272.35040283203125
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        396.3590087890625,
+        258.3682861328125,
+        399.55670166015625,
+        272.35040283203125
+      ]
+    },
+    {
+      "text": "hour",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        441.4800109863281,
+        258.3682861328125,
+        461.67529296875,
+        272.35040283203125
+      ]
+    },
+    {
+      "text": "4",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        502.67999267578125,
+        258.3682861328125,
+        507.9676818847656,
+        272.35040283203125
+      ]
+    },
+    {
+      "text": "Life Time (80 cd/m2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        276.7283020019531,
+        210.5253448486328,
+        290.7104187011719
+      ]
+    },
+    {
+      "text": "30,000",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        329.3999938964844,
+        276.7283020019531,
+        358.4466247558594,
+        290.7104187011719
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        396.3590087890625,
+        276.7283020019531,
+        399.55670166015625,
+        290.7104187011719
+      ]
+    },
+    {
+      "text": "hour",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        441.4800109863281,
+        276.7283020019531,
+        461.67529296875,
+        290.7104187011719
+      ]
+    },
+    {
+      "text": "4",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        502.67999267578125,
+        276.7283020019531,
+        507.9676818847656,
+        290.7104187011719
+      ]
+    },
+    {
+      "text": "Life Time (60 cd/m2)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        294.9682922363281,
+        210.5253448486328,
+        308.9504089355469
+      ]
+    },
+    {
+      "text": "50,000",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        329.3999938964844,
+        294.9682922363281,
+        358.4459533691406,
+        308.9504089355469
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        396.3590087890625,
+        294.9682922363281,
+        399.55670166015625,
+        308.9504089355469
+      ]
+    },
+    {
+      "text": "hour",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        441.4800109863281,
+        294.9682922363281,
+        461.67529296875,
+        308.9504089355469
+      ]
+    },
+    {
+      "text": "4",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        502.67999267578125,
+        294.9682922363281,
+        507.9676818847656,
+        308.9504089355469
+      ]
+    },
+    {
+      "text": "Note 1: All the above voltages are on the basis of “GND = 0V”.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        87.72000122070312,
+        313.3282775878906,
+        352.67340087890625,
+        327.3103942871094
+      ]
+    },
+    {
+      "text": "Note 2: When this module is used beyond the above absolute maximum ratings, permanent breakage",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        87.72000122070312,
+        326.1683044433594,
+        533.0712890625,
+        340.1504211425781
+      ]
+    },
+    {
+      "text": "of the module may occur.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        339.00830078125,
+        233.631591796875,
+        352.99041748046875
+      ]
+    },
+    {
+      "text": "Also, for normal operations, it is desirable to use this module under",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        244.32000732421875,
+        339.00830078125,
+        532.8346557617188,
+        352.99041748046875
+      ]
+    },
+    {
+      "text": "the conditions according to Section 3. “Optics & Electrical Characteristics”.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        351.8472900390625,
+        449.2734069824219,
+        365.82940673828125
+      ]
+    },
+    {
+      "text": "If this module is",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        462.0,
+        351.8472900390625,
+        532.8059692382812,
+        365.82940673828125
+      ]
+    },
+    {
+      "text": "used beyond these conditions, malfunctioning of the module can occur and the reliability of",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        364.56829833984375,
+        532.7467651367188,
+        378.5504150390625
+      ]
+    },
+    {
+      "text": "the module may deteriorate.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        377.4082946777344,
+        246.9493408203125,
+        391.3904113769531
+      ]
+    },
+    {
+      "text": "Note 3: The defined temperature ranges do not include the polarizer.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        87.72000122070312,
+        390.2472839355469,
+        383.9908752441406,
+        404.2294006347656
+      ]
+    },
+    {
+      "text": "The maximum withstood",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        394.32000732421875,
+        390.2472839355469,
+        500.3638916015625,
+        404.2294006347656
+      ]
+    },
+    {
+      "text": "temperature of the polarizer should be 80C.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        403.6872863769531,
+        315.35296630859375,
+        417.6694030761719
+      ]
+    },
+    {
+      "text": "Note 4: VCC = 3.3 V, Ta = 25°C, 50% Checkerboard.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        87.72000122070312,
+        422.5282897949219,
+        302.7501220703125,
+        437.35040283203125
+      ]
+    },
+    {
+      "text": "Software configuration follows Section 4.4 Initialization.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        435.2472839355469,
+        361.3104553222656,
+        449.2294006347656
+      ]
+    },
+    {
+      "text": "End of lifetime is specified as 50% of initial brightness reached.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        448.0872802734375,
+        416.9900207519531,
+        462.06939697265625
+      ]
+    },
+    {
+      "text": "The average operating",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        432.6000061035156,
+        448.0872802734375,
+        532.6688232421875,
+        462.06939697265625
+      ]
+    },
+    {
+      "text": "lifetime at room temperature is estimated by the accelerated operation at high temperature",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        460.92828369140625,
+        533.0691528320312,
+        474.910400390625
+      ]
+    },
+    {
+      "text": "conditions.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        124.44000244140625,
+        473.7682800292969,
+        171.47036743164062,
+        487.7503967285156
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "2. Absolute Maximum Ratings",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        116.08394622802734,
+        344.254150390625,
+        146.55055236816406
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n2. Absolute Maximum Ratings\nParameter\nSymbol\nMin\nMax\nUnit\nNotes\nSupply Voltage for Display\nVCC\n3\n5\nV\n1, 2\nSupply Voltage for Logic\nSCL/SDA\n1.65\n3.3\nV\nOperating Temperature\nTOP\n-40\n80\nC\nStorage Temperature\nTSTG\n-40\n85\nC\n3\nLife Time (120 cd/m2)\n10,000\n-\nhour\n4\nLife Time (80 cd/m2)\n30,000\n-\nhour\n4\nLife Time (60 cd/m2)\n50,000\n-\nhour\n4\nNote 1: All the above voltages are on the basis of “GND = 0V”.\nNote 2: When this module is used beyond the above absolute maximum ratings, permanent breakage\nof the module may occur.\nAlso, for normal operations, it is desirable to use this module under\nthe conditions according to Section 3. “Optics & Electrical Characteristics”.\nIf this module is\nused beyond these conditions, malfunctioning of the module can occur and the reliability of\nthe module may deteriorate.\nNote 3: The defined temperature ranges do not include the polarizer.\nThe maximum withstood\ntemperature of the polarizer should be 80C.\nNote 4: VCC = 3.3 V, Ta = 25°C, 50% Checkerboard.\nSoftware configuration follows Section 4.4 Initialization.\nEnd of lifetime is specified as 50% of initial brightness reached.\nThe average operating\nlifetime at room temperature is estimated by the accelerated operation at high temperature\nconditions.\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,536 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 54,
+  "page_label": "54/116",
+  "section": {
+    "id": "",
+    "title": "SPI OVERLAP 模式的 API 说明",
+    "path": [
+      "SPI Overlap 模式和显示屏控制台 DEMO",
+      "SPI OVERLAP 模式的 API 说明"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 42,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "5. SPI Overlap 模式和显示屏控制台 DEMO\nSPI OVERLAP 模式下的硬件连接\nEPS8266 中的管脚 SD_CLK、SD_DATA0、SD_DATA1 分别对应两组 SPI 中的\nSCLK、MISO、MOSI。而 SD_CMD、U0TXD、GPIO0 分别对应两组 SPI 的片选信号\nCS0、CS1、CS2。通常情况下，SD_CMD 与外接 FLASH 的 CS 信号相连，而\nU0TXD、GPIO0 可以连接两个从机设备的片选信号，并且 HSPI 可以通过使能 CS0 来\n独立于 SPI 来读取写入FLASH 数据（如读取一些预存的用户数据）。\n如果要使用更多的 SPI 设备，则可以通过配置寄存器禁用所有的 CS0-CS2 通过其他\n的 GPIO 来对设备进行选定。\n5.3.\nSPI OVERLAP 模式的 API 说明\n1. void hapi_overlap_init(void)\n功能：\n初始化 SPI 的 overlap 模式，调用之后 SPI 与 HSPI 就可以共用 SCLK、MOSI、MISO\n与不同的设备进行通信。另外默认状态下 HSPI 使用 CS2 作为片选信号。在通信需注\n意 CS 信号的切换。\n位置：\nDEMO 中 \\app\\user\\user_main.c\n2. SELECT_OLED(),SELECT_TFT()\n功能：\n切换 HSPI 使用的 CS 管脚，在 DEMO 中 OLED 显示屏连接在片选 CS2 上，TFTLCD\n屏连接在片选 CS1 上。在每次启动 HSPI 通信前需要调用宏，宏定义具体为：\n#define SELECT_OLED()  CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),\nSPI_CS2_DIS);\\\nSET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS0_DIS |SPI_CS1_DIS)\n#define SELECT_TFT()   CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),\nSPI_CS1_DIS);\\\nSET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS0_DIS |SPI_CS2_DIS)\n因此，用户可以以此来修改制作宏定义，例如想要使用 HSPI 来操作 FLASH 可以制作\n宏。\n#define SELECT_FLASH()   CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),\nSPI_CS0_DIS);\\\nSET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS1_DIS |SPI_CS2_DIS)\n如果想要使用普通 GPIO 来做片选则需要：\n#define DISABLE_CS()\\\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 37
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "5. SPI Overlap 模式和显示屏控制台 DEMO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        355.302001953125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "5.2.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        75.95999908447266,
+        80.54629516601562,
+        95.03199768066406
+      ]
+    },
+    {
+      "text": "SPI OVERLAP 模式下的硬件连接",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        74.5999984741211,
+        337.01800537109375,
+        97.0
+      ]
+    },
+    {
+      "text": "EPS8266 中的管脚 SD_CLK、SD_DATA0、SD_DATA1 分别对应两组 SPI 中的",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        109.26400756835938,
+        504.291015625,
+        124.66400909423828
+      ]
+    },
+    {
+      "text": "SCLK、MISO、MOSI。而 SD_CMD、U0TXD、GPIO0 分别对应两组 SPI 的片选信号",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        127.18301391601562,
+        534.947998046875,
+        142.58302307128906
+      ]
+    },
+    {
+      "text": "CS0、CS1、CS2。通常情况下，SD_CMD 与外接 FLASH 的 CS 信号相连，而",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        145.10202026367188,
+        507.9430236816406,
+        160.5020294189453
+      ]
+    },
+    {
+      "text": "U0TXD、GPIO0 可以连接两个从机设备的片选信号，并且 HSPI 可以通过使能 CS0 来",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        163.02102661132812,
+        537.3900146484375,
+        178.42103576660156
+      ]
+    },
+    {
+      "text": "独立于 SPI 来读取写入FLASH 数据（如读取一些预存的用户数据）。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        180.93997192382812,
+        462.8100280761719,
+        196.33998107910156
+      ]
+    },
+    {
+      "text": "如果要使用更多的 SPI 设备，则可以通过配置寄存器禁用所有的 CS0-CS2 通过其他",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        204.86001586914062,
+        530.0419921875,
+        220.26002502441406
+      ]
+    },
+    {
+      "text": "的 GPIO 来对设备进行选定。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        222.77902221679688,
+        270.7060241699219,
+        238.1790313720703
+      ]
+    },
+    {
+      "text": "5.3.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        256.0580139160156,
+        80.54629516601562,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "SPI OVERLAP 模式的 API 说明",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        254.69802856445312,
+        323.70599365234375,
+        277.0980224609375
+      ]
+    },
+    {
+      "text": "1. void hapi_overlap_init(void)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        287.6410217285156,
+        342.093017578125,
+        300.7640380859375
+      ]
+    },
+    {
+      "text": "功能：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        307.3619689941406,
+        161.91600036621094,
+        322.761962890625
+      ]
+    },
+    {
+      "text": "初始化 SPI 的 overlap 模式，调用之后 SPI 与 HSPI 就可以共用 SCLK、MOSI、MISO",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        330.9620056152344,
+        537.345947265625,
+        346.36199951171875
+      ]
+    },
+    {
+      "text": "与不同的设备进行通信。另外默认状态下 HSPI 使用 CS2 作为片选信号。在通信需注",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        348.8809814453125,
+        534.926025390625,
+        364.2809753417969
+      ]
+    },
+    {
+      "text": "意 CS 信号的切换。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        366.79998779296875,
+        226.7060089111328,
+        382.1999816894531
+      ]
+    },
+    {
+      "text": "位置：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        390.718994140625,
+        161.91600036621094,
+        406.1189880371094
+      ]
+    },
+    {
+      "text": "DEMO 中 \\app\\user\\user_main.c",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        414.3190002441406,
+        291.9800109863281,
+        429.718994140625
+      ]
+    },
+    {
+      "text": "2. SELECT_OLED(),SELECT_TFT()",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        436.51800537109375,
+        328.8910217285156,
+        449.6410217285156
+      ]
+    },
+    {
+      "text": "功能：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        456.2380065917969,
+        161.91600036621094,
+        471.63800048828125
+      ]
+    },
+    {
+      "text": "切换 HSPI 使用的 CS 管脚，在 DEMO 中 OLED 显示屏连接在片选 CS2 上，TFTLCD",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        479.8379821777344,
+        537.68701171875,
+        495.23797607421875
+      ]
+    },
+    {
+      "text": "屏连接在片选 CS1 上。在每次启动 HSPI 通信前需要调用宏，宏定义具体为：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        497.7569885253906,
+        504.9840087890625,
+        513.156982421875
+      ]
+    },
+    {
+      "text": "#define SELECT_OLED()  CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        523.0789794921875,
+        473.9152526855469,
+        534.3289794921875
+      ]
+    },
+    {
+      "text": "SPI_CS2_DIS);\\",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        536.2789916992188,
+        215.87200927734375,
+        547.5289916992188
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS0_DIS |SPI_CS1_DIS)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        555.47900390625,
+        479.916259765625,
+        566.72900390625
+      ]
+    },
+    {
+      "text": "#define SELECT_TFT()   CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        574.6790161132812,
+        473.9152526855469,
+        585.9290161132812
+      ]
+    },
+    {
+      "text": "SPI_CS1_DIS);\\",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        587.8779907226562,
+        215.87200927734375,
+        599.1279907226562
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS0_DIS |SPI_CS2_DIS)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        607.0789794921875,
+        479.916259765625,
+        618.3289794921875
+      ]
+    },
+    {
+      "text": "因此，用户可以以此来修改制作宏定义，例如想要使用 HSPI 来操作 FLASH 可以制作",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        629.3760375976562,
+        536.5540161132812,
+        644.7760009765625
+      ]
+    },
+    {
+      "text": "宏。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        647.2950439453125,
+        150.91600036621094,
+        662.6950073242188
+      ]
+    },
+    {
+      "text": "#define SELECT_FLASH()   CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        672.2979736328125,
+        485.9172668457031,
+        683.5479736328125
+      ]
+    },
+    {
+      "text": "SPI_CS0_DIS);\\",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        685.4979858398438,
+        215.87200927734375,
+        696.7479858398438
+      ]
+    },
+    {
+      "text": "SET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS1_DIS |SPI_CS2_DIS)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        704.697998046875,
+        479.916259765625,
+        715.947998046875
+      ]
+    },
+    {
+      "text": "如果想要使用普通 GPIO 来做片选则需要：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        726.9950561523438,
+        336.7060241699219,
+        742.39501953125
+      ]
+    },
+    {
+      "text": "#define DISABLE_CS()\\",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        752.3167114257812,
+        257.8789978027344,
+        763.5667114257812
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "45 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "5.2.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        75.95999908447266,
+        80.54629516601562,
+        95.03199768066406
+      ]
+    },
+    {
+      "text": "SPI OVERLAP 模式下的硬件连接",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        74.5999984741211,
+        337.01800537109375,
+        97.0
+      ]
+    },
+    {
+      "text": "5.3.",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        256.0580139160156,
+        80.54629516601562,
+        275.1300048828125
+      ]
+    },
+    {
+      "text": "SPI OVERLAP 模式的 API 说明",
+      "size": 16.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        254.69802856445312,
+        323.70599365234375,
+        277.0980224609375
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "5. SPI Overlap 模式和显示屏控制台 DEMO\nSPI OVERLAP 模式下的硬件连接\nEPS8266 中的管脚 SD_CLK、SD_DATA0、SD_DATA1 分别对应两组 SPI 中的\nSCLK、MISO、MOSI。而 SD_CMD、U0TXD、GPIO0 分别对应两组 SPI 的片选信号\nCS0、CS1、CS2。通常情况下，SD_CMD 与外接 FLASH 的 CS 信号相连，而\nU0TXD、GPIO0 可以连接两个从机设备的片选信号，并且 HSPI 可以通过使能 CS0 来\n独立于 SPI 来读取写入FLASH 数据（如读取一些预存的用户数据）。\n如果要使用更多的 SPI 设备，则可以通过配置寄存器禁用所有的 CS0-CS2 通过其他\n的 GPIO 来对设备进行选定。\n5.3.\nSPI OVERLAP 模式的 API 说明\n1. void hapi_overlap_init(void)\n功能：\n初始化 SPI 的 overlap 模式，调用之后 SPI 与 HSPI 就可以共用 SCLK、MOSI、MISO\n与不同的设备进行通信。另外默认状态下 HSPI 使用 CS2 作为片选信号。在通信需注\n意 CS 信号的切换。\n位置：\nDEMO 中 \\app\\user\\user_main.c\n2. SELECT_OLED(),SELECT_TFT()\n功能：\n切换 HSPI 使用的 CS 管脚，在 DEMO 中 OLED 显示屏连接在片选 CS2 上，TFTLCD\n屏连接在片选 CS1 上。在每次启动 HSPI 通信前需要调用宏，宏定义具体为：\n#define SELECT_OLED()  CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),\nSPI_CS2_DIS);\\\nSET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS0_DIS |SPI_CS1_DIS)\n#define SELECT_TFT()   CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),\nSPI_CS1_DIS);\\\nSET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS0_DIS |SPI_CS2_DIS)\n因此，用户可以以此来修改制作宏定义，例如想要使用 HSPI 来操作 FLASH 可以制作\n宏。\n#define SELECT_FLASH()   CLEAR_PERI_REG_MASK(SPI_PIN(HSPI),\nSPI_CS0_DIS);\\\nSET_PERI_REG_MASK(SPI_PIN(HSPI), SPI_CS1_DIS |SPI_CS2_DIS)\n如果想要使用普通 GPIO 来做片选则需要：\n#define DISABLE_CS()\\\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,936 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 18,
+  "page_label": "18/59",
+  "section": {
+    "id": "",
+    "title": "8.1.4 MCU Serial Interface (3-wire SPI)",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.1 MCU Interface selection ",
+      "8.1.4 MCU Serial Interface (3-wire SPI)"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 90,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 18/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "Figure 8-5 : Write procedure in 4-wire Serial interface mode",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_003",
+      "text": "8.1.4\nMCU Serial Interface (3-wire SPI)\nThe 3-wire serial interface consists of serial clock SCLK, serial data SDIN and CS#.\nIn 3-wire SPI mode, D0 acts as SCLK, D1 acts as SDIN. For the unused data pins, D2 should be left open.\nThe pins from D3 to D7, R/W# (WR#)#, E and D/C# can be connected to an external ground.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 17
+    },
+    {
+      "id": "text_004",
+      "text": "The operation is similar to 4-wire serial interface while D/C# pin is not used. There are altogether 9-bits will\nbe shifted into the shift register on every ninth clock in sequence: D/C# bit, D7 to D0 bit. The D/C# bit (first\nbit of the sequential data) will determine the following data byte in the shift register is written to the Display\nData RAM (D/C# bit = 1) or the command register (D/C# bit = 0). Under serial mode, only write operations\nare allowed.\nTable 8-5 : Control pins of 3-wire Serial interface\nFunction\nE\nD0\nCS#\nD/C#\nWrite command\nTie LOW\nSCLK\nL\nTie LOW\nWrite data\nTie LOW\nSCLK\nL\nTie LOW\nNote\n(1) L stands for LOW in signal",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 41
+    },
+    {
+      "id": "text_005",
+      "text": "Figure 8-6 : Write procedure in 3-wire Serial interface mode",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 43
+    },
+    {
+      "id": "text_006",
+      "text": "D7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nSCLK\n(D0)\nSDIN(D1)\nDB1\nDB2\nDBn\nCS#\nD/C#\nSDIN/\nSCLK\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nSCLK\n(D0)\nSDIN(D1)\nDB1\nDB2\nDBn\nCS#\nD/C#\nSDIN/\nSCLK",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 54,
+      "end_line": 89
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 18/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Figure 8-5 : Write procedure in 4-wire Serial interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        167.27610778808594,
+        72.3760757446289,
+        427.88629150390625,
+        83.46821594238281
+      ]
+    },
+    {
+      "text": "8.1.4",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        284.122802734375,
+        79.07831573486328,
+        296.4313659667969
+      ]
+    },
+    {
+      "text": "MCU Serial Interface (3-wire SPI)",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        93.6048583984375,
+        284.2765197753906,
+        258.14569091796875,
+        296.4313659667969
+      ]
+    },
+    {
+      "text": "The 3-wire serial interface consists of serial clock SCLK, serial data SDIN and CS#.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        299.8791198730469,
+        431.35302734375,
+        312.0339660644531
+      ]
+    },
+    {
+      "text": "In 3-wire SPI mode, D0 acts as SCLK, D1 acts as SDIN. For the unused data pins, D2 should be left open.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        312.4731750488281,
+        541.3318481445312,
+        324.6280212402344
+      ]
+    },
+    {
+      "text": "The pins from D3 to D7, R/W# (WR#)#, E and D/C# can be connected to an external ground.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        325.13311767578125,
+        468.572998046875,
+        337.2879638671875
+      ]
+    },
+    {
+      "text": "The operation is similar to 4-wire serial interface while D/C# pin is not used. There are altogether 9-bits will",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        350.3871154785156,
+        541.3284912109375,
+        362.5419616699219
+      ]
+    },
+    {
+      "text": "be shifted into the shift register on every ninth clock in sequence: D/C# bit, D7 to D0 bit. The D/C# bit (first",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        363.04705810546875,
+        541.3636474609375,
+        375.201904296875
+      ]
+    },
+    {
+      "text": "bit of the sequential data) will determine the following data byte in the shift register is written to the Display",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.010986328125,
+        375.7070007324219,
+        541.4439086914062,
+        387.8618469238281
+      ]
+    },
+    {
+      "text": "Data RAM (D/C# bit = 1) or the command register (D/C# bit = 0). Under serial mode, only write operations",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.010986328125,
+        388.3120422363281,
+        541.3967895507812,
+        400.4668884277344
+      ]
+    },
+    {
+      "text": "are allowed.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.011016845703125,
+        400.97198486328125,
+        113.27007293701172,
+        413.1268310546875
+      ]
+    },
+    {
+      "text": "Table 8-5 : Control pins of 3-wire Serial interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        191.0399932861328,
+        419.6518859863281,
+        404.0803527832031,
+        430.7440185546875
+      ]
+    },
+    {
+      "text": "Function",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        116.751708984375,
+        439.15081787109375,
+        157.6553497314453,
+        450.2429504394531
+      ]
+    },
+    {
+      "text": "E",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        192.2904815673828,
+        439.15081787109375,
+        201.4878387451172,
+        450.2429504394531
+      ]
+    },
+    {
+      "text": "D0",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        241.70411682128906,
+        439.15081787109375,
+        256.4715881347656,
+        450.2429504394531
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        278.0906982421875,
+        439.15081787109375,
+        295.86419677734375,
+        450.2429504394531
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        306.6947937011719,
+        439.15081787109375,
+        331.4602355957031,
+        450.2429504394531
+      ]
+    },
+    {
+      "text": "Write command",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        116.76000213623047,
+        453.1318664550781,
+        181.47216796875,
+        464.2239990234375
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        192.30078125,
+        453.7931823730469,
+        233.42587280273438,
+        464.88531494140625
+      ]
+    },
+    {
+      "text": "SCLK",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        241.71742248535156,
+        453.7931823730469,
+        267.2924499511719,
+        464.88531494140625
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        278.112060546875,
+        453.7931823730469,
+        286.7272644042969,
+        464.88531494140625
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        306.71917724609375,
+        453.1318664550781,
+        345.351318359375,
+        464.2239990234375
+      ]
+    },
+    {
+      "text": "Write data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        116.76000213623047,
+        467.2918701171875,
+        161.1746826171875,
+        478.3840026855469
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        192.30078125,
+        468.2537841796875,
+        233.42587280273438,
+        479.3459167480469
+      ]
+    },
+    {
+      "text": "SCLK",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        241.71742248535156,
+        468.2537841796875,
+        267.2924499511719,
+        479.3459167480469
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        278.112060546875,
+        468.2537841796875,
+        286.7272644042969,
+        479.3459167480469
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        306.71917724609375,
+        467.2918701171875,
+        345.351318359375,
+        478.3840026855469
+      ]
+    },
+    {
+      "text": "Note",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        356.0977478027344,
+        455.88909912109375,
+        378.646728515625,
+        466.9812316894531
+      ]
+    },
+    {
+      "text": "(1) L stands for LOW in signal",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        356.1000061035156,
+        465.9460144042969,
+        478.4812927246094,
+        478.3840026855469
+      ]
+    },
+    {
+      "text": "Figure 8-6 : Write procedure in 3-wire Serial interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        167.27999877929688,
+        509.2318420410156,
+        427.89019775390625,
+        520.323974609375
+      ]
+    },
+    {
+      "text": "D7",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        193.74000549316406,
+        634.5119018554688,
+        206.02500915527344,
+        645.60400390625
+      ]
+    },
+    {
+      "text": "D6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        233.5800018310547,
+        634.5119018554688,
+        245.86500549316406,
+        645.60400390625
+      ]
+    },
+    {
+      "text": "D5",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        273.17999267578125,
+        636.3295288085938,
+        282.9283447265625,
+        645.1633911132812
+      ]
+    },
+    {
+      "text": "D4",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        312.9599914550781,
+        636.3295288085938,
+        322.7083435058594,
+        645.1633911132812
+      ]
+    },
+    {
+      "text": "D3",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        352.739990234375,
+        636.3295288085938,
+        362.48834228515625,
+        645.1633911132812
+      ]
+    },
+    {
+      "text": "D2",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        392.3999938964844,
+        636.3295288085938,
+        402.1483459472656,
+        645.1633911132812
+      ]
+    },
+    {
+      "text": "D1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        432.239990234375,
+        634.5119018554688,
+        444.5249938964844,
+        645.60400390625
+      ]
+    },
+    {
+      "text": "D0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        471.9599914550781,
+        634.5119018554688,
+        484.2449951171875,
+        645.60400390625
+      ]
+    },
+    {
+      "text": "SCLK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        90.4800033569336,
+        603.509521484375,
+        112.87507629394531,
+        612.3433837890625
+      ]
+    },
+    {
+      "text": "(D0)",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        90.4800033569336,
+        612.6865234375,
+        107.53167724609375,
+        621.5203857421875
+      ]
+    },
+    {
+      "text": "SDIN(D1)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        81.3588638305664,
+        636.1318969726562,
+        117.58499908447266,
+        647.2239990234375
+      ]
+    },
+    {
+      "text": "DB1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        160.02000427246094,
+        563.4718627929688,
+        175.78500366210938,
+        574.56396484375
+      ]
+    },
+    {
+      "text": "DB2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        209.75999450683594,
+        563.4718627929688,
+        225.52500915527344,
+        574.56396484375
+      ]
+    },
+    {
+      "text": "DBn",
+      "size": 7.019999980926514,
+      "is_bold": false,
+      "bbox": [
+        299.1000061035156,
+        566.1448364257812,
+        312.3285217285156,
+        573.9159545898438
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        99.0,
+        532.0919189453125,
+        115.30500030517578,
+        543.1840209960938
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        150.36000061035156,
+        635.5919189453125,
+        170.2050018310547,
+        646.6840209960938
+      ]
+    },
+    {
+      "text": "SDIN/",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        96.83999633789062,
+        558.5519409179688,
+        120.16500091552734,
+        569.64404296875
+      ]
+    },
+    {
+      "text": "SCLK",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        97.26000213623047,
+        568.6318969726562,
+        120.16500091552734,
+        579.7239990234375
+      ]
+    },
+    {
+      "text": "D7",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        173.8800048828125,
+        228.5695037841797,
+        183.6283721923828,
+        237.4033660888672
+      ]
+    },
+    {
+      "text": "D6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        213.77999877929688,
+        226.75186157226562,
+        226.06500244140625,
+        237.84400939941406
+      ]
+    },
+    {
+      "text": "D5",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        253.3800048828125,
+        228.5695037841797,
+        263.12835693359375,
+        237.4033660888672
+      ]
+    },
+    {
+      "text": "D4",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        293.1000061035156,
+        228.5695037841797,
+        302.8483581542969,
+        237.4033660888672
+      ]
+    },
+    {
+      "text": "D3",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        332.8800048828125,
+        228.5695037841797,
+        342.62835693359375,
+        237.4033660888672
+      ]
+    },
+    {
+      "text": "D2",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        372.5400085449219,
+        228.5695037841797,
+        382.2883605957031,
+        237.4033660888672
+      ]
+    },
+    {
+      "text": "D1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        412.3800048828125,
+        226.75186157226562,
+        424.6650085449219,
+        237.84400939941406
+      ]
+    },
+    {
+      "text": "D0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        452.1000061035156,
+        226.57186889648438,
+        464.385009765625,
+        237.6640167236328
+      ]
+    },
+    {
+      "text": "SCLK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        108.05999755859375,
+        197.54954528808594,
+        130.45506286621094,
+        206.38340759277344
+      ]
+    },
+    {
+      "text": "(D0)",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        108.05999755859375,
+        206.72654724121094,
+        125.1116714477539,
+        215.56040954589844
+      ]
+    },
+    {
+      "text": "SDIN(D1)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        100.62263488769531,
+        226.75186157226562,
+        136.84500122070312,
+        237.84400939941406
+      ]
+    },
+    {
+      "text": "DB1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        179.75999450683594,
+        157.15188598632812,
+        195.52500915527344,
+        168.24403381347656
+      ]
+    },
+    {
+      "text": "DB2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        229.5,
+        157.15188598632812,
+        245.26499938964844,
+        168.24403381347656
+      ]
+    },
+    {
+      "text": "DBn",
+      "size": 7.019999980926514,
+      "is_bold": false,
+      "bbox": [
+        318.8399963378906,
+        159.82489013671875,
+        332.0685119628906,
+        167.59603881835938
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        122.76000213623047,
+        95.29190826416016,
+        139.06500244140625,
+        106.38404846191406
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        117.5999984741211,
+        123.1918716430664,
+        137.44500732421875,
+        134.2840118408203
+      ]
+    },
+    {
+      "text": "SDIN/",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        116.58000183105469,
+        152.23190307617188,
+        139.90499877929688,
+        163.3240509033203
+      ]
+    },
+    {
+      "text": "SCLK",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        117.0,
+        162.25186157226562,
+        139.90499877929688,
+        173.34400939941406
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.1.4",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        284.122802734375,
+        79.07831573486328,
+        296.4313659667969
+      ]
+    },
+    {
+      "text": "MCU Serial Interface (3-wire SPI)",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        93.6048583984375,
+        284.2765197753906,
+        258.14569091796875,
+        296.4313659667969
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_018_001",
+      "caption": "Figure 8-5 : Write procedure in 4-wire Serial interface mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_018_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_018_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_018_001",
+        "figure_type": "other",
+        "title": "Figure 8-5 : Write procedure in 4-wire Serial interface mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_018_002",
+      "caption": "Figure 8-6 : Write procedure in 3-wire Serial interface mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_018_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_018_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_018_002",
+        "figure_type": "other",
+        "title": "Figure 8-6 : Write procedure in 3-wire Serial interface mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 18/59\nRev 1.0\nSSD1306\n\nFigure 8-5 : Write procedure in 4-wire Serial interface mode\n\n8.1.4\nMCU Serial Interface (3-wire SPI)\nThe 3-wire serial interface consists of serial clock SCLK, serial data SDIN and CS#.\nIn 3-wire SPI mode, D0 acts as SCLK, D1 acts as SDIN. For the unused data pins, D2 should be left open.\nThe pins from D3 to D7, R/W# (WR#)#, E and D/C# can be connected to an external ground.\n\nThe operation is similar to 4-wire serial interface while D/C# pin is not used. There are altogether 9-bits will\nbe shifted into the shift register on every ninth clock in sequence: D/C# bit, D7 to D0 bit. The D/C# bit (first\nbit of the sequential data) will determine the following data byte in the shift register is written to the Display\nData RAM (D/C# bit = 1) or the command register (D/C# bit = 0). Under serial mode, only write operations\nare allowed.\nTable 8-5 : Control pins of 3-wire Serial interface\nFunction\nE\nD0\nCS#\nD/C#\nWrite command\nTie LOW\nSCLK\nL\nTie LOW\nWrite data\nTie LOW\nSCLK\nL\nTie LOW\nNote\n(1) L stands for LOW in signal\n\nFigure 8-6 : Write procedure in 3-wire Serial interface mode\n\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nSCLK\n(D0)\nSDIN(D1)\nDB1\nDB2\nDBn\nCS#\nD/C#\nSDIN/\nSCLK\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nSCLK\n(D0)\nSDIN(D1)\nDB1\nDB2\nDBn\nCS#\nD/C#\nSDIN/\nSCLK\n\n#### Figure 8-5 : Write procedure in 4-wire Serial interface mode\n\n#### Figure 8-6 : Write procedure in 3-wire Serial interface mode\n",
+  "warnings": [],
+  "needs_review": false
+}

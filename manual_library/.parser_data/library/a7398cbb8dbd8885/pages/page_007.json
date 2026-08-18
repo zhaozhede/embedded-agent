@@ -1,0 +1,364 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 7,
+  "page_label": "7/25",
+  "section": {
+    "id": "",
+    "title": "1.7 Schematic  Diagram",
+    "path": [
+      "1.Basic Specifications",
+      "1.7 Schematic  Diagram"
+    ],
+    "level": 2
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 26,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n1.5Pin Definition\nPIN No.\nSymbol\nDescription\n1\nGND\nGround of Logic Circuit\nThis is a ground pin. It must be connected to ground\n2\nVCC\nPower Supply for OLED\nThis is a voltage supply pin. It must be connected to source\n3\nSCL\nThe serial clock input SCL\n4\nSDA\nThe serial data input SDA\n1.6product picture\nTop view\nBottom view",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 25
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "7",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        299.15899658203125,
+        767.8159790039062,
+        303.7129821777344,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "1.5Pin Definition",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        131.02459716796875,
+        179.63609313964844,
+        150.4835968017578
+      ]
+    },
+    {
+      "text": "PIN No.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        60.0,
+        190.731689453125,
+        102.23955535888672,
+        202.731689453125
+      ]
+    },
+    {
+      "text": "Symbol",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        135.0,
+        190.731689453125,
+        171.23910522460938,
+        202.731689453125
+      ]
+    },
+    {
+      "text": "Description",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        345.1199951171875,
+        188.4619903564453,
+        402.1896057128906,
+        205.1179962158203
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        78.35900115966797,
+        224.10446166992188,
+        83.58399963378906,
+        234.55445861816406
+      ]
+    },
+    {
+      "text": "GND",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        145.0800018310547,
+        224.10446166992188,
+        160.86439514160156,
+        234.55445861816406
+      ]
+    },
+    {
+      "text": "Ground of Logic Circuit",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        203.39999389648438,
+        217.26446533203125,
+        325.0234680175781,
+        227.71446228027344
+      ]
+    },
+    {
+      "text": "This is a ground pin. It must be connected to ground",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        203.39999389648438,
+        230.9444580078125,
+        476.3431701660156,
+        241.3944549560547
+      ]
+    },
+    {
+      "text": "2",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        78.35900115966797,
+        256.62347412109375,
+        83.58399963378906,
+        267.073486328125
+      ]
+    },
+    {
+      "text": "VCC",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        145.0800018310547,
+        256.62347412109375,
+        160.86439514160156,
+        267.073486328125
+      ]
+    },
+    {
+      "text": "Power Supply for OLED",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        203.39999389648438,
+        244.98446655273438,
+        314.4643859863281,
+        255.43446350097656
+      ]
+    },
+    {
+      "text": "This is a voltage supply pin. It must be connected to source",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        203.39999389648438,
+        258.6644592285156,
+        518.3431396484375,
+        269.1144714355469
+      ]
+    },
+    {
+      "text": "3",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        78.35900115966797,
+        282.6644592285156,
+        83.58399963378906,
+        293.1144714355469
+      ]
+    },
+    {
+      "text": "SCL",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        145.0800018310547,
+        282.6644592285156,
+        160.86439514160156,
+        293.1144714355469
+      ]
+    },
+    {
+      "text": "The serial clock input SCL",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        203.39999389648438,
+        282.4234619140625,
+        340.86370849609375,
+        292.87347412109375
+      ]
+    },
+    {
+      "text": "4",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        78.35900115966797,
+        297.4234619140625,
+        83.58399963378906,
+        307.87347412109375
+      ]
+    },
+    {
+      "text": "SDA",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        144.83999633789062,
+        297.4234619140625,
+        160.6243896484375,
+        307.87347412109375
+      ]
+    },
+    {
+      "text": "The serial data input SDA",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        203.39999389648438,
+        297.1834716796875,
+        335.4643859863281,
+        307.63348388671875
+      ]
+    },
+    {
+      "text": "1.6product picture",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        336.224609375,
+        192.79823303222656,
+        355.68359375
+      ]
+    },
+    {
+      "text": "Top view",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        167.27999877929688,
+        459.7283020019531,
+        204.62039184570312,
+        473.7104187011719
+      ]
+    },
+    {
+      "text": "Bottom view",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        388.91900634765625,
+        459.7283020019531,
+        442.94036865234375,
+        473.7104187011719
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "1.5Pin Definition",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        131.02459716796875,
+        179.63609313964844,
+        150.4835968017578
+      ]
+    },
+    {
+      "text": "1.6product picture",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        336.224609375,
+        192.79823303222656,
+        355.68359375
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n1.5Pin Definition\nPIN No.\nSymbol\nDescription\n1\nGND\nGround of Logic Circuit\nThis is a ground pin. It must be connected to ground\n2\nVCC\nPower Supply for OLED\nThis is a voltage supply pin. It must be connected to source\n3\nSCL\nThe serial clock input SCL\n4\nSDA\nThe serial data input SDA\n1.6product picture\nTop view\nBottom view\n",
+  "warnings": [],
+  "needs_review": false
+}

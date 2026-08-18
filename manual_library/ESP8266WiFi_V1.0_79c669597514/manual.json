@@ -1,0 +1,75 @@
+{
+  "bytes": 759984,
+  "chunk_count": 35,
+  "created_at": "2026-05-12T12:18:55Z",
+  "error": "",
+  "filename": "ESP8266WiFi 模块用户手册V1.0.pdf",
+  "manual_id": "ESP8266WiFi_V1.0_79c669597514",
+  "parse_report": {
+    "cleanup": {
+      "removed_repeated_marginalia_lines": 92
+    },
+    "cost": {
+      "estimated_tokens": 0,
+      "figure_vision_calls": 3,
+      "page_ocr_calls": 5,
+      "text_model_calls": 0,
+      "vision_calls": 8
+    },
+    "duration_seconds": 0,
+    "failed_pages": [],
+    "figure_vision_pages": [
+      8,
+      12,
+      13
+    ],
+    "image_pages": [
+      8,
+      12,
+      22,
+      23,
+      24
+    ],
+    "low_quality_pages": [
+      8,
+      12,
+      22,
+      23,
+      24
+    ],
+    "page_ocr_pages": [
+      8,
+      12,
+      22,
+      23,
+      24
+    ],
+    "page_ocr_skipped_pages": [],
+    "parsed_pages": 26,
+    "status": "parsed",
+    "total_pages": 26,
+    "vision_used_pages": [
+      8,
+      12,
+      13,
+      22,
+      23,
+      24
+    ],
+    "warnings": []
+  },
+  "parsed_at": "2026-05-16T05:58:02Z",
+  "parsed_output_dir": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed",
+  "parsed_outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/parse_report.json"
+  },
+  "sha256": "79c669597514787bd5a1507b5aa439331212075d15230a45ae0e71e28317e7c0",
+  "source_path": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/source/original.pdf",
+  "status": "parsed",
+  "updated_at": "2026-05-16T05:58:02Z"
+}

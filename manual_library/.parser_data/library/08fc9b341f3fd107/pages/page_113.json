@@ -1,0 +1,4714 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 113,
+  "page_label": "113/116",
+  "section": {
+    "id": "",
+    "title": "附录",
+    "path": [
+      "附录"
+    ],
+    "level": 1
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 425,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "ᴫ୯ 2 ҆ SPI ੀਂ࢏\nAddress\nRegName\nSignal\nBitPos\nDefault\nSW(R/W) Description\n0x0\nSPI_CMD\nspi_usr\n[18]\n1'b0\nR/W\nIn the master mode, it is the start bit of a single operation. Self-clear by hardware\n0x4\nSPI_ADDR\niodata_start_addr\n[31:0]\n32'h0\nR/W\nIn the master mode, it is the value of address in \"address\"  phase.\n0x8\nSPI_CTRL\n[31:27]\n5'h0\nRO\nspi_wr_bit_order\n[26]\n1'b0\nR/W\nIn \"command\", \"address\", \"write-data\" (MOSI) phases, 1: LSB ﬁrst; 0: MSB ﬁrst\nspi_rd_bit_order\n[25]\n1'b0\nR/W\nIn \"read-data\" (MISO) phase, 1: LSB ﬁrst; 0: MSB ﬁrst\nspi_qio_mode\n[24]\n1'b0\nR/W\nIn the read operations, \"address\" phase and \"read-data\" phase apply 4 signals\nspi_dio_mode\n[23]\n1'b0\nR/W\nIn the read operations, \"address\" phase and \"read-data\" phase apply 2 signals\nspi_qout_mode\n[20]\n1'b0\nR/W\nIn the read operations, \"read-data\" phase apply 4 signals\nspi_dout_mode\n[14]\n1'b0\nR/W\nIn the read operations, \"read-data\" phase apply 2 signals\nspi_fastrd_mode\n[13]\n1'b1\nR/W\nthis bit enable the bits: spi_qio_mode, spi_dio_mode, spi_qout_mode and spi_dout_mode\n0x10\nSPI_RD_STATUS\nslv_rd_status\n[31:0]\n32'h00\nR/W\nIn the slave mode, this register are the status register for the master to read out.\n0x14\nSPI_CTRL2\nspi_cs_delay_num\n[31:28]\n4'h0\nR/W\nspi_cs signal is delayed by 80MHz clock cycles\nspi_cs_delay_mode\n[27:26]\n2'h0\nR/W\nspi_cs signal is delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle\nspi_mosi_delay_num\n[25:23]\n3'h0\nR/W\nMOSI signals are delayed by 80MHz clock cycles\nspi_mosi_delay_mode\n[22:21]\n2'h0\nR/W\nMOSI signals are delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle\nspi_miso_delay_num\n[20:18]\n3'h0\nR/W\nMISO signals are delayed by 80MHz clock cycles\nspi_miso_delay_mode\n[17:16]\n2'h0\nR/W\nMISO signals are delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle\n0x18\nSPI_CLOCK\nspi_clk_equ_sysclk\n[31]\n1'b1\nR/W\nIn the master mode, 1: spi_clk is eqaul to 80MHz, 0: spi_clk is divided from 80 MHz clock.\nspi_clkdiv_pre\n[30:18]\n13'b0\nR/W\nIn the master mode, it is pre-divider of spi_clk.\nspi_clkcnt_N\n[17:12]\n6'h3\nR/W\nIn the master mode, it is the divider of spi_clk. So spi_clk frequency is 80MHz/(spi_clkdiv_pre+1)/\n(spi_clkcnt_N+1)\nspi_clkcnt_H\n[11:6]\n6'h1\nR/W\nIn the master mode, it must be ﬂoor((spi_clkcnt_N+1)/2-1). In the slave mode, it must be 0.\nspi_clkcnt_L\n[5:0]\n6'h3\nR/W\nIn the master mode, it must be eqaul to spi_clkcnt_N. In the slave mode, it must be 0.\n0x1C\nSPI_USER\nspi_usr_command\n[31]\n1'b1\nR/W\nThis bit enable the \"command\" phase of an operation.\nspi_usr_addr\n[30]\n1'b0\nR/W\nThis bit enable the \"address\" phase of an operation.\nspi_usr_dummy\n[29]\n1'b0\nR/W\nThis bit enable the \"dummy\" phase of an operation.\nspi_usr_miso\n[28]\n1'b0\nR/W\nThis bit enable the \"read-data\" phase of an operation.\nspi_usr_mosi\n[27]\n1'b0\nR/W\nThis bit enable the \"write-data\" phase of an operation.\nreg_usr_mosi_highpart\n[25]\n1'b0\nR/W\n1: \"write-data\" phase only access to high-part of the buffer spi_w8~spi_w15\nreg_usr_miso_highpart\n[24]\n1'b0\nR/W\n1: \"read-data\" phase only access to high-part of the buffer spi_w8~spi_w15\nspi_sio\n[16]\n1'b0\nR/W\n1: mosi and miso signals share the same pin\nspi_fwrite_qio\n[15]\n1'b0\nR/W\nIn the write operations, \"address\" phase and \"read-data\" phase apply 4 signals\nspi_fwrite_dio\n[14]\n1'b0\nR/W\nIn the write operations, \"address\" phase and \"read-data\" phase apply 2 signals\nspi_fwrite_quad\n[13]\n1'b0\nR/W\nIn the write operations, \"read-data\" phase apply 4 signals\nspi_fwrite_dual\n[12]\n1'b0\nR/W\nIn the write operations, \"read-data\" phase apply 2 signals\nspi_wr_byte_order\n[11]\n1'b0\nR/W\nIn \"command\", \"address\", \"write-data\" (MOSI) phases, 1: little-endian; 0: big_endian\nspi_rd_byte_order\n[10]\n1'b0\nR/W\nIn \"read-data\" (MISO) phase, 1: little-endian; 0: big_endian\nspi_ck_i_edge\n[6]\n1'b1\nR/W\nIn the slave mode, 1: rising-edge; 0: falling-edge\n0x20\nSPI_USER1\nreg_usr_addr_bitlen\n[31:26]\n6'd23\nR/W\nThe length in bits of \"address\" phase. The register value shall be (bit_num-1)\nreg_usr_mosi_bitlen\n[25:17]\n9'h0\nR/W\nThe length in bits of \"write-data\" phase. The register value shall be (bit_num-1)\nreg_usr_miso_bitlen\n[16:8]\n9'h0\nR/W\nThe length in bits of \"read-data\" phase. The register value shall be (bit_num-1)\nreg_usr_dummy_cyclelen\n[7:0]\n8'h0\nR/W\nThe length in spi_clk cycles of \"dummy\" phase. The register value shall be (cycle_num-1)\n0x24\nSPI_USER2\nreg_usr_command_bitlen\n[31:28]\n4'd7\nR/W\nThe length in bits of \"command\" phase. The register value shall be (bit_num-1)\nreg_usr_command_value\n[15:0]\n16'b0\nR/W\nThe value of \"command\" phase\n0x28\nSPI_WR_STATUS\nslv_wr_status\n[31:0]\n32'b0\nR/W\nIn the slave mode, this register are the status register for the master to write into.\n0x2C\nSPI_PIN\nspi_cs2_dis\n[2]\n1'b1\nR/W\n1: disable CS2; 0: spi_cs signal is from/to CS2 pin\nspi_cs1_dis\n[1]\n1'b1\nR/W\n1: disable CS1; 0: spi_cs signal is from/to CS1 pin\nspi_cs0_dis\n[0]\n1'b0\nR/W\n1: disable CS0; 0: spi_cs signal is from/to CS0 pin\n0x30\nSPI_SLAVE\nspi_sync_reset\n[31]\n1'b0\nR/W\nIt is the synchronous reset signal of the module. This bit is self-cleared by hardware.\nspi_slave_mode\n[30]\n1'b0\nR/W\n1: slave mode, 0: master mode.\nslv_cmd_deﬁne\n[27]\n1'b0\nR/W\n1: slave mode commands are deﬁned in SPI_SLAVE3. 0: slave mode commands are ﬁxed as 1: \"write-\nstatus\"; 4: \"read-status\"; 2: \"write-buffer\" and 3: \"read-buffer\".\nspi_trans_cnt\n[26:23]\n4'b0\nRO\nThe operations counter in both the master mode and the slave mode.\nspi_int_en\n[9:5]\n5'b1_00\n00\nR/W\nInterrupt enable bits for the below 5 sources\nspi_trans_done\n[4]\n1'b0\nR/W\nThe interrupt raw bit for the completement of any operation in both the master mode and the slave mode.\nslv_wr_sta_done\n[3]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"write-status\" operation in the slave mode.\nslv_rd_sta_done\n[2]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"read-status\" operation in the slave mode.\nslv_wr_buf_done\n[1]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"write-buffer\" operation in the slave mode.\nslv_rd_buf_done\n[0]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"read-buffer\" operation in the slave mode.\n0x34\nSPI_SLAVE1\nslv_status_bitlen\n[31:27]\n5'b0\nR/W\nIn the slave mode, it is the length in bits for \"write-status\" and \"read-status\" operations. The register value\nshall be (bit_num-1)\nslv_buf_bitlen\n[24:16]\n9'b0\nR/W\nIn the slave mode, it is the length in bits for \"write-buffer\" and \"read-buffer\" operations. The register value shall\nbe (bit_num-1)\nslv_rd_addr_bitlen\n[15:10]\n6'b0\nR/W\nIn the slave mode, it is the address length in bits for \"read-buffer\" operation. The register value shall be\n(bit_num-1)\nslv_wr_addr_bitlen\n[9:4]\n6'b0\nR/W\nIn the slave mode, it is the address length in bits for \"write-buffer\" operation. The register value shall be\n(bit_num-1)\nslv_wrsta_dummy_en\n[3]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"write-status\" operations.\nslv_rdsta_dummy_en\n[2]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"read-status\" operations.\nslv_wrbuf_dummy_en\n[1]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"write-buffer\" operations.\nslv_rdbuf_dummy_en\n[0]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"read-buffer\" operations.\n0x38\nSPI_SLAVE2\nslv_wrbuf_dummy_cyclele\nn\n[31:24]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles \"dummy\" phase for \"write-buffer\" operations. The register\nvalue shall be (cycle_num-1)\nslv_rdbuf_dummy_cyclelen [23:16]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"read-buffer\" operations. The register\nvalue shall be (cycle_num-1)\nslv_wrsta_dummy_cyclele\nn\n[15:8]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"write-status\" operations. The\nregister value shall be (cycle_num-1)\nslv_rdsta_dummy_cyclelen [7:0]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"read-status\" operations. The\nregister value shall be (cycle_num-1)\n0x3C\nSPI_SLAVE3\nslv_wrsta_cmd_value\n[31:24]\n8'b0\nR/W\nIn slave mode, it is the value of \"write-status\" command\nslv_rdsta_cmd_value\n[23:16]\n8'b0\nR/W\nIn slave mode, it is the value of \"read-status\" command\nslv_wrbuf_cmd_value\n[15:8]\n8'b0\nR/W\nIn slave mode, it is the value of \"write-buffer\" command\nslv_rdbuf_cmd_value\n[7:0]\n8'b0\nR/W\nIn slave mode, it is the value of \"read-buffer\" command\n0x40~0x7C\nSPI_W0~SPI_W15 spi_w0~spi_w15\n[31:0]\n32'h0\nR/W\nthe data buffer inside SPI module. There are 64byte, i.e., 16 words. Note that only 32bit accessing are\nsupported.\n0xFC\nSPI_EXT3\nreg_int_hold_ena\n[1:0]\n2'b0\nR/W\nThis register is for two SPI masters to share the same cs, clock and data signals.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 424
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ᴫ୯ 2 ҆ SPI ੀਂ࢏",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        463.0,
+        73.4000015258789,
+        554.5,
+        87.4000015258789
+      ]
+    },
+    {
+      "text": "Address",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        90.33000183105469,
+        109.55999755859375,
+        102.12999725341797
+      ]
+    },
+    {
+      "text": "RegName",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        90.33000183105469,
+        176.17001342773438,
+        102.12999725341797
+      ]
+    },
+    {
+      "text": "Signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        90.33000183105469,
+        244.12001037597656,
+        102.12999725341797
+      ]
+    },
+    {
+      "text": "BitPos",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        90.33000183105469,
+        366.1499938964844,
+        102.12999725341797
+      ]
+    },
+    {
+      "text": "Default",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        90.33000183105469,
+        413.0,
+        102.12999725341797
+      ]
+    },
+    {
+      "text": "SW(R/W) Description",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        90.33000183105469,
+        518.52001953125,
+        102.12999725341797
+      ]
+    },
+    {
+      "text": "0x0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        103.33000183105469,
+        89.93000030517578,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "SPI_CMD",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        103.33000183105469,
+        174.92001342773438,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "spi_usr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        103.33000183105469,
+        248.72999572753906,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "[18]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        103.33000183105469,
+        353.94000244140625,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        103.33000183105469,
+        402.6399841308594,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        103.33000183105469,
+        444.07000732421875,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "In the master mode, it is the start bit of a single operation. Self-clear by hardware",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        103.33000183105469,
+        816.5700073242188,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "0x4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        117.33000183105469,
+        89.93000030517578,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_ADDR",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        117.33000183105469,
+        179.49000549316406,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "iodata_start_addr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        117.33000183105469,
+        293.3799743652344,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        117.33000183105469,
+        362.2799987792969,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "32'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        117.33000183105469,
+        407.8299865722656,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        117.33000183105469,
+        444.07000732421875,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "In the master mode, it is the value of address in \"address\"  phase.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        117.33000183105469,
+        752.4500122070312,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "0x8",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        131.3300018310547,
+        89.93000030517578,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_CTRL",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        131.3300018310547,
+        177.45999145507812,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "[31:27]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        131.3300018310547,
+        367.8399963378906,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "5'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        131.3300018310547,
+        402.2699890136719,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        131.3300018310547,
+        439.08001708984375,
+        143.1300048828125
+      ]
+    },
+    {
+      "text": "spi_wr_bit_order",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        145.3300018310547,
+        289.1199951171875,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "[26]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        145.3300018310547,
+        353.94000244140625,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        145.3300018310547,
+        402.6399841308594,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        145.3300018310547,
+        444.07000732421875,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "In \"command\", \"address\", \"write-data\" (MOSI) phases, 1: LSB ﬁrst; 0: MSB ﬁrst",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        145.3300018310547,
+        809.9800415039062,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "spi_rd_bit_order",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        159.3300018310547,
+        287.2699890136719,
+        171.1300048828125
+      ]
+    },
+    {
+      "text": "[25]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        159.3300018310547,
+        353.94000244140625,
+        171.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        159.3300018310547,
+        402.6399841308594,
+        171.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        159.3300018310547,
+        444.07000732421875,
+        171.1300048828125
+      ]
+    },
+    {
+      "text": "In \"read-data\" (MISO) phase, 1: LSB ﬁrst; 0: MSB ﬁrst",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        159.3300018310547,
+        699.6200561523438,
+        171.1300048828125
+      ]
+    },
+    {
+      "text": "spi_qio_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        173.3300018310547,
+        278.3699951171875,
+        185.1300048828125
+      ]
+    },
+    {
+      "text": "[24]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        173.3300018310547,
+        353.94000244140625,
+        185.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        173.3300018310547,
+        402.6399841308594,
+        185.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        173.3300018310547,
+        444.07000732421875,
+        185.1300048828125
+      ]
+    },
+    {
+      "text": "In the read operations, \"address\" phase and \"read-data\" phase apply 4 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        173.3300018310547,
+        807.1099853515625,
+        185.1300048828125
+      ]
+    },
+    {
+      "text": "spi_dio_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        187.3300018310547,
+        278.3699951171875,
+        199.1300048828125
+      ]
+    },
+    {
+      "text": "[23]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        187.3300018310547,
+        353.94000244140625,
+        199.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        187.3300018310547,
+        402.6399841308594,
+        199.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        187.3300018310547,
+        444.07000732421875,
+        199.1300048828125
+      ]
+    },
+    {
+      "text": "In the read operations, \"address\" phase and \"read-data\" phase apply 2 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        187.3300018310547,
+        807.1099853515625,
+        199.1300048828125
+      ]
+    },
+    {
+      "text": "spi_qout_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        201.3300018310547,
+        284.8500061035156,
+        213.1300048828125
+      ]
+    },
+    {
+      "text": "[20]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        201.3300018310547,
+        353.94000244140625,
+        213.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        201.3300018310547,
+        402.6399841308594,
+        213.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        201.3300018310547,
+        444.07000732421875,
+        213.1300048828125
+      ]
+    },
+    {
+      "text": "In the read operations, \"read-data\" phase apply 4 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        201.3300018310547,
+        714.3200073242188,
+        213.1300048828125
+      ]
+    },
+    {
+      "text": "spi_dout_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        215.3300018310547,
+        284.8500061035156,
+        227.1300048828125
+      ]
+    },
+    {
+      "text": "[14]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        215.3300018310547,
+        353.94000244140625,
+        227.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        215.3300018310547,
+        402.6399841308594,
+        227.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        215.3300018310547,
+        444.07000732421875,
+        227.1300048828125
+      ]
+    },
+    {
+      "text": "In the read operations, \"read-data\" phase apply 2 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        215.3300018310547,
+        714.3200073242188,
+        227.1300048828125
+      ]
+    },
+    {
+      "text": "spi_fastrd_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        229.3300018310547,
+        289.4800109863281,
+        241.1300048828125
+      ]
+    },
+    {
+      "text": "[13]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        229.3300018310547,
+        353.94000244140625,
+        241.1300048828125
+      ]
+    },
+    {
+      "text": "1'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        229.3300018310547,
+        402.6399841308594,
+        241.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        229.3300018310547,
+        444.07000732421875,
+        241.1300048828125
+      ]
+    },
+    {
+      "text": "this bit enable the bits: spi_qio_mode, spi_dio_mode, spi_qout_mode and spi_dout_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        229.3300018310547,
+        857.0499267578125,
+        241.1300048828125
+      ]
+    },
+    {
+      "text": "0x10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        243.3300018310547,
+        95.48999786376953,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_RD_STATUS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        243.3300018310547,
+        206.85000610351562,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rd_status",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        243.3300018310547,
+        274.1000061035156,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        243.3300018310547,
+        362.2799987792969,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "32'h00",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        243.3300018310547,
+        413.3900146484375,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        243.3300018310547,
+        444.07000732421875,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, this register are the status register for the master to read out.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        243.3300018310547,
+        812.1300048828125,
+        255.1300048828125
+      ]
+    },
+    {
+      "text": "0x14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        256.3299865722656,
+        95.48999786376953,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_CTRL2",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        256.3299865722656,
+        183.02000427246094,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs_delay_num",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        256.3299865722656,
+        297.0699768066406,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "[31:28]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        256.3299865722656,
+        367.8399963378906,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "4'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        256.3299865722656,
+        402.2699890136719,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        256.3299865722656,
+        444.07000732421875,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs signal is delayed by 80MHz clock cycles",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        256.3299865722656,
+        672.7000122070312,
+        268.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs_delay_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        270.3299865722656,
+        302.82000732421875,
+        282.1300048828125
+      ]
+    },
+    {
+      "text": "[27:26]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        270.3299865722656,
+        367.8399963378906,
+        282.1300048828125
+      ]
+    },
+    {
+      "text": "2'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        270.3299865722656,
+        402.2699890136719,
+        282.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        270.3299865722656,
+        444.07000732421875,
+        282.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs signal is delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        270.3299865722656,
+        765.1000366210938,
+        282.1300048828125
+      ]
+    },
+    {
+      "text": "spi_mosi_delay_num",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        284.3299865722656,
+        307.6199951171875,
+        296.1300048828125
+      ]
+    },
+    {
+      "text": "[25:23]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        284.3299865722656,
+        367.8399963378906,
+        296.1300048828125
+      ]
+    },
+    {
+      "text": "3'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        284.3299865722656,
+        402.2699890136719,
+        296.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        284.3299865722656,
+        444.07000732421875,
+        296.1300048828125
+      ]
+    },
+    {
+      "text": "MOSI signals are delayed by 80MHz clock cycles",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        284.3299865722656,
+        680.9400024414062,
+        296.1300048828125
+      ]
+    },
+    {
+      "text": "spi_mosi_delay_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        298.3299865722656,
+        313.3699951171875,
+        310.1300048828125
+      ]
+    },
+    {
+      "text": "[22:21]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        298.3299865722656,
+        367.8399963378906,
+        310.1300048828125
+      ]
+    },
+    {
+      "text": "2'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        298.3299865722656,
+        402.2699890136719,
+        310.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        298.3299865722656,
+        444.07000732421875,
+        310.1300048828125
+      ]
+    },
+    {
+      "text": "MOSI signals are delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        298.3299865722656,
+        773.3400268554688,
+        310.1300048828125
+      ]
+    },
+    {
+      "text": "spi_miso_delay_num",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        312.3299865722656,
+        307.6199951171875,
+        324.1300048828125
+      ]
+    },
+    {
+      "text": "[20:18]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        312.3299865722656,
+        367.8399963378906,
+        324.1300048828125
+      ]
+    },
+    {
+      "text": "3'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        312.3299865722656,
+        402.2699890136719,
+        324.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        312.3299865722656,
+        444.07000732421875,
+        324.1300048828125
+      ]
+    },
+    {
+      "text": "MISO signals are delayed by 80MHz clock cycles",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        312.3299865722656,
+        680.9400024414062,
+        324.1300048828125
+      ]
+    },
+    {
+      "text": "spi_miso_delay_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        326.3299865722656,
+        313.3699951171875,
+        338.1300048828125
+      ]
+    },
+    {
+      "text": "[17:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        326.3299865722656,
+        367.8399963378906,
+        338.1300048828125
+      ]
+    },
+    {
+      "text": "2'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        326.3299865722656,
+        402.2699890136719,
+        338.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        326.3299865722656,
+        444.07000732421875,
+        338.1300048828125
+      ]
+    },
+    {
+      "text": "MISO signals are delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        326.3299865722656,
+        773.3400268554688,
+        338.1300048828125
+      ]
+    },
+    {
+      "text": "0x18",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        340.3299865722656,
+        95.48999786376953,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_CLOCK",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        340.3299865722656,
+        186.16000366210938,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "spi_clk_equ_sysclk",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        340.3299865722656,
+        300.0299987792969,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        340.3299865722656,
+        353.94000244140625,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "1'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        340.3299865722656,
+        402.6399841308594,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        340.3299865722656,
+        444.07000732421875,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "In the master mode, 1: spi_clk is eqaul to 80MHz, 0: spi_clk is divided from 80 MHz clock.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        340.3299865722656,
+        856.8800048828125,
+        352.1300048828125
+      ]
+    },
+    {
+      "text": "spi_clkdiv_pre",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        354.3299865722656,
+        278.55999755859375,
+        366.1300048828125
+      ]
+    },
+    {
+      "text": "[30:18]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        354.3299865722656,
+        367.8399963378906,
+        366.1300048828125
+      ]
+    },
+    {
+      "text": "13'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        354.3299865722656,
+        408.20001220703125,
+        366.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        354.3299865722656,
+        444.07000732421875,
+        366.1300048828125
+      ]
+    },
+    {
+      "text": "In the master mode, it is pre-divider of spi_clk.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        354.3299865722656,
+        670.9500732421875,
+        366.1300048828125
+      ]
+    },
+    {
+      "text": "spi_clkcnt_N",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        374.3299865722656,
+        273.0,
+        386.1300048828125
+      ]
+    },
+    {
+      "text": "[17:12]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        374.3299865722656,
+        367.8399963378906,
+        386.1300048828125
+      ]
+    },
+    {
+      "text": "6'h3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        374.3299865722656,
+        402.2699890136719,
+        386.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        374.3299865722656,
+        444.07000732421875,
+        386.1300048828125
+      ]
+    },
+    {
+      "text": "In the master mode, it is the divider of spi_clk. So spi_clk frequency is 80MHz/(spi_clkdiv_pre+1)/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        368.3299865722656,
+        885.5700073242188,
+        380.1300048828125
+      ]
+    },
+    {
+      "text": "(spi_clkcnt_N+1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        380.3299865722656,
+        541.3799438476562,
+        392.1300048828125
+      ]
+    },
+    {
+      "text": "spi_clkcnt_H",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        394.3299865722656,
+        273.0,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "[11:6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        394.3299865722656,
+        362.2799987792969,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "6'h1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        394.3299865722656,
+        402.2699890136719,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        394.3299865722656,
+        444.07000732421875,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "In the master mode, it must be ﬂoor((spi_clkcnt_N+1)/2-1). In the slave mode, it must be 0.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        394.3299865722656,
+        859.0199584960938,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "spi_clkcnt_L",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        408.3299865722656,
+        271.3299865722656,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "[5:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        408.3299865722656,
+        356.7200012207031,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "6'h3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        408.3299865722656,
+        402.2699890136719,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        408.3299865722656,
+        444.07000732421875,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "In the master mode, it must be eqaul to spi_clkcnt_N. In the slave mode, it must be 0.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        408.3299865722656,
+        838.3800048828125,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "0x1C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        422.3299865722656,
+        96.97000122070312,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_USER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        422.3299865722656,
+        178.5699920654297,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "spi_usr_command",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        422.3299865722656,
+        297.44000244140625,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        422.3299865722656,
+        353.94000244140625,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "1'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        422.3299865722656,
+        402.6399841308594,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        422.3299865722656,
+        444.07000732421875,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "This bit enable the \"command\" phase of an operation.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        422.3299865722656,
+        701.9000244140625,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "spi_usr_addr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        436.3299865722656,
+        273.54998779296875,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "[30]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        436.3299865722656,
+        353.94000244140625,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        436.3299865722656,
+        402.6399841308594,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        436.3299865722656,
+        444.07000732421875,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "This bit enable the \"address\" phase of an operation.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        436.3299865722656,
+        692.6400146484375,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "spi_usr_dummy",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        450.3299865722656,
+        286.1300048828125,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "[29]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        450.3299865722656,
+        353.94000244140625,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        450.3299865722656,
+        402.6399841308594,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        450.3299865722656,
+        444.07000732421875,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "This bit enable the \"dummy\" phase of an operation.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        450.3299865722656,
+        690.5900268554688,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "spi_usr_miso",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        464.3299865722656,
+        274.2799987792969,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "[28]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        464.3299865722656,
+        353.94000244140625,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        464.3299865722656,
+        402.6399841308594,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        464.3299865722656,
+        444.07000732421875,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "This bit enable the \"read-data\" phase of an operation.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        464.3299865722656,
+        700.06005859375,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "spi_usr_mosi",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        478.3299865722656,
+        274.2799987792969,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "[27]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        478.3299865722656,
+        353.94000244140625,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        478.3299865722656,
+        402.6399841308594,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        478.3299865722656,
+        444.07000732421875,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "This bit enable the \"write-data\" phase of an operation.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        478.3299865722656,
+        701.530029296875,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_mosi_highpart",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        492.3299865722656,
+        315.7900085449219,
+        504.1300048828125
+      ]
+    },
+    {
+      "text": "[25]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        492.3299865722656,
+        353.94000244140625,
+        504.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        492.3299865722656,
+        402.6399841308594,
+        504.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        492.3299865722656,
+        444.07000732421875,
+        504.1300048828125
+      ]
+    },
+    {
+      "text": "1: \"write-data\" phase only access to high-part of the buffer spi_w8~spi_w15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        492.3299865722656,
+        796.7999877929688,
+        504.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_miso_highpart",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        506.3299865722656,
+        315.7900085449219,
+        518.1300048828125
+      ]
+    },
+    {
+      "text": "[24]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        506.3299865722656,
+        353.94000244140625,
+        518.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        506.3299865722656,
+        402.6399841308594,
+        518.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        506.3299865722656,
+        444.07000732421875,
+        518.1300048828125
+      ]
+    },
+    {
+      "text": "1: \"read-data\" phase only access to high-part of the buffer spi_w8~spi_w15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        506.3299865722656,
+        795.3300170898438,
+        518.1300048828125
+      ]
+    },
+    {
+      "text": "spi_sio",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        520.3300170898438,
+        247.6199951171875,
+        532.1300048828125
+      ]
+    },
+    {
+      "text": "[16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        520.3300170898438,
+        353.94000244140625,
+        532.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        520.3300170898438,
+        402.6399841308594,
+        532.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        520.3300170898438,
+        444.07000732421875,
+        532.1300048828125
+      ]
+    },
+    {
+      "text": "1: mosi and miso signals share the same pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        520.3300170898438,
+        660.9500122070312,
+        532.1300048828125
+      ]
+    },
+    {
+      "text": "spi_fwrite_qio",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        534.3300170898438,
+        276.70001220703125,
+        546.1300048828125
+      ]
+    },
+    {
+      "text": "[15]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        534.3300170898438,
+        353.94000244140625,
+        546.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        534.3300170898438,
+        402.6399841308594,
+        546.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        534.3300170898438,
+        444.07000732421875,
+        546.1300048828125
+      ]
+    },
+    {
+      "text": "In the write operations, \"address\" phase and \"read-data\" phase apply 4 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        534.3300170898438,
+        808.5800170898438,
+        546.1300048828125
+      ]
+    },
+    {
+      "text": "spi_fwrite_dio",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        548.3300170898438,
+        276.70001220703125,
+        560.1300048828125
+      ]
+    },
+    {
+      "text": "[14]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        548.3300170898438,
+        353.94000244140625,
+        560.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        548.3300170898438,
+        402.6399841308594,
+        560.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        548.3300170898438,
+        444.07000732421875,
+        560.1300048828125
+      ]
+    },
+    {
+      "text": "In the write operations, \"address\" phase and \"read-data\" phase apply 2 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        548.3300170898438,
+        808.5800170898438,
+        560.1300048828125
+      ]
+    },
+    {
+      "text": "spi_fwrite_quad",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        562.3300170898438,
+        285.5899963378906,
+        574.1300048828125
+      ]
+    },
+    {
+      "text": "[13]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        562.3300170898438,
+        353.94000244140625,
+        574.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        562.3300170898438,
+        402.6399841308594,
+        574.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        562.3300170898438,
+        444.07000732421875,
+        574.1300048828125
+      ]
+    },
+    {
+      "text": "In the write operations, \"read-data\" phase apply 4 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        562.3300170898438,
+        715.7900390625,
+        574.1300048828125
+      ]
+    },
+    {
+      "text": "spi_fwrite_dual",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        576.3300170898438,
+        281.70001220703125,
+        588.1300048828125
+      ]
+    },
+    {
+      "text": "[12]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        576.3300170898438,
+        353.94000244140625,
+        588.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        576.3300170898438,
+        402.6399841308594,
+        588.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        576.3300170898438,
+        444.07000732421875,
+        588.1300048828125
+      ]
+    },
+    {
+      "text": "In the write operations, \"read-data\" phase apply 2 signals",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        576.3300170898438,
+        715.7900390625,
+        588.1300048828125
+      ]
+    },
+    {
+      "text": "spi_wr_byte_order",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        590.3300170898438,
+        297.0899963378906,
+        602.1300048828125
+      ]
+    },
+    {
+      "text": "[11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        590.3300170898438,
+        353.94000244140625,
+        602.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        590.3300170898438,
+        402.6399841308594,
+        602.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        590.3300170898438,
+        444.07000732421875,
+        602.1300048828125
+      ]
+    },
+    {
+      "text": "In \"command\", \"address\", \"write-data\" (MOSI) phases, 1: little-endian; 0: big_endian",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        590.3300170898438,
+        830.1100463867188,
+        602.1300048828125
+      ]
+    },
+    {
+      "text": "spi_rd_byte_order",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        604.3300170898438,
+        295.239990234375,
+        616.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        604.3300170898438,
+        353.94000244140625,
+        616.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        604.3300170898438,
+        402.6399841308594,
+        616.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        604.3300170898438,
+        444.07000732421875,
+        616.1300048828125
+      ]
+    },
+    {
+      "text": "In \"read-data\" (MISO) phase, 1: little-endian; 0: big_endian",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        604.3300170898438,
+        719.7500610351562,
+        616.1300048828125
+      ]
+    },
+    {
+      "text": "spi_ck_i_edge",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        617.3300170898438,
+        279.1199951171875,
+        629.1300048828125
+      ]
+    },
+    {
+      "text": "[6]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        617.3300170898438,
+        348.3800048828125,
+        629.1300048828125
+      ]
+    },
+    {
+      "text": "1'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        617.3300170898438,
+        402.6399841308594,
+        629.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        617.3300170898438,
+        444.07000732421875,
+        629.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, 1: rising-edge; 0: falling-edge",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        617.3300170898438,
+        676.9099731445312,
+        629.1300048828125
+      ]
+    },
+    {
+      "text": "0x20",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        631.3300170898438,
+        95.48999786376953,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_USER1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        631.3300170898438,
+        184.1300048828125,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_addr_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        631.3300170898438,
+        302.8299865722656,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "[31:26]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        631.3300170898438,
+        367.8399963378906,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "6'd23",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        631.3300170898438,
+        408.20001220703125,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        631.3300170898438,
+        444.07000732421875,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "The length in bits of \"address\" phase. The register value shall be (bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        631.3300170898438,
+        796.169921875,
+        643.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_mosi_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        645.3300170898438,
+        303.55999755859375,
+        657.1300048828125
+      ]
+    },
+    {
+      "text": "[25:17]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        645.3300170898438,
+        367.8399963378906,
+        657.1300048828125
+      ]
+    },
+    {
+      "text": "9'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        645.3300170898438,
+        402.2699890136719,
+        657.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        645.3300170898438,
+        444.07000732421875,
+        657.1300048828125
+      ]
+    },
+    {
+      "text": "The length in bits of \"write-data\" phase. The register value shall be (bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        645.3300170898438,
+        805.0599975585938,
+        657.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_miso_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        659.3300170898438,
+        303.55999755859375,
+        671.1300048828125
+      ]
+    },
+    {
+      "text": "[16:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        659.3300170898438,
+        362.2799987792969,
+        671.1300048828125
+      ]
+    },
+    {
+      "text": "9'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        659.3300170898438,
+        402.2699890136719,
+        671.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        659.3300170898438,
+        444.07000732421875,
+        671.1300048828125
+      ]
+    },
+    {
+      "text": "The length in bits of \"read-data\" phase. The register value shall be (bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        659.3300170898438,
+        803.5899047851562,
+        671.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_dummy_cyclelen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        673.3300170898438,
+        326.9100036621094,
+        685.1300048828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        673.3300170898438,
+        356.7200012207031,
+        685.1300048828125
+      ]
+    },
+    {
+      "text": "8'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        673.3300170898438,
+        402.2699890136719,
+        685.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        673.3300170898438,
+        444.07000732421875,
+        685.1300048828125
+      ]
+    },
+    {
+      "text": "The length in spi_clk cycles of \"dummy\" phase. The register value shall be (cycle_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        673.3300170898438,
+        849.3400268554688,
+        685.1300048828125
+      ]
+    },
+    {
+      "text": "0x24",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        687.3300170898438,
+        95.48999786376953,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_USER2",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        687.3300170898438,
+        184.1300048828125,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_command_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        687.3300170898438,
+        326.7200012207031,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "[31:28]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        687.3300170898438,
+        367.8399963378906,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "4'd7",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        687.3300170898438,
+        402.6399841308594,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        687.3300170898438,
+        444.07000732421875,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "The length in bits of \"command\" phase. The register value shall be (bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        687.3300170898438,
+        805.4299926757812,
+        699.1300048828125
+      ]
+    },
+    {
+      "text": "reg_usr_command_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        701.3300170898438,
+        325.9900207519531,
+        713.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        701.3300170898438,
+        362.2799987792969,
+        713.1300048828125
+      ]
+    },
+    {
+      "text": "16'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        701.3300170898438,
+        408.20001220703125,
+        713.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        701.3300170898438,
+        444.07000732421875,
+        713.1300048828125
+      ]
+    },
+    {
+      "text": "The value of \"command\" phase",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        701.3300170898438,
+        605.030029296875,
+        713.1300048828125
+      ]
+    },
+    {
+      "text": "0x28",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        715.3300170898438,
+        95.48999786376953,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_WR_STATUS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        715.3300170898438,
+        209.07000732421875,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wr_status",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        715.3300170898438,
+        275.9499816894531,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        715.3300170898438,
+        362.2799987792969,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "32'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        715.3300170898438,
+        408.20001220703125,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        715.3300170898438,
+        444.07000732421875,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, this register are the status register for the master to write into.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        715.3300170898438,
+        815.449951171875,
+        727.1300048828125
+      ]
+    },
+    {
+      "text": "0x2C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        729.3300170898438,
+        96.97000122070312,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_PIN",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        729.3300170898438,
+        168.37998962402344,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs2_dis",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        729.3300170898438,
+        268.3599853515625,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        729.3300170898438,
+        348.3800048828125,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "1'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        729.3300170898438,
+        402.6399841308594,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        729.3300170898438,
+        444.07000732421875,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "1: disable CS2; 0: spi_cs signal is from/to CS2 pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        729.3300170898438,
+        685.5999755859375,
+        741.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs1_dis",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        743.3300170898438,
+        268.3599853515625,
+        755.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        743.3300170898438,
+        348.3800048828125,
+        755.1300048828125
+      ]
+    },
+    {
+      "text": "1'b1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        743.3300170898438,
+        402.6399841308594,
+        755.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        743.3300170898438,
+        444.07000732421875,
+        755.1300048828125
+      ]
+    },
+    {
+      "text": "1: disable CS1; 0: spi_cs signal is from/to CS1 pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        743.3300170898438,
+        685.5999755859375,
+        755.1300048828125
+      ]
+    },
+    {
+      "text": "spi_cs0_dis",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        757.3300170898438,
+        268.3599853515625,
+        769.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        757.3300170898438,
+        348.3800048828125,
+        769.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        757.3300170898438,
+        402.6399841308594,
+        769.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        757.3300170898438,
+        444.07000732421875,
+        769.1300048828125
+      ]
+    },
+    {
+      "text": "1: disable CS0; 0: spi_cs signal is from/to CS0 pin",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        757.3300170898438,
+        685.5999755859375,
+        769.1300048828125
+      ]
+    },
+    {
+      "text": "0x30",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        771.3300170898438,
+        95.48999786376953,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_SLAVE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        771.3300170898438,
+        182.14999389648438,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "spi_sync_reset",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        771.3300170898438,
+        281.5199890136719,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        771.3300170898438,
+        353.94000244140625,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        771.3300170898438,
+        402.6399841308594,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        771.3300170898438,
+        444.07000732421875,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "It is the synchronous reset signal of the module. This bit is self-cleared by hardware.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        771.3300170898438,
+        828.9700927734375,
+        783.1300048828125
+      ]
+    },
+    {
+      "text": "spi_slave_mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        785.3300170898438,
+        286.8900146484375,
+        797.1300048828125
+      ]
+    },
+    {
+      "text": "[30]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        785.3300170898438,
+        353.94000244140625,
+        797.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        785.3300170898438,
+        402.6399841308594,
+        797.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        785.3300170898438,
+        444.07000732421875,
+        797.1300048828125
+      ]
+    },
+    {
+      "text": "1: slave mode, 0: master mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        785.3300170898438,
+        607.0800170898438,
+        797.1300048828125
+      ]
+    },
+    {
+      "text": "slv_cmd_deﬁne",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        805.3300170898438,
+        284.4800109863281,
+        817.1300048828125
+      ]
+    },
+    {
+      "text": "[27]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        805.3300170898438,
+        353.94000244140625,
+        817.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        805.3300170898438,
+        402.6399841308594,
+        817.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        805.3300170898438,
+        444.07000732421875,
+        817.1300048828125
+      ]
+    },
+    {
+      "text": "1: slave mode commands are deﬁned in SPI_SLAVE3. 0: slave mode commands are ﬁxed as 1: \"write-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        799.3300170898438,
+        910.739990234375,
+        811.1300048828125
+      ]
+    },
+    {
+      "text": "status\"; 4: \"read-status\"; 2: \"write-buffer\" and 3: \"read-buffer\".",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        811.3300170898438,
+        735.9600219726562,
+        823.1300048828125
+      ]
+    },
+    {
+      "text": "spi_trans_cnt",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        825.3300170898438,
+        275.3999938964844,
+        837.1300048828125
+      ]
+    },
+    {
+      "text": "[26:23]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        825.3300170898438,
+        367.8399963378906,
+        837.1300048828125
+      ]
+    },
+    {
+      "text": "4'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        825.3300170898438,
+        402.6399841308594,
+        837.1300048828125
+      ]
+    },
+    {
+      "text": "RO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        825.3300170898438,
+        439.08001708984375,
+        837.1300048828125
+      ]
+    },
+    {
+      "text": "The operations counter in both the master mode and the slave mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        825.3300170898438,
+        768.780029296875,
+        837.1300048828125
+      ]
+    },
+    {
+      "text": "spi_int_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        845.3300170898438,
+        261.1400146484375,
+        857.1300048828125
+      ]
+    },
+    {
+      "text": "[9:5]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        845.3300170898438,
+        356.7200012207031,
+        857.1300048828125
+      ]
+    },
+    {
+      "text": "5'b1_00",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        839.3300170898438,
+        418.760009765625,
+        851.1300048828125
+      ]
+    },
+    {
+      "text": "00",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        851.3300170898438,
+        394.1199951171875,
+        863.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        845.3300170898438,
+        444.07000732421875,
+        857.1300048828125
+      ]
+    },
+    {
+      "text": "Interrupt enable bits for the below 5 sources",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        845.3300170898438,
+        659.489990234375,
+        857.1300048828125
+      ]
+    },
+    {
+      "text": "spi_trans_done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        865.3300170898438,
+        283.739990234375,
+        877.1300048828125
+      ]
+    },
+    {
+      "text": "[4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        865.3300170898438,
+        348.3800048828125,
+        877.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        865.3300170898438,
+        402.6399841308594,
+        877.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        865.3300170898438,
+        444.07000732421875,
+        877.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for the completement of any operation in both the master mode and the slave mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        865.3300170898438,
+        922.699951171875,
+        877.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wr_sta_done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        879.3300170898438,
+        289.66998291015625,
+        891.1300048828125
+      ]
+    },
+    {
+      "text": "[3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        879.3300170898438,
+        348.3800048828125,
+        891.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        879.3300170898438,
+        402.6399841308594,
+        891.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        879.3300170898438,
+        444.07000732421875,
+        891.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for the completement of \"write-status\" operation in the slave mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        879.3300170898438,
+        847.4700317382812,
+        891.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rd_sta_done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        893.3300170898438,
+        287.82000732421875,
+        905.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        893.3300170898438,
+        348.3800048828125,
+        905.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        893.3300170898438,
+        402.6399841308594,
+        905.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        893.3300170898438,
+        444.07000732421875,
+        905.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for the completement of \"read-status\" operation in the slave mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        893.3300170898438,
+        846.0,
+        905.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wr_buf_done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        907.3300170898438,
+        290.4100036621094,
+        919.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        907.3300170898438,
+        348.3800048828125,
+        919.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        907.3300170898438,
+        402.6399841308594,
+        919.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        907.3300170898438,
+        444.07000732421875,
+        919.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for the completement of \"write-buffer\" operation in the slave mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        907.3300170898438,
+        845.820068359375,
+        919.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rd_buf_done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        921.3300170898438,
+        288.55999755859375,
+        933.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        921.3300170898438,
+        348.3800048828125,
+        933.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        921.3300170898438,
+        402.6399841308594,
+        933.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        921.3300170898438,
+        444.07000732421875,
+        933.1300048828125
+      ]
+    },
+    {
+      "text": "The interrupt raw bit for the completement of \"read-buffer\" operation in the slave mode.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        921.3300170898438,
+        844.3500366210938,
+        933.1300048828125
+      ]
+    },
+    {
+      "text": "0x34",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        941.3300170898438,
+        95.48999786376953,
+        953.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_SLAVE1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        941.3300170898438,
+        187.70999145507812,
+        953.1300048828125
+      ]
+    },
+    {
+      "text": "slv_status_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        941.3300170898438,
+        288.3500061035156,
+        953.1300048828125
+      ]
+    },
+    {
+      "text": "[31:27]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        941.3300170898438,
+        367.8399963378906,
+        953.1300048828125
+      ]
+    },
+    {
+      "text": "5'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        941.3300170898438,
+        402.6399841308594,
+        953.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        941.3300170898438,
+        444.07000732421875,
+        953.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the length in bits for \"write-status\" and \"read-status\" operations. The register value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        935.3300170898438,
+        924.1300048828125,
+        947.1300048828125
+      ]
+    },
+    {
+      "text": "shall be (bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        947.3300170898438,
+        554.2599487304688,
+        959.1300048828125
+      ]
+    },
+    {
+      "text": "slv_buf_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        967.3300170898438,
+        275.95001220703125,
+        979.1300048828125
+      ]
+    },
+    {
+      "text": "[24:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        967.3300170898438,
+        367.8399963378906,
+        979.1300048828125
+      ]
+    },
+    {
+      "text": "9'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        967.3300170898438,
+        402.6399841308594,
+        979.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        967.3300170898438,
+        444.07000732421875,
+        979.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the length in bits for \"write-buffer\" and \"read-buffer\" operations. The register value shall",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        961.3300170898438,
+        942.6800537109375,
+        973.1300048828125
+      ]
+    },
+    {
+      "text": "be (bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        973.3300170898438,
+        532.4099731445312,
+        985.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rd_addr_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        993.3300170898438,
+        295.7799987792969,
+        1005.1300048828125
+      ]
+    },
+    {
+      "text": "[15:10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        993.3300170898438,
+        367.8399963378906,
+        1005.1300048828125
+      ]
+    },
+    {
+      "text": "6'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        993.3300170898438,
+        402.6399841308594,
+        1005.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        993.3300170898438,
+        444.07000732421875,
+        1005.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the address length in bits for \"read-buffer\" operation. The register value shall be",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        987.3300170898438,
+        910.8400268554688,
+        999.1300048828125
+      ]
+    },
+    {
+      "text": "(bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        999.3300170898438,
+        518.699951171875,
+        1011.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wr_addr_bitlen",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1019.3300170898438,
+        297.6300048828125,
+        1031.1300048828125
+      ]
+    },
+    {
+      "text": "[9:4]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1019.3300170898438,
+        356.7200012207031,
+        1031.1300048828125
+      ]
+    },
+    {
+      "text": "6'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1019.3300170898438,
+        402.6399841308594,
+        1031.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1019.3300170898438,
+        444.07000732421875,
+        1031.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the address length in bits for \"write-buffer\" operation. The register value shall be",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1013.3300170898438,
+        912.3099975585938,
+        1025.1300048828125
+      ]
+    },
+    {
+      "text": "(bit_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1025.3299560546875,
+        518.699951171875,
+        1037.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wrsta_dummy_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1039.3299560546875,
+        310.7699890136719,
+        1051.1300048828125
+      ]
+    },
+    {
+      "text": "[3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1039.3299560546875,
+        348.3800048828125,
+        1051.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1039.3299560546875,
+        402.6399841308594,
+        1051.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1039.3299560546875,
+        444.07000732421875,
+        1051.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the enable bit of \"dummy\" phase for \"write-status\" operations.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1039.3299560546875,
+        834.8400268554688,
+        1051.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rdsta_dummy_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1052.3299560546875,
+        308.91998291015625,
+        1064.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1052.3299560546875,
+        348.3800048828125,
+        1064.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1052.3299560546875,
+        402.6399841308594,
+        1064.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1052.3299560546875,
+        444.07000732421875,
+        1064.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the enable bit of \"dummy\" phase for \"read-status\" operations.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1052.3299560546875,
+        833.3699951171875,
+        1064.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wrbuf_dummy_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1066.3299560546875,
+        311.510009765625,
+        1078.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1066.3299560546875,
+        348.3800048828125,
+        1078.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1066.3299560546875,
+        402.6399841308594,
+        1078.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1066.3299560546875,
+        444.07000732421875,
+        1078.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the enable bit of \"dummy\" phase for \"write-buffer\" operations.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1066.3299560546875,
+        833.1900634765625,
+        1078.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rdbuf_dummy_en",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1080.3299560546875,
+        309.6600036621094,
+        1092.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1080.3299560546875,
+        348.3800048828125,
+        1092.1300048828125
+      ]
+    },
+    {
+      "text": "1'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1080.3299560546875,
+        402.6399841308594,
+        1092.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1080.3299560546875,
+        444.07000732421875,
+        1092.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the enable bit of \"dummy\" phase for \"read-buffer\" operations.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1080.3299560546875,
+        831.7200317382812,
+        1092.1300048828125
+      ]
+    },
+    {
+      "text": "0x38",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1100.3299560546875,
+        95.48999786376953,
+        1112.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_SLAVE2",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        1100.3299560546875,
+        187.70999145507812,
+        1112.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wrbuf_dummy_cyclele",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1094.3299560546875,
+        330.0400085449219,
+        1106.1300048828125
+      ]
+    },
+    {
+      "text": "n",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1106.3299560546875,
+        223.3699951171875,
+        1118.1300048828125
+      ]
+    },
+    {
+      "text": "[31:24]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1100.3299560546875,
+        367.8399963378906,
+        1112.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1100.3299560546875,
+        402.6399841308594,
+        1112.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1100.3299560546875,
+        444.07000732421875,
+        1112.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the length in spi_clk cycles \"dummy\" phase for \"write-buffer\" operations. The register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1094.3299560546875,
+        934.7000122070312,
+        1106.1300048828125
+      ]
+    },
+    {
+      "text": "value shall be (cycle_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1106.3299560546875,
+        590.7699584960938,
+        1118.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rdbuf_dummy_cyclelen [23:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1126.3299560546875,
+        367.8399963378906,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1126.3299560546875,
+        402.6399841308594,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1126.3299560546875,
+        444.07000732421875,
+        1138.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"read-buffer\" operations. The register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1120.3299560546875,
+        944.1600341796875,
+        1132.1300048828125
+      ]
+    },
+    {
+      "text": "value shall be (cycle_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1132.3299560546875,
+        590.7699584960938,
+        1144.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wrsta_dummy_cyclele",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1146.3299560546875,
+        329.29998779296875,
+        1158.1300048828125
+      ]
+    },
+    {
+      "text": "n",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1158.3299560546875,
+        223.3699951171875,
+        1170.1300048828125
+      ]
+    },
+    {
+      "text": "[15:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1152.3299560546875,
+        362.2799987792969,
+        1164.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1152.3299560546875,
+        402.6399841308594,
+        1164.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1152.3299560546875,
+        444.07000732421875,
+        1164.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"write-status\" operations. The",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1146.3299560546875,
+        912.8200073242188,
+        1158.1300048828125
+      ]
+    },
+    {
+      "text": "register value shall be (cycle_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1158.3299560546875,
+        625.22998046875,
+        1170.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rdsta_dummy_cyclelen [7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1178.3299560546875,
+        356.7200012207031,
+        1190.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1178.3299560546875,
+        402.6399841308594,
+        1190.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1178.3299560546875,
+        444.07000732421875,
+        1190.1300048828125
+      ]
+    },
+    {
+      "text": "In the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"read-status\" operations. The",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1172.3299560546875,
+        911.3499755859375,
+        1184.1300048828125
+      ]
+    },
+    {
+      "text": "register value shall be (cycle_num-1)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1184.3299560546875,
+        625.22998046875,
+        1196.1300048828125
+      ]
+    },
+    {
+      "text": "0x3C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1198.3299560546875,
+        96.97000122070312,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_SLAVE3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        1198.3299560546875,
+        187.70999145507812,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wrsta_cmd_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1198.3299560546875,
+        309.29998779296875,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "[31:24]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1198.3299560546875,
+        367.8399963378906,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1198.3299560546875,
+        402.6399841308594,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1198.3299560546875,
+        444.07000732421875,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "In slave mode, it is the value of \"write-status\" command",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1198.3299560546875,
+        708.719970703125,
+        1210.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rdsta_cmd_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1212.3299560546875,
+        307.45001220703125,
+        1224.1300048828125
+      ]
+    },
+    {
+      "text": "[23:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1212.3299560546875,
+        367.8399963378906,
+        1224.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1212.3299560546875,
+        402.6399841308594,
+        1224.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1212.3299560546875,
+        444.07000732421875,
+        1224.1300048828125
+      ]
+    },
+    {
+      "text": "In slave mode, it is the value of \"read-status\" command",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1212.3299560546875,
+        707.25,
+        1224.1300048828125
+      ]
+    },
+    {
+      "text": "slv_wrbuf_cmd_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1226.3299560546875,
+        310.0400085449219,
+        1238.1300048828125
+      ]
+    },
+    {
+      "text": "[15:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1226.3299560546875,
+        362.2799987792969,
+        1238.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1226.3299560546875,
+        402.6399841308594,
+        1238.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1226.3299560546875,
+        444.07000732421875,
+        1238.1300048828125
+      ]
+    },
+    {
+      "text": "In slave mode, it is the value of \"write-buffer\" command",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1226.3299560546875,
+        707.0700073242188,
+        1238.1300048828125
+      ]
+    },
+    {
+      "text": "slv_rdbuf_cmd_value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1240.3299560546875,
+        308.19000244140625,
+        1252.1300048828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1240.3299560546875,
+        356.7200012207031,
+        1252.1300048828125
+      ]
+    },
+    {
+      "text": "8'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1240.3299560546875,
+        402.6399841308594,
+        1252.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1240.3299560546875,
+        444.07000732421875,
+        1252.1300048828125
+      ]
+    },
+    {
+      "text": "In slave mode, it is the value of \"read-buffer\" command",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1240.3299560546875,
+        705.5999755859375,
+        1252.1300048828125
+      ]
+    },
+    {
+      "text": "0x40~0x7C",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1260.3299560546875,
+        124.46000671386719,
+        1272.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_W0~SPI_W15 spi_w0~spi_w15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        1260.3299560546875,
+        290.29998779296875,
+        1272.1300048828125
+      ]
+    },
+    {
+      "text": "[31:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1260.3299560546875,
+        362.2799987792969,
+        1272.1300048828125
+      ]
+    },
+    {
+      "text": "32'h0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1260.3299560546875,
+        407.8299865722656,
+        1272.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1260.3299560546875,
+        444.07000732421875,
+        1272.1300048828125
+      ]
+    },
+    {
+      "text": "the data buffer inside SPI module. There are 64byte, i.e., 16 words. Note that only 32bit accessing are",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1254.3299560546875,
+        910.1800537109375,
+        1266.1300048828125
+      ]
+    },
+    {
+      "text": "supported.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1266.3299560546875,
+        517.0400390625,
+        1278.1300048828125
+      ]
+    },
+    {
+      "text": "0xFC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1280.3299560546875,
+        96.77999877929688,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "SPI_EXT3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        133.0,
+        1280.3299560546875,
+        175.61000061035156,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "reg_int_hold_ena",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        218.0,
+        1280.3299560546875,
+        291.1700134277344,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "[1:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        338.0,
+        1280.3299560546875,
+        356.7200012207031,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "2'b0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        383.0,
+        1280.3299560546875,
+        402.6399841308594,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        425.0,
+        1280.3299560546875,
+        444.07000732421875,
+        1292.1300048828125
+      ]
+    },
+    {
+      "text": "This register is for two SPI masters to share the same cs, clock and data signals.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        470.0,
+        1280.3299560546875,
+        816.3800048828125,
+        1292.1300048828125
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "ᴫ୯ 2 ҆ SPI ੀਂ࢏\nAddress\nRegName\nSignal\nBitPos\nDefault\nSW(R/W) Description\n0x0\nSPI_CMD\nspi_usr\n[18]\n1'b0\nR/W\nIn the master mode, it is the start bit of a single operation. Self-clear by hardware\n0x4\nSPI_ADDR\niodata_start_addr\n[31:0]\n32'h0\nR/W\nIn the master mode, it is the value of address in \"address\"  phase.\n0x8\nSPI_CTRL\n[31:27]\n5'h0\nRO\nspi_wr_bit_order\n[26]\n1'b0\nR/W\nIn \"command\", \"address\", \"write-data\" (MOSI) phases, 1: LSB ﬁrst; 0: MSB ﬁrst\nspi_rd_bit_order\n[25]\n1'b0\nR/W\nIn \"read-data\" (MISO) phase, 1: LSB ﬁrst; 0: MSB ﬁrst\nspi_qio_mode\n[24]\n1'b0\nR/W\nIn the read operations, \"address\" phase and \"read-data\" phase apply 4 signals\nspi_dio_mode\n[23]\n1'b0\nR/W\nIn the read operations, \"address\" phase and \"read-data\" phase apply 2 signals\nspi_qout_mode\n[20]\n1'b0\nR/W\nIn the read operations, \"read-data\" phase apply 4 signals\nspi_dout_mode\n[14]\n1'b0\nR/W\nIn the read operations, \"read-data\" phase apply 2 signals\nspi_fastrd_mode\n[13]\n1'b1\nR/W\nthis bit enable the bits: spi_qio_mode, spi_dio_mode, spi_qout_mode and spi_dout_mode\n0x10\nSPI_RD_STATUS\nslv_rd_status\n[31:0]\n32'h00\nR/W\nIn the slave mode, this register are the status register for the master to read out.\n0x14\nSPI_CTRL2\nspi_cs_delay_num\n[31:28]\n4'h0\nR/W\nspi_cs signal is delayed by 80MHz clock cycles\nspi_cs_delay_mode\n[27:26]\n2'h0\nR/W\nspi_cs signal is delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle\nspi_mosi_delay_num\n[25:23]\n3'h0\nR/W\nMOSI signals are delayed by 80MHz clock cycles\nspi_mosi_delay_mode\n[22:21]\n2'h0\nR/W\nMOSI signals are delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle\nspi_miso_delay_num\n[20:18]\n3'h0\nR/W\nMISO signals are delayed by 80MHz clock cycles\nspi_miso_delay_mode\n[17:16]\n2'h0\nR/W\nMISO signals are delayed by spi_clk. 0: zero; 1: half cycle; 2: one cycle\n0x18\nSPI_CLOCK\nspi_clk_equ_sysclk\n[31]\n1'b1\nR/W\nIn the master mode, 1: spi_clk is eqaul to 80MHz, 0: spi_clk is divided from 80 MHz clock.\nspi_clkdiv_pre\n[30:18]\n13'b0\nR/W\nIn the master mode, it is pre-divider of spi_clk.\nspi_clkcnt_N\n[17:12]\n6'h3\nR/W\nIn the master mode, it is the divider of spi_clk. So spi_clk frequency is 80MHz/(spi_clkdiv_pre+1)/\n(spi_clkcnt_N+1)\nspi_clkcnt_H\n[11:6]\n6'h1\nR/W\nIn the master mode, it must be ﬂoor((spi_clkcnt_N+1)/2-1). In the slave mode, it must be 0.\nspi_clkcnt_L\n[5:0]\n6'h3\nR/W\nIn the master mode, it must be eqaul to spi_clkcnt_N. In the slave mode, it must be 0.\n0x1C\nSPI_USER\nspi_usr_command\n[31]\n1'b1\nR/W\nThis bit enable the \"command\" phase of an operation.\nspi_usr_addr\n[30]\n1'b0\nR/W\nThis bit enable the \"address\" phase of an operation.\nspi_usr_dummy\n[29]\n1'b0\nR/W\nThis bit enable the \"dummy\" phase of an operation.\nspi_usr_miso\n[28]\n1'b0\nR/W\nThis bit enable the \"read-data\" phase of an operation.\nspi_usr_mosi\n[27]\n1'b0\nR/W\nThis bit enable the \"write-data\" phase of an operation.\nreg_usr_mosi_highpart\n[25]\n1'b0\nR/W\n1: \"write-data\" phase only access to high-part of the buffer spi_w8~spi_w15\nreg_usr_miso_highpart\n[24]\n1'b0\nR/W\n1: \"read-data\" phase only access to high-part of the buffer spi_w8~spi_w15\nspi_sio\n[16]\n1'b0\nR/W\n1: mosi and miso signals share the same pin\nspi_fwrite_qio\n[15]\n1'b0\nR/W\nIn the write operations, \"address\" phase and \"read-data\" phase apply 4 signals\nspi_fwrite_dio\n[14]\n1'b0\nR/W\nIn the write operations, \"address\" phase and \"read-data\" phase apply 2 signals\nspi_fwrite_quad\n[13]\n1'b0\nR/W\nIn the write operations, \"read-data\" phase apply 4 signals\nspi_fwrite_dual\n[12]\n1'b0\nR/W\nIn the write operations, \"read-data\" phase apply 2 signals\nspi_wr_byte_order\n[11]\n1'b0\nR/W\nIn \"command\", \"address\", \"write-data\" (MOSI) phases, 1: little-endian; 0: big_endian\nspi_rd_byte_order\n[10]\n1'b0\nR/W\nIn \"read-data\" (MISO) phase, 1: little-endian; 0: big_endian\nspi_ck_i_edge\n[6]\n1'b1\nR/W\nIn the slave mode, 1: rising-edge; 0: falling-edge\n0x20\nSPI_USER1\nreg_usr_addr_bitlen\n[31:26]\n6'd23\nR/W\nThe length in bits of \"address\" phase. The register value shall be (bit_num-1)\nreg_usr_mosi_bitlen\n[25:17]\n9'h0\nR/W\nThe length in bits of \"write-data\" phase. The register value shall be (bit_num-1)\nreg_usr_miso_bitlen\n[16:8]\n9'h0\nR/W\nThe length in bits of \"read-data\" phase. The register value shall be (bit_num-1)\nreg_usr_dummy_cyclelen\n[7:0]\n8'h0\nR/W\nThe length in spi_clk cycles of \"dummy\" phase. The register value shall be (cycle_num-1)\n0x24\nSPI_USER2\nreg_usr_command_bitlen\n[31:28]\n4'd7\nR/W\nThe length in bits of \"command\" phase. The register value shall be (bit_num-1)\nreg_usr_command_value\n[15:0]\n16'b0\nR/W\nThe value of \"command\" phase\n0x28\nSPI_WR_STATUS\nslv_wr_status\n[31:0]\n32'b0\nR/W\nIn the slave mode, this register are the status register for the master to write into.\n0x2C\nSPI_PIN\nspi_cs2_dis\n[2]\n1'b1\nR/W\n1: disable CS2; 0: spi_cs signal is from/to CS2 pin\nspi_cs1_dis\n[1]\n1'b1\nR/W\n1: disable CS1; 0: spi_cs signal is from/to CS1 pin\nspi_cs0_dis\n[0]\n1'b0\nR/W\n1: disable CS0; 0: spi_cs signal is from/to CS0 pin\n0x30\nSPI_SLAVE\nspi_sync_reset\n[31]\n1'b0\nR/W\nIt is the synchronous reset signal of the module. This bit is self-cleared by hardware.\nspi_slave_mode\n[30]\n1'b0\nR/W\n1: slave mode, 0: master mode.\nslv_cmd_deﬁne\n[27]\n1'b0\nR/W\n1: slave mode commands are deﬁned in SPI_SLAVE3. 0: slave mode commands are ﬁxed as 1: \"write-\nstatus\"; 4: \"read-status\"; 2: \"write-buffer\" and 3: \"read-buffer\".\nspi_trans_cnt\n[26:23]\n4'b0\nRO\nThe operations counter in both the master mode and the slave mode.\nspi_int_en\n[9:5]\n5'b1_00\n00\nR/W\nInterrupt enable bits for the below 5 sources\nspi_trans_done\n[4]\n1'b0\nR/W\nThe interrupt raw bit for the completement of any operation in both the master mode and the slave mode.\nslv_wr_sta_done\n[3]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"write-status\" operation in the slave mode.\nslv_rd_sta_done\n[2]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"read-status\" operation in the slave mode.\nslv_wr_buf_done\n[1]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"write-buffer\" operation in the slave mode.\nslv_rd_buf_done\n[0]\n1'b0\nR/W\nThe interrupt raw bit for the completement of \"read-buffer\" operation in the slave mode.\n0x34\nSPI_SLAVE1\nslv_status_bitlen\n[31:27]\n5'b0\nR/W\nIn the slave mode, it is the length in bits for \"write-status\" and \"read-status\" operations. The register value\nshall be (bit_num-1)\nslv_buf_bitlen\n[24:16]\n9'b0\nR/W\nIn the slave mode, it is the length in bits for \"write-buffer\" and \"read-buffer\" operations. The register value shall\nbe (bit_num-1)\nslv_rd_addr_bitlen\n[15:10]\n6'b0\nR/W\nIn the slave mode, it is the address length in bits for \"read-buffer\" operation. The register value shall be\n(bit_num-1)\nslv_wr_addr_bitlen\n[9:4]\n6'b0\nR/W\nIn the slave mode, it is the address length in bits for \"write-buffer\" operation. The register value shall be\n(bit_num-1)\nslv_wrsta_dummy_en\n[3]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"write-status\" operations.\nslv_rdsta_dummy_en\n[2]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"read-status\" operations.\nslv_wrbuf_dummy_en\n[1]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"write-buffer\" operations.\nslv_rdbuf_dummy_en\n[0]\n1'b0\nR/W\nIn the slave mode, it is the enable bit of \"dummy\" phase for \"read-buffer\" operations.\n0x38\nSPI_SLAVE2\nslv_wrbuf_dummy_cyclele\nn\n[31:24]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles \"dummy\" phase for \"write-buffer\" operations. The register\nvalue shall be (cycle_num-1)\nslv_rdbuf_dummy_cyclelen [23:16]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"read-buffer\" operations. The register\nvalue shall be (cycle_num-1)\nslv_wrsta_dummy_cyclele\nn\n[15:8]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"write-status\" operations. The\nregister value shall be (cycle_num-1)\nslv_rdsta_dummy_cyclelen [7:0]\n8'b0\nR/W\nIn the slave mode, it is the length in spi_clk cycles of \"dummy\" phase for \"read-status\" operations. The\nregister value shall be (cycle_num-1)\n0x3C\nSPI_SLAVE3\nslv_wrsta_cmd_value\n[31:24]\n8'b0\nR/W\nIn slave mode, it is the value of \"write-status\" command\nslv_rdsta_cmd_value\n[23:16]\n8'b0\nR/W\nIn slave mode, it is the value of \"read-status\" command\nslv_wrbuf_cmd_value\n[15:8]\n8'b0\nR/W\nIn slave mode, it is the value of \"write-buffer\" command\nslv_rdbuf_cmd_value\n[7:0]\n8'b0\nR/W\nIn slave mode, it is the value of \"read-buffer\" command\n0x40~0x7C\nSPI_W0~SPI_W15 spi_w0~spi_w15\n[31:0]\n32'h0\nR/W\nthe data buffer inside SPI module. There are 64byte, i.e., 16 words. Note that only 32bit accessing are\nsupported.\n0xFC\nSPI_EXT3\nreg_int_hold_ena\n[1:0]\n2'b0\nR/W\nThis register is for two SPI masters to share the same cs, clock and data signals.\n",
+  "warnings": [],
+  "needs_review": false
+}

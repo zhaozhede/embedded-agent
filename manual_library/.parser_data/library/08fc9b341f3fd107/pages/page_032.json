@@ -1,0 +1,698 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 32,
+  "page_label": "32/116",
+  "section": {
+    "id": "",
+    "title": "SPI 主机 API 函数说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 模块 API 函数说明",
+      "SPI 主机 API 函数说明"
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "raw_line_count": 36,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\n5. void spi_byte_write_espslave(uint8 spi_no,uint8 data)\n功能：\n对 ESP8266 的 SPI 从机写入 1 字节数据。\n由于从机设置为：7 位命令 + 1 位地址 + 8 位数据，因此完成发送需要一次 16 位的传\n输并且第一字节的固定为 0b0000010+0（原理参见“第 4.3.3 节”）即 0x04，第 2 字节\n为发送数据 data。实际发送波形如图 4-1 所示。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 6
+    },
+    {
+      "id": "text_002",
+      "text": "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形\n6. void spi_byte_read_espslave(uint8 spi_no,uint8 *data)\n功能：\n对 ESP8266 的 SPI 从机读取 1 字节数据，也可以读取其他 SPI 从机设备。\n由于 ESP8266 从机设置为：7 位命令 + 1 位地址 + 8 位数据，因此完成发送需要一次\n16 bits 的传输并且第一字节的固定为 0b0000011+0（原理参见“第 4.3.3 节”）即\n0x06，第 2 字节为接收数据。\n实际运行波形如图 4-2 所示。\n参数\n说明\nuint8 spi_no\n所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。\nuint8 data\n8 位发送数据。\n参数\n说明\nuint8 spi_no\n所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。\nuint8 data\n8 位发送数据。\n📖 说明：\n黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 8,
+      "end_line": 31
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "5. void spi_byte_write_espslave(uint8 spi_no,uint8 data)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        145.89797973632812,
+        507.1200256347656,
+        159.02098083496094
+      ]
+    },
+    {
+      "text": "功能：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        165.61801147460938,
+        161.91600036621094,
+        181.0180206298828
+      ]
+    },
+    {
+      "text": "对 ESP8266 的 SPI 从机写入 1 字节数据。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        189.21798706054688,
+        335.5290222167969,
+        204.6179962158203
+      ]
+    },
+    {
+      "text": "由于从机设置为：7 位命令 + 1 位地址 + 8 位数据，因此完成发送需要一次 16 位的传",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        213.13699340820312,
+        538.1600341796875,
+        228.53700256347656
+      ]
+    },
+    {
+      "text": "输并且第一字节的固定为 0b0000010+0（原理参见“第 4.3.3 节”）即 0x04，第 2 字节",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        231.05599975585938,
+        538.5230102539062,
+        246.4560089111328
+      ]
+    },
+    {
+      "text": "为发送数据 data。实际发送波形如图 4-1 所示。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        248.97500610351562,
+        362.3800354003906,
+        264.375
+      ]
+    },
+    {
+      "text": "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        218.45700073242188,
+        554.7639770507812,
+        451.04400634765625,
+        567.3639526367188
+      ]
+    },
+    {
+      "text": "6. void spi_byte_read_espslave(uint8 spi_no,uint8 *data)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        140.031005859375,
+        631.8240356445312,
+        507.1200256347656,
+        644.947021484375
+      ]
+    },
+    {
+      "text": "功能：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        651.5450439453125,
+        161.91600036621094,
+        666.9450073242188
+      ]
+    },
+    {
+      "text": "对 ESP8266 的 SPI 从机读取 1 字节数据，也可以读取其他 SPI 从机设备。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        675.14501953125,
+        489.947021484375,
+        690.5449829101562
+      ]
+    },
+    {
+      "text": "由于 ESP8266 从机设置为：7 位命令 + 1 位地址 + 8 位数据，因此完成发送需要一次",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        699.0640258789062,
+        540.8330078125,
+        714.4639892578125
+      ]
+    },
+    {
+      "text": "16 bits 的传输并且第一字节的固定为 0b0000011+0（原理参见“第 4.3.3 节”）即",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        716.9830322265625,
+        515.89599609375,
+        732.3829956054688
+      ]
+    },
+    {
+      "text": "0x06，第 2 字节为接收数据。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        734.90234375,
+        274.7870178222656,
+        750.3023071289062
+      ]
+    },
+    {
+      "text": "实际运行波形如图 4-2 所示。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        758.8213500976562,
+        272.3340148925781,
+        774.2213134765625
+      ]
+    },
+    {
+      "text": "参数",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        79.4000015258789,
+        147.85800170898438,
+        92.0
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        79.4000015258789,
+        301.5329895019531,
+        92.0
+      ]
+    },
+    {
+      "text": "uint8 spi_no",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        102.1269760131836,
+        194.66790771484375,
+        112.2519760131836
+      ]
+    },
+    {
+      "text": "所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        100.6500015258789,
+        522.3930053710938,
+        113.25
+      ]
+    },
+    {
+      "text": "uint8 data",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        123.3769760131836,
+        183.86610412597656,
+        133.50198364257812
+      ]
+    },
+    {
+      "text": "8 位发送数据。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        121.9000015258789,
+        345.03900146484375,
+        134.5
+      ]
+    },
+    {
+      "text": "参数",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        280.6940002441406,
+        147.85800170898438,
+        293.29400634765625
+      ]
+    },
+    {
+      "text": "说明",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        280.6940002441406,
+        301.5329895019531,
+        293.29400634765625
+      ]
+    },
+    {
+      "text": "uint8 spi_no",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        303.4209899902344,
+        194.66790771484375,
+        313.5459899902344
+      ]
+    },
+    {
+      "text": "所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        301.9440002441406,
+        522.3930053710938,
+        314.54400634765625
+      ]
+    },
+    {
+      "text": "uint8 data",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        324.6710205078125,
+        183.86610412597656,
+        334.7960205078125
+      ]
+    },
+    {
+      "text": "8 位发送数据。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        283.5329895019531,
+        323.1940002441406,
+        345.03900146484375,
+        335.79400634765625
+      ]
+    },
+    {
+      "text": "📖 说明：",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        130.85800170898438,
+        585.8690185546875,
+        174.86199951171875,
+        598.468994140625
+      ]
+    },
+    {
+      "text": "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        142.47999572753906,
+        607.0770263671875,
+        333.5050048828125,
+        619.677001953125
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "23 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_032_001",
+      "caption": "图 4-1 所示。",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_032_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_032_001.json",
+      "vision_result": {
+        "figure_id": "图 4-1",
+        "figure_type": "waveform",
+        "title": "spi_byte_write_espslave 写入 ESP8266 从机波形",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "CS",
+            "color": "yellow",
+            "description": "片选信号",
+            "direction": "output",
+            "behavior": "低电平有效，传输期间保持低电平"
+          },
+          {
+            "name": "CLK",
+            "color": "blue",
+            "description": "时钟信号",
+            "direction": "output",
+            "behavior": "传输期间产生时钟脉冲"
+          },
+          {
+            "name": "MOSI",
+            "color": "red",
+            "description": "主出从入数据信号",
+            "direction": "output",
+            "behavior": "主机发送数据到从机"
+          },
+          {
+            "name": "MISO",
+            "color": "green",
+            "description": "主入从出数据信号",
+            "direction": "input",
+            "behavior": "从机返回数据到主机"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "spi_byte_write_espslave",
+        "sequence": [
+          {
+            "phase": "command_phase",
+            "description": "第一字节固定命令",
+            "data": "0x04",
+            "bit_pattern": "0b0000010+0",
+            "width": "8 bits"
+          },
+          {
+            "phase": "data_phase",
+            "description": "第二字节发送数据",
+            "data": "data参数",
+            "width": "8 bits"
+          }
+        ],
+        "key_values": {
+          "total_transfer_bits": "16 bits",
+          "first_byte_fixed_value": "0x04",
+          "first_byte_bit_pattern": "0b0000010+0",
+          "slave_configuration": "7位命令 + 1位地址 + 8位数据",
+          "spi_module_constraint": "只能输入 SPI 与 HSPI",
+          "signal_colors": {
+            "CS": "yellow",
+            "CLK": "blue",
+            "MOSI": "red",
+            "MISO": "green"
+          }
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI从机时，主机通过spi_byte_write_espslave函数写入1字节数据的实际SPI时序。由于从机配置为7位命令+1位地址+8位数据的格式，实际传输需要16个时钟周期。第一字节固定发送0x04（0b00000100），第二字节为实际要写入的8位数据data。波形中黄色CS信号拉低选中从机，蓝色CLK提供时钟，红色MOSI承载主机发送的命令和数据，绿色MISO在此期间无有效数据返回。",
+        "raw_visible_text": [
+          "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+          "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "波形图右上角数字显示",
+            "description": "示波器界面右上角有红色数字标注，但具体内容无法清晰辨认，可能为时间或电压测量值"
+          },
+          {
+            "item": "波形图底部通道信息",
+            "description": "示波器底部有彩色标签和数值，但具体内容无法清晰辨认"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_032_002",
+      "caption": "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_032_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_032_002.json",
+      "vision_result": {
+        "figure_id": "图 4-1",
+        "figure_type": "waveform",
+        "title": "spi_byte_write_espslave 写入 ESP8266 从机波形",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "CS",
+            "color": "yellow",
+            "description": "片选信号",
+            "direction": "output",
+            "behavior": "低电平有效，传输期间保持低电平"
+          },
+          {
+            "name": "CLK",
+            "color": "blue",
+            "description": "时钟信号",
+            "direction": "output",
+            "behavior": "传输期间产生时钟脉冲"
+          },
+          {
+            "name": "MOSI",
+            "color": "red",
+            "description": "主出从入数据信号",
+            "direction": "output",
+            "behavior": "主机发送数据到从机"
+          },
+          {
+            "name": "MISO",
+            "color": "green",
+            "description": "主入从出数据信号",
+            "direction": "input",
+            "behavior": "从机返回数据到主机"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "spi_byte_write_espslave",
+        "sequence": [
+          {
+            "phase": "command_phase",
+            "description": "第一字节固定命令",
+            "data": "0x04",
+            "bit_pattern": "0b0000010+0",
+            "width": "8 bits"
+          },
+          {
+            "phase": "data_phase",
+            "description": "第二字节发送数据",
+            "data": "data参数",
+            "width": "8 bits"
+          }
+        ],
+        "key_values": {
+          "total_transfer_bits": "16 bits",
+          "first_byte_fixed_value": "0x04",
+          "first_byte_bit_pattern": "0b0000010+0",
+          "slave_configuration": "7位命令 + 1位地址 + 8位数据",
+          "spi_module_constraint": "只能输入 SPI 与 HSPI",
+          "signal_colors": {
+            "CS": "yellow",
+            "CLK": "blue",
+            "MOSI": "red",
+            "MISO": "green"
+          }
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI从机时，主机通过spi_byte_write_espslave函数写入1字节数据的实际SPI时序。由于从机配置为7位命令+1位地址+8位数据的格式，实际传输需要16个时钟周期。第一字节固定发送0x04（0b00000100），第二字节为实际要写入的8位数据data。波形中黄色CS信号拉低选中从机，蓝色CLK提供时钟，红色MOSI承载主机发送的命令和数据，绿色MISO在此期间无有效数据返回。",
+        "raw_visible_text": [
+          "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+          "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "波形图右上角数字显示",
+            "description": "示波器界面右上角有红色数字标注，但具体内容无法清晰辨认，可能为时间或电压测量值"
+          },
+          {
+            "item": "波形图底部通道信息",
+            "description": "示波器底部有彩色标签和数值，但具体内容无法清晰辨认"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_032_003",
+      "caption": "图 4-2 所示。",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_032_003.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_032_003.json",
+      "vision_result": {
+        "figure_id": "图 4-1",
+        "figure_type": "waveform",
+        "title": "spi_byte_write_espslave 写入 ESP8266 从机波形",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "CS",
+            "color": "yellow",
+            "description": "片选信号",
+            "direction": "output",
+            "behavior": "低电平有效，传输期间保持低电平"
+          },
+          {
+            "name": "CLK",
+            "color": "blue",
+            "description": "时钟信号",
+            "direction": "output",
+            "behavior": "传输期间产生时钟脉冲"
+          },
+          {
+            "name": "MOSI",
+            "color": "red",
+            "description": "主出从入数据信号",
+            "direction": "output",
+            "behavior": "主机发送数据到从机"
+          },
+          {
+            "name": "MISO",
+            "color": "green",
+            "description": "主入从出数据信号",
+            "direction": "input",
+            "behavior": "从机返回数据到主机"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "spi_byte_write_espslave",
+        "sequence": [
+          {
+            "phase": "command_phase",
+            "description": "第一字节固定命令",
+            "data": "0x04",
+            "bit_pattern": "0b0000010+0",
+            "width": "8 bits"
+          },
+          {
+            "phase": "data_phase",
+            "description": "第二字节发送数据",
+            "data": "data参数",
+            "width": "8 bits"
+          }
+        ],
+        "key_values": {
+          "total_transfer_bits": "16 bits",
+          "first_byte_fixed_value": "0x04",
+          "first_byte_bit_pattern": "0b0000010+0",
+          "slave_configuration": "7位命令 + 1位地址 + 8位数据",
+          "spi_module_constraint": "只能输入 SPI 与 HSPI",
+          "signal_colors": {
+            "CS": "yellow",
+            "CLK": "blue",
+            "MOSI": "red",
+            "MISO": "green"
+          }
+        },
+        "semantic_description": "该波形图展示了ESP8266作为SPI从机时，主机通过spi_byte_write_espslave函数写入1字节数据的实际SPI时序。由于从机配置为7位命令+1位地址+8位数据的格式，实际传输需要16个时钟周期。第一字节固定发送0x04（0b00000100），第二字节为实际要写入的8位数据data。波形中黄色CS信号拉低选中从机，蓝色CLK提供时钟，红色MOSI承载主机发送的命令和数据，绿色MISO在此期间无有效数据返回。",
+        "raw_visible_text": [
+          "黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。",
+          "图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "波形图右上角数字显示",
+            "description": "示波器界面右上角有红色数字标注，但具体内容无法清晰辨认，可能为时间或电压测量值"
+          },
+          {
+            "item": "波形图底部通道信息",
+            "description": "示波器底部有彩色标签和数值，但具体内容无法清晰辨认"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "4. SPI 模块使用说明\n5. void spi_byte_write_espslave(uint8 spi_no,uint8 data)\n功能：\n对 ESP8266 的 SPI 从机写入 1 字节数据。\n由于从机设置为：7 位命令 + 1 位地址 + 8 位数据，因此完成发送需要一次 16 位的传\n输并且第一字节的固定为 0b0000010+0（原理参见“第 4.3.3 节”）即 0x04，第 2 字节\n为发送数据 data。实际发送波形如图 4-1 所示。\n\n图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形\n6. void spi_byte_read_espslave(uint8 spi_no,uint8 *data)\n功能：\n对 ESP8266 的 SPI 从机读取 1 字节数据，也可以读取其他 SPI 从机设备。\n由于 ESP8266 从机设置为：7 位命令 + 1 位地址 + 8 位数据，因此完成发送需要一次\n16 bits 的传输并且第一字节的固定为 0b0000011+0（原理参见“第 4.3.3 节”）即\n0x06，第 2 字节为接收数据。\n实际运行波形如图 4-2 所示。\n参数\n说明\nuint8 spi_no\n所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。\nuint8 data\n8 位发送数据。\n参数\n说明\nuint8 spi_no\n所使用 SPI 模块号，只能输入 SPI 与 HSPI，其他输入无效。\nuint8 data\n8 位发送数据。\n📖 说明：\n黄线 CS，蓝线 CLK，红线 MOSI，绿线 MISO。\nEspressif\n/\n\n#### 图 4-1 所示。\n\n#### 图 4-1. spi_byte_write_espslave 写入 ESP8266 从机波形\n\n#### 图 4-2 所示。\n",
+  "warnings": [],
+  "needs_review": false
+}

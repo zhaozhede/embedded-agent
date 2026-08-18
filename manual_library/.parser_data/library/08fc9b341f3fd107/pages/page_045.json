@@ -1,0 +1,493 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 45,
+  "page_label": "45/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 42,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\nSPIInit(SpiNum_HSPI, &hSpiAttr);\nuint32_t value = 0xD3D4D5D6;\nuint32_t sendData[8] ={ 0 };\nSpiData spiData;\nos_printf(\"\\r\\n =============   spi init master\n============= \\r\\n\");\n//  Test 8266 slave.Communication format: 1byte command + 1bytes\naddress + x bytes Data.\nos_printf(\"\\r\\n Master send 32 bytes data to\nslave(8266)\\r\\n\");\nos_memset(sendData, 0, sizeof(sendData));\nsendData[0] = 0x55565758;\nsendData[1] = 0x595a5b5c;\nsendData[2] = 0x5d5e5f60;\nsendData[3] = 0x61626364;\nsendData[4] = 0x65666768;\nsendData[5] = 0x696a6b6c;\nsendData[6] = 0x6d6e6f70;\nsendData[7] = 0x71727374;\nspiData.cmd = MASTER_WRITE_DATA_TO_SLAVE_CMD;\nspiData.cmdLen = 1;\nspiData.addr = &value;\nspiData.addrLen = 4;\nspiData.data = sendData;\nspiData.dataLen = 32;\nSPIMasterSendData(SpiNum_HSPI, &spiData);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 26
+    },
+    {
+      "id": "text_002",
+      "text": "os_printf(\"\\r\\n Master receive 24 bytes data from\nslave(8266)\\r\\n\");\nspiData.cmd = MASTER_READ_DATA_FROM_SLAVE_CMD;\nspiData.cmdLen = 1;\nspiData.addr = &value;\nspiData.addrLen = 4;\nspiData.data = sendData;\nspiData.dataLen = 24;\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 28,
+      "end_line": 37
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "SPIInit(SpiNum_HSPI, &hSpiAttr);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        347.89410400390625,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "uint32_t value = 0xD3D4D5D6;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        323.89007568359375,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "uint32_t sendData[8] ={ 0 };",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        323.89007568359375,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "SpiData spiData;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        131.60198974609375,
+        251.87799072265625,
+        142.85198974609375
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n =============   spi init master",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        170.00201416015625,
+        449.9112243652344,
+        181.25201416015625
+      ]
+    },
+    {
+      "text": "============= \\r\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        183.20196533203125,
+        257.8789978027344,
+        194.45196533203125
+      ]
+    },
+    {
+      "text": "//  Test 8266 slave.Communication format: 1byte command + 1bytes",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        221.60198974609375,
+        515.9223022460938,
+        232.85198974609375
+      ]
+    },
+    {
+      "text": "address + x bytes Data.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        234.802001953125,
+        269.8810119628906,
+        246.052001953125
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n Master send 32 bytes data to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        254.00201416015625,
+        419.90618896484375,
+        265.25201416015625
+      ]
+    },
+    {
+      "text": "slave(8266)\\r\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        267.20196533203125,
+        239.87600708007812,
+        278.45196533203125
+      ]
+    },
+    {
+      "text": "os_memset(sendData, 0, sizeof(sendData));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        286.4019775390625,
+        401.9031677246094,
+        297.6519775390625
+      ]
+    },
+    {
+      "text": "sendData[0] = 0x55565758;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        305.60198974609375,
+        305.8870544433594,
+        316.85198974609375
+      ]
+    },
+    {
+      "text": "sendData[1] = 0x595a5b5c;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        324.802001953125,
+        305.8870544433594,
+        336.052001953125
+      ]
+    },
+    {
+      "text": "sendData[2] = 0x5d5e5f60;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        344.0019836425781,
+        305.8870544433594,
+        355.2519836425781
+      ]
+    },
+    {
+      "text": "sendData[3] = 0x61626364;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        363.2019958496094,
+        305.8870544433594,
+        374.4519958496094
+      ]
+    },
+    {
+      "text": "sendData[4] = 0x65666768;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        382.4019775390625,
+        305.8870544433594,
+        393.6519775390625
+      ]
+    },
+    {
+      "text": "sendData[5] = 0x696a6b6c;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        401.60198974609375,
+        305.8870544433594,
+        412.85198974609375
+      ]
+    },
+    {
+      "text": "sendData[6] = 0x6d6e6f70;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        420.802001953125,
+        305.8870544433594,
+        432.052001953125
+      ]
+    },
+    {
+      "text": "sendData[7] = 0x71727374;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        440.0019836425781,
+        305.8870544433594,
+        451.2519836425781
+      ]
+    },
+    {
+      "text": "spiData.cmd = MASTER_WRITE_DATA_TO_SLAVE_CMD;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        459.2019958496094,
+        425.9071960449219,
+        470.4519958496094
+      ]
+    },
+    {
+      "text": "spiData.cmdLen = 1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        478.4019775390625,
+        269.8810119628906,
+        489.6519775390625
+      ]
+    },
+    {
+      "text": "spiData.addr = &value;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        497.60198974609375,
+        287.884033203125,
+        508.85198974609375
+      ]
+    },
+    {
+      "text": "spiData.addrLen = 4;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        516.802001953125,
+        275.88201904296875,
+        528.052001953125
+      ]
+    },
+    {
+      "text": "spiData.data = sendData;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        536.0020141601562,
+        299.88604736328125,
+        547.2520141601562
+      ]
+    },
+    {
+      "text": "spiData.dataLen = 32;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        555.2019653320312,
+        281.8830261230469,
+        566.4519653320312
+      ]
+    },
+    {
+      "text": "SPIMasterSendData(SpiNum_HSPI, &spiData);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        574.4019775390625,
+        401.9031677246094,
+        585.6519775390625
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n Master receive 24 bytes data from",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        632.0020141601562,
+        449.9112243652344,
+        643.2520141601562
+      ]
+    },
+    {
+      "text": "slave(8266)\\r\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        645.2019653320312,
+        239.87600708007812,
+        656.4519653320312
+      ]
+    },
+    {
+      "text": "spiData.cmd = MASTER_READ_DATA_FROM_SLAVE_CMD;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        664.4019775390625,
+        431.908203125,
+        675.6519775390625
+      ]
+    },
+    {
+      "text": "spiData.cmdLen = 1;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        683.6019897460938,
+        269.8810119628906,
+        694.8519897460938
+      ]
+    },
+    {
+      "text": "spiData.addr = &value;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        702.802001953125,
+        287.884033203125,
+        714.052001953125
+      ]
+    },
+    {
+      "text": "spiData.addrLen = 4;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        722.0020141601562,
+        275.88201904296875,
+        733.2520141601562
+      ]
+    },
+    {
+      "text": "spiData.data = sendData;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        741.2022705078125,
+        299.88604736328125,
+        752.4522705078125
+      ]
+    },
+    {
+      "text": "spiData.dataLen = 24;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        760.4022827148438,
+        281.8830261230469,
+        771.6522827148438
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "36 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\nSPIInit(SpiNum_HSPI, &hSpiAttr);\nuint32_t value = 0xD3D4D5D6;\nuint32_t sendData[8] ={ 0 };\nSpiData spiData;\nos_printf(\"\\r\\n =============   spi init master\n============= \\r\\n\");\n//  Test 8266 slave.Communication format: 1byte command + 1bytes\naddress + x bytes Data.\nos_printf(\"\\r\\n Master send 32 bytes data to\nslave(8266)\\r\\n\");\nos_memset(sendData, 0, sizeof(sendData));\nsendData[0] = 0x55565758;\nsendData[1] = 0x595a5b5c;\nsendData[2] = 0x5d5e5f60;\nsendData[3] = 0x61626364;\nsendData[4] = 0x65666768;\nsendData[5] = 0x696a6b6c;\nsendData[6] = 0x6d6e6f70;\nsendData[7] = 0x71727374;\nspiData.cmd = MASTER_WRITE_DATA_TO_SLAVE_CMD;\nspiData.cmdLen = 1;\nspiData.addr = &value;\nspiData.addrLen = 4;\nspiData.data = sendData;\nspiData.dataLen = 32;\nSPIMasterSendData(SpiNum_HSPI, &spiData);\n\nos_printf(\"\\r\\n Master receive 24 bytes data from\nslave(8266)\\r\\n\");\nspiData.cmd = MASTER_READ_DATA_FROM_SLAVE_CMD;\nspiData.cmdLen = 1;\nspiData.addr = &value;\nspiData.addrLen = 4;\nspiData.data = sendData;\nspiData.dataLen = 24;\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

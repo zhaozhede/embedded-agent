@@ -1,0 +1,811 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 40,
+  "page_label": "40/59",
+  "section": {
+    "id": "",
+    "title": "10.1.18 Set COM Pins Hardware Configuration (DAh)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.1 Fundamental Command",
+      "10.1.18 Set COM Pins Hardware Configuration (DAh)"
+    ],
+    "level": 3
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 68,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 40/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "10.1.16 Set Display Clock Divide Ratio/ Oscillator Frequency (D5h)\nThis command consists of two functions:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 10,
+      "end_line": 11
+    },
+    {
+      "id": "text_003",
+      "text": "•\nDisplay Clock Divide Ratio (D)(A[3:0])",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 14
+    },
+    {
+      "id": "text_004",
+      "text": "•\nOscillator Frequency (A[7:4])",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 19
+    },
+    {
+      "id": "text_005",
+      "text": "1000b.\n10.1.17 Set Pre-charge Period (D9h)\nThis command is used to set the duration of the pre-charge period. The interval is counted in number of\nDCLK, where RESET equals 2 DCLKs.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 22,
+      "end_line": 25
+    },
+    {
+      "id": "text_006",
+      "text": "10.1.18 Set COM Pins Hardware Configuration (DAh)\nThis command sets the COM signals pin configuration to match the OLED panel hardware layout. The table\nbelow shows the COM pin configuration under different conditions (for MUX ratio =64):\nTable 10-3 : COM Pins Hardware Configuration\nConditions\nCOM pins Configurations\n1 Sequential COM pin configuration (DAh A[4] =0)\nCOM output Scan direction: from COM0 to COM63 (C0h)\nDisable COM Left/Right remap (DAh A[5] =0)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 27,
+      "end_line": 35
+    },
+    {
+      "id": "text_007",
+      "text": "2 Sequential COM pin configuration (DAh A[4] =0)\nCOM output Scan direction: from COM0 to COM63 (C0h)\nEnable COM Left/Right remap (DAh A[5] =1)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 37,
+      "end_line": 39
+    },
+    {
+      "id": "text_008",
+      "text": "128 x 64\nROW32\nROW63\nROW0\nROW31\nPad 1,2,3,…->126\nGold Bumps face up\nSSD1306Z\nCOM0\nCOM63\nCOM32",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 53
+    },
+    {
+      "id": "text_009",
+      "text": "128x 64\nROW0\nROW31\nROW32\nROW63\nPad 1,2,3,…->126\nGold Bumps face up\nSSD1306Z\nCOM0\nCOM31\nCOM32\nCOM63",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 56,
+      "end_line": 67
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 40/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "10.1.16 Set Display Clock Divide Ratio/ Oscillator Frequency (D5h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        95.75968933105469,
+        406.9658508300781,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "This command consists of two functions:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        112.61653900146484,
+        237.95008850097656,
+        124.77140045166016
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.9962158203125,
+        138.56224060058594,
+        80.08847045898438,
+        150.81591796875
+      ]
+    },
+    {
+      "text": "Display Clock Divide Ratio (D)(A[3:0])",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.992431640625,
+        138.71597290039062,
+        269.9853820800781,
+        150.87081909179688
+      ]
+    },
+    {
+      "text": "Set the divide ratio to generate DCLK (Display Clock) from CLK.  The divide ratio is from 1 to 16,",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.992431640625,
+        151.37588500976562,
+        531.109619140625,
+        163.53073120117188
+      ]
+    },
+    {
+      "text": "with reset value = 1.  Please refer to section 8.3 for the details relationship of DCLK and CLK.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.992431640625,
+        163.97653198242188,
+        509.7980651855469,
+        176.13577270507812
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00135803222656,
+        189.92222595214844,
+        80.09361267089844,
+        202.1759033203125
+      ]
+    },
+    {
+      "text": "Oscillator Frequency (A[7:4])",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99757385253906,
+        190.07595825195312,
+        224.6277618408203,
+        202.23080444335938
+      ]
+    },
+    {
+      "text": "Program the oscillator frequency Fosc that is the source of CLK if CLS pin is pulled high.  The 4-bit",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99757385253906,
+        202.67001342773438,
+        535.0300903320312,
+        214.82485961914062
+      ]
+    },
+    {
+      "text": "value results in 16 different frequency settings available as shown below.  The default setting is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99757385253906,
+        215.32992553710938,
+        513.1699829101562,
+        227.48477172851562
+      ]
+    },
+    {
+      "text": "1000b.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99755859375,
+        227.98983764648438,
+        123.04735565185547,
+        240.14468383789062
+      ]
+    },
+    {
+      "text": "10.1.17 Set Pre-charge Period (D9h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        252.5397186279297,
+        246.99844360351562,
+        265.9917297363281
+      ]
+    },
+    {
+      "text": "This command is used to set the duration of the pre-charge period. The interval is counted in number of",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        269.3965148925781,
+        541.3823852539062,
+        281.5513610839844
+      ]
+    },
+    {
+      "text": "DCLK, where RESET equals 2 DCLKs.",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.00001525878906,
+        282.0564270019531,
+        234.22572326660156,
+        294.2112731933594
+      ]
+    },
+    {
+      "text": "10.1.18 Set COM Pins Hardware Configuration (DAh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        318.11968994140625,
+        341.7456359863281,
+        331.5716857910156
+      ]
+    },
+    {
+      "text": "This command sets the COM signals pin configuration to match the OLED panel hardware layout. The table",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        334.9765319824219,
+        534.1883544921875,
+        347.1313781738281
+      ]
+    },
+    {
+      "text": "below shows the COM pin configuration under different conditions (for MUX ratio =64):",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        347.636474609375,
+        451.00384521484375,
+        359.79132080078125
+      ]
+    },
+    {
+      "text": "Table 10-3 : COM Pins Hardware Configuration",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        192.1199951171875,
+        366.2518615722656,
+        403.014892578125,
+        377.343994140625
+      ]
+    },
+    {
+      "text": "Conditions",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.004302978515625,
+        384.2477722167969,
+        103.23255157470703,
+        395.33990478515625
+      ]
+    },
+    {
+      "text": "COM pins Configurations",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        311.3880310058594,
+        384.2477722167969,
+        425.66009521484375,
+        395.33990478515625
+      ]
+    },
+    {
+      "text": "1 Sequential COM pin configuration (DAh A[4] =0)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        396.1318664550781,
+        270.6746520996094,
+        407.2239990234375
+      ]
+    },
+    {
+      "text": "COM output Scan direction: from COM0 to COM63 (C0h)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        65.82360076904297,
+        407.5947570800781,
+        303.1773681640625,
+        418.6868896484375
+      ]
+    },
+    {
+      "text": "Disable COM Left/Right remap (DAh A[5] =0)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        65.82360076904297,
+        419.1177673339844,
+        259.0213317871094,
+        430.20989990234375
+      ]
+    },
+    {
+      "text": "2 Sequential COM pin configuration (DAh A[4] =0)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        580.0319213867188,
+        270.6746520996094,
+        591.1240234375
+      ]
+    },
+    {
+      "text": "COM output Scan direction: from COM0 to COM63 (C0h)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        65.82360076904297,
+        591.4948120117188,
+        303.1773681640625,
+        602.5869140625
+      ]
+    },
+    {
+      "text": "Enable COM Left/Right remap (DAh A[5] =1)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        65.82360076904297,
+        603.0177612304688,
+        256.21856689453125,
+        614.10986328125
+      ]
+    },
+    {
+      "text": "128 x 64",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        409.32000732421875,
+        624.3118896484375,
+        446.864990234375,
+        635.4039916992188
+      ]
+    },
+    {
+      "text": "ROW32",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        486.5400085449219,
+        615.8095092773438,
+        513.150146484375,
+        624.6433715820312
+      ]
+    },
+    {
+      "text": "ROW63",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        486.30059814453125,
+        583.7059936523438,
+        514.9408569335938,
+        592.5398559570312
+      ]
+    },
+    {
+      "text": "ROW0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        338.638671875,
+        643.3485107421875,
+        363.2537841796875,
+        652.182373046875
+      ]
+    },
+    {
+      "text": "ROW31",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        337.3778381347656,
+        613.4075317382812,
+        363.9879455566406,
+        622.2413940429688
+      ]
+    },
+    {
+      "text": "Pad 1,2,3,…->126",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        376.3800048828125,
+        740.2919311523438,
+        452.9578552246094,
+        751.384033203125
+      ]
+    },
+    {
+      "text": "Gold Bumps face up",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        376.3800048828125,
+        751.8148803710938,
+        461.3847351074219,
+        762.906982421875
+      ]
+    },
+    {
+      "text": "SSD1306Z",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        400.20001220703125,
+        699.4318237304688,
+        447.2158508300781,
+        710.52392578125
+      ]
+    },
+    {
+      "text": "COM0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        457.9800109863281,
+        684.2095336914062,
+        482.17218017578125,
+        693.0433959960938
+      ]
+    },
+    {
+      "text": "COM63",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        389.9983825683594,
+        731.2516479492188,
+        418.2156677246094,
+        740.0855102539062
+      ]
+    },
+    {
+      "text": "COM32",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        370.255859375,
+        685.0474243164062,
+        398.47314453125,
+        693.8812866210938
+      ]
+    },
+    {
+      "text": "128x 64",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        408.7200012207031,
+        436.87188720703125,
+        443.8050842285156,
+        447.9640197753906
+      ]
+    },
+    {
+      "text": "ROW0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        484.67999267578125,
+        459.44952392578125,
+        509.29510498046875,
+        468.28338623046875
+      ]
+    },
+    {
+      "text": "ROW31",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        488.4625244140625,
+        425.31109619140625,
+        517.102783203125,
+        434.14495849609375
+      ]
+    },
+    {
+      "text": "ROW32",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        335.52581787109375,
+        424.1141052246094,
+        362.13592529296875,
+        432.9479675292969
+      ]
+    },
+    {
+      "text": "ROW63",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        331.5677490234375,
+        396.2160339355469,
+        358.1778564453125,
+        405.0498962402344
+      ]
+    },
+    {
+      "text": "Pad 1,2,3,…->126",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        374.5799865722656,
+        552.8518676757812,
+        451.1578063964844,
+        563.9439697265625
+      ]
+    },
+    {
+      "text": "Gold Bumps face up",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        374.5799865722656,
+        564.3749389648438,
+        459.584716796875,
+        575.467041015625
+      ]
+    },
+    {
+      "text": "SSD1306Z",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        398.3999938964844,
+        511.9917297363281,
+        445.41583251953125,
+        523.0838623046875
+      ]
+    },
+    {
+      "text": "COM0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        457.0799865722656,
+        498.509521484375,
+        481.27215576171875,
+        507.3433837890625
+      ]
+    },
+    {
+      "text": "COM31",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        446.64215087890625,
+        543.5725708007812,
+        474.85943603515625,
+        552.4064331054688
+      ]
+    },
+    {
+      "text": "COM32",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        365.3419189453125,
+        497.9110107421875,
+        391.5290832519531,
+        506.744873046875
+      ]
+    },
+    {
+      "text": "COM63",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        379.92138671875,
+        544.8892822265625,
+        406.1085510253906,
+        553.72314453125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.1.16 Set Display Clock Divide Ratio/ Oscillator Frequency (D5h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        95.75968933105469,
+        406.9658508300781,
+        109.2116928100586
+      ]
+    },
+    {
+      "text": "10.1.17 Set Pre-charge Period (D9h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        252.5397186279297,
+        246.99844360351562,
+        265.9917297363281
+      ]
+    },
+    {
+      "text": "DCLK, where RESET equals 2 DCLKs.",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.00001525878906,
+        282.0564270019531,
+        234.22572326660156,
+        294.2112731933594
+      ]
+    },
+    {
+      "text": "10.1.18 Set COM Pins Hardware Configuration (DAh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        318.11968994140625,
+        341.7456359863281,
+        331.5716857910156
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "Set the divide ratio to generate DCLK (Display Clock) from CLK.",
+          "The divide ratio is from 1 to 16,"
+        ],
+        [
+          "with reset value = 1.",
+          "Please refer to section 8.3 for the details relationship of DCLK and CLK."
+        ]
+      ],
+      "start_line": 15,
+      "end_line": 16
+    },
+    {
+      "id": "table_002",
+      "rows": [
+        [
+          "Program the oscillator frequency Fosc that is the source of CLK if CLS pin is pulled high.",
+          "The 4-bit"
+        ],
+        [
+          "value results in 16 different frequency settings available as shown below.",
+          "The default setting is"
+        ]
+      ],
+      "start_line": 20,
+      "end_line": 21
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "Sep 2007\nP 40/59\nRev 1.0\nSSD1306\n\n10.1.16 Set Display Clock Divide Ratio/ Oscillator Frequency (D5h)\nThis command consists of two functions:\n\n•\nDisplay Clock Divide Ratio (D)(A[3:0])\n\n•\nOscillator Frequency (A[7:4])\n\n1000b.\n10.1.17 Set Pre-charge Period (D9h)\nThis command is used to set the duration of the pre-charge period. The interval is counted in number of\nDCLK, where RESET equals 2 DCLKs.\n\n10.1.18 Set COM Pins Hardware Configuration (DAh)\nThis command sets the COM signals pin configuration to match the OLED panel hardware layout. The table\nbelow shows the COM pin configuration under different conditions (for MUX ratio =64):\nTable 10-3 : COM Pins Hardware Configuration\nConditions\nCOM pins Configurations\n1 Sequential COM pin configuration (DAh A[4] =0)\nCOM output Scan direction: from COM0 to COM63 (C0h)\nDisable COM Left/Right remap (DAh A[5] =0)\n\n2 Sequential COM pin configuration (DAh A[4] =0)\nCOM output Scan direction: from COM0 to COM63 (C0h)\nEnable COM Left/Right remap (DAh A[5] =1)\n\n128 x 64\nROW32\nROW63\nROW0\nROW31\nPad 1,2,3,…->126\nGold Bumps face up\nSSD1306Z\nCOM0\nCOM63\nCOM32\n\n128x 64\nROW0\nROW31\nROW32\nROW63\nPad 1,2,3,…->126\nGold Bumps face up\nSSD1306Z\nCOM0\nCOM31\nCOM32\nCOM63\n\n| Set the divide ratio to generate DCLK (Display Clock) from CLK. | The divide ratio is from 1 to 16, |\n| --- | --- |\n| with reset value = 1. | Please refer to section 8.3 for the details relationship of DCLK and CLK. |\n\n| Program the oscillator frequency Fosc that is the source of CLK if CLS pin is pulled high. | The 4-bit |\n| --- | --- |\n| value results in 16 different frequency settings available as shown below. | The default setting is |\n",
+  "warnings": [],
+  "needs_review": false
+}

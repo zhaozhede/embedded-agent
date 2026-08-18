@@ -1,0 +1,59 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 1,
+  "page_label": "1/116",
+  "section": {
+    "id": "",
+    "title": "",
+    "path": [],
+    "level": 0
+  },
+  "page_type": "unknown",
+  "needs_vision": false,
+  "raw_line_count": 3,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "ESP8266\n技术参考 版本 1.7",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 1,
+      "end_line": 2
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ESP8266",
+      "size": 36.0,
+      "is_bold": false,
+      "bbox": [
+        60.692901611328125,
+        106.25698852539062,
+        215.7449188232422,
+        149.1689910888672
+      ]
+    },
+    {
+      "text": "技术参考 版本 1.7",
+      "size": 28.0,
+      "is_bold": false,
+      "bbox": [
+        60.692901611328125,
+        157.01300048828125,
+        241.90089416503906,
+        196.21299743652344
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "ESP8266\n技术参考 版本 1.7\n",
+  "warnings": [],
+  "needs_review": false
+}

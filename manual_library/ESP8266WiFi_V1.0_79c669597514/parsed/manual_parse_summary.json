@@ -1,0 +1,20 @@
+{
+  "doc_id": "79c669597514787b",
+  "outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/parsed/parse_report.json"
+  },
+  "result": {
+    "figures": 9,
+    "page_ocr_pages": 5,
+    "parsed_pages": 26,
+    "total_pages": 26,
+    "vision_pages": 4
+  },
+  "sha256": "79c669597514787bd5a1507b5aa439331212075d15230a45ae0e71e28317e7c0",
+  "source_pdf": "/home/zhao/ai_code/embedded-agent/manual_library/ESP8266WiFi_V1.0_79c669597514/source/original.pdf"
+}

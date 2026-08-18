@@ -1,0 +1,606 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 18,
+  "page_label": "18/25",
+  "section": {
+    "id": "",
+    "title": "6.1Environment Required",
+    "path": [
+      "6.Outgoing Quality Control Specifications",
+      "6.1Environment Required"
+    ],
+    "level": 2
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 45,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\n5. Reliability\n5.1Contents of Reliability Tests\nItem\nConditions\nCriteria\nHigh Temperature Operation\n70C, 240 hrs\nThe operational\nfunctions work.\nLow Temperature Operation\n-40C, 240 hrs\nHigh Temperature Storage\n85C, 240 hrs\nLow Temperature Storage\n-40C, 240 hrs\nHigh Temperature/Humidity Operation\n60C, 90% RH, 120 hrs\nThermal Shock\n-40C 85C, 24 cycles\n60 mins dwell\n* The samples used for the above tests do not include polarizer.\n* No moisture condensation is observed during tests.\n5.2Failure Check Standard\nAfter the completion of the described reliability test, the samples were left at room temperature\nfor 2 hrs prior to conducting the failure test at 235C; 5515% RH.\n6. Outgoing Quality Control Specifications\n6.1Environment Required\nCustomer’s test & measurement are required to be conducted under the following conditions:\nTemperature:\n23 5C\nHumidity:\n55 15% RH\nFluorescent Lamp:\n30W\nDistance between the Panel & Lamp:\n≥50cm\nDistance between the Panel & Eyes of the Inspector:\n≥30cm\nFinger glove (or finger cover) must be worn by the inspector.\nInspection table or jig must be anti-electrostatic.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 44
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "18",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "5. Reliability",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        116.08394622802734,
+        183.7808380126953,
+        146.55055236816406
+      ]
+    },
+    {
+      "text": "5.1Contents of Reliability Tests",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        161.38560485839844,
+        268.474365234375,
+        180.8446044921875
+      ]
+    },
+    {
+      "text": "Item",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        194.63999938964844,
+        221.03245544433594,
+        214.7749481201172,
+        235.53704833984375
+      ]
+    },
+    {
+      "text": "Conditions",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        347.15899658203125,
+        222.7220001220703,
+        402.3080139160156,
+        240.14601135253906
+      ]
+    },
+    {
+      "text": "Criteria",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        482.6400146484375,
+        222.7220001220703,
+        520.6047973632812,
+        240.14601135253906
+      ]
+    },
+    {
+      "text": "High Temperature Operation",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.95899963378906,
+        248.96170043945312,
+        235.5798797607422,
+        263.4090881347656
+      ]
+    },
+    {
+      "text": "70C, 240 hrs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        248.52830505371094,
+        364.085205078125,
+        262.5104064941406
+      ]
+    },
+    {
+      "text": "The operational",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        449.0400085449219,
+        291.7283020019531,
+        516.3497924804688,
+        305.7104187011719
+      ]
+    },
+    {
+      "text": "functions work.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        449.0400085449219,
+        304.56829833984375,
+        515.15185546875,
+        318.5504150390625
+      ]
+    },
+    {
+      "text": "Low Temperature Operation",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.95899963378906,
+        267.3207092285156,
+        233.2988739013672,
+        281.7680969238281
+      ]
+    },
+    {
+      "text": "-40C, 240 hrs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        266.7682800292969,
+        367.2052001953125,
+        280.7503967285156
+      ]
+    },
+    {
+      "text": "High Temperature Storage",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.95899963378906,
+        285.68170166015625,
+        226.1519012451172,
+        300.12908935546875
+      ]
+    },
+    {
+      "text": "85C, 240 hrs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        285.1282958984375,
+        364.085205078125,
+        299.11041259765625
+      ]
+    },
+    {
+      "text": "Low Temperature Storage",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.95899963378906,
+        304.04168701171875,
+        223.8708953857422,
+        318.48907470703125
+      ]
+    },
+    {
+      "text": "-40C, 240 hrs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        303.4873046875,
+        367.2052001953125,
+        317.46942138671875
+      ]
+    },
+    {
+      "text": "High Temperature/Humidity Operation",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.95899963378906,
+        322.4017028808594,
+        278.53985595703125,
+        336.8490905761719
+      ]
+    },
+    {
+      "text": "60C, 90% RH, 120 hrs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        321.8472900390625,
+        401.76519775390625,
+        335.82940673828125
+      ]
+    },
+    {
+      "text": "Thermal Shock",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.95899963378906,
+        344.04827880859375,
+        171.66323852539062,
+        358.0303955078125
+      ]
+    },
+    {
+      "text": "-40C 85C, 24 cycles",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        338.04827880859375,
+        410.0447082519531,
+        352.0303955078125
+      ]
+    },
+    {
+      "text": "60 mins dwell",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        307.32000732421875,
+        350.7682800292969,
+        365.9918212890625,
+        364.7503967285156
+      ]
+    },
+    {
+      "text": "* The samples used for the above tests do not include polarizer.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        366.6082763671875,
+        382.3108825683594,
+        380.59039306640625
+      ]
+    },
+    {
+      "text": "* No moisture condensation is observed during tests.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        379.4472961425781,
+        337.91131591796875,
+        393.4294128417969
+      ]
+    },
+    {
+      "text": "5.2Failure Check Standard",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        418.9056091308594,
+        239.755615234375,
+        438.3645935058594
+      ]
+    },
+    {
+      "text": "After the completion of the described reliability test, the samples were left at room temperature",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        465.3207092285156,
+        533.2306518554688,
+        479.7680969238281
+      ]
+    },
+    {
+      "text": "for 2 hrs prior to conducting the failure test at 235C; 5515% RH.",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        477.44171142578125,
+        409.8042907714844,
+        491.88909912109375
+      ]
+    },
+    {
+      "text": "6. Outgoing Quality Control Specifications",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        517.2439575195312,
+        451.2918701171875,
+        547.7105102539062
+      ]
+    },
+    {
+      "text": "6.1Environment Required",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        562.4246215820312,
+        236.87742614746094,
+        581.8836059570312
+      ]
+    },
+    {
+      "text": "Customer’s test & measurement are required to be conducted under the following conditions:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        108.72000122070312,
+        608.5283203125,
+        508.94622802734375,
+        622.5103759765625
+      ]
+    },
+    {
+      "text": "Temperature:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        621.9683227539062,
+        176.7859344482422,
+        635.9503784179688
+      ]
+    },
+    {
+      "text": "23 5C",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        366.0,
+        621.9683227539062,
+        402.16986083984375,
+        635.9503784179688
+      ]
+    },
+    {
+      "text": "Humidity:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        635.2872924804688,
+        161.06863403320312,
+        649.2693481445312
+      ]
+    },
+    {
+      "text": "55 15% RH",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        366.0,
+        635.2872924804688,
+        419.79022216796875,
+        649.2693481445312
+      ]
+    },
+    {
+      "text": "Fluorescent Lamp:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        648.1282958984375,
+        197.5483856201172,
+        662.1103515625
+      ]
+    },
+    {
+      "text": "30W",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        366.0,
+        648.1282958984375,
+        385.84942626953125,
+        662.1103515625
+      ]
+    },
+    {
+      "text": "Distance between the Panel & Lamp:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        660.9683227539062,
+        276.1484069824219,
+        674.9503784179688
+      ]
+    },
+    {
+      "text": "≥50cm",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        366.0,
+        660.9683227539062,
+        396.8973388671875,
+        674.9503784179688
+      ]
+    },
+    {
+      "text": "Distance between the Panel & Eyes of the Inspector:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        673.6873168945312,
+        341.6673889160156,
+        687.6693725585938
+      ]
+    },
+    {
+      "text": "≥30cm",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        366.0,
+        673.6873168945312,
+        396.8973388671875,
+        687.6693725585938
+      ]
+    },
+    {
+      "text": "Finger glove (or finger cover) must be worn by the inspector.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        686.5283203125,
+        376.3104248046875,
+        700.5103759765625
+      ]
+    },
+    {
+      "text": "Inspection table or jig must be anti-electrostatic.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        119.27999877929688,
+        699.3683471679688,
+        325.428466796875,
+        713.3504028320312
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "5. Reliability",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        116.08394622802734,
+        183.7808380126953,
+        146.55055236816406
+      ]
+    },
+    {
+      "text": "5.1Contents of Reliability Tests",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        161.38560485839844,
+        268.474365234375,
+        180.8446044921875
+      ]
+    },
+    {
+      "text": "5.2Failure Check Standard",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        418.9056091308594,
+        239.755615234375,
+        438.3645935058594
+      ]
+    },
+    {
+      "text": "6. Outgoing Quality Control Specifications",
+      "size": 21.950000762939453,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        517.2439575195312,
+        451.2918701171875,
+        547.7105102539062
+      ]
+    },
+    {
+      "text": "6.1Environment Required",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        562.4246215820312,
+        236.87742614746094,
+        581.8836059570312
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\n5. Reliability\n5.1Contents of Reliability Tests\nItem\nConditions\nCriteria\nHigh Temperature Operation\n70C, 240 hrs\nThe operational\nfunctions work.\nLow Temperature Operation\n-40C, 240 hrs\nHigh Temperature Storage\n85C, 240 hrs\nLow Temperature Storage\n-40C, 240 hrs\nHigh Temperature/Humidity Operation\n60C, 90% RH, 120 hrs\nThermal Shock\n-40C 85C, 24 cycles\n60 mins dwell\n* The samples used for the above tests do not include polarizer.\n* No moisture condensation is observed during tests.\n5.2Failure Check Standard\nAfter the completion of the described reliability test, the samples were left at room temperature\nfor 2 hrs prior to conducting the failure test at 235C; 5515% RH.\n6. Outgoing Quality Control Specifications\n6.1Environment Required\nCustomer’s test & measurement are required to be conducted under the following conditions:\nTemperature:\n23 5C\nHumidity:\n55 15% RH\nFluorescent Lamp:\n30W\nDistance between the Panel & Lamp:\n≥50cm\nDistance between the Panel & Eyes of the Inspector:\n≥30cm\nFinger glove (or finger cover) must be worn by the inspector.\nInspection table or jig must be anti-electrostatic.\n",
+  "warnings": [],
+  "needs_review": false
+}

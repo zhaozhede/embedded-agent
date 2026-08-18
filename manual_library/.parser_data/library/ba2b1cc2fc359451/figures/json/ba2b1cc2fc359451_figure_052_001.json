@@ -1,0 +1,246 @@
+{
+  "figure_id": "Figure 13-3",
+  "figure_type": "timing_diagram",
+  "title": "4-wire Serial interface characteristics",
+  "protocol": "4-wire Serial Interface",
+  "signals": [
+    {
+      "name": "D/C#",
+      "direction": "input",
+      "description": "数据/命令选择信号，低电平表示命令，高电平表示数据"
+    },
+    {
+      "name": "CS#",
+      "direction": "input",
+      "description": "片选信号，低电平有效"
+    },
+    {
+      "name": "SCLK(D0)",
+      "direction": "input",
+      "description": "串行时钟信号，标注为D0引脚复用"
+    },
+    {
+      "name": "SDIN(D1)",
+      "direction": "input",
+      "description": "串行数据输入信号，标注为D1引脚复用"
+    }
+  ],
+  "modules": [],
+  "connections": [],
+  "operation": "4线串行接口写操作时序，支持命令/数据模式选择，MSB优先传输(D7→D0)",
+  "sequence": [
+    {
+      "phase": "片选建立",
+      "description": "CS#拉低，需满足t_CSS建立时间"
+    },
+    {
+      "phase": "地址/命令设置",
+      "description": "D/C#信号设置，需满足t_AS建立时间"
+    },
+    {
+      "phase": "数据写入",
+      "description": "SCLK时钟驱动下，SDIN在t_DSW建立时间后、在时钟边沿被采样，保持t_DHW时间"
+    },
+    {
+      "phase": "时钟周期",
+      "description": "t_cycle为完整时钟周期，包含t_CLKL低电平时间和t_CLKH高电平时间"
+    },
+    {
+      "phase": "片选释放",
+      "description": "最后一位D0传输完成后，CS#拉高，需满足t_CSH保持时间"
+    }
+  ],
+  "key_values": {
+    "t_cycle": {
+      "min": 250,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "时钟周期时间"
+    },
+    "t_AS": {
+      "min": 150,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "地址建立时间"
+    },
+    "t_AH": {
+      "min": 150,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "地址保持时间"
+    },
+    "t_CSS": {
+      "min": 120,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "片选建立时间"
+    },
+    "t_CSH": {
+      "min": 60,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "片选保持时间"
+    },
+    "t_DSW": {
+      "min": 50,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "写数据建立时间"
+    },
+    "t_DHW": {
+      "min": 15,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "写数据保持时间"
+    },
+    "t_CLKL": {
+      "min": 100,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "时钟低电平时间"
+    },
+    "t_CLKH": {
+      "min": 100,
+      "typ": null,
+      "max": null,
+      "unit": "ns",
+      "description": "时钟高电平时间"
+    },
+    "t_R": {
+      "min": null,
+      "typ": null,
+      "max": 15,
+      "unit": "ns",
+      "description": "上升时间"
+    },
+    "t_F": {
+      "min": null,
+      "typ": null,
+      "max": 15,
+      "unit": "ns",
+      "description": "下降时间"
+    }
+  },
+  "semantic_description": "该图展示了SSD1306 OLED驱动芯片的4线串行接口时序特性。时序图分为两部分：上半部分为详细的信号时序关系图，展示了D/C#、CS#、SCLK和SDIN四个信号之间的精确时序关系；下半部分为简化的数据传输示意图，展示了8位数据(D7至D0)在CS#有效期间的串行传输过程。数据在SCLK的上升沿被采样，采用MSB优先方式传输。时序参数表(Table 13-4)给出了在VDD-VSS=2.8V、TA=25°C条件下的具体时序要求，包括最小250ns的时钟周期，对应最高4MHz的时钟频率。",
+  "raw_visible_text": [
+    "Table 13-4 : 4-wire Serial Interface Timing Characteristics",
+    "(VDD - VSS = 2.8V, TA = 25°C)",
+    "Symbol",
+    "Parameter",
+    "Min",
+    "Typ",
+    "Max",
+    "Unit",
+    "tcycle",
+    "Clock Cycle Time",
+    "250",
+    "-",
+    "-",
+    "ns",
+    "tAS",
+    "Address Setup Time",
+    "150",
+    "-",
+    "-",
+    "ns",
+    "tAH",
+    "Address Hold Time",
+    "150",
+    "-",
+    "-",
+    "ns",
+    "tCSS",
+    "Chip Select Setup Time",
+    "120",
+    "-",
+    "-",
+    "ns",
+    "tCSH",
+    "Chip Select Hold Time",
+    "60",
+    "-",
+    "-",
+    "ns",
+    "tDSW",
+    "Write Data Setup Time",
+    "50",
+    "-",
+    "-",
+    "ns",
+    "tDHW",
+    "Write Data Hold Time",
+    "15",
+    "-",
+    "-",
+    "ns",
+    "tCLKL",
+    "Clock Low Time",
+    "100",
+    "-",
+    "-",
+    "ns",
+    "tCLKH",
+    "Clock High Time",
+    "100",
+    "-",
+    "-",
+    "ns",
+    "tR",
+    "Rise Time",
+    "-",
+    "-",
+    "15",
+    "ns",
+    "tF",
+    "Fall Time",
+    "-",
+    "-",
+    "15",
+    "ns",
+    "Figure 13-3 : 4-wire Serial interface characteristics",
+    "D/C#",
+    "CS#",
+    "SCLK(D 0)",
+    "SDIN(D 1)",
+    "Valid Data",
+    "tAS",
+    "tAH",
+    "tCSS",
+    "tCSH",
+    "tcycle",
+    "tCLKL",
+    "tCLKH",
+    "tF",
+    "tR",
+    "tDSW",
+    "tDHW",
+    "D7",
+    "D6",
+    "D5",
+    "D4",
+    "D3",
+    "D2",
+    "D1",
+    "D0",
+    "Solomon Systech",
+    "Sep 2007",
+    "P 52/59",
+    "Rev 1.0",
+    "SSD1306"
+  ],
+  "uncertain_parts": [
+    "SCLK标注为\"SCLK(D 0)\"中的空格是否为\"D0\"的格式问题",
+    "SDIN标注为\"SDIN(D 1)\"中的空格是否为\"D1\"的格式问题",
+    "上下文doc_title为\"SSD1780\"与页脚标注的\"SSD1306\"不一致，以图像实际内容为准"
+  ],
+  "confidence": 0.95,
+  "status": "parsed"
+}

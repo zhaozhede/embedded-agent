@@ -1,0 +1,764 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 34,
+  "page_label": "34/116",
+  "section": {
+    "id": "",
+    "title": "SPI 主机 API 函数说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 模块 API 函数说明",
+      "SPI 主机 API 函数说明"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 78,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\nSPI 中断处理函数，主机如正确进行了传输操作（读或写从机），中断就会触发。\n代码：",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 2
+    },
+    {
+      "id": "text_002",
+      "text": "//0x3ff00020 is isr flag register, bit4 is for spi isr,",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 4
+    },
+    {
+      "id": "text_003",
+      "text": "if(READ_PERI_REG(0x3ff00020)&BIT4){",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 6,
+      "end_line": 6
+    },
+    {
+      "id": "text_004",
+      "text": "//following 3 lines is to close spi isr enable",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_005",
+      "text": "regvalue=READ_PERI_REG(SPI_FLASH_SLAVE(SPI));",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 12,
+      "end_line": 12
+    },
+    {
+      "id": "text_006",
+      "text": "regvalue&=~(0x3ff);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 15,
+      "end_line": 15
+    },
+    {
+      "id": "text_007",
+      "text": "WRITE_PERI_REG(SPI_FLASH_SLAVE(SPI),regvalue);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 18,
+      "end_line": 18
+    },
+    {
+      "id": "text_008",
+      "text": "//os_printf(\"SPI ISR is trigged\\n\"); //debug code",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 21
+    },
+    {
+      "id": "text_009",
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT7){ //bit7 is for hspi\nisr,",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 24
+    },
+    {
+      "id": "text_010",
+      "text": "//following 3 lines is to clear hspi isr signal",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 27,
+      "end_line": 27
+    },
+    {
+      "id": "text_011",
+      "text": "regvalue=READ_PERI_REG(SPI_FLASH_SLAVE(HSPI));",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 30,
+      "end_line": 30
+    },
+    {
+      "id": "text_012",
+      "text": "regvalue&=~(0x1f);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 33,
+      "end_line": 33
+    },
+    {
+      "id": "text_013",
+      "text": "WRITE_PERI_REG(SPI_FLASH_SLAVE(HSPI),regvalue);\n//when master command is write slave 0x04,\n//recieved data will be occur in register SPI_FLASH_C0's\nlow 8 bit,\n//also if master command is read slave 0x06,\n//the low 8bit data in register SPI_FLASH_C0 will transmit\nto master,",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 36,
+      "end_line": 42
+    },
+    {
+      "id": "text_014",
+      "text": "//so prepare the transmit data in SPI_FLASH_C0' low\n8bit,",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 45,
+      "end_line": 46
+    },
+    {
+      "id": "text_015",
+      "text": "//if a slave transmission needs",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 49,
+      "end_line": 49
+    },
+    {
+      "id": "text_016",
+      "text": "recv_data=(uint8)READ_PERI_REG(SPI_FLASH_C0(HSPI));",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 52,
+      "end_line": 52
+    },
+    {
+      "id": "text_017",
+      "text": "/*put user code here*/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 55,
+      "end_line": 55
+    },
+    {
+      "id": "text_018",
+      "text": "//\nos_printf(\"recv data is %08x\\n\", recv_data);//debug\ncode",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 57,
+      "end_line": 59
+    },
+    {
+      "id": "text_019",
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit9 is for i2s\nisr,",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 61,
+      "end_line": 62
+    },
+    {
+      "id": "text_020",
+      "text": "}\n代码说明：由于 SPI 用于读写程序存储 Flash 芯片，因此使用 HSPI 进行通信。对于\nESP8266 处理器而言应该有多个设备公用此中断函数，包括 SPI 模块，HSPI 模块，\nI2S 模块，寄存器 0x3ff00020 的第 4 位、第 7 位、第 9 位分别对应。\nSPI 模块会频繁触发传输中断，因此需要关闭其 5 个中断源使能，对应代码如下：\nregvalue=READ_PERI_REG(SPI_FLASH_SLAVE(SPI));\nregvalue&=~(0x3ff);\nWRITE_PERI_REG(SPI_FLASH_SLAVE(SPI),regvalue);\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 64,
+      "end_line": 73
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "SPI 中断处理函数，主机如正确进行了传输操作（读或写从机），中断就会触发。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        72.60000610351562,
+        522.2760009765625,
+        88.00000762939453
+      ]
+    },
+    {
+      "text": "代码：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        96.51901245117188,
+        161.91600036621094,
+        111.91901397705078
+      ]
+    },
+    {
+      "text": "//0x3ff00020 is isr flag register, bit4 is for spi isr,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        121.52100372314453,
+        497.91326904296875,
+        132.77099609375
+      ]
+    },
+    {
+      "text": "if(READ_PERI_REG(0x3ff00020)&BIT4){",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        140.72100830078125,
+        377.89312744140625,
+        151.97100830078125
+      ]
+    },
+    {
+      "text": "//following 3 lines is to close spi isr enable",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        159.9210205078125,
+        479.90423583984375,
+        171.1710205078125
+      ]
+    },
+    {
+      "text": "regvalue=READ_PERI_REG(SPI_FLASH_SLAVE(SPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        179.1209716796875,
+        473.9032287597656,
+        190.3709716796875
+      ]
+    },
+    {
+      "text": "regvalue&=~(0x3ff);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        198.32098388671875,
+        317.8770751953125,
+        209.57098388671875
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_FLASH_SLAVE(SPI),regvalue);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        217.52099609375,
+        491.8580017089844,
+        228.77099609375
+      ]
+    },
+    {
+      "text": "//os_printf(\"SPI ISR is trigged\\n\"); //debug code",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        236.72100830078125,
+        497.9072570800781,
+        247.97100830078125
+      ]
+    },
+    {
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT7){ //bit7 is for hspi",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        255.9210205078125,
+        527.9183349609375,
+        267.1710205078125
+      ]
+    },
+    {
+      "text": "isr,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        269.1209716796875,
+        155.86199951171875,
+        280.3709716796875
+      ]
+    },
+    {
+      "text": "//following 3 lines is to clear hspi isr signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        288.32098388671875,
+        485.9052429199219,
+        299.57098388671875
+      ]
+    },
+    {
+      "text": "regvalue=READ_PERI_REG(SPI_FLASH_SLAVE(HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        307.52099609375,
+        479.90423583984375,
+        318.77099609375
+      ]
+    },
+    {
+      "text": "regvalue&=~(0x1f);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        326.7209777832031,
+        311.87603759765625,
+        337.9709777832031
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_FLASH_SLAVE(HSPI),regvalue);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        345.9209899902344,
+        485.9052429199219,
+        357.1709899902344
+      ]
+    },
+    {
+      "text": "//when master command is write slave 0x04,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        365.1210021972656,
+        431.908203125,
+        376.3710021972656
+      ]
+    },
+    {
+      "text": "//recieved data will be occur in register SPI_FLASH_C0's",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        384.32098388671875,
+        509.9212951660156,
+        395.57098388671875
+      ]
+    },
+    {
+      "text": "low 8 bit,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        397.52099609375,
+        191.8679962158203,
+        408.77099609375
+      ]
+    },
+    {
+      "text": "//also if master command is read slave 0x06,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        416.7209777832031,
+        437.9092102050781,
+        427.9709777832031
+      ]
+    },
+    {
+      "text": "//the low 8bit data in register SPI_FLASH_C0 will transmit",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        435.9209899902344,
+        521.92333984375,
+        447.1709899902344
+      ]
+    },
+    {
+      "text": "to master,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        449.1210021972656,
+        191.8679962158203,
+        460.3710021972656
+      ]
+    },
+    {
+      "text": "//so prepare the transmit data in SPI_FLASH_C0' low",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        468.32098388671875,
+        509.9092712402344,
+        479.57098388671875
+      ]
+    },
+    {
+      "text": "8bit,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        481.52099609375,
+        167.86399841308594,
+        492.77099609375
+      ]
+    },
+    {
+      "text": "//if a slave transmission needs",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        500.7209777832031,
+        389.8891296386719,
+        511.9709777832031
+      ]
+    },
+    {
+      "text": "recv_data=(uint8)READ_PERI_REG(SPI_FLASH_C0(HSPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        519.9209594726562,
+        509.9092712402344,
+        531.1709594726562
+      ]
+    },
+    {
+      "text": "/*put user code here*/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        539.1210327148438,
+        335.88006591796875,
+        550.3710327148438
+      ]
+    },
+    {
+      "text": "//",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        558.3209838867188,
+        179.86000061035156,
+        569.5709838867188
+      ]
+    },
+    {
+      "text": "os_printf(\"recv data is %08x\\n\", recv_data);//debug",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        197.85800170898438,
+        558.3209838867188,
+        509.9092712402344,
+        569.5709838867188
+      ]
+    },
+    {
+      "text": "code",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        571.52099609375,
+        155.86199951171875,
+        582.77099609375
+      ]
+    },
+    {
+      "text": "}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit9 is for i2s",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        590.7210083007812,
+        521.9172973632812,
+        601.9710083007812
+      ]
+    },
+    {
+      "text": "isr,",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        603.9209594726562,
+        155.86199951171875,
+        615.1709594726562
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        161.85800170898438,
+        623.1209716796875,
+        173.8590087890625,
+        634.3709716796875
+      ]
+    },
+    {
+      "text": "代码说明：由于 SPI 用于读写程序存储 Flash 芯片，因此使用 HSPI 进行通信。对于",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        645.4190063476562,
+        531.4609985351562,
+        660.8189697265625
+      ]
+    },
+    {
+      "text": "ESP8266 处理器而言应该有多个设备公用此中断函数，包括 SPI 模块，HSPI 模块，",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        663.3380126953125,
+        531.2850341796875,
+        678.7379760742188
+      ]
+    },
+    {
+      "text": "I2S 模块，寄存器 0x3ff00020 的第 4 位、第 7 位、第 9 位分别对应。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        681.2570190429688,
+        463.87701416015625,
+        696.656982421875
+      ]
+    },
+    {
+      "text": "SPI 模块会频繁触发传输中断，因此需要关闭其 5 个中断源使能，对应代码如下：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        705.176025390625,
+        523.5079956054688,
+        720.5759887695312
+      ]
+    },
+    {
+      "text": "regvalue=READ_PERI_REG(SPI_FLASH_SLAVE(SPI));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        730.4979858398438,
+        401.9031677246094,
+        741.7479858398438
+      ]
+    },
+    {
+      "text": "regvalue&=~(0x3ff);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        749.6976928710938,
+        245.8769989013672,
+        760.9476928710938
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(SPI_FLASH_SLAVE(SPI),regvalue);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        768.897705078125,
+        407.9041748046875,
+        780.147705078125
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "25 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\nSPI 中断处理函数，主机如正确进行了传输操作（读或写从机），中断就会触发。\n代码：\n\n//0x3ff00020 is isr flag register, bit4 is for spi isr,\n\nif(READ_PERI_REG(0x3ff00020)&BIT4){\n\n//following 3 lines is to close spi isr enable\n\nregvalue=READ_PERI_REG(SPI_FLASH_SLAVE(SPI));\n\nregvalue&=~(0x3ff);\n\nWRITE_PERI_REG(SPI_FLASH_SLAVE(SPI),regvalue);\n\n//os_printf(\"SPI ISR is trigged\\n\"); //debug code\n\n}else if(READ_PERI_REG(0x3ff00020)&BIT7){ //bit7 is for hspi\nisr,\n\n//following 3 lines is to clear hspi isr signal\n\nregvalue=READ_PERI_REG(SPI_FLASH_SLAVE(HSPI));\n\nregvalue&=~(0x1f);\n\nWRITE_PERI_REG(SPI_FLASH_SLAVE(HSPI),regvalue);\n//when master command is write slave 0x04,\n//recieved data will be occur in register SPI_FLASH_C0's\nlow 8 bit,\n//also if master command is read slave 0x06,\n//the low 8bit data in register SPI_FLASH_C0 will transmit\nto master,\n\n//so prepare the transmit data in SPI_FLASH_C0' low\n8bit,\n\n//if a slave transmission needs\n\nrecv_data=(uint8)READ_PERI_REG(SPI_FLASH_C0(HSPI));\n\n/*put user code here*/\n\n//\nos_printf(\"recv data is %08x\\n\", recv_data);//debug\ncode\n\n}else if(READ_PERI_REG(0x3ff00020)&BIT9){ //bit9 is for i2s\nisr,\n\n}\n代码说明：由于 SPI 用于读写程序存储 Flash 芯片，因此使用 HSPI 进行通信。对于\nESP8266 处理器而言应该有多个设备公用此中断函数，包括 SPI 模块，HSPI 模块，\nI2S 模块，寄存器 0x3ff00020 的第 4 位、第 7 位、第 9 位分别对应。\nSPI 模块会频繁触发传输中断，因此需要关闭其 5 个中断源使能，对应代码如下：\nregvalue=READ_PERI_REG(SPI_FLASH_SLAVE(SPI));\nregvalue&=~(0x3ff);\nWRITE_PERI_REG(SPI_FLASH_SLAVE(SPI),regvalue);\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,688 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 37,
+  "page_label": "37/116",
+  "section": {
+    "id": "",
+    "title": "接口说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "接口说明"
+    ],
+    "level": 3
+  },
+  "page_type": "code",
+  "needs_vision": false,
+  "raw_line_count": 50,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "} SpiAttr;\nSpiData\nSPI 传输的数据结构体\ntypedef struct\n{",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 3,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "} SpiData;\nSpiIntInfo\nSPI 中断配置信息结构体\ntypedef struct\n{",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 18
+    },
+    {
+      "id": "text_004",
+      "text": "function.\n} SpiIntInfo;\n4.5.1.3. 常量\nESP8266 的命令\n4.5.2.\n接口说明\n4.5.2.1. SPIInit\n接口描述\nSPI 模块的初始化。\n名称\n数值\n描述\nMASTER_WRITE_DATA_TO_SLAVE_CMD\n2\nESP8266 从机模式的写数据命令。\nMASTER_READ_DATA_FROM_SLAVE_CMD\n3\nESP8266 从机模式的读数据命令。\nMASTER_WRITE_STATUS_TO_SLAVE_CMD\n1\nESP8266 从机模式的写状态寄存器命令。\nMASTER_READ_STATUS_FROM_SLAVE_CMD 4\nESP8266 工作从机模式的读状态寄存器命令。\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 45
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "SpiSpeed       speed;            ///< SPI Clock",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        437.9092102050781,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "SpiBitOrder    bitOrder;         ///< SPI bit order",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        461.9132385253906,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "} SpiAttr;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        191.8679962158203,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "SpiData",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        133.66897583007812,
+        169.2530059814453,
+        146.78097534179688
+      ]
+    },
+    {
+      "text": "SPI 传输的数据结构体",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        153.69998168945312,
+        236.2760009765625,
+        169.09999084472656
+      ]
+    },
+    {
+      "text": "typedef struct",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        179.02099609375,
+        215.87200927734375,
+        190.27099609375
+      ]
+    },
+    {
+      "text": "{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        198.22100830078125,
+        137.8590087890625,
+        209.47100830078125
+      ]
+    },
+    {
+      "text": "uint16_t    cmd;            ///< Command value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        217.4210205078125,
+        431.908203125,
+        228.6710205078125
+      ]
+    },
+    {
+      "text": "uint8_t     cmdLen;         ///< Command byte length",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        236.6209716796875,
+        467.91424560546875,
+        247.8709716796875
+      ]
+    },
+    {
+      "text": "uint32_t    *addr;          ///< Point to address value",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        255.82098388671875,
+        485.9172668457031,
+        267.07098388671875
+      ]
+    },
+    {
+      "text": "uint8_t     addrLen;        ///< Address byte length",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        275.02099609375,
+        467.91424560546875,
+        286.27099609375
+      ]
+    },
+    {
+      "text": "uint32_t    *data;          ///< Point to data buffer",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        294.22100830078125,
+        473.9152526855469,
+        305.47100830078125
+      ]
+    },
+    {
+      "text": "uint8_t     dataLen;        ///< Data byte length.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        313.4210205078125,
+        455.9122314453125,
+        324.6710205078125
+      ]
+    },
+    {
+      "text": "} SpiData;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        332.6210021972656,
+        191.8679962158203,
+        343.8710021972656
+      ]
+    },
+    {
+      "text": "SpiIntInfo",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        353.88800048828125,
+        177.81100463867188,
+        367.0
+      ]
+    },
+    {
+      "text": "SPI 中断配置信息结构体",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        373.91900634765625,
+        247.2760009765625,
+        389.3190002441406
+      ]
+    },
+    {
+      "text": "typedef struct",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        399.239990234375,
+        215.87200927734375,
+        410.489990234375
+      ]
+    },
+    {
+      "text": "{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        418.44000244140625,
+        137.8590087890625,
+        429.69000244140625
+      ]
+    },
+    {
+      "text": "SpiIntSrc     src;          ///< Interrupt source",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        437.6399841308594,
+        461.9132385253906,
+        448.8899841308594
+      ]
+    },
+    {
+      "text": "void          *isrFunc;     ///< SPI interrupt callback",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        456.8399963378906,
+        485.9172668457031,
+        468.0899963378906
+      ]
+    },
+    {
+      "text": "function.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        470.03997802734375,
+        185.86700439453125,
+        481.28997802734375
+      ]
+    },
+    {
+      "text": "} SpiIntInfo;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        489.239990234375,
+        209.87100219726562,
+        500.489990234375
+      ]
+    },
+    {
+      "text": "4.5.1.3. 常量",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        511.5379943847656,
+        121.43599700927734,
+        526.93798828125
+      ]
+    },
+    {
+      "text": "ESP8266 的命令",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        533.5380249023438,
+        210.83299255371094,
+        548.93798828125
+      ]
+    },
+    {
+      "text": "4.5.2.",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        680.9949951171875,
+        83.8823013305664,
+        695.2990112304688
+      ]
+    },
+    {
+      "text": "接口说明",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        96.37799835205078,
+        679.9750366210938,
+        147.7139892578125,
+        696.7750244140625
+      ]
+    },
+    {
+      "text": "4.5.2.1. SPIInit",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        707.0440063476562,
+        132.64500427246094,
+        720.156005859375
+      ]
+    },
+    {
+      "text": "接口描述",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        727.0750122070312,
+        172.91600036621094,
+        742.4749755859375
+      ]
+    },
+    {
+      "text": "SPI 模块的初始化。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        749.0753173828125,
+        225.2760009765625,
+        764.4752807617188
+      ]
+    },
+    {
+      "text": "名称",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        563.6570434570312,
+        147.85800170898438,
+        576.2570190429688
+      ]
+    },
+    {
+      "text": "数值",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        322.4519958496094,
+        563.6570434570312,
+        340.4519958496094,
+        576.2570190429688
+      ]
+    },
+    {
+      "text": "描述",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        351.69000244140625,
+        563.6570434570312,
+        369.69000244140625,
+        576.2570190429688
+      ]
+    },
+    {
+      "text": "MASTER_WRITE_DATA_TO_SLAVE_CMD",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        585.6259765625,
+        295.68304443359375,
+        596.2459716796875
+      ]
+    },
+    {
+      "text": "2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        322.4519958496094,
+        585.6259765625,
+        327.45599365234375,
+        596.2459716796875
+      ]
+    },
+    {
+      "text": "ESP8266 从机模式的写数据命令。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        351.69000244140625,
+        584.9070434570312,
+        489.885009765625,
+        597.5070190429688
+      ]
+    },
+    {
+      "text": "MASTER_READ_DATA_FROM_SLAVE_CMD",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        606.8759765625,
+        305.57403564453125,
+        617.4959716796875
+      ]
+    },
+    {
+      "text": "3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        322.4519958496094,
+        606.8759765625,
+        327.45599365234375,
+        617.4959716796875
+      ]
+    },
+    {
+      "text": "ESP8266 从机模式的读数据命令。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        351.69000244140625,
+        606.1570434570312,
+        489.885009765625,
+        618.7570190429688
+      ]
+    },
+    {
+      "text": "MASTER_WRITE_STATUS_TO_SLAVE_CMD",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        628.1259765625,
+        306.35699462890625,
+        638.7459716796875
+      ]
+    },
+    {
+      "text": "1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        322.4519958496094,
+        628.1259765625,
+        327.45599365234375,
+        638.7459716796875
+      ]
+    },
+    {
+      "text": "ESP8266 从机模式的写状态寄存器命令。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        351.69000244140625,
+        627.4070434570312,
+        516.885009765625,
+        640.0070190429688
+      ]
+    },
+    {
+      "text": "MASTER_READ_STATUS_FROM_SLAVE_CMD 4",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        129.85800170898438,
+        649.3759765625,
+        327.45599365234375,
+        659.9959716796875
+      ]
+    },
+    {
+      "text": "ESP8266 工作从机模式的读状态寄存器命令。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        351.69000244140625,
+        648.6570434570312,
+        534.885009765625,
+        661.2570190429688
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "28 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "SpiSpeed",
+          "speed;",
+          "///< SPI Clock"
+        ],
+        [
+          "SpiBitOrder",
+          "bitOrder;",
+          "///< SPI bit order"
+        ]
+      ],
+      "start_line": 1,
+      "end_line": 2
+    },
+    {
+      "id": "table_002",
+      "rows": [
+        [
+          "uint16_t",
+          "cmd;",
+          "///< Command value"
+        ],
+        [
+          "uint8_t",
+          "cmdLen;",
+          "///< Command byte length"
+        ],
+        [
+          "uint32_t",
+          "*addr;",
+          "///< Point to address value"
+        ],
+        [
+          "uint8_t",
+          "addrLen;",
+          "///< Address byte length"
+        ],
+        [
+          "uint32_t",
+          "*data;",
+          "///< Point to data buffer"
+        ],
+        [
+          "uint8_t",
+          "dataLen;",
+          "///< Data byte length."
+        ]
+      ],
+      "start_line": 8,
+      "end_line": 13
+    },
+    {
+      "id": "table_003",
+      "rows": [
+        [
+          "SpiIntSrc",
+          "src;",
+          "///< Interrupt source"
+        ],
+        [
+          "void",
+          "*isrFunc;",
+          "///< SPI interrupt callback"
+        ]
+      ],
+      "start_line": 19,
+      "end_line": 20
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\n\n} SpiAttr;\nSpiData\nSPI 传输的数据结构体\ntypedef struct\n{\n\n} SpiData;\nSpiIntInfo\nSPI 中断配置信息结构体\ntypedef struct\n{\n\nfunction.\n} SpiIntInfo;\n4.5.1.3. 常量\nESP8266 的命令\n4.5.2.\n接口说明\n4.5.2.1. SPIInit\n接口描述\nSPI 模块的初始化。\n名称\n数值\n描述\nMASTER_WRITE_DATA_TO_SLAVE_CMD\n2\nESP8266 从机模式的写数据命令。\nMASTER_READ_DATA_FROM_SLAVE_CMD\n3\nESP8266 从机模式的读数据命令。\nMASTER_WRITE_STATUS_TO_SLAVE_CMD\n1\nESP8266 从机模式的写状态寄存器命令。\nMASTER_READ_STATUS_FROM_SLAVE_CMD 4\nESP8266 工作从机模式的读状态寄存器命令。\nEspressif\n/\n\n| SpiSpeed | speed; | ///< SPI Clock |\n| --- | --- | --- |\n| SpiBitOrder | bitOrder; | ///< SPI bit order |\n\n| uint16_t | cmd; | ///< Command value |\n| --- | --- | --- |\n| uint8_t | cmdLen; | ///< Command byte length |\n| uint32_t | *addr; | ///< Point to address value |\n| uint8_t | addrLen; | ///< Address byte length |\n| uint32_t | *data; | ///< Point to data buffer |\n| uint8_t | dataLen; | ///< Data byte length. |\n\n| SpiIntSrc | src; | ///< Interrupt source |\n| --- | --- | --- |\n| void | *isrFunc; | ///< SPI interrupt callback |\n",
+  "warnings": [],
+  "needs_review": false
+}

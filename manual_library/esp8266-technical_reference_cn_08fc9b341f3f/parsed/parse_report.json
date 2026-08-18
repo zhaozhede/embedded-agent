@@ -1,0 +1,17 @@
+{
+  "status": "parsed",
+  "total_pages": 116,
+  "parsed_pages": 116,
+  "failed_pages": [],
+  "vision_used_pages": [],
+  "warnings": [],
+  "cleanup": {
+    "removed_repeated_marginalia_lines": 319
+  },
+  "cost": {
+    "vision_calls": 0,
+    "text_model_calls": 0,
+    "estimated_tokens": 0
+  },
+  "duration_seconds": 0
+}

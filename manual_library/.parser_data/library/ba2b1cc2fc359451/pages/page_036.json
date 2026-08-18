@@ -1,0 +1,850 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 36,
+  "page_label": "36/59",
+  "section": {
+    "id": "",
+    "title": "10.1.8  Set Segment Re-map (A0h/A1h)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.1 Fundamental Command",
+      "10.1.8  Set Segment Re-map (A0h/A1h)"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 100,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 36/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "10.1.5 Set Page Address (22h)\nThis triple byte command specifies page start address and end address of the display data RAM. This\ncommand also sets the page address pointer to page start address.  This pointer is used to define the current\nread/write page address in graphic display data RAM. If vertical address increment mode is enabled by\ncommand 20h, after finishing read/write one page data, it is incremented automatically to the next page\naddress.  Whenever the page address pointer finishes accessing the end page address, it is reset back to start\npage address.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 15
+    },
+    {
+      "id": "text_003",
+      "text": "The figure below shows the way of column and page address pointer movement through the example: column\nstart address is set to 2 and column end address is set to 125, page start address is set to 1 and page end\naddress is set to 6;  Horizontal address increment mode is enabled by command 20h.  In this case, the graphic\ndisplay data RAM column accessible range is from column 2 to column 125 and from page 1 to page 6 only.\nIn addition, the column address pointer is set to 2 and page address pointer is set to 1.  After finishing\nread/write one pixel of data, the column address is increased automatically by 1 to access the next RAM\nlocation for next read/write operation (solid line in Figure 10-5).  Whenever the column address pointer\nfinishes accessing the end column 125, it is reset back to column 2 and page address is automatically\nincreased by 1 (solid line in Figure 10-5).  While the end page 6 and end column 125 RAM location is\naccessed, the page address is reset back to 1 and the column address is reset back to 2 (dotted line in Figure\n10-5).  .\nFigure 10-5 : Example of Column and Row Address Pointer Movement",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 17,
+      "end_line": 28
+    },
+    {
+      "id": "text_004",
+      "text": "Col 0\nCol 1\nCol 2\n…..\n…….\nCol 125 Col 126 Col 127\nPAGE0",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 30,
+      "end_line": 36
+    },
+    {
+      "id": "text_005",
+      "text": "PAGE1",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 45,
+      "end_line": 45
+    },
+    {
+      "id": "text_006",
+      "text": ":",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 54,
+      "end_line": 54
+    },
+    {
+      "id": "text_007",
+      "text": ":",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 58,
+      "end_line": 58
+    },
+    {
+      "id": "text_008",
+      "text": "PAGE6",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 63
+    },
+    {
+      "id": "text_009",
+      "text": "PAGE7",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 72,
+      "end_line": 72
+    },
+    {
+      "id": "text_010",
+      "text": ":",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 76,
+      "end_line": 76
+    },
+    {
+      "id": "text_011",
+      "text": "10.1.6 Set Display Start Line (40h~7Fh)\nThis command sets the Display Start Line register to determine starting address of display RAM, by selecting\na value from 0 to 63. With value equal to 0, RAM row 0 is mapped to COM0. With value equal to 1, RAM\nrow 1 is mapped to COM0 and so on.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 82,
+      "end_line": 85
+    },
+    {
+      "id": "text_012",
+      "text": "Refer to Table 10-1 for more illustrations.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 87,
+      "end_line": 87
+    },
+    {
+      "id": "text_013",
+      "text": "10.1.7 Set Contrast Control for BANK0 (81h)\nThis command sets the Contrast Setting of the display. The chip has 256 contrast steps from 00h to FFh. The\nsegment output current increases as the contrast step value increases.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 89,
+      "end_line": 91
+    },
+    {
+      "id": "text_014",
+      "text": "10.1.8  Set Segment Re-map (A0h/A1h)\nThis command changes the mapping between the display data column address and the segment driver. It\nallows flexibility in OLED module design. Please refer to Table 9-1.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 94,
+      "end_line": 96
+    },
+    {
+      "id": "text_015",
+      "text": "This command only affects subsequent data input.  Data already stored in GDDRAM will have no changes.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 98,
+      "end_line": 98
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 36/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "10.1.5 Set Page Address (22h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        214.949951171875,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "This triple byte command specifies page start address and end address of the display data RAM. This",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        541.3206787109375,
+        101.3113784790039
+      ]
+    },
+    {
+      "text": "command also sets the page address pointer to page start address.  This pointer is used to define the current",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        101.8164291381836,
+        541.3480834960938,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "read/write page address in graphic display data RAM. If vertical address increment mode is enabled by",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        114.41048431396484,
+        541.4042358398438,
+        126.56534576416016
+      ]
+    },
+    {
+      "text": "command 20h, after finishing read/write one page data, it is incremented automatically to the next page",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        127.07039642333984,
+        541.4327392578125,
+        139.22525024414062
+      ]
+    },
+    {
+      "text": "address.  Whenever the page address pointer finishes accessing the end page address, it is reset back to start",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        139.73031616210938,
+        541.37548828125,
+        151.88516235351562
+      ]
+    },
+    {
+      "text": "page address.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        152.32437133789062,
+        116.02928161621094,
+        164.47921752929688
+      ]
+    },
+    {
+      "text": "The figure below shows the way of column and page address pointer movement through the example: column",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        177.64419555664062,
+        541.3780517578125,
+        189.79904174804688
+      ]
+    },
+    {
+      "text": "start address is set to 2 and column end address is set to 125, page start address is set to 1 and page end",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        190.23825073242188,
+        541.4459838867188,
+        202.39309692382812
+      ]
+    },
+    {
+      "text": "address is set to 6;  Horizontal address increment mode is enabled by command 20h.  In this case, the graphic",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        202.89816284179688,
+        541.3655395507812,
+        215.05300903320312
+      ]
+    },
+    {
+      "text": "display data RAM column accessible range is from column 2 to column 125 and from page 1 to page 6 only.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99995422363281,
+        215.49221801757812,
+        544.1768188476562,
+        227.64706420898438
+      ]
+    },
+    {
+      "text": "In addition, the column address pointer is set to 2 and page address pointer is set to 1.  After finishing",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        228.15213012695312,
+        541.4208374023438,
+        240.30697631835938
+      ]
+    },
+    {
+      "text": "read/write one pixel of data, the column address is increased automatically by 1 to access the next RAM",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        240.81204223632812,
+        541.3997192382812,
+        252.96688842773438
+      ]
+    },
+    {
+      "text": "location for next read/write operation (solid line in Figure 10-5).  Whenever the column address pointer",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99995422363281,
+        253.41708374023438,
+        541.30859375,
+        265.5914001464844
+      ]
+    },
+    {
+      "text": "finishes accessing the end column 125, it is reset back to column 2 and page address is automatically",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99761962890625,
+        266.0964660644531,
+        541.4087524414062,
+        278.2513122558594
+      ]
+    },
+    {
+      "text": "increased by 1 (solid line in Figure 10-5).  While the end page 6 and end column 125 RAM location is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99761962890625,
+        278.7563781738281,
+        541.3928833007812,
+        290.9113464355469
+      ]
+    },
+    {
+      "text": "accessed, the page address is reset back to 1 and the column address is reset back to 2 (dotted line in Figure",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.008331298828125,
+        291.3505554199219,
+        541.390869140625,
+        303.5112609863281
+      ]
+    },
+    {
+      "text": "10-5).  .",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00408935546875,
+        304.0163269042969,
+        97.12477111816406,
+        316.1711730957031
+      ]
+    },
+    {
+      "text": "Figure 10-5 : Example of Column and Row Address Pointer Movement",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        144.60000610351562,
+        322.6918640136719,
+        450.4645080566406,
+        333.78399658203125
+      ]
+    },
+    {
+      "text": "Col 0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        147.9617156982422,
+        340.5074157714844,
+        172.49566650390625,
+        351.59954833984375
+      ]
+    },
+    {
+      "text": "Col 1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        187.871337890625,
+        340.5074157714844,
+        212.40528869628906,
+        351.59954833984375
+      ]
+    },
+    {
+      "text": "Col 2",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        227.7809600830078,
+        340.5074157714844,
+        249.77984619140625,
+        351.59954833984375
+      ]
+    },
+    {
+      "text": "…..",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        271.17254638671875,
+        340.5074157714844,
+        288.66748046875,
+        351.59954833984375
+      ]
+    },
+    {
+      "text": "…….",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        307.27960205078125,
+        340.5074157714844,
+        329.7845458984375,
+        351.59954833984375
+      ]
+    },
+    {
+      "text": "Col 125 Col 126 Col 127",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        338.8626708984375,
+        340.5074157714844,
+        453.22601318359375,
+        351.59954833984375
+      ]
+    },
+    {
+      "text": "PAGE0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        96.9000015258789,
+        355.2718811035156,
+        130.53717041015625,
+        366.364013671875
+      ]
+    },
+    {
+      "text": "PAGE1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        96.9000015258789,
+        370.0318603515625,
+        130.53717041015625,
+        381.1239929199219
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        111.05999755859375,
+        384.7918701171875,
+        116.33051300048828,
+        395.8840026855469
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        277.32183837890625,
+        384.7918701171875,
+        282.5923767089844,
+        395.8840026855469
+      ]
+    },
+    {
+      "text": "PAGE6",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        96.9000015258789,
+        399.5518798828125,
+        130.53717041015625,
+        410.6440124511719
+      ]
+    },
+    {
+      "text": "PAGE7",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        96.9000015258789,
+        414.2518615722656,
+        130.53717041015625,
+        425.343994140625
+      ]
+    },
+    {
+      "text": ":",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        277.31011962890625,
+        414.2518615722656,
+        282.5806579589844,
+        425.343994140625
+      ]
+    },
+    {
+      "text": "10.1.6 Set Display Start Line (40h~7Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        469.9197082519531,
+        265.5215759277344,
+        483.3717041015625
+      ]
+    },
+    {
+      "text": "This command sets the Display Start Line register to determine starting address of display RAM, by selecting",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        486.7765197753906,
+        541.3347778320312,
+        498.9313659667969
+      ]
+    },
+    {
+      "text": "a value from 0 to 63. With value equal to 0, RAM row 0 is mapped to COM0. With value equal to 1, RAM",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        499.3705749511719,
+        541.4000854492188,
+        511.5254211425781
+      ]
+    },
+    {
+      "text": "row 1 is mapped to COM0 and so on.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        512.030517578125,
+        230.3344268798828,
+        524.1854248046875
+      ]
+    },
+    {
+      "text": "Refer to Table 10-1 for more illustrations.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        537.2844848632812,
+        241.574951171875,
+        549.451416015625
+      ]
+    },
+    {
+      "text": "10.1.7 Set Contrast Control for BANK0 (81h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        574.4996337890625,
+        295.6463928222656,
+        587.9515991210938
+      ]
+    },
+    {
+      "text": "This command sets the Contrast Setting of the display. The chip has 256 contrast steps from 00h to FFh. The",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        591.3563842773438,
+        541.3011474609375,
+        603.5112915039062
+      ]
+    },
+    {
+      "text": "segment output current increases as the contrast step value increases.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        604.016357421875,
+        359.6831970214844,
+        616.1712646484375
+      ]
+    },
+    {
+      "text": "10.1.8  Set Segment Re-map (A0h/A1h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        652.73974609375,
+        263.26202392578125,
+        666.1917114257812
+      ]
+    },
+    {
+      "text": "This command changes the mapping between the display data column address and the segment driver. It",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        669.5964965820312,
+        541.3416748046875,
+        681.7514038085938
+      ]
+    },
+    {
+      "text": "allows flexibility in OLED module design. Please refer to Table 9-1.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        682.2564697265625,
+        358.5272216796875,
+        694.411376953125
+      ]
+    },
+    {
+      "text": "This command only affects subsequent data input.  Data already stored in GDDRAM will have no changes.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0013427734375,
+        707.510498046875,
+        529.6845703125,
+        719.6654052734375
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.1.5 Set Page Address (22h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        214.949951171875,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "10.1.6 Set Display Start Line (40h~7Fh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        469.9197082519531,
+        265.5215759277344,
+        483.3717041015625
+      ]
+    },
+    {
+      "text": "10.1.7 Set Contrast Control for BANK0 (81h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        574.4996337890625,
+        295.6463928222656,
+        587.9515991210938
+      ]
+    },
+    {
+      "text": "10.1.8  Set Segment Re-map (A0h/A1h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        652.73974609375,
+        263.26202392578125,
+        666.1917114257812
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_036_001",
+      "caption": "Figure 10-5).  Whenever the column address pointer",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_036_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_036_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_036_001",
+        "figure_type": "other",
+        "title": "Figure 10-5).  Whenever the column address pointer",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_036_002",
+      "caption": "Figure 10-5).  While the end page 6 and end column 125 RAM location is",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_036_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_036_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_036_002",
+        "figure_type": "other",
+        "title": "Figure 10-5).  While the end page 6 and end column 125 RAM location is",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_036_003",
+      "caption": "Figure \n10-5).  .",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_036_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_036_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_036_003",
+        "figure_type": "other",
+        "title": "Figure \n10-5).  .",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_036_004",
+      "caption": "Figure 10-5 : Example of Column and Row Address Pointer Movement",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_036_004.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_036_004.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_036_004",
+        "figure_type": "other",
+        "title": "Figure 10-5 : Example of Column and Row Address Pointer Movement",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 36/59\nRev 1.0\nSSD1306\n\n10.1.5 Set Page Address (22h)\nThis triple byte command specifies page start address and end address of the display data RAM. This\ncommand also sets the page address pointer to page start address.  This pointer is used to define the current\nread/write page address in graphic display data RAM. If vertical address increment mode is enabled by\ncommand 20h, after finishing read/write one page data, it is incremented automatically to the next page\naddress.  Whenever the page address pointer finishes accessing the end page address, it is reset back to start\npage address.\n\nThe figure below shows the way of column and page address pointer movement through the example: column\nstart address is set to 2 and column end address is set to 125, page start address is set to 1 and page end\naddress is set to 6;  Horizontal address increment mode is enabled by command 20h.  In this case, the graphic\ndisplay data RAM column accessible range is from column 2 to column 125 and from page 1 to page 6 only.\nIn addition, the column address pointer is set to 2 and page address pointer is set to 1.  After finishing\nread/write one pixel of data, the column address is increased automatically by 1 to access the next RAM\nlocation for next read/write operation (solid line in Figure 10-5).  Whenever the column address pointer\nfinishes accessing the end column 125, it is reset back to column 2 and page address is automatically\nincreased by 1 (solid line in Figure 10-5).  While the end page 6 and end column 125 RAM location is\naccessed, the page address is reset back to 1 and the column address is reset back to 2 (dotted line in Figure\n10-5).  .\nFigure 10-5 : Example of Column and Row Address Pointer Movement\n\nCol 0\nCol 1\nCol 2\n…..\n…….\nCol 125 Col 126 Col 127\nPAGE0\n\nPAGE1\n\n:\n\n:\n\nPAGE6\n\nPAGE7\n\n:\n\n10.1.6 Set Display Start Line (40h~7Fh)\nThis command sets the Display Start Line register to determine starting address of display RAM, by selecting\na value from 0 to 63. With value equal to 0, RAM row 0 is mapped to COM0. With value equal to 1, RAM\nrow 1 is mapped to COM0 and so on.\n\nRefer to Table 10-1 for more illustrations.\n\n10.1.7 Set Contrast Control for BANK0 (81h)\nThis command sets the Contrast Setting of the display. The chip has 256 contrast steps from 00h to FFh. The\nsegment output current increases as the contrast step value increases.\n\n10.1.8  Set Segment Re-map (A0h/A1h)\nThis command changes the mapping between the display data column address and the segment driver. It\nallows flexibility in OLED module design. Please refer to Table 9-1.\n\nThis command only affects subsequent data input.  Data already stored in GDDRAM will have no changes.\n\n#### Figure 10-5).  Whenever the column address pointer\n\n#### Figure 10-5).  While the end page 6 and end column 125 RAM location is\n\n#### Figure \n10-5).  .\n\n#### Figure 10-5 : Example of Column and Row Address Pointer Movement\n",
+  "warnings": [],
+  "needs_review": false
+}

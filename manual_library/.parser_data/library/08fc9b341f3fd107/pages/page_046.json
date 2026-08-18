@@ -1,0 +1,481 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 46,
+  "page_label": "46/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 41,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\nos_memset(sendData, 0, sizeof(sendData));\nSPIMasterRecvData(SpiNum_HSPI, &spiData);\nos_printf(\" Recv Slave data0[0x%08x]\\r\\n\", sendData[0]);\nos_printf(\" Recv Slave data1[0x%08x]\\r\\n\", sendData[1]);\nos_printf(\" Recv Slave data2[0x%08x]\\r\\n\", sendData[2]);\nos_printf(\" Recv Slave data3[0x%08x]\\r\\n\", sendData[3]);\nos_printf(\" Recv Slave data4[0x%08x]\\r\\n\", sendData[4]);\nos_printf(\" Recv Slave data5[0x%08x]\\r\\n\", sendData[5]);\n// read the value of slave status register\nvalue = SPIMasterRecvStatus(SpiNum_HSPI);\nos_printf(\"\\r\\n Master read slave(8266) status[0x%02x]\\r\\n\",\nvalue);\n// write 0x99 into the slave status register\nSPIMasterSendStatus(SpiNum_HSPI, 0x99);\nos_printf(\"\\r\\n Master write status[0x99] to slavue(8266).\n\\r\\n\");\nSHOWSPIREG(SpiNum_HSPI);\n//  Test others slave.Communication format:0bytes command + 0\nbytes address + x bytes Data\n#if 0\nos_printf(\"\\r\\n Master send 4 bytes data to slave\\r\\n\");\nos_memset(sendData, 0, sizeof(sendData));\nsendData[0] = 0x2D3E4F50;\nspiData.cmd = MASTER_WRITE_DATA_TO_SLAVE_CMD;\nspiData.cmdLen = 0;\nspiData.addr = &addr;\nspiData.addrLen = 0;\nspiData.data = sendData;\nspiData.dataLen = 4;\nSPIMasterSendData(SpiNum_HSPI, &spiData);\nos_printf(\"\\r\\n Master receive 4 bytes data from slaver\\n\");\nspiData.cmd = MASTER_READ_DATA_FROM_SLAVE_CMD;\nspiData.cmdLen = 0;\nspiData.addr = &addr;\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 36
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "os_memset(sendData, 0, sizeof(sendData));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        401.9031677246094,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "SPIMasterRecvData(SpiNum_HSPI, &spiData);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        401.9031677246094,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data0[0x%08x]\\r\\n\", sendData[0]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        491.91827392578125,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data1[0x%08x]\\r\\n\", sendData[1]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        131.60198974609375,
+        491.91827392578125,
+        142.85198974609375
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data2[0x%08x]\\r\\n\", sendData[2]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        150.802001953125,
+        491.91827392578125,
+        162.052001953125
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data3[0x%08x]\\r\\n\", sendData[3]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        170.00201416015625,
+        491.91827392578125,
+        181.25201416015625
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data4[0x%08x]\\r\\n\", sendData[4]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        189.20196533203125,
+        491.91827392578125,
+        200.45196533203125
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data5[0x%08x]\\r\\n\", sendData[5]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        208.4019775390625,
+        491.91827392578125,
+        219.6519775390625
+      ]
+    },
+    {
+      "text": "// read the value of slave status register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        246.802001953125,
+        407.9041748046875,
+        258.052001953125
+      ]
+    },
+    {
+      "text": "value = SPIMasterRecvStatus(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        266.00201416015625,
+        401.9031677246094,
+        277.25201416015625
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n Master read slave(8266) status[0x%02x]\\r\\n\",",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        285.20196533203125,
+        515.9223022460938,
+        296.45196533203125
+      ]
+    },
+    {
+      "text": "value);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        298.4019775390625,
+        173.86500549316406,
+        309.6519775390625
+      ]
+    },
+    {
+      "text": "// write 0x99 into the slave status register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        317.60198974609375,
+        419.90618896484375,
+        328.85198974609375
+      ]
+    },
+    {
+      "text": "SPIMasterSendStatus(SpiNum_HSPI, 0x99);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        336.802001953125,
+        389.9011535644531,
+        348.052001953125
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n Master write status[0x99] to slavue(8266).",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        356.0019836425781,
+        497.9192810058594,
+        367.2519836425781
+      ]
+    },
+    {
+      "text": "\\r\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        369.2019958496094,
+        173.86500549316406,
+        380.4519958496094
+      ]
+    },
+    {
+      "text": "SHOWSPIREG(SpiNum_HSPI);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        388.4019775390625,
+        299.88604736328125,
+        399.6519775390625
+      ]
+    },
+    {
+      "text": "//  Test others slave.Communication format:0bytes command + 0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        446.0019836425781,
+        497.9192810058594,
+        457.2519836425781
+      ]
+    },
+    {
+      "text": "bytes address + x bytes Data",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        459.2019958496094,
+        299.88604736328125,
+        470.4519958496094
+      ]
+    },
+    {
+      "text": "#if 0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        478.4019775390625,
+        161.86300659179688,
+        489.6519775390625
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n Master send 4 bytes data to slave\\r\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        497.60198974609375,
+        491.91827392578125,
+        508.85198974609375
+      ]
+    },
+    {
+      "text": "os_memset(sendData, 0, sizeof(sendData));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        516.802001953125,
+        401.9031677246094,
+        528.052001953125
+      ]
+    },
+    {
+      "text": "sendData[0] = 0x2D3E4F50;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        536.0020141601562,
+        305.8870544433594,
+        547.2520141601562
+      ]
+    },
+    {
+      "text": "spiData.cmd = MASTER_WRITE_DATA_TO_SLAVE_CMD;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        555.2019653320312,
+        425.9071960449219,
+        566.4519653320312
+      ]
+    },
+    {
+      "text": "spiData.cmdLen = 0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        574.4019775390625,
+        269.8810119628906,
+        585.6519775390625
+      ]
+    },
+    {
+      "text": "spiData.addr = &addr;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        593.6019897460938,
+        281.8830261230469,
+        604.8519897460938
+      ]
+    },
+    {
+      "text": "spiData.addrLen = 0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        612.802001953125,
+        275.88201904296875,
+        624.052001953125
+      ]
+    },
+    {
+      "text": "spiData.data = sendData;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        632.0020141601562,
+        299.88604736328125,
+        643.2520141601562
+      ]
+    },
+    {
+      "text": "spiData.dataLen = 4;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        651.2019653320312,
+        275.88201904296875,
+        662.4519653320312
+      ]
+    },
+    {
+      "text": "SPIMasterSendData(SpiNum_HSPI, &spiData);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        670.4019775390625,
+        401.9031677246094,
+        681.6519775390625
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n Master receive 4 bytes data from slaver\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        708.802001953125,
+        515.9223022460938,
+        720.052001953125
+      ]
+    },
+    {
+      "text": "spiData.cmd = MASTER_READ_DATA_FROM_SLAVE_CMD;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        728.0020141601562,
+        431.908203125,
+        739.2520141601562
+      ]
+    },
+    {
+      "text": "spiData.cmdLen = 0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        747.2022705078125,
+        269.8810119628906,
+        758.4522705078125
+      ]
+    },
+    {
+      "text": "spiData.addr = &addr;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        766.4022827148438,
+        281.8830261230469,
+        777.6522827148438
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "37 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\nos_memset(sendData, 0, sizeof(sendData));\nSPIMasterRecvData(SpiNum_HSPI, &spiData);\nos_printf(\" Recv Slave data0[0x%08x]\\r\\n\", sendData[0]);\nos_printf(\" Recv Slave data1[0x%08x]\\r\\n\", sendData[1]);\nos_printf(\" Recv Slave data2[0x%08x]\\r\\n\", sendData[2]);\nos_printf(\" Recv Slave data3[0x%08x]\\r\\n\", sendData[3]);\nos_printf(\" Recv Slave data4[0x%08x]\\r\\n\", sendData[4]);\nos_printf(\" Recv Slave data5[0x%08x]\\r\\n\", sendData[5]);\n// read the value of slave status register\nvalue = SPIMasterRecvStatus(SpiNum_HSPI);\nos_printf(\"\\r\\n Master read slave(8266) status[0x%02x]\\r\\n\",\nvalue);\n// write 0x99 into the slave status register\nSPIMasterSendStatus(SpiNum_HSPI, 0x99);\nos_printf(\"\\r\\n Master write status[0x99] to slavue(8266).\n\\r\\n\");\nSHOWSPIREG(SpiNum_HSPI);\n//  Test others slave.Communication format:0bytes command + 0\nbytes address + x bytes Data\n#if 0\nos_printf(\"\\r\\n Master send 4 bytes data to slave\\r\\n\");\nos_memset(sendData, 0, sizeof(sendData));\nsendData[0] = 0x2D3E4F50;\nspiData.cmd = MASTER_WRITE_DATA_TO_SLAVE_CMD;\nspiData.cmdLen = 0;\nspiData.addr = &addr;\nspiData.addrLen = 0;\nspiData.data = sendData;\nspiData.dataLen = 4;\nSPIMasterSendData(SpiNum_HSPI, &spiData);\nos_printf(\"\\r\\n Master receive 4 bytes data from slaver\\n\");\nspiData.cmd = MASTER_READ_DATA_FROM_SLAVE_CMD;\nspiData.cmdLen = 0;\nspiData.addr = &addr;\nEspressif\n/\n",
+  "warnings": [],
+  "needs_review": false
+}

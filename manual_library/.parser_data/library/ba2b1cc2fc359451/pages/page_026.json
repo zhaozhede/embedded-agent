@@ -1,0 +1,778 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 26,
+  "page_label": "26/59",
+  "section": {
+    "id": "",
+    "title": "8.8 SEG/COM Driving block",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.8 SEG/COM Driving block"
+    ],
+    "level": 2
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 54,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 26/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "8.8\nSEG/COM Driving block\nThis block is used to derive the incoming power sources into the different levels of internal use voltage and\ncurrent.\n•\nVCC is the most positive voltage supply.\n•\nVCOMH is the Common deselected level.  It is internally regulated.\n•\nVLSS is the ground path of the analog and panel current.\n•\nIREF is a reference current source for segment current drivers ISEG.  The relationship between reference\ncurrent and segment current of a color is:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 21
+    },
+    {
+      "id": "text_003",
+      "text": "ISEG = Contrast / 256 x IREF x scale factor",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 23,
+      "end_line": 23
+    },
+    {
+      "id": "text_004",
+      "text": "in which\nthe contrast (0~255) is set by Set Contrast command 81h; and\nthe scale factor is 8 by default.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 25,
+      "end_line": 27
+    },
+    {
+      "id": "text_005",
+      "text": "The magnitude of IREF is controlled by the value of resistor, which is connected between IREF pin and\nVss as shown in Figure 8-15.  It is recommended to set IREF to 12.5 ± 2uA so as to achieve ISEG =\n100uA at maximum contrast 255.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 29,
+      "end_line": 31
+    },
+    {
+      "id": "text_006",
+      "text": "Figure 8-15 : IREF  Current Setting by Resistor Value",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 33,
+      "end_line": 33
+    },
+    {
+      "id": "text_007",
+      "text": "Since the voltage at IREF pin is VCC – 2.5V, the value of resistor R1 can be found as below:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 39,
+      "end_line": 39
+    },
+    {
+      "id": "text_008",
+      "text": "For IREF = 12.5uA, VCC =12V:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 41,
+      "end_line": 41
+    },
+    {
+      "id": "text_009",
+      "text": "R1 = (Voltage at IREF – VSS) / IREF",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 43
+    },
+    {
+      "id": "text_010",
+      "text": "SSD1306\nIREF (voltage at\nthis pin =\nVCC – 2.5)\nR1\nVSS\nIREF ~ 12.5uA",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 47,
+      "end_line": 53
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 26/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "8.8",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "SEG/COM Driving block",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        217.34759521484375,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "This block is used to derive the incoming power sources into the different levels of internal use voltage and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        541.336181640625,
+        101.3113784790039
+      ]
+    },
+    {
+      "text": "current.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        101.8164291381836,
+        93.416015625,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.9962158203125,
+        115.04735565185547,
+        80.08847045898438,
+        127.30103302001953
+      ]
+    },
+    {
+      "text": "VCC is the most positive voltage supply.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.992431640625,
+        115.19649505615234,
+        270.7611999511719,
+        127.9959945678711
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00126647949219,
+        128.48228454589844,
+        80.09352111816406,
+        140.7359619140625
+      ]
+    },
+    {
+      "text": "VCOMH is the Common deselected level.  It is internally regulated.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99748229980469,
+        128.63601684570312,
+        380.86651611328125,
+        141.43600463867188
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0024642944336,
+        141.9222869873047,
+        80.09471893310547,
+        154.17596435546875
+      ]
+    },
+    {
+      "text": "VLSS is the ground path of the analog and panel current.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.9986801147461,
+        142.07601928710938,
+        336.66204833984375,
+        154.87600708007812
+      ]
+    },
+    {
+      "text": "•",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00018310546875,
+        155.36228942871094,
+        80.09243774414062,
+        167.615966796875
+      ]
+    },
+    {
+      "text": "IREF is a reference current source for segment current drivers ISEG.  The relationship between reference",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99639892578125,
+        155.51602172851562,
+        541.4442138671875,
+        168.31600952148438
+      ]
+    },
+    {
+      "text": "current and segment current of a color is:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.00592041015625,
+        168.17642211914062,
+        279.4504089355469,
+        180.33126831054688
+      ]
+    },
+    {
+      "text": "ISEG = Contrast / 256 x IREF x scale factor",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        125.99835968017578,
+        193.43038940429688,
+        311.3316650390625,
+        206.23605346679688
+      ]
+    },
+    {
+      "text": "in which",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        126.00463104248047,
+        218.69052124023438,
+        169.7478485107422,
+        230.84536743164062
+      ]
+    },
+    {
+      "text": "the contrast (0~255) is set by Set Contrast command 81h; and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        162.008056640625,
+        231.35043334960938,
+        439.29046630859375,
+        243.50527954101562
+      ]
+    },
+    {
+      "text": "the scale factor is 8 by default.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        162.008056640625,
+        244.01034545898438,
+        299.50848388671875,
+        256.1651916503906
+      ]
+    },
+    {
+      "text": "The magnitude of IREF is controlled by the value of resistor, which is connected between IREF pin and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.001220703125,
+        269.2643127441406,
+        541.3889770507812,
+        282.0760192871094
+      ]
+    },
+    {
+      "text": "Vss as shown in Figure 8-15.  It is recommended to set IREF to 12.5 ± 2uA so as to achieve ISEG =",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99896240234375,
+        281.9364318847656,
+        541.3646240234375,
+        294.7360534667969
+      ]
+    },
+    {
+      "text": "100uA at maximum contrast 255.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99880981445312,
+        294.5306091308594,
+        240.34793090820312,
+        306.6854553222656
+      ]
+    },
+    {
+      "text": "Figure 8-15 : IREF  Current Setting by Resistor Value",
+      "size": 10.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        183.1199951171875,
+        325.8565368652344,
+        411.9456787109375,
+        338.6560363769531
+      ]
+    },
+    {
+      "text": "Since the voltage at IREF pin is VCC – 2.5V, the value of resistor R1 can be found as below:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.0,
+        530.8165283203125,
+        490.38177490234375,
+        543.6160278320312
+      ]
+    },
+    {
+      "text": "For IREF = 12.5uA, VCC =12V:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        125.99946594238281,
+        556.0704956054688,
+        261.4290771484375,
+        568.8759155273438
+      ]
+    },
+    {
+      "text": "R1 = (Voltage at IREF – VSS) / IREF",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        125.99736022949219,
+        581.396240234375,
+        276.2001953125,
+        594.1959838867188
+      ]
+    },
+    {
+      "text": "=  (12 – 2.5) / 12.5uA",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        138.0,
+        593.9964599609375,
+        239.51669311523438,
+        606.1513671875
+      ]
+    },
+    {
+      "text": "=  760KΩ",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        138.0,
+        606.6564331054688,
+        187.364990234375,
+        618.8114013671875
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        316.3800048828125,
+        362.35186767578125,
+        357.26165771484375,
+        373.4440002441406
+      ]
+    },
+    {
+      "text": "IREF (voltage at",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.8750305175781,
+        396.6703796386719,
+        371.6650085449219,
+        408.4993896484375
+      ]
+    },
+    {
+      "text": "this pin =",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.87957763671875,
+        408.19488525390625,
+        349.3223571777344,
+        419.2870178222656
+      ]
+    },
+    {
+      "text": "VCC – 2.5)",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        308.87957763671875,
+        419.8318786621094,
+        353.1517333984375,
+        431.6593933105469
+      ]
+    },
+    {
+      "text": "R1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        254.39999389648438,
+        429.37188720703125,
+        266.0703125,
+        440.4640197753906
+      ]
+    },
+    {
+      "text": "VSS",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.8800048828125,
+        473.35186767578125,
+        284.3418884277344,
+        485.17938232421875
+      ]
+    },
+    {
+      "text": "IREF ~ 12.5uA",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        221.8800048828125,
+        401.35186767578125,
+        277.32421875,
+        413.17938232421875
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.8",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "SEG/COM Driving block",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        217.34759521484375,
+        85.7517318725586
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "=",
+          "(12 – 2.5) / 12.5uA"
+        ],
+        [
+          "=",
+          "760KΩ"
+        ]
+      ],
+      "start_line": 44,
+      "end_line": 45
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_026_001",
+      "caption": "Figure 8-15.  It is recommended to set IREF to 12.5 ± 2uA so as to achieve ISEG =",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_026_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_026_001.json",
+      "vision_result": {
+        "figure_id": "Figure 8-15",
+        "figure_type": "schematic",
+        "title": "I_REF 电流设置通过电阻值",
+        "protocol": "",
+        "signals": [
+          "I_REF",
+          "V_CC",
+          "V_SS"
+        ],
+        "modules": [
+          {
+            "name": "SSD1306",
+            "type": "集成电路芯片",
+            "pins": [
+              {
+                "name": "I_REF",
+                "description": "参考电流引脚，该引脚电压 = V_CC - 2.5V"
+              }
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "from": "SSD1306.I_REF引脚",
+            "to": "R1上端",
+            "type": "电气连接"
+          },
+          {
+            "from": "R1下端",
+            "to": "V_SS",
+            "type": "电气连接"
+          }
+        ],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "I_REF典型值": "12.5uA",
+          "I_REF推荐范围": "12.5 ± 2uA",
+          "I_REF引脚电压": "V_CC - 2.5V",
+          "R1计算示例_V_CC": "12V",
+          "R1计算结果": "760KΩ",
+          "I_SEG最大值条件": "最大对比度255时 I_SEG = 100uA",
+          "对比度设置范围": "0~255",
+          "对比度设置命令": "81h",
+          "默认缩放因子": "8"
+        },
+        "semantic_description": "本图为SSD1306芯片的I_REF参考电流设置原理图。芯片的I_REF引脚通过外部电阻R1连接到地(V_SS)，用于设定段驱动电流的参考电流值。I_REF引脚内部具有V_CC - 2.5V的固定电压降，因此流过R1的电流由(V_CC - 2.5V)/R1决定。文档推荐将I_REF设置为12.5±2uA，以在最大对比度255时获得100uA的段电流I_SEG。图中给出了当V_CC=12V时的计算示例：R1 = (12-2.5)/12.5uA = 760KΩ。段电流I_SEG与参考电流的关系为：I_SEG = Contrast/256 × I_REF × scale factor，其中对比度通过命令81h设置，范围0-255，默认缩放因子为8。",
+        "raw_visible_text": [
+          "8.8 SEG/COM Driving block",
+          "This block is used to derive the incoming power sources into the different levels of internal use voltage and current.",
+          "V_CC is the most positive voltage supply.",
+          "V_COMH is the Common deselected level. It is internally regulated.",
+          "V_LSS is the ground path of the analog and panel current.",
+          "I_REF is a reference current source for segment current drivers I_SEG. The relationship between reference current and segment current of a color is:",
+          "I_SEG = Contrast / 256 x I_REF x scale factor",
+          "in which",
+          "the contrast (0~255) is set by Set Contrast command 81h; and",
+          "the scale factor is 8 by default.",
+          "The magnitude of I_REF is controlled by the value of resistor, which is connected between I_REF pin and V_SS as shown in Figure 8-15. It is recommended to set I_REF to 12.5 ± 2uA so as to achieve I_SEG = 100uA at maximum contrast 255.",
+          "Figure 8-15 : I_REF Current Setting by Resistor Value",
+          "SSD1306",
+          "I_REF ~ 12.5uA",
+          "I_REF (voltage at this pin = V_CC - 2.5)",
+          "R1",
+          "V_SS",
+          "Since the voltage at I_REF pin is V_CC - 2.5V, the value of resistor R1 can be found as below:",
+          "For I_REF = 12.5uA, V_CC =12V:",
+          "R1 = (Voltage at I_REF - V_SS) / I_REF",
+          "= (12 - 2.5) / 12.5uA",
+          "= 760KΩ",
+          "Solomon Systech",
+          "Sep 2007 P 26/59 Rev 1.0 SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_026_002",
+      "caption": "Figure 8-15 : IREF  Current Setting by Resistor Value",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_026_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_026_002.json",
+      "vision_result": {
+        "figure_id": "Figure 8-15",
+        "figure_type": "schematic",
+        "title": "I_REF 电流设置通过电阻值",
+        "protocol": "",
+        "signals": [
+          "I_REF",
+          "V_CC",
+          "V_SS"
+        ],
+        "modules": [
+          {
+            "name": "SSD1306",
+            "type": "集成电路芯片",
+            "pins": [
+              {
+                "name": "I_REF",
+                "description": "参考电流引脚，该引脚电压 = V_CC - 2.5V"
+              }
+            ]
+          }
+        ],
+        "connections": [
+          {
+            "from": "SSD1306.I_REF引脚",
+            "to": "R1上端",
+            "type": "电气连接"
+          },
+          {
+            "from": "R1下端",
+            "to": "V_SS",
+            "type": "电气连接"
+          }
+        ],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "I_REF典型值": "12.5uA",
+          "I_REF推荐范围": "12.5 ± 2uA",
+          "I_REF引脚电压": "V_CC - 2.5V",
+          "R1计算示例_V_CC": "12V",
+          "R1计算结果": "760KΩ",
+          "I_SEG最大值条件": "最大对比度255时 I_SEG = 100uA",
+          "对比度设置范围": "0~255",
+          "对比度设置命令": "81h",
+          "默认缩放因子": "8"
+        },
+        "semantic_description": "本图为SSD1306芯片的I_REF参考电流设置原理图。芯片的I_REF引脚通过外部电阻R1连接到地(V_SS)，用于设定段驱动电流的参考电流值。I_REF引脚内部具有V_CC - 2.5V的固定电压降，因此流过R1的电流由(V_CC - 2.5V)/R1决定。文档推荐将I_REF设置为12.5±2uA，以在最大对比度255时获得100uA的段电流I_SEG。图中给出了当V_CC=12V时的计算示例：R1 = (12-2.5)/12.5uA = 760KΩ。段电流I_SEG与参考电流的关系为：I_SEG = Contrast/256 × I_REF × scale factor，其中对比度通过命令81h设置，范围0-255，默认缩放因子为8。",
+        "raw_visible_text": [
+          "8.8 SEG/COM Driving block",
+          "This block is used to derive the incoming power sources into the different levels of internal use voltage and current.",
+          "V_CC is the most positive voltage supply.",
+          "V_COMH is the Common deselected level. It is internally regulated.",
+          "V_LSS is the ground path of the analog and panel current.",
+          "I_REF is a reference current source for segment current drivers I_SEG. The relationship between reference current and segment current of a color is:",
+          "I_SEG = Contrast / 256 x I_REF x scale factor",
+          "in which",
+          "the contrast (0~255) is set by Set Contrast command 81h; and",
+          "the scale factor is 8 by default.",
+          "The magnitude of I_REF is controlled by the value of resistor, which is connected between I_REF pin and V_SS as shown in Figure 8-15. It is recommended to set I_REF to 12.5 ± 2uA so as to achieve I_SEG = 100uA at maximum contrast 255.",
+          "Figure 8-15 : I_REF Current Setting by Resistor Value",
+          "SSD1306",
+          "I_REF ~ 12.5uA",
+          "I_REF (voltage at this pin = V_CC - 2.5)",
+          "R1",
+          "V_SS",
+          "Since the voltage at I_REF pin is V_CC - 2.5V, the value of resistor R1 can be found as below:",
+          "For I_REF = 12.5uA, V_CC =12V:",
+          "R1 = (Voltage at I_REF - V_SS) / I_REF",
+          "= (12 - 2.5) / 12.5uA",
+          "= 760KΩ",
+          "Solomon Systech",
+          "Sep 2007 P 26/59 Rev 1.0 SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 26/59\nRev 1.0\nSSD1306\n\n8.8\nSEG/COM Driving block\nThis block is used to derive the incoming power sources into the different levels of internal use voltage and\ncurrent.\n•\nVCC is the most positive voltage supply.\n•\nVCOMH is the Common deselected level.  It is internally regulated.\n•\nVLSS is the ground path of the analog and panel current.\n•\nIREF is a reference current source for segment current drivers ISEG.  The relationship between reference\ncurrent and segment current of a color is:\n\nISEG = Contrast / 256 x IREF x scale factor\n\nin which\nthe contrast (0~255) is set by Set Contrast command 81h; and\nthe scale factor is 8 by default.\n\nThe magnitude of IREF is controlled by the value of resistor, which is connected between IREF pin and\nVss as shown in Figure 8-15.  It is recommended to set IREF to 12.5 ± 2uA so as to achieve ISEG =\n100uA at maximum contrast 255.\n\nFigure 8-15 : IREF  Current Setting by Resistor Value\n\nSince the voltage at IREF pin is VCC – 2.5V, the value of resistor R1 can be found as below:\n\nFor IREF = 12.5uA, VCC =12V:\n\nR1 = (Voltage at IREF – VSS) / IREF\n\nSSD1306\nIREF (voltage at\nthis pin =\nVCC – 2.5)\nR1\nVSS\nIREF ~ 12.5uA\n\n| = | (12 – 2.5) / 12.5uA |\n| --- | --- |\n| = | 760KΩ |\n\n#### Figure 8-15.  It is recommended to set IREF to 12.5 ± 2uA so as to achieve ISEG =\n\n#### Figure 8-15 : IREF  Current Setting by Resistor Value\n",
+  "warnings": [],
+  "needs_review": false
+}

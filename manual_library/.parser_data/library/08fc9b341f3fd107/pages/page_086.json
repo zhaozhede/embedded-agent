@@ -1,0 +1,465 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 86,
+  "page_label": "86/116",
+  "section": {
+    "id": "",
+    "title": "流量控制",
+    "path": [
+      "UART 接口说明",
+      "参数配置",
+      "流量控制"
+    ],
+    "level": 3
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "raw_line_count": 37,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "11. UART 接口说明\n11.3.7. 读取 tx/rx 队列内当前剩余的字节数\nTx fifo length：\n(READ_PERI_REG(UART_STATUS(uart_no))>>UART_TXFIFO_CNT_S)\n&UART_TXFIFO_CNT;\n接口：TX_FIFO_LEN(uart_no)\nRx fifo length:\n(READ_PERI_REG(UART_STATUS(UART0))>>UART_RXFIFO_CNT_S)\n&UART_RXFIFO_CNT;\n接口：RF_FIFO_LEN(uart_no)\n11.3.8. 回环操作 (loop-back)\n在 UART_CONF0 寄存器中,配置后，uart tx/rx 在内部短接。\n#define UART_LOOPBACK  (BIT(14))  //回环使能位，1：enable；0：disable\nENABLE：SET_PERI_REG_MASK(UART_CONF0(UART0), UART_LOOPBACK);\n接口：ENABLE_LOOP_BACK(uart_no)\nDISABLE：CLEAR_PERI_REG_MASK(UART_CONF0(UART0), UART_LOOPBACK);\n接口：DISABLE_LOOP_BACK(uart_no)\n11.3.9. 线中止信号\n要产生线上中止信号，可以将 UART_TXD_BRK 置 1，这样在 UART 发送队列发送完\n成后，输出一个 break 信号（tx 输出低电平），需要停止输出将该位置 0。\n#define UART_TXD_BRK (BIT(8))  //线中止信号，1：enable；0：disable。\n11.3.10.流量控制\n配置过程：\n先配置 UART0 的 pin12、pin13 脚复用为 U0CTS 和 U0RTS 功能。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 23
+    },
+    {
+      "id": "text_002",
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, FUNC_U0RTS);\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, FUNC_U0CTS);\n接收方向的硬件流控可以配置阈值，当 rx fifo 中的长度大于所设的阈值，U0RTS 脚就\n会拉高，阻止对方发送。\n配置接收流控阈值：\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 26,
+      "end_line": 32
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "11. UART 接口说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        456.24200439453125,
+        34.016029357910156,
+        541.1420288085938,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "11.3.7. 读取 tx/rx 队列内当前剩余的字节数",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        75.19998168945312,
+        287.7179870605469,
+        91.99998474121094
+      ]
+    },
+    {
+      "text": "Tx fifo length：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        103.64797973632812,
+        200.21800231933594,
+        119.04798126220703
+      ]
+    },
+    {
+      "text": "(READ_PERI_REG(UART_STATUS(uart_no))>>UART_TXFIFO_CNT_S)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        126.6679916381836,
+        458.85003662109375,
+        139.6479949951172
+      ]
+    },
+    {
+      "text": "&UART_TXFIFO_CNT;",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        146.93600463867188,
+        232.8990020751953,
+        159.91600036621094
+      ]
+    },
+    {
+      "text": "接口：TX_FIFO_LEN(uart_no)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        168.10299682617188,
+        293.9380187988281,
+        183.5030059814453
+      ]
+    },
+    {
+      "text": "Rx fifo length:",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        190.80398559570312,
+        193.4969940185547,
+        203.7839813232422
+      ]
+    },
+    {
+      "text": "(READ_PERI_REG(UART_STATUS(UART0))>>UART_RXFIFO_CNT_S)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        211.07199096679688,
+        458.31103515625,
+        224.05198669433594
+      ]
+    },
+    {
+      "text": "&UART_RXFIFO_CNT;",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        231.34103393554688,
+        234.12001037597656,
+        244.32102966308594
+      ]
+    },
+    {
+      "text": "接口：RF_FIFO_LEN(uart_no)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        252.50802612304688,
+        293.9380187988281,
+        267.90802001953125
+      ]
+    },
+    {
+      "text": "11.3.8. 回环操作 (loop-back)",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        281.7079772949219,
+        213.96597290039062,
+        298.5079650878906
+      ]
+    },
+    {
+      "text": "在 UART_CONF0 寄存器中,配置后，uart tx/rx 在内部短接。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        310.1559753417969,
+        417.655029296875,
+        325.55596923828125
+      ]
+    },
+    {
+      "text": "#define UART_LOOPBACK  (BIT(14))  //回环使能位，1：enable；0：disable",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        334.0749816894531,
+        492.68603515625,
+        349.4749755859375
+      ]
+    },
+    {
+      "text": "ENABLE：SET_PERI_REG_MASK(UART_CONF0(UART0), UART_LOOPBACK);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        357.9939880371094,
+        524.135986328125,
+        373.39398193359375
+      ]
+    },
+    {
+      "text": "接口：ENABLE_LOOP_BACK(uart_no)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        381.9129943847656,
+        326.9430236816406,
+        397.31298828125
+      ]
+    },
+    {
+      "text": "DISABLE：CLEAR_PERI_REG_MASK(UART_CONF0(UART0), UART_LOOPBACK);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        405.51300048828125,
+        539.97802734375,
+        420.9129943847656
+      ]
+    },
+    {
+      "text": "接口：DISABLE_LOOP_BACK(uart_no)",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        429.4320068359375,
+        333.5440368652344,
+        444.8320007324219
+      ]
+    },
+    {
+      "text": "11.3.9. 线中止信号",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        458.6319885253906,
+        159.7139892578125,
+        475.4319763183594
+      ]
+    },
+    {
+      "text": "要产生线上中止信号，可以将 UART_TXD_BRK 置 1，这样在 UART 发送队列发送完",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        486.73199462890625,
+        530.9990234375,
+        502.1319885253906
+      ]
+    },
+    {
+      "text": "成后，输出一个 break 信号（tx 输出低电平），需要停止输出将该位置 0。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        504.6510314941406,
+        490.3100280761719,
+        520.051025390625
+      ]
+    },
+    {
+      "text": "#define UART_TXD_BRK (BIT(8))  //线中止信号，1：enable；0：disable。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        528.5700073242188,
+        483.5010070800781,
+        543.969970703125
+      ]
+    },
+    {
+      "text": "11.3.10.流量控制",
+      "size": 12.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        558.0889892578125,
+        148.5623016357422,
+        574.8889770507812
+      ]
+    },
+    {
+      "text": "配置过程：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        586.1890258789062,
+        183.91600036621094,
+        601.5889892578125
+      ]
+    },
+    {
+      "text": "先配置 UART0 的 pin12、pin13 脚复用为 U0CTS 和 U0RTS 功能。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        609.7890014648438,
+        451.99700927734375,
+        625.18896484375
+      ]
+    },
+    {
+      "text": "#define FUNC_U0RTS  4",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        632.8089599609375,
+        247.37498474121094,
+        645.7890014648438
+      ]
+    },
+    {
+      "text": "#define FUNC_U0CTS  4",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        653.0769653320312,
+        247.7159881591797,
+        666.0570068359375
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, FUNC_U0RTS);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        673.3460083007812,
+        447.3880310058594,
+        686.3260498046875
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, FUNC_U0CTS);",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        693.6139526367188,
+        446.9150085449219,
+        706.593994140625
+      ]
+    },
+    {
+      "text": "接收方向的硬件流控可以配置阈值，当 rx fifo 中的长度大于所设的阈值，U0RTS 脚就",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        714.781005859375,
+        535.7950439453125,
+        730.1809692382812
+      ]
+    },
+    {
+      "text": "会拉高，阻止对方发送。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        732.6998291015625,
+        249.91600036621094,
+        748.0997924804688
+      ]
+    },
+    {
+      "text": "配置接收流控阈值：",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        756.2998046875,
+        227.91600036621094,
+        771.6997680664062
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "77 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "#define FUNC_U0RTS",
+          "4"
+        ],
+        [
+          "#define FUNC_U0CTS",
+          "4"
+        ]
+      ],
+      "start_line": 24,
+      "end_line": 25
+    }
+  ],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "11. UART 接口说明\n11.3.7. 读取 tx/rx 队列内当前剩余的字节数\nTx fifo length：\n(READ_PERI_REG(UART_STATUS(uart_no))>>UART_TXFIFO_CNT_S)\n&UART_TXFIFO_CNT;\n接口：TX_FIFO_LEN(uart_no)\nRx fifo length:\n(READ_PERI_REG(UART_STATUS(UART0))>>UART_RXFIFO_CNT_S)\n&UART_RXFIFO_CNT;\n接口：RF_FIFO_LEN(uart_no)\n11.3.8. 回环操作 (loop-back)\n在 UART_CONF0 寄存器中,配置后，uart tx/rx 在内部短接。\n#define UART_LOOPBACK  (BIT(14))  //回环使能位，1：enable；0：disable\nENABLE：SET_PERI_REG_MASK(UART_CONF0(UART0), UART_LOOPBACK);\n接口：ENABLE_LOOP_BACK(uart_no)\nDISABLE：CLEAR_PERI_REG_MASK(UART_CONF0(UART0), UART_LOOPBACK);\n接口：DISABLE_LOOP_BACK(uart_no)\n11.3.9. 线中止信号\n要产生线上中止信号，可以将 UART_TXD_BRK 置 1，这样在 UART 发送队列发送完\n成后，输出一个 break 信号（tx 输出低电平），需要停止输出将该位置 0。\n#define UART_TXD_BRK (BIT(8))  //线中止信号，1：enable；0：disable。\n11.3.10.流量控制\n配置过程：\n先配置 UART0 的 pin12、pin13 脚复用为 U0CTS 和 U0RTS 功能。\n\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, FUNC_U0RTS);\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, FUNC_U0CTS);\n接收方向的硬件流控可以配置阈值，当 rx fifo 中的长度大于所设的阈值，U0RTS 脚就\n会拉高，阻止对方发送。\n配置接收流控阈值：\nEspressif\n/\n\n| #define FUNC_U0RTS | 4 |\n| --- | --- |\n| #define FUNC_U0CTS | 4 |\n",
+  "warnings": [],
+  "needs_review": false
+}

@@ -1,0 +1,5660 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 112,
+  "page_label": "112/116",
+  "section": {
+    "id": "",
+    "title": "附录",
+    "path": [
+      "附录"
+    ],
+    "level": 1
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "raw_line_count": 511,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "ᴫ୯ 1 ҆ GPIO ੀਂ࢏\nGPIO Base Address\n0x60000300\nGPIO RegAddr = PERIPHS_GPIO_BASEADDR+ (OFFSET*4)\nNU\nM\nOFFSET\nRegAddr\nRegName\nSignal\nBitPos\nSW(R/W)\nDescription\n0\n0x0000\n0x60000300 GPIO_OUT\nGPIO_BT_SEL\n[31:16]\nR/W\nBT-Coexist Selection register\nGPIO_OUT_DATA\n[15:0]\nR/W\nThe output value when the GPIO pin is set as output.\n1\n0x0001\n0x60000304 GPIO_OUT_W1TS\n[31:16]\nGPIO_OUT_DATA_W1TS\n[15:0]\nWO\nWriting 1 into a bit in this register will set the related bit in GPIO_OUT_DATA\n2\n0x0002\n0x60000308 GPIO_OUT_W1TC\n[31:16]\nGPIO_OUT_DATA_W1TC\n[15:0]\nWO\nWriting 1 into a bit in this register will clear the related bit in GPIO_OUT_DATA\n3\n0x0003\n0x6000030C GPIO_ENABLE\n[31:22]\nGPIO_SDIO_SEL\n[21:16]\nR/W\nSDIO-dis selection register\nGPIO_ENABLE_DATA\n[15:0]\nR/W\nThe output enable register.\n4\n0x0004\n0x60000310 GPIO_ENABLE_W1TS\n[31:16]\nGPIO_ENABLE_DATA_W1TS\n[15:0]\nWO\nWriting 1 into a bit in this register will set the related bit in GPIO_ENABLE_DATA\n5\n0x0005\n0x60000314 GPIO_ENABLE_W1TC\n[31:16]\nGPIO_ENABLE_DATA_W1TC\n[15:0]\nWO\nWriting 1 into a bit in this register will clear the related bit in GPIO_ENABLE_DATA\n6\n0x0006\n0x60000318 GPIO_IN\nGPIO_STRAPPING\n[31:16]\nThe values of the strapping pins.\nGPIO_IN_DATA\n[15:0]\nThe values of the GPIO pins when the GPIO pin is set as input.\n7\n0x0007\n0x6000031C GPIO_STATUS\n[31:16]\nGPIO_STATUS_INTERRUPT\n[15:0]\nR/W\nInterrupt enable register.\n8\n0x0008\n0x60000320 GPIO_STATUS_W1TS\n[31:16]\nGPIO_STATUS_INTERRUPT_W1TS\n[15:0]\nWO\nWriting 1 into a bit in this register will set the related bit in GPIO_STATUS_INTERRUPT\n9\n0x0009\n0x60000324 GPIO_STATUS_W1TC\n[31:16]\nGPIO_STATUS_INTERRUPT_W1TC\n[15:0]\nWO\nWriting 1 into a bit in this register will clear the related bit in GPIO_STATUS_INTERRUPT\n10\n0x000a\n0x60000328 GPIO_PIN0\n[31:11]\nGPIO_PIN0_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN0_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN0_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN0_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n11\n0x000b\n0x6000032C GPIO_PIN1\n[31:11]\nGPIO_PIN1_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN1_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN1_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN1_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n12\n0x000c\n0x60000330 GPIO_PIN2\n[31:11]\nGPIO_PIN2_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN2_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN2_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN2_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n13\n0x000d\n0x60000334 GPIO_PIN3\n[31:11]\nGPIO_PIN3_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN3_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN3_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN3_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n14\n0x000e\n0x60000338 GPIO_PIN4\n[31:11]\nGPIO_PIN4_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN4_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN4_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN4_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n15\n0x000f\n0x6000033C GPIO_PIN5\n[31:11]\nGPIO_PIN5_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN5_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN5_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN5_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n16\n0x0010\n0x60000340 GPIO_PIN6\n[31:11]\nGPIO_PIN6_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN6_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN6_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN6_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n17\n0x0011\n0x60000344 GPIO_PIN7\n[31:11]\nGPIO_PIN7_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN7_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN7_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN7_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n18\n0x0012\n0x60000348 GPIO_PIN8\n[31:11]\nGPIO_PIN8_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN8_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN8_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN8_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n19\n0x0013\n0x6000034C GPIO_PIN9\n[31:11]\nGPIO_PIN9_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN9_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN9_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN9_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n20\n0x0014\n0x60000350 GPIO_PIN10\n[31:11]\nGPIO_PIN10_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN10_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN10_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN10_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n21\n0x0015\n0x60000354 GPIO_PIN11\n[31:11]\nGPIO_PIN11_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN11_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN11_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN11_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n22\n0x0016\n0x60000358 GPIO_PIN12\n[31:11]\nGPIO_PIN12_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN12_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN12_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN12_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n23\n0x0017\n0x6000035C GPIO_PIN13\n[31:11]\nGPIO_PIN13_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN13_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN13_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN13_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n24\n0x0018\n0x60000360 GPIO_PIN14\n[31:11]\nGPIO_PIN14_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN14_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN14_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN14_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n25\n0x0019\n0x60000364 GPIO_PIN15\n[31:11]\nGPIO_PIN15_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN15_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN15_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN15_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n26\n0x001a\n0x60000368 GPIO_SIGMA_DELTA\n[31:17]\nSIGMA_DELTA_ENABLE\n[16]\nR/W\n1: enable sigma-delta; 0: disable\nSIGMA_DELTA_PRESCALAR\n[15:8]\nR/W\nClock pre-divider for sigma-delta.\nSIGMA_DELTA_TARGET\n[7:0]\nR/W\ntarget level of the sigma-delta. It is a signed byte.\n27\n0x001b\n0x6000036C GPIO_RTC_CALIB_SYNC\nRTC_CALIB_START\n[31]\nR/W\nPositvie edge of this bit will trigger the RTC-clock-calibration process.\n[30:10]\nRTC_PERIOD_NUM\n[9:0]\nR/W\nThe cycle number of RTC-clock during RTC-clock-calibration\n28\n0x001c\n0x60000370 GPIO_RTC_CALIB_VALUE\nRTC_CALIB_RDY\n[31]\n0: during RTC-clock-calibration; 1: RTC-clock-calibration is done\nRTC_CALIB_RDY_REAL\n[30]\n0: during RTC-clock-calibration; 1: RTC-clock-calibration is done\n[29:20]\nRTC_CALIB_VALUE\n[19:0]\nThe cycle number of clk_xtal (crystal clock) for the RTC_PERIOD_NUM cycles of RTC-\nclock",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 510
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "ᴫ୯ 1 ҆ GPIO ੀਂ࢏",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.0,
+        73.4000015258789,
+        605.9400024414062,
+        87.4000015258789
+      ]
+    },
+    {
+      "text": "GPIO Base Address",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        89.47999572753906,
+        163.26998901367188,
+        101.12999725341797
+      ]
+    },
+    {
+      "text": "0x60000300",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        103.47999572753906,
+        129.22000122070312,
+        115.12999725341797
+      ]
+    },
+    {
+      "text": "GPIO RegAddr = PERIPHS_GPIO_BASEADDR+ (OFFSET*4)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        117.47999572753906,
+        342.47998046875,
+        129.1300048828125
+      ]
+    },
+    {
+      "text": "NU",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        145.47999572753906,
+        88.44000244140625,
+        157.1300048828125
+      ]
+    },
+    {
+      "text": "M",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        157.47999572753906,
+        82.70999908447266,
+        169.1300048828125
+      ]
+    },
+    {
+      "text": "OFFSET",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        151.47999572753906,
+        138.41000366210938,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "RegAddr",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        151.47999572753906,
+        203.6300048828125,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "RegName",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        226.0,
+        151.47999572753906,
+        270.45001220703125,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "Signal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        151.47999572753906,
+        383.5899963378906,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "BitPos",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        151.47999572753906,
+        557.4400024414062,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "SW(R/W)",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        151.47999572753906,
+        616.3600463867188,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "Description",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        151.47999572753906,
+        681.9299926757812,
+        163.1300048828125
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        171.47999572753906,
+        79.55999755859375,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "0x0000",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        171.47999572753906,
+        133.97999572753906,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000300 GPIO_OUT",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        171.47999572753906,
+        275.82000732421875,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_BT_SEL",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        171.47999572753906,
+        421.0,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        171.47999572753906,
+        558.2000122070312,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        171.47999572753906,
+        595.4400024414062,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "BT-Coexist Selection register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        171.47999572753906,
+        760.4400024414062,
+        183.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_OUT_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        185.47999572753906,
+        434.7200012207031,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        185.47999572753906,
+        552.6400146484375,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        185.47999572753906,
+        595.4400024414062,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "The output value when the GPIO pin is set as output.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        185.47999572753906,
+        867.1799926757812,
+        197.1300048828125
+      ]
+    },
+    {
+      "text": "1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        199.47999572753906,
+        79.55999755859375,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "0x0001",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        199.47999572753906,
+        133.97999572753906,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000304 GPIO_OUT_W1TS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        199.47999572753906,
+        307.8600158691406,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        199.47999572753906,
+        558.2000122070312,
+        211.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_OUT_DATA_W1TS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        213.47999572753906,
+        466.760009765625,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        213.47999572753906,
+        552.6400146484375,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        213.47999572753906,
+        592.8599853515625,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "Writing 1 into a bit in this register will set the related bit in GPIO_OUT_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        213.47999572753906,
+        967.3599243164062,
+        225.1300048828125
+      ]
+    },
+    {
+      "text": "2",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        227.47999572753906,
+        79.55999755859375,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "0x0002",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        227.47999572753906,
+        133.97999572753906,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000308 GPIO_OUT_W1TC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        227.47999572753906,
+        308.6000061035156,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        227.47999572753906,
+        558.2000122070312,
+        239.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_OUT_DATA_W1TC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        241.47999572753906,
+        467.5,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        241.47999572753906,
+        552.6400146484375,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        241.47999572753906,
+        592.8599853515625,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "Writing 1 into a bit in this register will clear the related bit in GPIO_OUT_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        241.47999572753906,
+        975.4998779296875,
+        253.1300048828125
+      ]
+    },
+    {
+      "text": "3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        255.47999572753906,
+        79.55999755859375,
+        267.1300048828125
+      ]
+    },
+    {
+      "text": "0x0003",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        255.47999572753906,
+        133.97999572753906,
+        267.1300048828125
+      ]
+    },
+    {
+      "text": "0x6000030C GPIO_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        255.47999572753906,
+        293.5899963378906,
+        267.1300048828125
+      ]
+    },
+    {
+      "text": "[31:22]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        255.47999572753906,
+        558.2000122070312,
+        267.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_SDIO_SEL",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        269.4800109863281,
+        432.1199951171875,
+        281.1300048828125
+      ]
+    },
+    {
+      "text": "[21:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        269.4800109863281,
+        558.2000122070312,
+        281.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        269.4800109863281,
+        595.4400024414062,
+        281.1300048828125
+      ]
+    },
+    {
+      "text": "SDIO-dis selection register",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        269.4800109863281,
+        750.6400146484375,
+        281.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_ENABLE_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        283.4800109863281,
+        452.4900207519531,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        283.4800109863281,
+        552.6400146484375,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        283.4800109863281,
+        595.4400024414062,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "The output enable register.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        283.4800109863281,
+        750.1100463867188,
+        295.1300048828125
+      ]
+    },
+    {
+      "text": "4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        297.4800109863281,
+        79.55999755859375,
+        309.1300048828125
+      ]
+    },
+    {
+      "text": "0x0004",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        297.4800109863281,
+        133.97999572753906,
+        309.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000310 GPIO_ENABLE_W1TS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        297.4800109863281,
+        325.6300048828125,
+        309.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        297.4800109863281,
+        558.2000122070312,
+        309.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_ENABLE_DATA_W1TS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        311.4800109863281,
+        484.5299987792969,
+        323.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        311.4800109863281,
+        552.6400146484375,
+        323.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        311.4800109863281,
+        592.8599853515625,
+        323.1300048828125
+      ]
+    },
+    {
+      "text": "Writing 1 into a bit in this register will set the related bit in GPIO_ENABLE_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        311.4800109863281,
+        985.1298828125,
+        323.1300048828125
+      ]
+    },
+    {
+      "text": "5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        324.4800109863281,
+        79.55999755859375,
+        336.1300048828125
+      ]
+    },
+    {
+      "text": "0x0005",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        324.4800109863281,
+        133.97999572753906,
+        336.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000314 GPIO_ENABLE_W1TC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        324.4800109863281,
+        326.3699951171875,
+        336.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        324.4800109863281,
+        558.2000122070312,
+        336.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_ENABLE_DATA_W1TC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        338.4800109863281,
+        485.2699890136719,
+        350.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        338.4800109863281,
+        552.6400146484375,
+        350.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        338.4800109863281,
+        592.8599853515625,
+        350.1300048828125
+      ]
+    },
+    {
+      "text": "Writing 1 into a bit in this register will clear the related bit in GPIO_ENABLE_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        338.4800109863281,
+        993.2698974609375,
+        350.1300048828125
+      ]
+    },
+    {
+      "text": "6",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        352.4800109863281,
+        79.55999755859375,
+        364.1300048828125
+      ]
+    },
+    {
+      "text": "0x0006",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        352.4800109863281,
+        133.97999572753906,
+        364.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000318 GPIO_IN",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        352.4800109863281,
+        265.07000732421875,
+        364.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_STRAPPING",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        352.4800109863281,
+        441.1700134277344,
+        364.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        352.4800109863281,
+        558.2000122070312,
+        364.1300048828125
+      ]
+    },
+    {
+      "text": "The values of the strapping pins.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        352.4800109863281,
+        776.5900268554688,
+        364.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_IN_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        366.4800109863281,
+        423.9700012207031,
+        378.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        366.4800109863281,
+        552.6400146484375,
+        378.1300048828125
+      ]
+    },
+    {
+      "text": "The values of the GPIO pins when the GPIO pin is set as input.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        366.4800109863281,
+        910.5099487304688,
+        378.1300048828125
+      ]
+    },
+    {
+      "text": "7",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        380.4800109863281,
+        79.55999755859375,
+        392.1300048828125
+      ]
+    },
+    {
+      "text": "0x0007",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        380.4800109863281,
+        133.97999572753906,
+        392.1300048828125
+      ]
+    },
+    {
+      "text": "0x6000031C GPIO_STATUS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        380.4800109863281,
+        291.5600280761719,
+        392.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        380.4800109863281,
+        558.2000122070312,
+        392.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_STATUS_INTERRUPT",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        394.4800109863281,
+        481.3599853515625,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        394.4800109863281,
+        552.6400146484375,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        394.4800109863281,
+        595.4400024414062,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "Interrupt enable register.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        394.4800109863281,
+        739.5400390625,
+        406.1300048828125
+      ]
+    },
+    {
+      "text": "8",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        408.4800109863281,
+        79.55999755859375,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "0x0008",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        408.4800109863281,
+        133.97999572753906,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000320 GPIO_STATUS_W1TS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        408.4800109863281,
+        323.6000061035156,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        408.4800109863281,
+        558.2000122070312,
+        420.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_STATUS_INTERRUPT_W1TS",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        422.4800109863281,
+        513.4000244140625,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        422.4800109863281,
+        552.6400146484375,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        422.4800109863281,
+        592.8599853515625,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "Writing 1 into a bit in this register will set the related bit in GPIO_STATUS_INTERRUPT",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        422.4800109863281,
+        1013.9999389648438,
+        434.1300048828125
+      ]
+    },
+    {
+      "text": "9",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        436.4800109863281,
+        79.55999755859375,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "0x0009",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        436.4800109863281,
+        133.97999572753906,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000324 GPIO_STATUS_W1TC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        436.4800109863281,
+        324.3399963378906,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "[31:16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        436.4800109863281,
+        558.2000122070312,
+        448.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_STATUS_INTERRUPT_W1TC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        450.4800109863281,
+        514.1400146484375,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "[15:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        450.4800109863281,
+        552.6400146484375,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "WO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        450.4800109863281,
+        592.8599853515625,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "Writing 1 into a bit in this register will clear the related bit in GPIO_STATUS_INTERRUPT",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        450.4800109863281,
+        1022.139892578125,
+        462.1300048828125
+      ]
+    },
+    {
+      "text": "10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        464.4800109863281,
+        85.1199951171875,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "0x000a",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        464.4800109863281,
+        133.7899932861328,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000328 GPIO_PIN0",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        464.4800109863281,
+        277.1099853515625,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        464.4800109863281,
+        558.2000122070312,
+        476.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN0_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        478.4800109863281,
+        497.41998291015625,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        478.4800109863281,
+        544.300048828125,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        478.4800109863281,
+        595.4400024414062,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        478.4800109863281,
+        1024.3699951171875,
+        490.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN0_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        498.4800109863281,
+        457.4700012207031,
+        510.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        498.4800109863281,
+        547.0800170898438,
+        510.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        498.4800109863281,
+        595.4400024414062,
+        510.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        492.4800109863281,
+        1027.2098388671875,
+        504.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        504.4800109863281,
+        651.1799926757812,
+        516.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        518.47998046875,
+        547.0800170898438,
+        530.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN0_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        532.47998046875,
+        447.6600036621094,
+        544.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        532.47998046875,
+        538.7400512695312,
+        544.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        532.47998046875,
+        595.4400024414062,
+        544.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        532.47998046875,
+        737.3399658203125,
+        544.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        546.47998046875,
+        538.7400512695312,
+        558.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN0_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        560.47998046875,
+        453.5899963378906,
+        572.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        560.47998046875,
+        538.7400512695312,
+        572.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        560.47998046875,
+        595.4400024414062,
+        572.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        560.47998046875,
+        764.75,
+        572.1300048828125
+      ]
+    },
+    {
+      "text": "11",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        574.47998046875,
+        85.1199951171875,
+        586.1300048828125
+      ]
+    },
+    {
+      "text": "0x000b",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        574.47998046875,
+        134.35000610351562,
+        586.1300048828125
+      ]
+    },
+    {
+      "text": "0x6000032C GPIO_PIN1",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        574.47998046875,
+        277.1099853515625,
+        586.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        574.47998046875,
+        558.2000122070312,
+        586.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN1_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        588.47998046875,
+        497.41998291015625,
+        600.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        588.47998046875,
+        544.300048828125,
+        600.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        588.47998046875,
+        595.4400024414062,
+        600.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        588.47998046875,
+        1024.3699951171875,
+        600.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN1_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        608.47998046875,
+        457.4700012207031,
+        620.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        608.47998046875,
+        547.0800170898438,
+        620.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        608.47998046875,
+        595.4400024414062,
+        620.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        602.47998046875,
+        1027.2098388671875,
+        614.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        614.47998046875,
+        651.1799926757812,
+        626.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        628.47998046875,
+        547.0800170898438,
+        640.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN1_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        642.47998046875,
+        447.6600036621094,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        642.47998046875,
+        538.7400512695312,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        642.47998046875,
+        595.4400024414062,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        642.47998046875,
+        737.3399658203125,
+        654.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        656.47998046875,
+        538.7400512695312,
+        668.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN1_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        670.47998046875,
+        453.5899963378906,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        670.47998046875,
+        538.7400512695312,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        670.47998046875,
+        595.4400024414062,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        670.47998046875,
+        764.75,
+        682.1300048828125
+      ]
+    },
+    {
+      "text": "12",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        684.47998046875,
+        85.1199951171875,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "0x000c",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        684.47998046875,
+        133.7899932861328,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000330 GPIO_PIN2",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        684.47998046875,
+        277.1099853515625,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        684.47998046875,
+        558.2000122070312,
+        696.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN2_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        698.47998046875,
+        497.41998291015625,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        698.47998046875,
+        544.300048828125,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        698.47998046875,
+        595.4400024414062,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        698.47998046875,
+        1024.3699951171875,
+        710.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN2_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        718.47998046875,
+        457.4700012207031,
+        730.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        718.47998046875,
+        547.0800170898438,
+        730.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        718.47998046875,
+        595.4400024414062,
+        730.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        712.47998046875,
+        1027.2098388671875,
+        724.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        724.47998046875,
+        651.1799926757812,
+        736.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        738.47998046875,
+        547.0800170898438,
+        750.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN2_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        752.47998046875,
+        447.6600036621094,
+        764.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        752.47998046875,
+        538.7400512695312,
+        764.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        752.47998046875,
+        595.4400024414062,
+        764.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        752.47998046875,
+        737.3399658203125,
+        764.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        766.47998046875,
+        538.7400512695312,
+        778.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN2_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        780.47998046875,
+        453.5899963378906,
+        792.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        780.47998046875,
+        538.7400512695312,
+        792.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        780.47998046875,
+        595.4400024414062,
+        792.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        780.47998046875,
+        764.75,
+        792.1300048828125
+      ]
+    },
+    {
+      "text": "13",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        794.47998046875,
+        85.1199951171875,
+        806.1300048828125
+      ]
+    },
+    {
+      "text": "0x000d",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        794.47998046875,
+        134.35000610351562,
+        806.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000334 GPIO_PIN3",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        794.47998046875,
+        277.1099853515625,
+        806.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        794.47998046875,
+        558.2000122070312,
+        806.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN3_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        808.47998046875,
+        497.41998291015625,
+        820.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        808.47998046875,
+        544.300048828125,
+        820.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        808.47998046875,
+        595.4400024414062,
+        820.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        808.47998046875,
+        1024.3699951171875,
+        820.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN3_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        827.47998046875,
+        457.4700012207031,
+        839.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        827.47998046875,
+        547.0800170898438,
+        839.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        827.47998046875,
+        595.4400024414062,
+        839.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        821.47998046875,
+        1027.2098388671875,
+        833.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        833.47998046875,
+        651.1799926757812,
+        845.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        847.47998046875,
+        547.0800170898438,
+        859.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN3_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        861.47998046875,
+        447.6600036621094,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        861.47998046875,
+        538.7400512695312,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        861.47998046875,
+        595.4400024414062,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        861.47998046875,
+        737.3399658203125,
+        873.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        875.47998046875,
+        538.7400512695312,
+        887.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN3_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        889.47998046875,
+        453.5899963378906,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        889.47998046875,
+        538.7400512695312,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        889.47998046875,
+        595.4400024414062,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        889.47998046875,
+        764.75,
+        901.1300048828125
+      ]
+    },
+    {
+      "text": "14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        903.47998046875,
+        85.1199951171875,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "0x000e",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        903.47998046875,
+        133.7899932861328,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000338 GPIO_PIN4",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        903.47998046875,
+        277.1099853515625,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        903.47998046875,
+        558.2000122070312,
+        915.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN4_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        917.47998046875,
+        497.41998291015625,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        917.47998046875,
+        544.300048828125,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        917.47998046875,
+        595.4400024414062,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        917.47998046875,
+        1024.3699951171875,
+        929.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN4_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        937.47998046875,
+        457.4700012207031,
+        949.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        937.47998046875,
+        547.0800170898438,
+        949.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        937.47998046875,
+        595.4400024414062,
+        949.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        931.47998046875,
+        1027.2098388671875,
+        943.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        943.47998046875,
+        651.1799926757812,
+        955.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        957.47998046875,
+        547.0800170898438,
+        969.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN4_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        971.47998046875,
+        447.6600036621094,
+        983.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        971.47998046875,
+        538.7400512695312,
+        983.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        971.47998046875,
+        595.4400024414062,
+        983.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        971.47998046875,
+        737.3399658203125,
+        983.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        985.47998046875,
+        538.7400512695312,
+        997.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN4_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        999.47998046875,
+        453.5899963378906,
+        1011.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        999.47998046875,
+        538.7400512695312,
+        1011.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        999.47998046875,
+        595.4400024414062,
+        1011.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        999.47998046875,
+        764.75,
+        1011.1300048828125
+      ]
+    },
+    {
+      "text": "15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1013.47998046875,
+        85.1199951171875,
+        1025.1300048828125
+      ]
+    },
+    {
+      "text": "0x000f",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1013.47998046875,
+        131.3800048828125,
+        1025.1300048828125
+      ]
+    },
+    {
+      "text": "0x6000033C GPIO_PIN5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1013.47998046875,
+        277.1099853515625,
+        1025.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1013.47998046875,
+        558.2000122070312,
+        1025.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN5_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1027.47998046875,
+        497.41998291015625,
+        1039.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1027.47998046875,
+        544.300048828125,
+        1039.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1027.47998046875,
+        595.4400024414062,
+        1039.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1027.47998046875,
+        1024.3699951171875,
+        1039.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN5_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1047.47998046875,
+        457.4700012207031,
+        1059.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1047.47998046875,
+        547.0800170898438,
+        1059.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1047.47998046875,
+        595.4400024414062,
+        1059.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1041.47998046875,
+        1027.2098388671875,
+        1053.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1053.47998046875,
+        651.1799926757812,
+        1065.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1067.47998046875,
+        547.0800170898438,
+        1079.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN5_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1081.47998046875,
+        447.6600036621094,
+        1093.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1081.47998046875,
+        538.7400512695312,
+        1093.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1081.47998046875,
+        595.4400024414062,
+        1093.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1081.47998046875,
+        737.3399658203125,
+        1093.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1095.47998046875,
+        538.7400512695312,
+        1107.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN5_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1109.47998046875,
+        453.5899963378906,
+        1121.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1109.47998046875,
+        538.7400512695312,
+        1121.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1109.47998046875,
+        595.4400024414062,
+        1121.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1109.47998046875,
+        764.75,
+        1121.1300048828125
+      ]
+    },
+    {
+      "text": "16",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1123.47998046875,
+        85.1199951171875,
+        1135.1300048828125
+      ]
+    },
+    {
+      "text": "0x0010",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1123.47998046875,
+        133.97999572753906,
+        1135.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000340 GPIO_PIN6",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1123.47998046875,
+        277.1099853515625,
+        1135.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1123.47998046875,
+        558.2000122070312,
+        1135.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN6_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1137.47998046875,
+        497.41998291015625,
+        1149.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1137.47998046875,
+        544.300048828125,
+        1149.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1137.47998046875,
+        595.4400024414062,
+        1149.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1137.47998046875,
+        1024.3699951171875,
+        1149.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN6_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1157.47998046875,
+        457.4700012207031,
+        1169.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1157.47998046875,
+        547.0800170898438,
+        1169.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1157.47998046875,
+        595.4400024414062,
+        1169.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1151.47998046875,
+        1027.2098388671875,
+        1163.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1163.47998046875,
+        651.1799926757812,
+        1175.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1177.47998046875,
+        547.0800170898438,
+        1189.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN6_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1191.47998046875,
+        447.6600036621094,
+        1203.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1191.47998046875,
+        538.7400512695312,
+        1203.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1191.47998046875,
+        595.4400024414062,
+        1203.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1191.47998046875,
+        737.3399658203125,
+        1203.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1205.47998046875,
+        538.7400512695312,
+        1217.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN6_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1219.47998046875,
+        453.5899963378906,
+        1231.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1219.47998046875,
+        538.7400512695312,
+        1231.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1219.47998046875,
+        595.4400024414062,
+        1231.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1219.47998046875,
+        764.75,
+        1231.1300048828125
+      ]
+    },
+    {
+      "text": "17",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1233.47998046875,
+        85.1199951171875,
+        1245.1300048828125
+      ]
+    },
+    {
+      "text": "0x0011",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1233.47998046875,
+        133.97999572753906,
+        1245.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000344 GPIO_PIN7",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1233.47998046875,
+        277.1099853515625,
+        1245.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1233.47998046875,
+        558.2000122070312,
+        1245.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN7_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1247.47998046875,
+        497.41998291015625,
+        1259.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1247.47998046875,
+        544.300048828125,
+        1259.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1247.47998046875,
+        595.4400024414062,
+        1259.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1247.47998046875,
+        1024.3699951171875,
+        1259.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN7_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1267.47998046875,
+        457.4700012207031,
+        1279.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1267.47998046875,
+        547.0800170898438,
+        1279.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1267.47998046875,
+        595.4400024414062,
+        1279.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1261.47998046875,
+        1027.2098388671875,
+        1273.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1273.47998046875,
+        651.1799926757812,
+        1285.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1287.47998046875,
+        547.0800170898438,
+        1299.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN7_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1301.47998046875,
+        447.6600036621094,
+        1313.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1301.47998046875,
+        538.7400512695312,
+        1313.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1301.47998046875,
+        595.4400024414062,
+        1313.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1301.47998046875,
+        737.3399658203125,
+        1313.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1315.47998046875,
+        538.7400512695312,
+        1327.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN7_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1329.47998046875,
+        453.5899963378906,
+        1341.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1329.47998046875,
+        538.7400512695312,
+        1341.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1329.47998046875,
+        595.4400024414062,
+        1341.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1329.47998046875,
+        764.75,
+        1341.1300048828125
+      ]
+    },
+    {
+      "text": "18",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1343.47998046875,
+        85.1199951171875,
+        1355.1300048828125
+      ]
+    },
+    {
+      "text": "0x0012",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1343.47998046875,
+        133.97999572753906,
+        1355.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000348 GPIO_PIN8",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1343.47998046875,
+        277.1099853515625,
+        1355.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1343.47998046875,
+        558.2000122070312,
+        1355.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN8_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1356.47998046875,
+        497.41998291015625,
+        1368.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1356.47998046875,
+        544.300048828125,
+        1368.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1356.47998046875,
+        595.4400024414062,
+        1368.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1356.47998046875,
+        1024.3699951171875,
+        1368.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN8_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1376.47998046875,
+        457.4700012207031,
+        1388.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1376.47998046875,
+        547.0800170898438,
+        1388.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1376.47998046875,
+        595.4400024414062,
+        1388.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1370.47998046875,
+        1027.2098388671875,
+        1382.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1382.47998046875,
+        651.1799926757812,
+        1394.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1396.47998046875,
+        547.0800170898438,
+        1408.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN8_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1410.47998046875,
+        447.6600036621094,
+        1422.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1410.47998046875,
+        538.7400512695312,
+        1422.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1410.47998046875,
+        595.4400024414062,
+        1422.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1410.47998046875,
+        737.3399658203125,
+        1422.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1424.47998046875,
+        538.7400512695312,
+        1436.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN8_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1438.47998046875,
+        453.5899963378906,
+        1450.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1438.47998046875,
+        538.7400512695312,
+        1450.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1438.47998046875,
+        595.4400024414062,
+        1450.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1438.47998046875,
+        764.75,
+        1450.1300048828125
+      ]
+    },
+    {
+      "text": "19",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1452.47998046875,
+        85.1199951171875,
+        1464.1300048828125
+      ]
+    },
+    {
+      "text": "0x0013",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1452.47998046875,
+        133.97999572753906,
+        1464.1300048828125
+      ]
+    },
+    {
+      "text": "0x6000034C GPIO_PIN9",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1452.47998046875,
+        277.1099853515625,
+        1464.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1452.47998046875,
+        558.2000122070312,
+        1464.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN9_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1466.47998046875,
+        497.41998291015625,
+        1478.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1466.47998046875,
+        544.300048828125,
+        1478.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1466.47998046875,
+        595.4400024414062,
+        1478.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1466.47998046875,
+        1024.3699951171875,
+        1478.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN9_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1486.47998046875,
+        457.4700012207031,
+        1498.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1486.47998046875,
+        547.0800170898438,
+        1498.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1486.47998046875,
+        595.4400024414062,
+        1498.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1480.47998046875,
+        1027.2098388671875,
+        1492.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1492.47998046875,
+        651.1799926757812,
+        1504.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1506.47998046875,
+        547.0800170898438,
+        1518.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN9_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1520.47998046875,
+        447.6600036621094,
+        1532.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1520.47998046875,
+        538.7400512695312,
+        1532.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1520.47998046875,
+        595.4400024414062,
+        1532.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1520.47998046875,
+        737.3399658203125,
+        1532.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1534.47998046875,
+        538.7400512695312,
+        1546.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN9_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1548.47998046875,
+        453.5899963378906,
+        1560.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1548.47998046875,
+        538.7400512695312,
+        1560.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1548.47998046875,
+        595.4400024414062,
+        1560.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1548.47998046875,
+        764.75,
+        1560.1300048828125
+      ]
+    },
+    {
+      "text": "20",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1562.47998046875,
+        85.1199951171875,
+        1574.1300048828125
+      ]
+    },
+    {
+      "text": "0x0014",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1562.47998046875,
+        133.97999572753906,
+        1574.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000350 GPIO_PIN10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1562.47998046875,
+        282.6700134277344,
+        1574.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1562.47998046875,
+        558.2000122070312,
+        1574.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN10_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1576.47998046875,
+        502.9800109863281,
+        1588.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1576.47998046875,
+        544.300048828125,
+        1588.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1576.47998046875,
+        595.4400024414062,
+        1588.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1576.47998046875,
+        1024.3699951171875,
+        1588.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN10_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1596.47998046875,
+        463.0299987792969,
+        1608.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1596.47998046875,
+        547.0800170898438,
+        1608.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1596.47998046875,
+        595.4400024414062,
+        1608.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1590.47998046875,
+        1027.2098388671875,
+        1602.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1602.47998046875,
+        651.1799926757812,
+        1614.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1616.47998046875,
+        547.0800170898438,
+        1628.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN10_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1630.47998046875,
+        453.2200012207031,
+        1642.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1630.47998046875,
+        538.7400512695312,
+        1642.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1630.47998046875,
+        595.4400024414062,
+        1642.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1630.47998046875,
+        737.3399658203125,
+        1642.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1644.47998046875,
+        538.7400512695312,
+        1656.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN10_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1658.47998046875,
+        459.1499938964844,
+        1670.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1658.47998046875,
+        538.7400512695312,
+        1670.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1658.47998046875,
+        595.4400024414062,
+        1670.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1658.47998046875,
+        764.75,
+        1670.1300048828125
+      ]
+    },
+    {
+      "text": "21",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1672.47998046875,
+        85.1199951171875,
+        1684.1300048828125
+      ]
+    },
+    {
+      "text": "0x0015",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1672.47998046875,
+        133.97999572753906,
+        1684.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000354 GPIO_PIN11",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1672.47998046875,
+        282.6700134277344,
+        1684.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1672.47998046875,
+        558.2000122070312,
+        1684.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN11_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1686.47998046875,
+        502.9800109863281,
+        1698.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1686.47998046875,
+        544.300048828125,
+        1698.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1686.47998046875,
+        595.4400024414062,
+        1698.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1686.47998046875,
+        1024.3699951171875,
+        1698.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN11_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1706.47998046875,
+        463.0299987792969,
+        1718.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1706.47998046875,
+        547.0800170898438,
+        1718.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1706.47998046875,
+        595.4400024414062,
+        1718.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1700.47998046875,
+        1027.2098388671875,
+        1712.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1712.47998046875,
+        651.1799926757812,
+        1724.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1726.47998046875,
+        547.0800170898438,
+        1738.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN11_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1740.47998046875,
+        453.2200012207031,
+        1752.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1740.47998046875,
+        538.7400512695312,
+        1752.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1740.47998046875,
+        595.4400024414062,
+        1752.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1740.47998046875,
+        737.3399658203125,
+        1752.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1754.47998046875,
+        538.7400512695312,
+        1766.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN11_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1768.47998046875,
+        459.1499938964844,
+        1780.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1768.47998046875,
+        538.7400512695312,
+        1780.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1768.47998046875,
+        595.4400024414062,
+        1780.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1768.47998046875,
+        764.75,
+        1780.1300048828125
+      ]
+    },
+    {
+      "text": "22",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1782.47998046875,
+        85.1199951171875,
+        1794.1300048828125
+      ]
+    },
+    {
+      "text": "0x0016",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1782.47998046875,
+        133.97999572753906,
+        1794.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000358 GPIO_PIN12",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1782.47998046875,
+        282.6700134277344,
+        1794.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1782.47998046875,
+        558.2000122070312,
+        1794.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN12_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1796.47998046875,
+        502.9800109863281,
+        1808.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1796.47998046875,
+        544.300048828125,
+        1808.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1796.47998046875,
+        595.4400024414062,
+        1808.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1796.47998046875,
+        1024.3699951171875,
+        1808.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN12_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1816.47998046875,
+        463.0299987792969,
+        1828.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1816.47998046875,
+        547.0800170898438,
+        1828.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1816.47998046875,
+        595.4400024414062,
+        1828.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1810.47998046875,
+        1027.2098388671875,
+        1822.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1822.47998046875,
+        651.1799926757812,
+        1834.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1836.47998046875,
+        547.0800170898438,
+        1848.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN12_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1850.47998046875,
+        453.2200012207031,
+        1862.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1850.47998046875,
+        538.7400512695312,
+        1862.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1850.47998046875,
+        595.4400024414062,
+        1862.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1850.47998046875,
+        737.3399658203125,
+        1862.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1864.47998046875,
+        538.7400512695312,
+        1876.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN12_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1877.47998046875,
+        459.1499938964844,
+        1889.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1877.47998046875,
+        538.7400512695312,
+        1889.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1877.47998046875,
+        595.4400024414062,
+        1889.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1877.47998046875,
+        764.75,
+        1889.1300048828125
+      ]
+    },
+    {
+      "text": "23",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        1891.47998046875,
+        85.1199951171875,
+        1903.1300048828125
+      ]
+    },
+    {
+      "text": "0x0017",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        1891.47998046875,
+        133.97999572753906,
+        1903.1300048828125
+      ]
+    },
+    {
+      "text": "0x6000035C GPIO_PIN13",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        1891.47998046875,
+        282.6700134277344,
+        1903.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1891.47998046875,
+        558.2000122070312,
+        1903.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN13_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1905.47998046875,
+        502.9800109863281,
+        1917.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1905.47998046875,
+        544.300048828125,
+        1917.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1905.47998046875,
+        595.4400024414062,
+        1917.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1905.47998046875,
+        1024.3699951171875,
+        1917.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN13_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1925.47998046875,
+        463.0299987792969,
+        1937.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1925.47998046875,
+        547.0800170898438,
+        1937.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1925.47998046875,
+        595.4400024414062,
+        1937.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1919.47998046875,
+        1027.2098388671875,
+        1931.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1931.47998046875,
+        651.1799926757812,
+        1943.1300048828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1945.47998046875,
+        547.0800170898438,
+        1957.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN13_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1959.47998046875,
+        453.2200012207031,
+        1971.1300048828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1959.47998046875,
+        538.7400512695312,
+        1971.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1959.47998046875,
+        595.4400024414062,
+        1971.1300048828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1959.47998046875,
+        737.3399658203125,
+        1971.1300048828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1973.47998046875,
+        538.7400512695312,
+        1985.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN13_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        1987.47998046875,
+        459.1499938964844,
+        1999.1300048828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        1987.47998046875,
+        538.7400512695312,
+        1999.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        1987.47998046875,
+        595.4400024414062,
+        1999.1300048828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        1987.47998046875,
+        764.75,
+        1999.1300048828125
+      ]
+    },
+    {
+      "text": "24",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        2001.47998046875,
+        85.1199951171875,
+        2013.1300048828125
+      ]
+    },
+    {
+      "text": "0x0018",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        2001.47998046875,
+        133.97999572753906,
+        2013.1300048828125
+      ]
+    },
+    {
+      "text": "0x60000360 GPIO_PIN14",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        2001.47998046875,
+        282.6700134277344,
+        2013.1300048828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2001.47998046875,
+        558.2000122070312,
+        2013.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN14_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2015.47998046875,
+        502.9800109863281,
+        2027.1300048828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2015.47998046875,
+        544.300048828125,
+        2027.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2015.47998046875,
+        595.4400024414062,
+        2027.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2015.47998046875,
+        1024.3699951171875,
+        2027.1300048828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN14_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2035.47998046875,
+        463.0299987792969,
+        2047.1300048828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2035.47998046875,
+        547.0800170898438,
+        2047.1300048828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2035.47998046875,
+        595.4400024414062,
+        2047.1300048828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2029.47998046875,
+        1027.2098388671875,
+        2041.1300048828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2041.47998046875,
+        651.1799926757812,
+        2053.1298828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2055.47998046875,
+        547.0800170898438,
+        2067.1298828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN14_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2069.47998046875,
+        453.2200012207031,
+        2081.1298828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2069.47998046875,
+        538.7400512695312,
+        2081.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2069.47998046875,
+        595.4400024414062,
+        2081.1298828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2069.47998046875,
+        737.3399658203125,
+        2081.1298828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2083.47998046875,
+        538.7400512695312,
+        2095.1298828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN14_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2097.47998046875,
+        459.1499938964844,
+        2109.1298828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2097.47998046875,
+        538.7400512695312,
+        2109.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2097.47998046875,
+        595.4400024414062,
+        2109.1298828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2097.47998046875,
+        764.75,
+        2109.1298828125
+      ]
+    },
+    {
+      "text": "25",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        2111.47998046875,
+        85.1199951171875,
+        2123.1298828125
+      ]
+    },
+    {
+      "text": "0x0019",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        2111.47998046875,
+        133.97999572753906,
+        2123.1298828125
+      ]
+    },
+    {
+      "text": "0x60000364 GPIO_PIN15",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        2111.47998046875,
+        282.6700134277344,
+        2123.1298828125
+      ]
+    },
+    {
+      "text": "[31:11]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2111.47998046875,
+        558.2000122070312,
+        2123.1298828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN15_WAKEUP_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2125.47998046875,
+        502.9800109863281,
+        2137.1298828125
+      ]
+    },
+    {
+      "text": "[10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2125.47998046875,
+        544.300048828125,
+        2137.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2125.47998046875,
+        595.4400024414062,
+        2137.1298828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2125.47998046875,
+        1024.3699951171875,
+        2137.1298828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN15_INT_TYPE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2145.47998046875,
+        463.0299987792969,
+        2157.1298828125
+      ]
+    },
+    {
+      "text": "[9:7]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2145.47998046875,
+        547.0800170898438,
+        2157.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2145.47998046875,
+        595.4400024414062,
+        2157.1298828125
+      ]
+    },
+    {
+      "text": "0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2139.47998046875,
+        1027.2098388671875,
+        2151.1298828125
+      ]
+    },
+    {
+      "text": "level",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2151.47998046875,
+        651.1799926757812,
+        2163.1298828125
+      ]
+    },
+    {
+      "text": "[6:3]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2165.47998046875,
+        547.0800170898438,
+        2177.1298828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN15_DRIVER",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2179.47998046875,
+        453.2200012207031,
+        2191.1298828125
+      ]
+    },
+    {
+      "text": "[2]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2179.47998046875,
+        538.7400512695312,
+        2191.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2179.47998046875,
+        595.4400024414062,
+        2191.1298828125
+      ]
+    },
+    {
+      "text": "1: open drain; 0: normal",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2179.47998046875,
+        737.3399658203125,
+        2191.1298828125
+      ]
+    },
+    {
+      "text": "[1]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2193.47998046875,
+        538.7400512695312,
+        2205.1298828125
+      ]
+    },
+    {
+      "text": "GPIO_PIN15_SOURCE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2207.47998046875,
+        459.1499938964844,
+        2219.1298828125
+      ]
+    },
+    {
+      "text": "[0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2207.47998046875,
+        538.7400512695312,
+        2219.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2207.47998046875,
+        595.4400024414062,
+        2219.1298828125
+      ]
+    },
+    {
+      "text": "1: sigma-delta; 0: GPIO_DATA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2207.47998046875,
+        764.75,
+        2219.1298828125
+      ]
+    },
+    {
+      "text": "26",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        2221.47998046875,
+        85.1199951171875,
+        2233.1298828125
+      ]
+    },
+    {
+      "text": "0x001a",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        2221.47998046875,
+        133.7899932861328,
+        2233.1298828125
+      ]
+    },
+    {
+      "text": "0x60000368 GPIO_SIGMA_DELTA",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        2221.47998046875,
+        321.20001220703125,
+        2233.1298828125
+      ]
+    },
+    {
+      "text": "[31:17]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2221.47998046875,
+        558.2000122070312,
+        2233.1298828125
+      ]
+    },
+    {
+      "text": "SIGMA_DELTA_ENABLE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2235.47998046875,
+        465.2699890136719,
+        2247.1298828125
+      ]
+    },
+    {
+      "text": "[16]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2235.47998046875,
+        544.300048828125,
+        2247.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2235.47998046875,
+        595.4400024414062,
+        2247.1298828125
+      ]
+    },
+    {
+      "text": "1: enable sigma-delta; 0: disable",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2235.47998046875,
+        776.22998046875,
+        2247.1298828125
+      ]
+    },
+    {
+      "text": "SIGMA_DELTA_PRESCALAR",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2249.47998046875,
+        485.45001220703125,
+        2261.1298828125
+      ]
+    },
+    {
+      "text": "[15:8]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2249.47998046875,
+        552.6400146484375,
+        2261.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2249.47998046875,
+        595.4400024414062,
+        2261.1298828125
+      ]
+    },
+    {
+      "text": "Clock pre-divider for sigma-delta.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2249.47998046875,
+        781.02001953125,
+        2261.1298828125
+      ]
+    },
+    {
+      "text": "SIGMA_DELTA_TARGET",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2263.47998046875,
+        464.5299987792969,
+        2275.1298828125
+      ]
+    },
+    {
+      "text": "[7:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2263.47998046875,
+        547.0800170898438,
+        2275.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2263.47998046875,
+        595.4400024414062,
+        2275.1298828125
+      ]
+    },
+    {
+      "text": "target level of the sigma-delta. It is a signed byte.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2263.47998046875,
+        850.760009765625,
+        2275.1298828125
+      ]
+    },
+    {
+      "text": "27",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        2277.47998046875,
+        85.1199951171875,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "0x001b",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        2277.47998046875,
+        134.35000610351562,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "0x6000036C GPIO_RTC_CALIB_SYNC",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        2277.47998046875,
+        340.9900207519531,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "RTC_CALIB_START",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2277.47998046875,
+        444.5199890136719,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2277.47998046875,
+        544.300048828125,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2277.47998046875,
+        595.4400024414062,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "Positvie edge of this bit will trigger the RTC-clock-calibration process.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2277.47998046875,
+        942.8599853515625,
+        2289.1298828125
+      ]
+    },
+    {
+      "text": "[30:10]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2291.47998046875,
+        558.2000122070312,
+        2303.1298828125
+      ]
+    },
+    {
+      "text": "RTC_PERIOD_NUM",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2305.47998046875,
+        445.4499816894531,
+        2317.1298828125
+      ]
+    },
+    {
+      "text": "[9:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2305.47998046875,
+        547.0800170898438,
+        2317.1298828125
+      ]
+    },
+    {
+      "text": "R/W",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        576.0,
+        2305.47998046875,
+        595.4400024414062,
+        2317.1298828125
+      ]
+    },
+    {
+      "text": "The cycle number of RTC-clock during RTC-clock-calibration",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2305.47998046875,
+        904.1900024414062,
+        2317.1298828125
+      ]
+    },
+    {
+      "text": "28",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        74.0,
+        2319.47998046875,
+        85.1199951171875,
+        2331.1298828125
+      ]
+    },
+    {
+      "text": "0x001c",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        101.0,
+        2319.47998046875,
+        133.7899932861328,
+        2331.1298828125
+      ]
+    },
+    {
+      "text": "0x60000370 GPIO_RTC_CALIB_VALUE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        164.0,
+        2319.47998046875,
+        344.6099853515625,
+        2331.1298828125
+      ]
+    },
+    {
+      "text": "RTC_CALIB_RDY",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2319.47998046875,
+        434.70001220703125,
+        2331.1298828125
+      ]
+    },
+    {
+      "text": "[31]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2319.47998046875,
+        544.300048828125,
+        2331.1298828125
+      ]
+    },
+    {
+      "text": "0: during RTC-clock-calibration; 1: RTC-clock-calibration is done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2319.47998046875,
+        920.8599853515625,
+        2331.1298828125
+      ]
+    },
+    {
+      "text": "RTC_CALIB_RDY_REAL",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2333.47998046875,
+        464.70001220703125,
+        2345.1298828125
+      ]
+    },
+    {
+      "text": "[30]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2333.47998046875,
+        544.300048828125,
+        2345.1298828125
+      ]
+    },
+    {
+      "text": "0: during RTC-clock-calibration; 1: RTC-clock-calibration is done",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2333.47998046875,
+        920.8599853515625,
+        2345.1298828125
+      ]
+    },
+    {
+      "text": "[29:20]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2347.47998046875,
+        558.2000122070312,
+        2359.1298828125
+      ]
+    },
+    {
+      "text": "RTC_CALIB_VALUE",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        356.0,
+        2367.47998046875,
+        445.3499755859375,
+        2379.1298828125
+      ]
+    },
+    {
+      "text": "[19:0]",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        528.0,
+        2367.47998046875,
+        552.6400146484375,
+        2379.1298828125
+      ]
+    },
+    {
+      "text": "The cycle number of clk_xtal (crystal clock) for the RTC_PERIOD_NUM cycles of RTC-",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2361.47998046875,
+        1015.6600341796875,
+        2373.1298828125
+      ]
+    },
+    {
+      "text": "clock",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        631.0,
+        2373.47998046875,
+        654.8900146484375,
+        2385.1298828125
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "ᴫ୯ 1 ҆ GPIO ੀਂ࢏\nGPIO Base Address\n0x60000300\nGPIO RegAddr = PERIPHS_GPIO_BASEADDR+ (OFFSET*4)\nNU\nM\nOFFSET\nRegAddr\nRegName\nSignal\nBitPos\nSW(R/W)\nDescription\n0\n0x0000\n0x60000300 GPIO_OUT\nGPIO_BT_SEL\n[31:16]\nR/W\nBT-Coexist Selection register\nGPIO_OUT_DATA\n[15:0]\nR/W\nThe output value when the GPIO pin is set as output.\n1\n0x0001\n0x60000304 GPIO_OUT_W1TS\n[31:16]\nGPIO_OUT_DATA_W1TS\n[15:0]\nWO\nWriting 1 into a bit in this register will set the related bit in GPIO_OUT_DATA\n2\n0x0002\n0x60000308 GPIO_OUT_W1TC\n[31:16]\nGPIO_OUT_DATA_W1TC\n[15:0]\nWO\nWriting 1 into a bit in this register will clear the related bit in GPIO_OUT_DATA\n3\n0x0003\n0x6000030C GPIO_ENABLE\n[31:22]\nGPIO_SDIO_SEL\n[21:16]\nR/W\nSDIO-dis selection register\nGPIO_ENABLE_DATA\n[15:0]\nR/W\nThe output enable register.\n4\n0x0004\n0x60000310 GPIO_ENABLE_W1TS\n[31:16]\nGPIO_ENABLE_DATA_W1TS\n[15:0]\nWO\nWriting 1 into a bit in this register will set the related bit in GPIO_ENABLE_DATA\n5\n0x0005\n0x60000314 GPIO_ENABLE_W1TC\n[31:16]\nGPIO_ENABLE_DATA_W1TC\n[15:0]\nWO\nWriting 1 into a bit in this register will clear the related bit in GPIO_ENABLE_DATA\n6\n0x0006\n0x60000318 GPIO_IN\nGPIO_STRAPPING\n[31:16]\nThe values of the strapping pins.\nGPIO_IN_DATA\n[15:0]\nThe values of the GPIO pins when the GPIO pin is set as input.\n7\n0x0007\n0x6000031C GPIO_STATUS\n[31:16]\nGPIO_STATUS_INTERRUPT\n[15:0]\nR/W\nInterrupt enable register.\n8\n0x0008\n0x60000320 GPIO_STATUS_W1TS\n[31:16]\nGPIO_STATUS_INTERRUPT_W1TS\n[15:0]\nWO\nWriting 1 into a bit in this register will set the related bit in GPIO_STATUS_INTERRUPT\n9\n0x0009\n0x60000324 GPIO_STATUS_W1TC\n[31:16]\nGPIO_STATUS_INTERRUPT_W1TC\n[15:0]\nWO\nWriting 1 into a bit in this register will clear the related bit in GPIO_STATUS_INTERRUPT\n10\n0x000a\n0x60000328 GPIO_PIN0\n[31:11]\nGPIO_PIN0_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN0_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN0_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN0_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n11\n0x000b\n0x6000032C GPIO_PIN1\n[31:11]\nGPIO_PIN1_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN1_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN1_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN1_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n12\n0x000c\n0x60000330 GPIO_PIN2\n[31:11]\nGPIO_PIN2_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN2_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN2_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN2_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n13\n0x000d\n0x60000334 GPIO_PIN3\n[31:11]\nGPIO_PIN3_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN3_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN3_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN3_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n14\n0x000e\n0x60000338 GPIO_PIN4\n[31:11]\nGPIO_PIN4_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN4_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN4_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN4_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n15\n0x000f\n0x6000033C GPIO_PIN5\n[31:11]\nGPIO_PIN5_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN5_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN5_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN5_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n16\n0x0010\n0x60000340 GPIO_PIN6\n[31:11]\nGPIO_PIN6_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN6_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN6_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN6_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n17\n0x0011\n0x60000344 GPIO_PIN7\n[31:11]\nGPIO_PIN7_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN7_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN7_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN7_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n18\n0x0012\n0x60000348 GPIO_PIN8\n[31:11]\nGPIO_PIN8_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN8_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN8_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN8_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n19\n0x0013\n0x6000034C GPIO_PIN9\n[31:11]\nGPIO_PIN9_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN9_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN9_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN9_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n20\n0x0014\n0x60000350 GPIO_PIN10\n[31:11]\nGPIO_PIN10_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN10_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN10_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN10_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n21\n0x0015\n0x60000354 GPIO_PIN11\n[31:11]\nGPIO_PIN11_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN11_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN11_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN11_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n22\n0x0016\n0x60000358 GPIO_PIN12\n[31:11]\nGPIO_PIN12_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN12_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN12_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN12_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n23\n0x0017\n0x6000035C GPIO_PIN13\n[31:11]\nGPIO_PIN13_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN13_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN13_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN13_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n24\n0x0018\n0x60000360 GPIO_PIN14\n[31:11]\nGPIO_PIN14_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN14_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN14_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN14_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n25\n0x0019\n0x60000364 GPIO_PIN15\n[31:11]\nGPIO_PIN15_WAKEUP_ENABLE\n[10]\nR/W\n0: disable; 1: enable GPIO wakeup CPU, only when GPIO_PIN0_INT_TYPE is 0x4 or 0x5\nGPIO_PIN15_INT_TYPE\n[9:7]\nR/W\n0: disable; 1: positive edge; 2: negative edge; 3: both types of edge; 4: low-level; 5: high-\nlevel\n[6:3]\nGPIO_PIN15_DRIVER\n[2]\nR/W\n1: open drain; 0: normal\n[1]\nGPIO_PIN15_SOURCE\n[0]\nR/W\n1: sigma-delta; 0: GPIO_DATA\n26\n0x001a\n0x60000368 GPIO_SIGMA_DELTA\n[31:17]\nSIGMA_DELTA_ENABLE\n[16]\nR/W\n1: enable sigma-delta; 0: disable\nSIGMA_DELTA_PRESCALAR\n[15:8]\nR/W\nClock pre-divider for sigma-delta.\nSIGMA_DELTA_TARGET\n[7:0]\nR/W\ntarget level of the sigma-delta. It is a signed byte.\n27\n0x001b\n0x6000036C GPIO_RTC_CALIB_SYNC\nRTC_CALIB_START\n[31]\nR/W\nPositvie edge of this bit will trigger the RTC-clock-calibration process.\n[30:10]\nRTC_PERIOD_NUM\n[9:0]\nR/W\nThe cycle number of RTC-clock during RTC-clock-calibration\n28\n0x001c\n0x60000370 GPIO_RTC_CALIB_VALUE\nRTC_CALIB_RDY\n[31]\n0: during RTC-clock-calibration; 1: RTC-clock-calibration is done\nRTC_CALIB_RDY_REAL\n[30]\n0: during RTC-clock-calibration; 1: RTC-clock-calibration is done\n[29:20]\nRTC_CALIB_VALUE\n[19:0]\nThe cycle number of clk_xtal (crystal clock) for the RTC_PERIOD_NUM cycles of RTC-\nclock\n",
+  "warnings": [],
+  "needs_review": false
+}

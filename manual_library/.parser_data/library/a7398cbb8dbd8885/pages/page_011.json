@@ -1,0 +1,783 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 11,
+  "page_label": "11/25",
+  "section": {
+    "id": "",
+    "title": "3.3.1I2C Interface Timing Characteristics:",
+    "path": [
+      "3.Optics & Electrical Characteristics",
+      "3.3AC Characteristics",
+      "3.3.1I2C Interface Timing Characteristics:"
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 64,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\nNote 5 & 6: Brightness (Lbr) and Supply Voltage for Display (VCC) are subject to the change of the\npanel characteristics and the customer’s request.\nNote 7: VDD = 2.8V, VCC = 7.25V, 100% Display Area Turn on.\nNote 8: VDD = 2.8V, VCC = 7.25V, 100% Display Area Turn on.\n* Software configuration follows Section 4.4 Initialization.\n3.3AC Characteristics\n3.3.1\nI2C Interface Timing Characteristics:\nSymbol\nDescription\nMin\nMax\nUnit\ntcycle\nClock Cycle Time\n2.5\n-\nμs\ntHSTART\nStart Condition Hold Time\n0.6\n-\nμs\ntHD\nData Hold Time (for “SDAOUT” Pin)\n0\n-\nns\nData Hold Time (for “SDAIN” Pin)\n300\ntSD\nData Setup Time\n100\n-\nns\ntSSTART\nStart Condition Setup Time\n(Only relevant for a repeated Start condition)\n0.6\n-\nμs\ntSSTOP\nStop Condition Setup Time\n0.6\n-\nμs\ntR\nRise Time for Data and Clock Pin\n300\nns\ntF\nFall Time for Data and Clock Pin\n300\nns\ntIDLE\nIdle Time before a New Transmission can Start\n1.3\n-\nμs",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 63
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "11",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        296.8800048828125,
+        767.8159790039062,
+        305.9933776855469,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "Note 5 & 6: Brightness (Lbr) and Supply Voltage for Display (VCC) are subject to the change of the",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        92.75900268554688,
+        130.40170288085938,
+        529.631591796875,
+        144.84910583496094
+      ]
+    },
+    {
+      "text": "panel characteristics and the customer’s request.",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        82.80000305175781,
+        143.3616943359375,
+        298.32269287109375,
+        157.80909729003906
+      ]
+    },
+    {
+      "text": "Note 7: VDD = 2.8V, VCC = 7.25V, 100% Display Area Turn on.",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        82.80000305175781,
+        156.2017059326172,
+        361.324462890625,
+        170.64910888671875
+      ]
+    },
+    {
+      "text": "Note 8: VDD = 2.8V, VCC = 7.25V, 100% Display Area Turn on.",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        82.80000305175781,
+        169.0417022705078,
+        361.324462890625,
+        183.48910522460938
+      ]
+    },
+    {
+      "text": "* Software configuration follows Section 4.4 Initialization.",
+      "size": 9.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        82.80000305175781,
+        182.00169372558594,
+        336.1200866699219,
+        196.4490966796875
+      ]
+    },
+    {
+      "text": "3.3AC Characteristics",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        234.70559692382812,
+        207.99172973632812,
+        254.1645965576172
+      ]
+    },
+    {
+      "text": "3.3.1",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        72.0,
+        280.2652587890625,
+        93.06439208984375,
+        294.7071533203125
+      ]
+    },
+    {
+      "text": "I2C Interface Timing Characteristics:",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        114.0,
+        280.2652587890625,
+        283.9147644042969,
+        294.7071533203125
+      ]
+    },
+    {
+      "text": "Symbol",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        141.95899963378906,
+        320.032470703125,
+        174.15760803222656,
+        334.5370788574219
+      ]
+    },
+    {
+      "text": "Description",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        186.72000122070312,
+        320.032470703125,
+        236.4790802001953,
+        334.5370788574219
+      ]
+    },
+    {
+      "text": "Min",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        422.3999938964844,
+        320.032470703125,
+        439.6402893066406,
+        334.5370788574219
+      ]
+    },
+    {
+      "text": "Max",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        462.0,
+        320.032470703125,
+        481.0754699707031,
+        334.5370788574219
+      ]
+    },
+    {
+      "text": "Unit",
+      "size": 10.449999809265137,
+      "is_bold": true,
+      "bbox": [
+        502.79998779296875,
+        320.032470703125,
+        521.4149169921875,
+        334.5370788574219
+      ]
+    },
+    {
+      "text": "tcycle",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        149.39999389648438,
+        338.7682800292969,
+        166.72280883789062,
+        352.7503967285156
+      ]
+    },
+    {
+      "text": "Clock Cycle Time",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        338.7682800292969,
+        257.6734924316406,
+        352.7503967285156
+      ]
+    },
+    {
+      "text": "2.5",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        424.44000244140625,
+        338.7682800292969,
+        437.6472473144531,
+        352.7503967285156
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        338.7682800292969,
+        473.11669921875,
+        352.7503967285156
+      ]
+    },
+    {
+      "text": "μs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.1199951171875,
+        338.7682800292969,
+        516.9659423828125,
+        352.7503967285156
+      ]
+    },
+    {
+      "text": "tHSTART",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        145.44000244140625,
+        357.1282958984375,
+        170.7338409423828,
+        371.11041259765625
+      ]
+    },
+    {
+      "text": "Start Condition Hold Time",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        357.1282958984375,
+        296.91351318359375,
+        371.11041259765625
+      ]
+    },
+    {
+      "text": "0.6",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        424.44000244140625,
+        357.1282958984375,
+        437.6472473144531,
+        371.11041259765625
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        357.1282958984375,
+        473.11669921875,
+        371.11041259765625
+      ]
+    },
+    {
+      "text": "μs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.1199951171875,
+        357.1282958984375,
+        516.9659423828125,
+        371.11041259765625
+      ]
+    },
+    {
+      "text": "tHD",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        152.0399932861328,
+        384.7283020019531,
+        164.05230712890625,
+        398.7104187011719
+      ]
+    },
+    {
+      "text": "Data Hold Time (for “SDAOUT” Pin)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        375.4873046875,
+        330.1658935546875,
+        389.46942138671875
+      ]
+    },
+    {
+      "text": "0",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        428.3999938964844,
+        375.4873046875,
+        433.68768310546875,
+        389.46942138671875
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        384.7283020019531,
+        473.11669921875,
+        398.7104187011719
+      ]
+    },
+    {
+      "text": "ns",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.239990234375,
+        384.7283020019531,
+        516.845458984375,
+        398.7104187011719
+      ]
+    },
+    {
+      "text": "Data Hold Time (for “SDAIN” Pin)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        393.8472900390625,
+        324.0448913574219,
+        407.82940673828125
+      ]
+    },
+    {
+      "text": "300",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        423.0,
+        393.8472900390625,
+        438.8470764160156,
+        407.82940673828125
+      ]
+    },
+    {
+      "text": "tSD",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        152.63999938964844,
+        412.2082824707031,
+        163.45230102539062,
+        426.1903991699219
+      ]
+    },
+    {
+      "text": "Data Setup Time",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        412.2082824707031,
+        257.073486328125,
+        426.1903991699219
+      ]
+    },
+    {
+      "text": "100",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        423.0,
+        412.2082824707031,
+        438.8470764160156,
+        426.1903991699219
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        412.2082824707031,
+        473.11669921875,
+        426.1903991699219
+      ]
+    },
+    {
+      "text": "ns",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.239990234375,
+        412.2082824707031,
+        516.845458984375,
+        426.1903991699219
+      ]
+    },
+    {
+      "text": "tSSTART",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        146.0399932861328,
+        434.4082946777344,
+        170.13340759277344,
+        448.3904113769531
+      ]
+    },
+    {
+      "text": "Start Condition Setup Time",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        428.04827880859375,
+        301.4735107421875,
+        442.0303955078125
+      ]
+    },
+    {
+      "text": "(Only relevant for a repeated Start condition)",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        440.8872985839844,
+        379.48370361328125,
+        454.8694152832031
+      ]
+    },
+    {
+      "text": "0.6",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        424.44000244140625,
+        434.4082946777344,
+        437.6472473144531,
+        448.3904113769531
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        434.4082946777344,
+        473.11669921875,
+        448.3904113769531
+      ]
+    },
+    {
+      "text": "μs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.1199951171875,
+        434.4082946777344,
+        516.9659423828125,
+        448.3904113769531
+      ]
+    },
+    {
+      "text": "tSSTOP",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        147.47999572753906,
+        456.7283020019531,
+        168.65151977539062,
+        470.7104187011719
+      ]
+    },
+    {
+      "text": "Stop Condition Setup Time",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        456.7283020019531,
+        300.39251708984375,
+        470.7104187011719
+      ]
+    },
+    {
+      "text": "0.6",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        424.44000244140625,
+        456.7283020019531,
+        437.6472473144531,
+        470.7104187011719
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        456.7283020019531,
+        473.11669921875,
+        470.7104187011719
+      ]
+    },
+    {
+      "text": "μs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.1199951171875,
+        456.7283020019531,
+        516.9659423828125,
+        470.7104187011719
+      ]
+    },
+    {
+      "text": "tR",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        154.44000244140625,
+        475.0872802734375,
+        161.63270568847656,
+        489.06939697265625
+      ]
+    },
+    {
+      "text": "Rise Time for Data and Clock Pin",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        475.0872802734375,
+        324.0862121582031,
+        489.06939697265625
+      ]
+    },
+    {
+      "text": "300",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        463.5589904785156,
+        475.0872802734375,
+        479.40606689453125,
+        489.06939697265625
+      ]
+    },
+    {
+      "text": "ns",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.239990234375,
+        475.0872802734375,
+        516.845458984375,
+        489.06939697265625
+      ]
+    },
+    {
+      "text": "tF",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        154.67999267578125,
+        493.4472961425781,
+        161.3031463623047,
+        507.4294128417969
+      ]
+    },
+    {
+      "text": "Fall Time for Data and Clock Pin",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        493.4472961425781,
+        321.32623291015625,
+        507.4294128417969
+      ]
+    },
+    {
+      "text": "300",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        463.5589904785156,
+        493.4472961425781,
+        479.40606689453125,
+        507.4294128417969
+      ]
+    },
+    {
+      "text": "ns",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.239990234375,
+        493.4472961425781,
+        516.845458984375,
+        507.4294128417969
+      ]
+    },
+    {
+      "text": "tIDLE",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        150.24000549316406,
+        511.8083190917969,
+        165.82220458984375,
+        525.7904052734375
+      ]
+    },
+    {
+      "text": "Idle Time before a New Transmission can Start",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        186.72000122070312,
+        511.8083190917969,
+        384.3688659667969,
+        525.7904052734375
+      ]
+    },
+    {
+      "text": "1.3",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        424.44000244140625,
+        511.8083190917969,
+        437.6472473144531,
+        525.7904052734375
+      ]
+    },
+    {
+      "text": "-",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        469.91900634765625,
+        511.8083190917969,
+        473.11669921875,
+        525.7904052734375
+      ]
+    },
+    {
+      "text": "μs",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        507.1199951171875,
+        511.8083190917969,
+        516.9659423828125,
+        525.7904052734375
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "3.3AC Characteristics",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        234.70559692382812,
+        207.99172973632812,
+        254.1645965576172
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\nNote 5 & 6: Brightness (Lbr) and Supply Voltage for Display (VCC) are subject to the change of the\npanel characteristics and the customer’s request.\nNote 7: VDD = 2.8V, VCC = 7.25V, 100% Display Area Turn on.\nNote 8: VDD = 2.8V, VCC = 7.25V, 100% Display Area Turn on.\n* Software configuration follows Section 4.4 Initialization.\n3.3AC Characteristics\n3.3.1\nI2C Interface Timing Characteristics:\nSymbol\nDescription\nMin\nMax\nUnit\ntcycle\nClock Cycle Time\n2.5\n-\nμs\ntHSTART\nStart Condition Hold Time\n0.6\n-\nμs\ntHD\nData Hold Time (for “SDAOUT” Pin)\n0\n-\nns\nData Hold Time (for “SDAIN” Pin)\n300\ntSD\nData Setup Time\n100\n-\nns\ntSSTART\nStart Condition Setup Time\n(Only relevant for a repeated Start condition)\n0.6\n-\nμs\ntSSTOP\nStop Condition Setup Time\n0.6\n-\nμs\ntR\nRise Time for Data and Clock Pin\n300\nns\ntF\nFall Time for Data and Clock Pin\n300\nns\ntIDLE\nIdle Time before a New Transmission can Start\n1.3\n-\nμs\n",
+  "warnings": [],
+  "needs_review": false
+}

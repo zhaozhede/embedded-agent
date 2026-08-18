@@ -1,0 +1,605 @@
+{
+  "doc_id": "c8d8397892d6f79a",
+  "page": 66,
+  "page_label": "66/69",
+  "section": {
+    "id": "",
+    "title": "附录 A",
+    "path": [
+      "附录 A"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 51,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "附录 A\nA.\n附录 A\n以下 ESP8266 AT 指令会保存设置到 Flash:\n指令\n示例例\n保存在 Flash ⽤用户参数区\nAT+UART_DEF\nAT+UART_DEF=115200,8,1,0,3\nAT+CWDHCP_DEF\nAT+CWDHCP_DEF=1,1\nAT+CIPSTAMAC_DEF\nAT+CIPSTAMAC_DEF=\"18:fe:35:98:d3:7b\"\nAT+CIPAPMAC_DEF\nAT+CIPAPMAC_DEF=\"1a:fe:36:97:d5:7b\"\nAT+CIPSTA_DEF\nAT+CIPSTA_DEF=\"192.168.6.100\"\nAT+CIPAP_DEF\nAT+CIPAP_DEF=\"192.168.5.1\"\nAT+CWDHCPS_DEF\nAT+CWDHCPS_DEF=1,3,\"192.168.4.10\",\"192.168.4.15\"\nAT+SAVETRANSLINK\nAT+SAVETRANSLINK_DEF=1,\"192.168.6.10\",1001\nAT+CIPDNS_DEF\nAT+CIPDNS_DEF=1,\"208.67.220.220\"\nAT+SYSMSG_DEF\nAT+SYSMSG_DEF=3\nAT+CWCOUNTRY_DEF\nAT+CWCOUNTRY_DEF=1,\"CN\",1,5\nAT+CIPSSLCCONF\nAT+CIPSSLCCONF=2\n保存在 Flash 系统参数区\nAT+CWMODE_DEF\nAT+CWMODE_DEF=3\nAT+CWJAP_DEF\nAT+CWJAP_DEF=\"abc\",\"0123456789\"\nAT+CWSAP_DEF\nAT+CWSAP_DEF=\"ESP8266\",\"12345678\",5,3\nAT+CWAUTOCONN\nAT+CWAUTOCONN=1\n⚠ 注意：\n• 以上指令设置时，会先读取 Flash 中的原配置，仅新配置与原配置不不同时，才写 Flash 保存新配置。\n• 对于 512 KB + 512 KB Flash Map，⽤用户参数区为 0x7C000 ~ 0x80000，16 KB；\n• 对于1024 KB + 1024 KB Flash Map：⽤用户参数区为 0xFC000 ~ 0x100000，16 KB；\n• 系统参数区始终为 Flash 的最后 16 KB。\nEspressif\n/!",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 50
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "附录 A",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        554.573486328125,
+        34.015724182128906,
+        583.6535034179688,
+        48.015724182128906
+      ]
+    },
+    {
+      "text": "A.",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        28.346460342407227,
+        74.91999816894531,
+        58.58646011352539,
+        113.06399536132812
+      ]
+    },
+    {
+      "text": "附录 A",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        489.41351318359375,
+        72.19999694824219,
+        592.5494995117188,
+        116.99999237060547
+      ]
+    },
+    {
+      "text": "以下 ESP8266 AT 指令会保存设置到 Flash:",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        100.0,
+        131.39999389648438,
+        293.9999694824219,
+        145.39999389648438
+      ]
+    },
+    {
+      "text": "指令",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        180.0,
+        156.4600067138672,
+        198.0,
+        169.05999755859375
+      ]
+    },
+    {
+      "text": "示例例",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        422.0,
+        156.4600067138672,
+        442.50201416015625,
+        169.05999755859375
+      ]
+    },
+    {
+      "text": "保存在 Flash ⽤用户参数区",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        180.4600067138672,
+        391.5050048828125,
+        193.05999755859375
+      ]
+    },
+    {
+      "text": "AT+UART_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        159.0,
+        204.2969970703125,
+        218.19302368164062,
+        214.91700744628906
+      ]
+    },
+    {
+      "text": "AT+UART_DEF=115200,8,1,0,3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        204.2969970703125,
+        406.6409912109375,
+        214.91700744628906
+      ]
+    },
+    {
+      "text": "AT+CWDHCP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        151.0,
+        226.2969970703125,
+        226.30300903320312,
+        236.91700744628906
+      ]
+    },
+    {
+      "text": "AT+CWDHCP_DEF=1,1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        226.2969970703125,
+        375.2129821777344,
+        236.91700744628906
+      ]
+    },
+    {
+      "text": "AT+CIPSTAMAC_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        146.0,
+        249.2969970703125,
+        231.42800903320312,
+        259.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPSTAMAC_DEF=\"18:fe:35:98:d3:7b\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        249.2969970703125,
+        449.3639831542969,
+        259.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPAPMAC_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        149.0,
+        272.2969970703125,
+        229.3699951171875,
+        282.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPAPMAC_DEF=\"1a:fe:36:97:d5:7b\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        272.2969970703125,
+        443.9729919433594,
+        282.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPSTA_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        156.0,
+        294.2969970703125,
+        222.03302001953125,
+        304.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPSTA_DEF=\"192.168.6.100\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        294.2969970703125,
+        417.63897705078125,
+        304.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPAP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        158.0,
+        317.2969970703125,
+        218.97500610351562,
+        327.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPAP_DEF=\"192.168.5.1\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        317.2969970703125,
+        402.5729675292969,
+        327.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWDHCPS_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        148.0,
+        340.2969970703125,
+        228.9730224609375,
+        350.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWDHCPS_DEF=1,3,\"192.168.4.10\",\"192.168.4.15\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        340.2969970703125,
+        504.29095458984375,
+        350.9169921875
+      ]
+    },
+    {
+      "text": "AT+SAVETRANSLINK",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        147.0,
+        362.2969970703125,
+        231.7080078125,
+        372.9169921875
+      ]
+    },
+    {
+      "text": "AT+SAVETRANSLINK_DEF=1,\"192.168.6.10\",1001",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        362.2969970703125,
+        482.1689758300781,
+        372.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPDNS_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        155.0,
+        385.2969970703125,
+        223.47201538085938,
+        395.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPDNS_DEF=1,\"208.67.220.220\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        385.2969970703125,
+        432.5879821777344,
+        395.9169921875
+      ]
+    },
+    {
+      "text": "AT+SYSMSG_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        153.0,
+        408.2969970703125,
+        225.864013671875,
+        418.9169921875
+      ]
+    },
+    {
+      "text": "AT+SYSMSG_DEF=3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        408.2969970703125,
+        365.26800537109375,
+        418.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWCOUNTRY_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        143.0,
+        430.2969970703125,
+        235.69100952148438,
+        440.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWCOUNTRY_DEF=1,\"CN\",1,5",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        430.2969970703125,
+        421.9410095214844,
+        440.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        151.0,
+        453.2969970703125,
+        227.14901733398438,
+        463.9169921875
+      ]
+    },
+    {
+      "text": "AT+CIPSSLCCONF=2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        453.2969970703125,
+        368.5530090332031,
+        463.9169921875
+      ]
+    },
+    {
+      "text": "保存在 Flash 系统参数区",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        475.4599914550781,
+        390.3349914550781,
+        488.05999755859375
+      ]
+    },
+    {
+      "text": "AT+CWMODE_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        151.0,
+        498.2969970703125,
+        227.35601806640625,
+        508.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWMODE_DEF=3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        498.2969970703125,
+        368.760009765625,
+        508.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWJAP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        156.0,
+        521.2969970703125,
+        222.63601684570312,
+        531.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWJAP_DEF=\"abc\",\"0123456789\"",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        521.2969970703125,
+        434.4059753417969,
+        531.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWSAP_DEF",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        155.0,
+        544.2969970703125,
+        222.80599975585938,
+        554.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWSAP_DEF=\"ESP8266\",\"12345678\",5,3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        544.2969970703125,
+        462.7649841308594,
+        554.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWAUTOCONN",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        149.0,
+        566.2969970703125,
+        227.9840087890625,
+        576.9169921875
+      ]
+    },
+    {
+      "text": "AT+CWAUTOCONN=1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        282.0,
+        566.2969970703125,
+        371.38800048828125,
+        576.9169921875
+      ]
+    },
+    {
+      "text": "⚠ 注意：",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        105.0,
+        600.4600219726562,
+        149.00399780273438,
+        613.0599975585938
+      ]
+    },
+    {
+      "text": "• 以上指令设置时，会先读取 Flash 中的原配置，仅新配置与原配置不不同时，才写 Flash 保存新配置。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        617.4600219726562,
+        526.1720581054688,
+        630.0599975585938
+      ]
+    },
+    {
+      "text": "• 对于 512 KB + 512 KB Flash Map，⽤用户参数区为 0x7C000 ~ 0x80000，16 KB；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        633.4600219726562,
+        453.9110107421875,
+        646.0599975585938
+      ]
+    },
+    {
+      "text": "• 对于1024 KB + 1024 KB Flash Map：⽤用户参数区为 0xFC000 ~ 0x100000，16 KB；",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        649.4600219726562,
+        466.25,
+        662.0599975585938
+      ]
+    },
+    {
+      "text": "• 系统参数区始终为 Flash 的最后 16 KB。",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        120.0,
+        665.4600219726562,
+        291.1820068359375,
+        679.0599975585938
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        28.0,
+        762.3300170898438,
+        66.69999694824219,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        304.1199951171875,
+        762.3300170898438,
+        307.4499816894531,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "59 62",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.0,
+        762.3300170898438,
+        319.1199951171875,
+        774.1300048828125
+      ]
+    },
+    {
+      "text": "2019.02",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        547.5134887695312,
+        762.2000732421875,
+        583.6535034179688,
+        774.0000610351562
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "A.",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        28.346460342407227,
+        74.91999816894531,
+        58.58646011352539,
+        113.06399536132812
+      ]
+    },
+    {
+      "text": "附录 A",
+      "size": 32.0,
+      "is_bold": false,
+      "bbox": [
+        489.41351318359375,
+        72.19999694824219,
+        592.5494995117188,
+        116.99999237060547
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "附录 A\nA.\n附录 A\n以下 ESP8266 AT 指令会保存设置到 Flash:\n指令\n示例例\n保存在 Flash ⽤用户参数区\nAT+UART_DEF\nAT+UART_DEF=115200,8,1,0,3\nAT+CWDHCP_DEF\nAT+CWDHCP_DEF=1,1\nAT+CIPSTAMAC_DEF\nAT+CIPSTAMAC_DEF=\"18:fe:35:98:d3:7b\"\nAT+CIPAPMAC_DEF\nAT+CIPAPMAC_DEF=\"1a:fe:36:97:d5:7b\"\nAT+CIPSTA_DEF\nAT+CIPSTA_DEF=\"192.168.6.100\"\nAT+CIPAP_DEF\nAT+CIPAP_DEF=\"192.168.5.1\"\nAT+CWDHCPS_DEF\nAT+CWDHCPS_DEF=1,3,\"192.168.4.10\",\"192.168.4.15\"\nAT+SAVETRANSLINK\nAT+SAVETRANSLINK_DEF=1,\"192.168.6.10\",1001\nAT+CIPDNS_DEF\nAT+CIPDNS_DEF=1,\"208.67.220.220\"\nAT+SYSMSG_DEF\nAT+SYSMSG_DEF=3\nAT+CWCOUNTRY_DEF\nAT+CWCOUNTRY_DEF=1,\"CN\",1,5\nAT+CIPSSLCCONF\nAT+CIPSSLCCONF=2\n保存在 Flash 系统参数区\nAT+CWMODE_DEF\nAT+CWMODE_DEF=3\nAT+CWJAP_DEF\nAT+CWJAP_DEF=\"abc\",\"0123456789\"\nAT+CWSAP_DEF\nAT+CWSAP_DEF=\"ESP8266\",\"12345678\",5,3\nAT+CWAUTOCONN\nAT+CWAUTOCONN=1\n⚠ 注意：\n• 以上指令设置时，会先读取 Flash 中的原配置，仅新配置与原配置不不同时，才写 Flash 保存新配置。\n• 对于 512 KB + 512 KB Flash Map，⽤用户参数区为 0x7C000 ~ 0x80000，16 KB；\n• 对于1024 KB + 1024 KB Flash Map：⽤用户参数区为 0xFC000 ~ 0x100000，16 KB；\n• 系统参数区始终为 Flash 的最后 16 KB。\nEspressif\n/!\n",
+  "warnings": [],
+  "needs_review": false
+}

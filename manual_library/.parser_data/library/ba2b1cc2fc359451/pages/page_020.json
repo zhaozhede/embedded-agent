@@ -1,0 +1,1766 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 20,
+  "page_label": "20/59",
+  "section": {
+    "id": "",
+    "title": "8.1.5.2 Write mode for I2C   ",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.1 MCU Interface selection ",
+      "8.1.5 MCU I2C Interface ",
+      "8.1.5.2 Write mode for I2C   "
+    ],
+    "level": 4
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 104,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 20/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "8.1.5.1 I2C-bus Write data",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 11,
+      "end_line": 11
+    },
+    {
+      "id": "text_003",
+      "text": "The I2C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for\nthe write mode of I2C-bus in chronological order.\nFigure 8-7 : I2C-bus data format",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 15
+    },
+    {
+      "id": "text_004",
+      "text": "8.1.5.2 Write mode for I2C\n1) The master device initiates the data communication by a start condition. The definition of the start\ncondition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to\nLOW while the SCL stays HIGH.\n2) The slave address is following the start condition for recognition use. For the SSD1306, the slave\naddress is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as\nSA0).\n3) The write mode is established by setting the R/W# bit to logic “0”.\n4) An acknowledgement signal will be generated after receiving one byte of data, including the slave\naddress and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the\nacknowledge signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH\nperiod of the acknowledgement related clock pulse.\n5) After the transmission of the slave address, either the control byte or the data byte may be sent across\nthe SDA. A control byte mainly consists of Co and D/C# bits following by six “0” ‘s.\na. If the Co bit is set as logic “0”, the transmission of the following information will contain\ndata bytes only.\nb. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is\nset to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to\nlogic “1”, it defines the following data byte as a data which will be stored at the GDDRAM.\nThe GDDRAM column address pointer will be increased by one automatically after each\ndata write.\n6) Acknowledge bit will be generated after receiving each control byte or data byte.\n7) The write mode will be finished when a stop condition is applied. The stop condition is also defined\nin Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while\nthe “SCL” stays HIGH.\n0 1 1 1 1\nP\nSlave Address\nm ≥ 0 words\nn  ≥  0 bytes\nMSB ……………….LSB\n1 byte\nWrite mode\nSSD1306\nSlave Address\nR/W#\nD/C#\nCo\nACK\nACK\nControl byte\nData byte\nControl byte\nACK\nData byte\nACK\nS\n0  1  1  1  1  0\nSA0\nR/W#\nCo\nD/C\nACK\nControl byte\nNote:\nCo – Continuation bit\nD/C# – Data / Command Selection bit\nACK – Acknowledgement\nSA0 – Slave address bit\nR/W# – Read / Write Selection bit\nS – Start Condition / P – Stop Condition\n0  0  0  0  0  0\n0 1 1 1 1 0\nD/C#\nCo\nACK",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 38,
+      "end_line": 103
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 20/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "8.1.5.1 I2C-bus Write data",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        70.52940368652344,
+        202.7447967529297,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "The I2C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        99.16485595703125,
+        530.9789428710938,
+        112.77140045166016
+      ]
+    },
+    {
+      "text": "the write mode of I2C-bus in chronological order.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00335693359375,
+        111.82489013671875,
+        274.0896911621094,
+        125.4313735961914
+      ]
+    },
+    {
+      "text": "Figure 8-7 : I2C-bus data format",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        225.77999877929688,
+        130.60601806640625,
+        369.3377685546875,
+        143.0440216064453
+      ]
+    },
+    {
+      "text": "8.1.5.2 Write mode for I2C",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        439.8895263671875,
+        210.3708038330078,
+        455.1117248535156
+      ]
+    },
+    {
+      "text": "1) The master device initiates the data communication by a start condition. The definition of the start",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        458.3628234863281,
+        524.6866455078125,
+        470.67138671875
+      ]
+    },
+    {
+      "text": "condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99623107910156,
+        471.110595703125,
+        540.5877685546875,
+        483.2713623046875
+      ]
+    },
+    {
+      "text": "LOW while the SCL stays HIGH.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99406433105469,
+        483.7764587402344,
+        244.47393798828125,
+        495.9313049316406
+      ]
+    },
+    {
+      "text": "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99784851074219,
+        496.2826843261719,
+        520.7669677734375,
+        508.59124755859375
+      ]
+    },
+    {
+      "text": "address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99406433105469,
+        509.0304260253906,
+        538.360107421875,
+        521.185302734375
+      ]
+    },
+    {
+      "text": "SA0).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99406433105469,
+        521.6903686523438,
+        121.47372436523438,
+        533.8452758789062
+      ]
+    },
+    {
+      "text": "3) The write mode is established by setting the R/W# bit to logic “0”.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.98686218261719,
+        534.1966552734375,
+        389.1704406738281,
+        546.5052490234375
+      ]
+    },
+    {
+      "text": "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.98686218261719,
+        546.7906494140625,
+        525.0733642578125,
+        559.0992431640625
+      ]
+    },
+    {
+      "text": "address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.98309326171875,
+        559.6043090820312,
+        505.9934997558594,
+        571.7713623046875
+      ]
+    },
+    {
+      "text": "acknowledge signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99964904785156,
+        572.2764282226562,
+        540.7659301757812,
+        584.4313354492188
+      ]
+    },
+    {
+      "text": "period of the acknowledgement related clock pulse.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99964904785156,
+        584.8704833984375,
+        322.5494384765625,
+        597.025390625
+      ]
+    },
+    {
+      "text": "5) After the transmission of the slave address, either the control byte or the data byte may be sent across",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.00343322753906,
+        597.376708984375,
+        538.4777221679688,
+        609.685302734375
+      ]
+    },
+    {
+      "text": "the SDA. A control byte mainly consists of Co and D/C# bits following by six “0” ‘s.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99964904785156,
+        610.1903686523438,
+        468.6152648925781,
+        622.3452758789062
+      ]
+    },
+    {
+      "text": "a. If the Co bit is set as logic “0”, the transmission of the following information will contain",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        108.0068359375,
+        622.6307373046875,
+        522.6401977539062,
+        634.9393310546875
+      ]
+    },
+    {
+      "text": "data bytes only.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        126.00306701660156,
+        635.4443359375,
+        200.90419006347656,
+        647.5992431640625
+      ]
+    },
+    {
+      "text": "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        108.00685119628906,
+        647.9506225585938,
+        540.8845825195312,
+        660.2592163085938
+      ]
+    },
+    {
+      "text": "set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        126.00306701660156,
+        660.6983642578125,
+        517.7100830078125,
+        672.853271484375
+      ]
+    },
+    {
+      "text": "logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        126.0030517578125,
+        673.3582763671875,
+        533.569580078125,
+        685.51318359375
+      ]
+    },
+    {
+      "text": "The GDDRAM column address pointer will be increased by one automatically after each",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        126.00303649902344,
+        685.952392578125,
+        521.0744018554688,
+        698.1072998046875
+      ]
+    },
+    {
+      "text": "data write.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        126.00303649902344,
+        698.6123046875,
+        175.16488647460938,
+        710.7672119140625
+      ]
+    },
+    {
+      "text": "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.0033950805664,
+        711.1185302734375,
+        449.144287109375,
+        723.4271240234375
+      ]
+    },
+    {
+      "text": "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99240112304688,
+        723.7236328125,
+        532.685791015625,
+        736.0322265625
+      ]
+    },
+    {
+      "text": "in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.98861694335938,
+        736.5372314453125,
+        530.244384765625,
+        748.71142578125
+      ]
+    },
+    {
+      "text": "the “SCL” stays HIGH.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        90.0035400390625,
+        749.2164306640625,
+        196.57102966308594,
+        761.371337890625
+      ]
+    },
+    {
+      "text": "0 1 1 1 1",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        89.63999938964844,
+        244.93185424804688,
+        134.66989135742188,
+        256.02398681640625
+      ]
+    },
+    {
+      "text": "P",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        489.53570556640625,
+        242.51971435546875,
+        500.6278381347656,
+        248.09083557128906
+      ]
+    },
+    {
+      "text": "Slave Address",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        95.04000091552734,
+        278.84954833984375,
+        142.99261474609375,
+        287.68341064453125
+      ]
+    },
+    {
+      "text": "m ≥ 0 words",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        232.97999572753906,
+        280.6494140625,
+        273.11297607421875,
+        289.4832763671875
+      ]
+    },
+    {
+      "text": "n  ≥  0 bytes",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        446.1000061035156,
+        278.6695556640625,
+        487.31903076171875,
+        287.50341796875
+      ]
+    },
+    {
+      "text": "MSB ……………….LSB",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        423.9635009765625,
+        288.03009033203125,
+        507.4671325683594,
+        296.86395263671875
+      ]
+    },
+    {
+      "text": "1 byte",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        351.8999938964844,
+        278.84954833984375,
+        379.6337890625,
+        287.68341064453125
+      ]
+    },
+    {
+      "text": "Write mode",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        105.77999877929688,
+        209.4294891357422,
+        148.3939971923828,
+        218.2633514404297
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        444.6600036621094,
+        344.1895446777344,
+        477.3843688964844,
+        353.0234069824219
+      ]
+    },
+    {
+      "text": "Slave Address",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        437.0390930175781,
+        353.5500793457031,
+        484.99169921875,
+        362.3839416503906
+      ]
+    },
+    {
+      "text": "R/W#",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        149.37612915039062,
+        242.51971435546875,
+        159.0,
+        268.61761474609375
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        177.8328094482422,
+        242.5238037109375,
+        186.7384796142578,
+        260.69744873046875
+      ]
+    },
+    {
+      "text": "Co",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        167.87376403808594,
+        242.5238037109375,
+        176.77943420410156,
+        252.7190399169922
+      ]
+    },
+    {
+      "text": "ACK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        158.87232971191406,
+        242.5238037109375,
+        167.7779998779297,
+        258.9450378417969
+      ]
+    },
+    {
+      "text": "ACK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        239.86932373046875,
+        242.5238037109375,
+        248.77499389648438,
+        258.9450378417969
+      ]
+    },
+    {
+      "text": "Control byte",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        197.52000427246094,
+        242.66954040527344,
+        239.71815490722656,
+        251.50340270996094
+      ]
+    },
+    {
+      "text": "Data byte",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        274.20001220703125,
+        242.66954040527344,
+        305.04461669921875,
+        251.50340270996094
+      ]
+    },
+    {
+      "text": "Control byte",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        359.5199890136719,
+        242.66954040527344,
+        403.6867980957031,
+        251.50340270996094
+      ]
+    },
+    {
+      "text": "ACK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        402.8362121582031,
+        242.51971435546875,
+        411.74188232421875,
+        258.9409484863281
+      ]
+    },
+    {
+      "text": "Data byte",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        436.20001220703125,
+        244.9495086669922,
+        469.0273742675781,
+        253.7833709716797
+      ]
+    },
+    {
+      "text": "ACK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        483.3562316894531,
+        242.51971435546875,
+        492.26190185546875,
+        258.9409484863281
+      ]
+    },
+    {
+      "text": "S",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        75.53567504882812,
+        244.6796875,
+        86.62781524658203,
+        250.2508087158203
+      ]
+    },
+    {
+      "text": "0  1  1  1  1  0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        87.12000274658203,
+        243.01187133789062,
+        135.5552978515625,
+        254.10401916503906
+      ]
+    },
+    {
+      "text": "SA0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        482.876220703125,
+        308.09967041015625,
+        491.7818908691406,
+        327.64910888671875
+      ]
+    },
+    {
+      "text": "R/W#",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        491.8776550292969,
+        308.09967041015625,
+        500.7833251953125,
+        332.5240478515625
+      ]
+    },
+    {
+      "text": "Co",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        420.4762268066406,
+        382.439697265625,
+        429.38189697265625,
+        392.63494873046875
+      ]
+    },
+    {
+      "text": "D/C",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        429.4776611328125,
+        382.439697265625,
+        438.3833312988281,
+        396.1812744140625
+      ]
+    },
+    {
+      "text": "ACK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        492.4797668457031,
+        382.439697265625,
+        501.38543701171875,
+        398.8609313964844
+      ]
+    },
+    {
+      "text": "Control byte",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        445.6199951171875,
+        409.529541015625,
+        487.82623291015625,
+        418.3634033203125
+      ]
+    },
+    {
+      "text": "Note:",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        312.12255859375,
+        161.7266082763672,
+        331.9129333496094,
+        170.5604705810547
+      ]
+    },
+    {
+      "text": "Co – Continuation bit",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        348.1610412597656,
+        161.7266082763672,
+        419.7345275878906,
+        170.5604705810547
+      ]
+    },
+    {
+      "text": "D/C# – Data / Command Selection bit",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        348.1203308105469,
+        170.9036102294922,
+        472.4112548828125,
+        179.7374725341797
+      ]
+    },
+    {
+      "text": "ACK – Acknowledgement",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        348.1203308105469,
+        180.0806121826172,
+        435.3641662597656,
+        188.9144744873047
+      ]
+    },
+    {
+      "text": "SA0 – Slave address bit",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        348.1203308105469,
+        189.2576141357422,
+        426.5748596191406,
+        198.0914764404297
+      ]
+    },
+    {
+      "text": "R/W# – Read / Write Selection bit",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        348.1203308105469,
+        198.4346160888672,
+        460.3135986328125,
+        207.2684783935547
+      ]
+    },
+    {
+      "text": "S – Start Condition / P – Stop Condition",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        348.1203308105469,
+        206.05184936523438,
+        479.56500244140625,
+        217.1439971923828
+      ]
+    },
+    {
+      "text": "0  0  0  0  0  0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        438.7799987792969,
+        380.7718811035156,
+        487.21551513671875,
+        391.864013671875
+      ]
+    },
+    {
+      "text": "0 1 1 1 1 0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        429.1199951171875,
+        315.05157470703125,
+        481.9314270019531,
+        326.2339172363281
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        339.8362121582031,
+        242.51971435546875,
+        348.74188232421875,
+        260.693359375
+      ]
+    },
+    {
+      "text": "Co",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        329.8771667480469,
+        242.51971435546875,
+        338.7828369140625,
+        252.71495056152344
+      ]
+    },
+    {
+      "text": "ACK",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        320.875732421875,
+        242.51971435546875,
+        329.7814025878906,
+        258.9409484863281
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.1.5.1 I2C-bus Write data",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        70.52940368652344,
+        202.7447967529297,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "8.1.5.2 Write mode for I2C",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        439.8895263671875,
+        210.3708038330078,
+        455.1117248535156
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_020_001",
+      "caption": "Figure 8-7 for",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_020_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_020_001.json",
+      "vision_result": {
+        "figure_id": "Figure 8-7",
+        "figure_type": "timing_diagram",
+        "title": "I²C-bus data format",
+        "protocol": "I²C",
+        "signals": [
+          {
+            "name": "SDA",
+            "description": "串行数据线",
+            "direction": "bidirectional",
+            "phases": [
+              {
+                "phase": "起始条件",
+                "state": "S",
+                "description": "SCL高电平时SDA从高到低跳变"
+              },
+              {
+                "phase": "从机地址",
+                "state": "0111100/0111101",
+                "bits": 7,
+                "description": "SSD1306从机地址"
+              },
+              {
+                "phase": "R/W#",
+                "state": "0",
+                "bits": 1,
+                "description": "写模式选择位，逻辑0"
+              },
+              {
+                "phase": "ACK",
+                "state": "ACK",
+                "bits": 1,
+                "description": "从机应答信号"
+              },
+              {
+                "phase": "控制字节或数据字节",
+                "state": "variable",
+                "description": "Co、D/C#位及后续数据"
+              },
+              {
+                "phase": "停止条件",
+                "state": "P",
+                "description": "SCL高电平时SDA从低到高跳变"
+              }
+            ]
+          },
+          {
+            "name": "SCL",
+            "description": "串行时钟线",
+            "direction": "input_from_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "I²C总线写数据操作",
+        "sequence": [
+          {
+            "step": 1,
+            "name": "起始条件",
+            "description": "主设备发起通信，SCL保持高电平时SDA从高电平拉低到低电平"
+          },
+          {
+            "step": 2,
+            "name": "从机地址传输",
+            "description": "发送7位从机地址011110X，最后一位SA0由D/C引脚电平决定：SA0=LOW时为0111100(0x3C)，SA0=HIGH时为0111101(0x3D)"
+          },
+          {
+            "step": 3,
+            "name": "读写选择位",
+            "description": "R/W#位设为逻辑0，建立写模式"
+          },
+          {
+            "step": 4,
+            "name": "应答位",
+            "description": "从机接收到一个字节（含从机地址和R/W#位）后，在应答时钟脉冲高电平期间将SDA拉低产生ACK"
+          },
+          {
+            "step": 5,
+            "name": "控制字节/数据字节传输",
+            "description": "可发送m≥0个控制字节或数据字节。控制字节由Co位、D/C#位和六个0组成",
+            "sub_steps": [
+              {
+                "condition": "Co=0",
+                "result": "后续只传输数据字节"
+              },
+              {
+                "condition": "D/C#=0",
+                "result": "后续数据字节定义为命令"
+              },
+              {
+                "condition": "D/C#=1",
+                "result": "后续数据字节定义为数据，存入GDDRAM，列地址指针自动加1"
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "name": "应答位",
+            "description": "每接收到一个控制字节或数据字节后产生应答位"
+          },
+          {
+            "step": 7,
+            "name": "停止条件",
+            "description": "SCL保持高电平时SDA从低电平拉到高电平，结束写模式"
+          }
+        ],
+        "key_values": {
+          "SSD1306_slave_address_SA0_LOW": "0b0111100 (0x3C)",
+          "SSD1306_slave_address_SA0_HIGH": "0b0111101 (0x3D)",
+          "R/W#_write_mode": "0",
+          "control_byte_format": "Co D/C# 0 0 0 0 0 0",
+          "Co_continuation_bit": "Co=0表示后续仅数据字节",
+          "D/C#_command_mode": "D/C#=0表示后续为命令",
+          "D/C#_data_mode": "D/C#=1表示后续为GDDRAM数据",
+          "data_byte_range_m": "m ≥ 0 words",
+          "data_byte_range_n": "n ≥ 0 bytes"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动器的I²C总线写数据时序图，展示了完整的写模式数据格式。通信由主设备发起起始条件开始，随后发送7位从机地址（011110X，X由SA0引脚决定）和1位写选择位（R/W#=0）。从机应答后，进入控制字节/数据字节传输阶段。控制字节包含Co（连续位）和D/C#（数据/命令选择位）以及6个固定为0的位。当Co=0时，后续只传输数据字节；D/C#位决定后续字节是命令（0）还是写入GDDRAM的显示数据（1）。每传输一个字节都有应答确认，最后由主设备发送停止条件结束通信。图中还展示了字节内MSB到LSB的传输顺序。",
+        "raw_visible_text": [
+          "8.1.5.1 I²C-bus Write data",
+          "The I²C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for the write mode of I²C-bus in chronological order.",
+          "Figure 8-7 : I²C-bus data format",
+          "Note:",
+          "Co – Continuation bit",
+          "D/C# – Data / Command Selection bit",
+          "ACK – Acknowledgement",
+          "SA0 – Slave address bit",
+          "R/W# – Read / Write Selection bit",
+          "S – Start Condition / P – Stop Condition",
+          "Write mode",
+          "S 0 1 1 1 1 0 R/W# ACK Co D/C# Control byte ACK Data byte ACK Co D/C# Control byte ACK Data byte ACK P",
+          "Slave Address",
+          "m ≥ 0 words",
+          "1 byte",
+          "n ≥ 0 bytes",
+          "MSB ...................LSB",
+          "0 1 1 1 1 0 SA0 R/W#",
+          "SSD1306",
+          "Slave Address",
+          "Co D/C# 0 0 0 0 0 0 ACK",
+          "Control byte",
+          "8.1.5.2 Write mode for I²C",
+          "1) The master device initiates the data communication by a start condition. The definition of the start condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to LOW while the SCL stays HIGH.",
+          "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as SA0).",
+          "3) The write mode is established by setting the R/W# bit to logic “0”.",
+          "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the acknowledgement signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH period of the acknowledgement related clock pulse.",
+          "5) After the transmission of the slave address, either the control byte or the data byte may be sent across the SDA. A control byte mainly consists of Co and D/C# bits following by six “0”’s.",
+          "a. If the Co bit is set as logic “0”, the transmission of the following information will contain data bytes only.",
+          "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM. The GDDRAM column address pointer will be increased by one automatically after each data write.",
+          "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+          "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while the “SCL” stays HIGH.",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 20/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_020_002",
+      "caption": "Figure 8-7 : I2C-bus data format",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_020_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_020_002.json",
+      "vision_result": {
+        "figure_id": "Figure 8-7",
+        "figure_type": "timing_diagram",
+        "title": "I²C-bus data format",
+        "protocol": "I²C",
+        "signals": [
+          {
+            "name": "SDA",
+            "description": "串行数据线",
+            "direction": "bidirectional",
+            "phases": [
+              {
+                "phase": "起始条件",
+                "state": "S",
+                "description": "SCL高电平时SDA从高到低跳变"
+              },
+              {
+                "phase": "从机地址",
+                "state": "0111100/0111101",
+                "bits": 7,
+                "description": "SSD1306从机地址"
+              },
+              {
+                "phase": "R/W#",
+                "state": "0",
+                "bits": 1,
+                "description": "写模式选择位，逻辑0"
+              },
+              {
+                "phase": "ACK",
+                "state": "ACK",
+                "bits": 1,
+                "description": "从机应答信号"
+              },
+              {
+                "phase": "控制字节或数据字节",
+                "state": "variable",
+                "description": "Co、D/C#位及后续数据"
+              },
+              {
+                "phase": "停止条件",
+                "state": "P",
+                "description": "SCL高电平时SDA从低到高跳变"
+              }
+            ]
+          },
+          {
+            "name": "SCL",
+            "description": "串行时钟线",
+            "direction": "input_from_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "I²C总线写数据操作",
+        "sequence": [
+          {
+            "step": 1,
+            "name": "起始条件",
+            "description": "主设备发起通信，SCL保持高电平时SDA从高电平拉低到低电平"
+          },
+          {
+            "step": 2,
+            "name": "从机地址传输",
+            "description": "发送7位从机地址011110X，最后一位SA0由D/C引脚电平决定：SA0=LOW时为0111100(0x3C)，SA0=HIGH时为0111101(0x3D)"
+          },
+          {
+            "step": 3,
+            "name": "读写选择位",
+            "description": "R/W#位设为逻辑0，建立写模式"
+          },
+          {
+            "step": 4,
+            "name": "应答位",
+            "description": "从机接收到一个字节（含从机地址和R/W#位）后，在应答时钟脉冲高电平期间将SDA拉低产生ACK"
+          },
+          {
+            "step": 5,
+            "name": "控制字节/数据字节传输",
+            "description": "可发送m≥0个控制字节或数据字节。控制字节由Co位、D/C#位和六个0组成",
+            "sub_steps": [
+              {
+                "condition": "Co=0",
+                "result": "后续只传输数据字节"
+              },
+              {
+                "condition": "D/C#=0",
+                "result": "后续数据字节定义为命令"
+              },
+              {
+                "condition": "D/C#=1",
+                "result": "后续数据字节定义为数据，存入GDDRAM，列地址指针自动加1"
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "name": "应答位",
+            "description": "每接收到一个控制字节或数据字节后产生应答位"
+          },
+          {
+            "step": 7,
+            "name": "停止条件",
+            "description": "SCL保持高电平时SDA从低电平拉到高电平，结束写模式"
+          }
+        ],
+        "key_values": {
+          "SSD1306_slave_address_SA0_LOW": "0b0111100 (0x3C)",
+          "SSD1306_slave_address_SA0_HIGH": "0b0111101 (0x3D)",
+          "R/W#_write_mode": "0",
+          "control_byte_format": "Co D/C# 0 0 0 0 0 0",
+          "Co_continuation_bit": "Co=0表示后续仅数据字节",
+          "D/C#_command_mode": "D/C#=0表示后续为命令",
+          "D/C#_data_mode": "D/C#=1表示后续为GDDRAM数据",
+          "data_byte_range_m": "m ≥ 0 words",
+          "data_byte_range_n": "n ≥ 0 bytes"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动器的I²C总线写数据时序图，展示了完整的写模式数据格式。通信由主设备发起起始条件开始，随后发送7位从机地址（011110X，X由SA0引脚决定）和1位写选择位（R/W#=0）。从机应答后，进入控制字节/数据字节传输阶段。控制字节包含Co（连续位）和D/C#（数据/命令选择位）以及6个固定为0的位。当Co=0时，后续只传输数据字节；D/C#位决定后续字节是命令（0）还是写入GDDRAM的显示数据（1）。每传输一个字节都有应答确认，最后由主设备发送停止条件结束通信。图中还展示了字节内MSB到LSB的传输顺序。",
+        "raw_visible_text": [
+          "8.1.5.1 I²C-bus Write data",
+          "The I²C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for the write mode of I²C-bus in chronological order.",
+          "Figure 8-7 : I²C-bus data format",
+          "Note:",
+          "Co – Continuation bit",
+          "D/C# – Data / Command Selection bit",
+          "ACK – Acknowledgement",
+          "SA0 – Slave address bit",
+          "R/W# – Read / Write Selection bit",
+          "S – Start Condition / P – Stop Condition",
+          "Write mode",
+          "S 0 1 1 1 1 0 R/W# ACK Co D/C# Control byte ACK Data byte ACK Co D/C# Control byte ACK Data byte ACK P",
+          "Slave Address",
+          "m ≥ 0 words",
+          "1 byte",
+          "n ≥ 0 bytes",
+          "MSB ...................LSB",
+          "0 1 1 1 1 0 SA0 R/W#",
+          "SSD1306",
+          "Slave Address",
+          "Co D/C# 0 0 0 0 0 0 ACK",
+          "Control byte",
+          "8.1.5.2 Write mode for I²C",
+          "1) The master device initiates the data communication by a start condition. The definition of the start condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to LOW while the SCL stays HIGH.",
+          "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as SA0).",
+          "3) The write mode is established by setting the R/W# bit to logic “0”.",
+          "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the acknowledgement signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH period of the acknowledgement related clock pulse.",
+          "5) After the transmission of the slave address, either the control byte or the data byte may be sent across the SDA. A control byte mainly consists of Co and D/C# bits following by six “0”’s.",
+          "a. If the Co bit is set as logic “0”, the transmission of the following information will contain data bytes only.",
+          "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM. The GDDRAM column address pointer will be increased by one automatically after each data write.",
+          "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+          "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while the “SCL” stays HIGH.",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 20/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_020_003",
+      "caption": "Figure 8-8. The start condition is established by pulling the SDA from HIGH to",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_020_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_020_003.json",
+      "vision_result": {
+        "figure_id": "Figure 8-7",
+        "figure_type": "timing_diagram",
+        "title": "I²C-bus data format",
+        "protocol": "I²C",
+        "signals": [
+          {
+            "name": "SDA",
+            "description": "串行数据线",
+            "direction": "bidirectional",
+            "phases": [
+              {
+                "phase": "起始条件",
+                "state": "S",
+                "description": "SCL高电平时SDA从高到低跳变"
+              },
+              {
+                "phase": "从机地址",
+                "state": "0111100/0111101",
+                "bits": 7,
+                "description": "SSD1306从机地址"
+              },
+              {
+                "phase": "R/W#",
+                "state": "0",
+                "bits": 1,
+                "description": "写模式选择位，逻辑0"
+              },
+              {
+                "phase": "ACK",
+                "state": "ACK",
+                "bits": 1,
+                "description": "从机应答信号"
+              },
+              {
+                "phase": "控制字节或数据字节",
+                "state": "variable",
+                "description": "Co、D/C#位及后续数据"
+              },
+              {
+                "phase": "停止条件",
+                "state": "P",
+                "description": "SCL高电平时SDA从低到高跳变"
+              }
+            ]
+          },
+          {
+            "name": "SCL",
+            "description": "串行时钟线",
+            "direction": "input_from_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "I²C总线写数据操作",
+        "sequence": [
+          {
+            "step": 1,
+            "name": "起始条件",
+            "description": "主设备发起通信，SCL保持高电平时SDA从高电平拉低到低电平"
+          },
+          {
+            "step": 2,
+            "name": "从机地址传输",
+            "description": "发送7位从机地址011110X，最后一位SA0由D/C引脚电平决定：SA0=LOW时为0111100(0x3C)，SA0=HIGH时为0111101(0x3D)"
+          },
+          {
+            "step": 3,
+            "name": "读写选择位",
+            "description": "R/W#位设为逻辑0，建立写模式"
+          },
+          {
+            "step": 4,
+            "name": "应答位",
+            "description": "从机接收到一个字节（含从机地址和R/W#位）后，在应答时钟脉冲高电平期间将SDA拉低产生ACK"
+          },
+          {
+            "step": 5,
+            "name": "控制字节/数据字节传输",
+            "description": "可发送m≥0个控制字节或数据字节。控制字节由Co位、D/C#位和六个0组成",
+            "sub_steps": [
+              {
+                "condition": "Co=0",
+                "result": "后续只传输数据字节"
+              },
+              {
+                "condition": "D/C#=0",
+                "result": "后续数据字节定义为命令"
+              },
+              {
+                "condition": "D/C#=1",
+                "result": "后续数据字节定义为数据，存入GDDRAM，列地址指针自动加1"
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "name": "应答位",
+            "description": "每接收到一个控制字节或数据字节后产生应答位"
+          },
+          {
+            "step": 7,
+            "name": "停止条件",
+            "description": "SCL保持高电平时SDA从低电平拉到高电平，结束写模式"
+          }
+        ],
+        "key_values": {
+          "SSD1306_slave_address_SA0_LOW": "0b0111100 (0x3C)",
+          "SSD1306_slave_address_SA0_HIGH": "0b0111101 (0x3D)",
+          "R/W#_write_mode": "0",
+          "control_byte_format": "Co D/C# 0 0 0 0 0 0",
+          "Co_continuation_bit": "Co=0表示后续仅数据字节",
+          "D/C#_command_mode": "D/C#=0表示后续为命令",
+          "D/C#_data_mode": "D/C#=1表示后续为GDDRAM数据",
+          "data_byte_range_m": "m ≥ 0 words",
+          "data_byte_range_n": "n ≥ 0 bytes"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动器的I²C总线写数据时序图，展示了完整的写模式数据格式。通信由主设备发起起始条件开始，随后发送7位从机地址（011110X，X由SA0引脚决定）和1位写选择位（R/W#=0）。从机应答后，进入控制字节/数据字节传输阶段。控制字节包含Co（连续位）和D/C#（数据/命令选择位）以及6个固定为0的位。当Co=0时，后续只传输数据字节；D/C#位决定后续字节是命令（0）还是写入GDDRAM的显示数据（1）。每传输一个字节都有应答确认，最后由主设备发送停止条件结束通信。图中还展示了字节内MSB到LSB的传输顺序。",
+        "raw_visible_text": [
+          "8.1.5.1 I²C-bus Write data",
+          "The I²C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for the write mode of I²C-bus in chronological order.",
+          "Figure 8-7 : I²C-bus data format",
+          "Note:",
+          "Co – Continuation bit",
+          "D/C# – Data / Command Selection bit",
+          "ACK – Acknowledgement",
+          "SA0 – Slave address bit",
+          "R/W# – Read / Write Selection bit",
+          "S – Start Condition / P – Stop Condition",
+          "Write mode",
+          "S 0 1 1 1 1 0 R/W# ACK Co D/C# Control byte ACK Data byte ACK Co D/C# Control byte ACK Data byte ACK P",
+          "Slave Address",
+          "m ≥ 0 words",
+          "1 byte",
+          "n ≥ 0 bytes",
+          "MSB ...................LSB",
+          "0 1 1 1 1 0 SA0 R/W#",
+          "SSD1306",
+          "Slave Address",
+          "Co D/C# 0 0 0 0 0 0 ACK",
+          "Control byte",
+          "8.1.5.2 Write mode for I²C",
+          "1) The master device initiates the data communication by a start condition. The definition of the start condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to LOW while the SCL stays HIGH.",
+          "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as SA0).",
+          "3) The write mode is established by setting the R/W# bit to logic “0”.",
+          "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the acknowledgement signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH period of the acknowledgement related clock pulse.",
+          "5) After the transmission of the slave address, either the control byte or the data byte may be sent across the SDA. A control byte mainly consists of Co and D/C# bits following by six “0”’s.",
+          "a. If the Co bit is set as logic “0”, the transmission of the following information will contain data bytes only.",
+          "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM. The GDDRAM column address pointer will be increased by one automatically after each data write.",
+          "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+          "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while the “SCL” stays HIGH.",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 20/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_020_004",
+      "caption": "Figure 8-9 for the graphical representation of the",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_020_004.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_020_004.json",
+      "vision_result": {
+        "figure_id": "Figure 8-7",
+        "figure_type": "timing_diagram",
+        "title": "I²C-bus data format",
+        "protocol": "I²C",
+        "signals": [
+          {
+            "name": "SDA",
+            "description": "串行数据线",
+            "direction": "bidirectional",
+            "phases": [
+              {
+                "phase": "起始条件",
+                "state": "S",
+                "description": "SCL高电平时SDA从高到低跳变"
+              },
+              {
+                "phase": "从机地址",
+                "state": "0111100/0111101",
+                "bits": 7,
+                "description": "SSD1306从机地址"
+              },
+              {
+                "phase": "R/W#",
+                "state": "0",
+                "bits": 1,
+                "description": "写模式选择位，逻辑0"
+              },
+              {
+                "phase": "ACK",
+                "state": "ACK",
+                "bits": 1,
+                "description": "从机应答信号"
+              },
+              {
+                "phase": "控制字节或数据字节",
+                "state": "variable",
+                "description": "Co、D/C#位及后续数据"
+              },
+              {
+                "phase": "停止条件",
+                "state": "P",
+                "description": "SCL高电平时SDA从低到高跳变"
+              }
+            ]
+          },
+          {
+            "name": "SCL",
+            "description": "串行时钟线",
+            "direction": "input_from_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "I²C总线写数据操作",
+        "sequence": [
+          {
+            "step": 1,
+            "name": "起始条件",
+            "description": "主设备发起通信，SCL保持高电平时SDA从高电平拉低到低电平"
+          },
+          {
+            "step": 2,
+            "name": "从机地址传输",
+            "description": "发送7位从机地址011110X，最后一位SA0由D/C引脚电平决定：SA0=LOW时为0111100(0x3C)，SA0=HIGH时为0111101(0x3D)"
+          },
+          {
+            "step": 3,
+            "name": "读写选择位",
+            "description": "R/W#位设为逻辑0，建立写模式"
+          },
+          {
+            "step": 4,
+            "name": "应答位",
+            "description": "从机接收到一个字节（含从机地址和R/W#位）后，在应答时钟脉冲高电平期间将SDA拉低产生ACK"
+          },
+          {
+            "step": 5,
+            "name": "控制字节/数据字节传输",
+            "description": "可发送m≥0个控制字节或数据字节。控制字节由Co位、D/C#位和六个0组成",
+            "sub_steps": [
+              {
+                "condition": "Co=0",
+                "result": "后续只传输数据字节"
+              },
+              {
+                "condition": "D/C#=0",
+                "result": "后续数据字节定义为命令"
+              },
+              {
+                "condition": "D/C#=1",
+                "result": "后续数据字节定义为数据，存入GDDRAM，列地址指针自动加1"
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "name": "应答位",
+            "description": "每接收到一个控制字节或数据字节后产生应答位"
+          },
+          {
+            "step": 7,
+            "name": "停止条件",
+            "description": "SCL保持高电平时SDA从低电平拉到高电平，结束写模式"
+          }
+        ],
+        "key_values": {
+          "SSD1306_slave_address_SA0_LOW": "0b0111100 (0x3C)",
+          "SSD1306_slave_address_SA0_HIGH": "0b0111101 (0x3D)",
+          "R/W#_write_mode": "0",
+          "control_byte_format": "Co D/C# 0 0 0 0 0 0",
+          "Co_continuation_bit": "Co=0表示后续仅数据字节",
+          "D/C#_command_mode": "D/C#=0表示后续为命令",
+          "D/C#_data_mode": "D/C#=1表示后续为GDDRAM数据",
+          "data_byte_range_m": "m ≥ 0 words",
+          "data_byte_range_n": "n ≥ 0 bytes"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动器的I²C总线写数据时序图，展示了完整的写模式数据格式。通信由主设备发起起始条件开始，随后发送7位从机地址（011110X，X由SA0引脚决定）和1位写选择位（R/W#=0）。从机应答后，进入控制字节/数据字节传输阶段。控制字节包含Co（连续位）和D/C#（数据/命令选择位）以及6个固定为0的位。当Co=0时，后续只传输数据字节；D/C#位决定后续字节是命令（0）还是写入GDDRAM的显示数据（1）。每传输一个字节都有应答确认，最后由主设备发送停止条件结束通信。图中还展示了字节内MSB到LSB的传输顺序。",
+        "raw_visible_text": [
+          "8.1.5.1 I²C-bus Write data",
+          "The I²C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for the write mode of I²C-bus in chronological order.",
+          "Figure 8-7 : I²C-bus data format",
+          "Note:",
+          "Co – Continuation bit",
+          "D/C# – Data / Command Selection bit",
+          "ACK – Acknowledgement",
+          "SA0 – Slave address bit",
+          "R/W# – Read / Write Selection bit",
+          "S – Start Condition / P – Stop Condition",
+          "Write mode",
+          "S 0 1 1 1 1 0 R/W# ACK Co D/C# Control byte ACK Data byte ACK Co D/C# Control byte ACK Data byte ACK P",
+          "Slave Address",
+          "m ≥ 0 words",
+          "1 byte",
+          "n ≥ 0 bytes",
+          "MSB ...................LSB",
+          "0 1 1 1 1 0 SA0 R/W#",
+          "SSD1306",
+          "Slave Address",
+          "Co D/C# 0 0 0 0 0 0 ACK",
+          "Control byte",
+          "8.1.5.2 Write mode for I²C",
+          "1) The master device initiates the data communication by a start condition. The definition of the start condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to LOW while the SCL stays HIGH.",
+          "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as SA0).",
+          "3) The write mode is established by setting the R/W# bit to logic “0”.",
+          "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the acknowledgement signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH period of the acknowledgement related clock pulse.",
+          "5) After the transmission of the slave address, either the control byte or the data byte may be sent across the SDA. A control byte mainly consists of Co and D/C# bits following by six “0”’s.",
+          "a. If the Co bit is set as logic “0”, the transmission of the following information will contain data bytes only.",
+          "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM. The GDDRAM column address pointer will be increased by one automatically after each data write.",
+          "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+          "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while the “SCL” stays HIGH.",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 20/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_020_005",
+      "caption": "Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_020_005.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_020_005.json",
+      "vision_result": {
+        "figure_id": "Figure 8-7",
+        "figure_type": "timing_diagram",
+        "title": "I²C-bus data format",
+        "protocol": "I²C",
+        "signals": [
+          {
+            "name": "SDA",
+            "description": "串行数据线",
+            "direction": "bidirectional",
+            "phases": [
+              {
+                "phase": "起始条件",
+                "state": "S",
+                "description": "SCL高电平时SDA从高到低跳变"
+              },
+              {
+                "phase": "从机地址",
+                "state": "0111100/0111101",
+                "bits": 7,
+                "description": "SSD1306从机地址"
+              },
+              {
+                "phase": "R/W#",
+                "state": "0",
+                "bits": 1,
+                "description": "写模式选择位，逻辑0"
+              },
+              {
+                "phase": "ACK",
+                "state": "ACK",
+                "bits": 1,
+                "description": "从机应答信号"
+              },
+              {
+                "phase": "控制字节或数据字节",
+                "state": "variable",
+                "description": "Co、D/C#位及后续数据"
+              },
+              {
+                "phase": "停止条件",
+                "state": "P",
+                "description": "SCL高电平时SDA从低到高跳变"
+              }
+            ]
+          },
+          {
+            "name": "SCL",
+            "description": "串行时钟线",
+            "direction": "input_from_master"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "I²C总线写数据操作",
+        "sequence": [
+          {
+            "step": 1,
+            "name": "起始条件",
+            "description": "主设备发起通信，SCL保持高电平时SDA从高电平拉低到低电平"
+          },
+          {
+            "step": 2,
+            "name": "从机地址传输",
+            "description": "发送7位从机地址011110X，最后一位SA0由D/C引脚电平决定：SA0=LOW时为0111100(0x3C)，SA0=HIGH时为0111101(0x3D)"
+          },
+          {
+            "step": 3,
+            "name": "读写选择位",
+            "description": "R/W#位设为逻辑0，建立写模式"
+          },
+          {
+            "step": 4,
+            "name": "应答位",
+            "description": "从机接收到一个字节（含从机地址和R/W#位）后，在应答时钟脉冲高电平期间将SDA拉低产生ACK"
+          },
+          {
+            "step": 5,
+            "name": "控制字节/数据字节传输",
+            "description": "可发送m≥0个控制字节或数据字节。控制字节由Co位、D/C#位和六个0组成",
+            "sub_steps": [
+              {
+                "condition": "Co=0",
+                "result": "后续只传输数据字节"
+              },
+              {
+                "condition": "D/C#=0",
+                "result": "后续数据字节定义为命令"
+              },
+              {
+                "condition": "D/C#=1",
+                "result": "后续数据字节定义为数据，存入GDDRAM，列地址指针自动加1"
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "name": "应答位",
+            "description": "每接收到一个控制字节或数据字节后产生应答位"
+          },
+          {
+            "step": 7,
+            "name": "停止条件",
+            "description": "SCL保持高电平时SDA从低电平拉到高电平，结束写模式"
+          }
+        ],
+        "key_values": {
+          "SSD1306_slave_address_SA0_LOW": "0b0111100 (0x3C)",
+          "SSD1306_slave_address_SA0_HIGH": "0b0111101 (0x3D)",
+          "R/W#_write_mode": "0",
+          "control_byte_format": "Co D/C# 0 0 0 0 0 0",
+          "Co_continuation_bit": "Co=0表示后续仅数据字节",
+          "D/C#_command_mode": "D/C#=0表示后续为命令",
+          "D/C#_data_mode": "D/C#=1表示后续为GDDRAM数据",
+          "data_byte_range_m": "m ≥ 0 words",
+          "data_byte_range_n": "n ≥ 0 bytes"
+        },
+        "semantic_description": "本图为SSD1306 OLED驱动器的I²C总线写数据时序图，展示了完整的写模式数据格式。通信由主设备发起起始条件开始，随后发送7位从机地址（011110X，X由SA0引脚决定）和1位写选择位（R/W#=0）。从机应答后，进入控制字节/数据字节传输阶段。控制字节包含Co（连续位）和D/C#（数据/命令选择位）以及6个固定为0的位。当Co=0时，后续只传输数据字节；D/C#位决定后续字节是命令（0）还是写入GDDRAM的显示数据（1）。每传输一个字节都有应答确认，最后由主设备发送停止条件结束通信。图中还展示了字节内MSB到LSB的传输顺序。",
+        "raw_visible_text": [
+          "8.1.5.1 I²C-bus Write data",
+          "The I²C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for the write mode of I²C-bus in chronological order.",
+          "Figure 8-7 : I²C-bus data format",
+          "Note:",
+          "Co – Continuation bit",
+          "D/C# – Data / Command Selection bit",
+          "ACK – Acknowledgement",
+          "SA0 – Slave address bit",
+          "R/W# – Read / Write Selection bit",
+          "S – Start Condition / P – Stop Condition",
+          "Write mode",
+          "S 0 1 1 1 1 0 R/W# ACK Co D/C# Control byte ACK Data byte ACK Co D/C# Control byte ACK Data byte ACK P",
+          "Slave Address",
+          "m ≥ 0 words",
+          "1 byte",
+          "n ≥ 0 bytes",
+          "MSB ...................LSB",
+          "0 1 1 1 1 0 SA0 R/W#",
+          "SSD1306",
+          "Slave Address",
+          "Co D/C# 0 0 0 0 0 0 ACK",
+          "Control byte",
+          "8.1.5.2 Write mode for I²C",
+          "1) The master device initiates the data communication by a start condition. The definition of the start condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to LOW while the SCL stays HIGH.",
+          "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as SA0).",
+          "3) The write mode is established by setting the R/W# bit to logic “0”.",
+          "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the acknowledgement signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH period of the acknowledgement related clock pulse.",
+          "5) After the transmission of the slave address, either the control byte or the data byte may be sent across the SDA. A control byte mainly consists of Co and D/C# bits following by six “0”’s.",
+          "a. If the Co bit is set as logic “0”, the transmission of the following information will contain data bytes only.",
+          "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM. The GDDRAM column address pointer will be increased by one automatically after each data write.",
+          "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+          "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while the “SCL” stays HIGH.",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 20/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 20/59\nRev 1.0\nSSD1306\n\n8.1.5.1 I2C-bus Write data\n\nThe I2C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for\nthe write mode of I2C-bus in chronological order.\nFigure 8-7 : I2C-bus data format\n\n8.1.5.2 Write mode for I2C\n1) The master device initiates the data communication by a start condition. The definition of the start\ncondition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to\nLOW while the SCL stays HIGH.\n2) The slave address is following the start condition for recognition use. For the SSD1306, the slave\naddress is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as\nSA0).\n3) The write mode is established by setting the R/W# bit to logic “0”.\n4) An acknowledgement signal will be generated after receiving one byte of data, including the slave\naddress and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the\nacknowledge signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH\nperiod of the acknowledgement related clock pulse.\n5) After the transmission of the slave address, either the control byte or the data byte may be sent across\nthe SDA. A control byte mainly consists of Co and D/C# bits following by six “0” ‘s.\na. If the Co bit is set as logic “0”, the transmission of the following information will contain\ndata bytes only.\nb. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is\nset to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to\nlogic “1”, it defines the following data byte as a data which will be stored at the GDDRAM.\nThe GDDRAM column address pointer will be increased by one automatically after each\ndata write.\n6) Acknowledge bit will be generated after receiving each control byte or data byte.\n7) The write mode will be finished when a stop condition is applied. The stop condition is also defined\nin Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while\nthe “SCL” stays HIGH.\n0 1 1 1 1\nP\nSlave Address\nm ≥ 0 words\nn  ≥  0 bytes\nMSB ……………….LSB\n1 byte\nWrite mode\nSSD1306\nSlave Address\nR/W#\nD/C#\nCo\nACK\nACK\nControl byte\nData byte\nControl byte\nACK\nData byte\nACK\nS\n0  1  1  1  1  0\nSA0\nR/W#\nCo\nD/C\nACK\nControl byte\nNote:\nCo – Continuation bit\nD/C# – Data / Command Selection bit\nACK – Acknowledgement\nSA0 – Slave address bit\nR/W# – Read / Write Selection bit\nS – Start Condition / P – Stop Condition\n0  0  0  0  0  0\n0 1 1 1 1 0\nD/C#\nCo\nACK\n\n#### Figure 8-7 for\n\n#### Figure 8-7 : I2C-bus data format\n\n#### Figure 8-8. The start condition is established by pulling the SDA from HIGH to\n\n#### Figure 8-9 for the graphical representation of the\n\n#### Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while\n",
+  "warnings": [],
+  "needs_review": false
+}

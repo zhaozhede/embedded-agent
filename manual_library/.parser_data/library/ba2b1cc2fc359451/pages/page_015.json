@@ -1,0 +1,1458 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 15,
+  "page_label": "15/59",
+  "section": {
+    "id": "",
+    "title": "8.1.1 MCU Parallel 6800-series Interface ",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.1 MCU Interface selection ",
+      "8.1.1 MCU Parallel 6800-series Interface "
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 117,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 15/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "8\nFUNCTIONAL BLOCK DESCRIPTIONS\n8.1\nMCU Interface selection\nSSD1306 MCU interface consist of 8 data pins and 5 control pins.  The pin assignment at different interface\nmode is summarized in Table 8-1. Different MCU mode can be set by hardware selection on BS[2:0] pins\n(please refer to  Table 7-1 for BS[2:0] setting).",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 15
+    },
+    {
+      "id": "text_004",
+      "text": "Table 8-1 : MCU interface assignment under different bus interface mode\nData/Command Interface\nControl Signal\nPin Name\nBus\nInterface\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nE\nR/W# CS#\nD/C#\nRES#\n8-bit 8080\nD[7:0]\nRD#\nWR#\nCS#\nD/C#\nRES#\n8-bit 6800\nD[7:0]\nE\nR/W#\nCS#\nD/C#\nRES#\n3-wire SPI\nTie LOW\nNC\nSDIN\nSCLK Tie LOW\nCS#\nTie LOW RES#\n4-wire SPI\nTie LOW\nNC\nSDIN\nSCLK Tie LOW\nCS#\nD/C#\nRES#\nI2C\nTie LOW\nSDAOUT SDAIN SCL\nTie LOW\nSA0\nRES#",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 17,
+      "end_line": 69
+    },
+    {
+      "id": "text_005",
+      "text": "8.1.1\nMCU Parallel 6800-series Interface\nThe parallel interface consists of 8 bi-directional data pins (D[7:0]), R/W#, D/C#, E  and CS#.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 72,
+      "end_line": 74
+    },
+    {
+      "id": "text_006",
+      "text": "A LOW in R/W# indicates WRITE operation and HIGH in R/W# indicates READ operation.\nA LOW in D/C# indicates COMMAND read/write and HIGH in D/C# indicates DATA read/write.\nThe E input serves as data latch signal while CS# is LOW.  Data is latched at the falling edge of E signal.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 76,
+      "end_line": 78
+    },
+    {
+      "id": "text_007",
+      "text": "Table 8-2 : Control pins of 6800 interface\nFunction\nE\nR/W#\nCS#\nD/C#\nWrite command\n↓\nL\nL\nL\nRead status\n↓\nH\nL\nL\nWrite data\n↓\nL\nL\nH\nRead data\n↓\nH\nL\nH",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 80,
+      "end_line": 105
+    },
+    {
+      "id": "text_008",
+      "text": "Note\n(1) ↓ stands for falling edge of signal\nH stands for HIGH in signal\nL stands for LOW in signal",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 107,
+      "end_line": 110
+    },
+    {
+      "id": "text_009",
+      "text": "In order to match the operating frequency of display RAM with that of the microprocessor, some pipeline\nprocessing is internally performed which requires the insertion of a dummy read before the first actual display\ndata read. This is shown in Figure 8-1.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 112,
+      "end_line": 114
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 15/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "8",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        64.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "FUNCTIONAL BLOCK DESCRIPTIONS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        84.46772766113281,
+        300.09356689453125,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "8.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        113.09971618652344,
+        73.83599853515625,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "MCU Interface selection",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        113.26771545410156,
+        215.58236694335938,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "SSD1306 MCU interface consist of 8 data pins and 5 control pins.  The pin assignment at different interface",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        129.95651245117188,
+        541.424072265625,
+        142.11135864257812
+      ]
+    },
+    {
+      "text": "mode is summarized in Table 8-1. Different MCU mode can be set by hardware selection on BS[2:0] pins",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        142.61642456054688,
+        541.4398803710938,
+        154.77139282226562
+      ]
+    },
+    {
+      "text": "(please refer to  Table 7-1 for BS[2:0] setting).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.002349853515625,
+        155.21060180664062,
+        258.49285888671875,
+        167.37136840820312
+      ]
+    },
+    {
+      "text": "Table 8-1 : MCU interface assignment under different bus interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        139.079833984375,
+        185.35696411132812,
+        456.052734375,
+        196.44911193847656
+      ]
+    },
+    {
+      "text": "Data/Command Interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        113.45870971679688,
+        203.35287475585938,
+        225.65061950683594,
+        214.4450225830078
+      ]
+    },
+    {
+      "text": "Control Signal",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        370.56488037109375,
+        203.35287475585938,
+        437.99859619140625,
+        214.4450225830078
+      ]
+    },
+    {
+      "text": "Pin Name",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        203.35189819335938,
+        113.49476623535156,
+        214.4440460205078
+      ]
+    },
+    {
+      "text": "Bus",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        214.81478881835938,
+        92.71831512451172,
+        225.9069366455078
+      ]
+    },
+    {
+      "text": "Interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        226.33779907226562,
+        95.438720703125,
+        237.42994689941406
+      ]
+    },
+    {
+      "text": "D7",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        113.45999908447266,
+        226.87185668945312,
+        128.24551391601562,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D6",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        147.69635009765625,
+        226.87185668945312,
+        162.4818572998047,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D5",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        178.996826171875,
+        226.87185668945312,
+        193.78233337402344,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D4",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        210.357421875,
+        226.87185668945312,
+        225.14292907714844,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D3",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        241.65789794921875,
+        226.87185668945312,
+        256.4433898925781,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D2",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        272.9583435058594,
+        226.87185668945312,
+        287.7438659667969,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D1",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        310.3209228515625,
+        226.87185668945312,
+        325.1064453125,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D0",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        342.10235595703125,
+        226.87185668945312,
+        356.88787841796875,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "E",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        370.4068603515625,
+        226.87185668945312,
+        379.6132507324219,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "R/W# CS#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        404.705322265625,
+        226.87185668945312,
+        459.6129150390625,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        473.4825744628906,
+        226.87185668945312,
+        498.2840576171875,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        516.4823608398438,
+        226.87185668945312,
+        543.498291015625,
+        237.96400451660156
+      ]
+    },
+    {
+      "text": "8-bit 8080",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        238.75186157226562,
+        97.95574188232422,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "D[7:0]",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        226.6075439453125,
+        238.75186157226562,
+        255.8178253173828,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "RD#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        370.5518493652344,
+        238.75186157226562,
+        392.01568603515625,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "WR#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        404.80621337890625,
+        238.75186157226562,
+        428.4944763183594,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        439.3711853027344,
+        238.75186157226562,
+        459.1516418457031,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        473.5653991699219,
+        238.75186157226562,
+        497.791748046875,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        516.5241088867188,
+        238.75186157226562,
+        542.4437866210938,
+        249.84400939941406
+      ]
+    },
+    {
+      "text": "8-bit 6800",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        250.75186157226562,
+        100.42866516113281,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "D[7:0]",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        226.6255645751953,
+        250.75186157226562,
+        255.8178253173828,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "E",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        370.5518493652344,
+        250.75186157226562,
+        379.203125,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "R/W#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        404.83929443359375,
+        250.75186157226562,
+        431.278076171875,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        439.3892517089844,
+        250.75186157226562,
+        459.16070556640625,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        473.574462890625,
+        250.75186157226562,
+        497.7987976074219,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        516.5311889648438,
+        250.75186157226562,
+        542.4388427734375,
+        261.843994140625
+      ]
+    },
+    {
+      "text": "3-wire SPI",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        262.7518615722656,
+        99.6020278930664,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        113.45999908447266,
+        262.7518615722656,
+        154.63320922851562,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "NC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.6400146484375,
+        262.7518615722656,
+        286.06280517578125,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "SDIN",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        307.0777587890625,
+        262.7518615722656,
+        330.45440673828125,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "SCLK Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        338.8812255859375,
+        262.7518615722656,
+        411.7272033691406,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        439.3974609375,
+        262.7518615722656,
+        459.1668701171875,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "Tie LOW RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        473.5799865722656,
+        262.7518615722656,
+        542.4474487304688,
+        273.843994140625
+      ]
+    },
+    {
+      "text": "4-wire SPI",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        274.7518615722656,
+        99.6020278930664,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        113.45999908447266,
+        274.7518615722656,
+        154.63320922851562,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "NC",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.6400146484375,
+        274.7518615722656,
+        286.06280517578125,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "SDIN",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        307.0777587890625,
+        274.7518615722656,
+        330.45440673828125,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "SCLK Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        338.8812255859375,
+        274.7518615722656,
+        411.72119140625,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        439.3914489746094,
+        274.7518615722656,
+        459.1829528808594,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        473.59674072265625,
+        274.7518615722656,
+        497.83111572265625,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        516.5635375976562,
+        274.7518615722656,
+        542.4712524414062,
+        285.843994140625
+      ]
+    },
+    {
+      "text": "I2C",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        285.406005859375,
+        72.28532409667969,
+        297.843994140625
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        113.45999908447266,
+        286.7518615722656,
+        154.63320922851562,
+        297.843994140625
+      ]
+    },
+    {
+      "text": "SDAOUT SDAIN SCL",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        269.6400146484375,
+        286.7518615722656,
+        359.7466735839844,
+        299.343994140625
+      ]
+    },
+    {
+      "text": "Tie LOW",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        370.55999755859375,
+        286.7518615722656,
+        411.7632751464844,
+        297.843994140625
+      ]
+    },
+    {
+      "text": "SA0",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        473.6418151855469,
+        286.7518615722656,
+        493.96539306640625,
+        297.843994140625
+      ]
+    },
+    {
+      "text": "RES#",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        516.5955810546875,
+        286.7518615722656,
+        542.4912719726562,
+        297.843994140625
+      ]
+    },
+    {
+      "text": "8.1.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        333.77972412109375,
+        81.33599853515625,
+        347.2317199707031
+      ]
+    },
+    {
+      "text": "MCU Parallel 6800-series Interface",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        93.5999984741211,
+        333.9477233886719,
+        280.585205078125,
+        347.2317199707031
+      ]
+    },
+    {
+      "text": "The parallel interface consists of 8 bi-directional data pins (D[7:0]), R/W#, D/C#, E  and CS#.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        350.63653564453125,
+        471.27520751953125,
+        362.7913818359375
+      ]
+    },
+    {
+      "text": "A LOW in R/W# indicates WRITE operation and HIGH in R/W# indicates READ operation.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        374.75653076171875,
+        467.3464660644531,
+        386.911376953125
+      ]
+    },
+    {
+      "text": "A LOW in D/C# indicates COMMAND read/write and HIGH in D/C# indicates DATA read/write.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        387.3505859375,
+        492.8320007324219,
+        399.50543212890625
+      ]
+    },
+    {
+      "text": "The E input serves as data latch signal while CS# is LOW.  Data is latched at the falling edge of E signal.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        400.0105285644531,
+        520.5171508789062,
+        412.1653747558594
+      ]
+    },
+    {
+      "text": "Table 8-2 : Control pins of 6800 interface",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        208.3800048828125,
+        431.2918701171875,
+        386.7008972167969,
+        442.3840026855469
+      ]
+    },
+    {
+      "text": "Function",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        190.0233612060547,
+        452.7146301269531,
+        230.9189910888672,
+        463.8067626953125
+      ]
+    },
+    {
+      "text": "E",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        265.5541076660156,
+        452.7146301269531,
+        274.7504577636719,
+        463.8067626953125
+      ]
+    },
+    {
+      "text": "R/W#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        302.54193115234375,
+        452.7146301269531,
+        327.6159973144531,
+        463.8067626953125
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        339.5277404785156,
+        452.7146301269531,
+        359.8122253417969,
+        463.8067626953125
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        376.4514465332031,
+        452.7146301269531,
+        398.69989013671875,
+        463.8067626953125
+      ]
+    },
+    {
+      "text": "Write command",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        190.02000427246094,
+        470.8318786621094,
+        254.732177734375,
+        481.92401123046875
+      ]
+    },
+    {
+      "text": "↓",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        265.560791015625,
+        470.8318786621094,
+        273.1058654785156,
+        481.92401123046875
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        302.5225830078125,
+        470.8318786621094,
+        311.1488037109375,
+        481.92401123046875
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        339.4833679199219,
+        470.8318786621094,
+        348.1095886230469,
+        481.92401123046875
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        376.44415283203125,
+        470.8318786621094,
+        385.07037353515625,
+        481.92401123046875
+      ]
+    },
+    {
+      "text": "Read status",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        190.02000427246094,
+        488.5318603515625,
+        238.45169067382812,
+        499.6239929199219
+      ]
+    },
+    {
+      "text": "↓",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        265.560791015625,
+        488.5318603515625,
+        273.1058654785156,
+        499.6239929199219
+      ]
+    },
+    {
+      "text": "H",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        302.52056884765625,
+        488.5318603515625,
+        312.26702880859375,
+        499.6239929199219
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        339.45733642578125,
+        488.5318603515625,
+        348.0915832519531,
+        499.6239929199219
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        376.42413330078125,
+        488.5318603515625,
+        385.0583801269531,
+        499.6239929199219
+      ]
+    },
+    {
+      "text": "Write data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        190.02000427246094,
+        506.2919006347656,
+        234.43466186523438,
+        517.384033203125
+      ]
+    },
+    {
+      "text": "↓",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        265.560791015625,
+        506.2919006347656,
+        273.1058654785156,
+        517.384033203125
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        302.5225830078125,
+        506.2919006347656,
+        311.1568298339844,
+        517.384033203125
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        339.49139404296875,
+        506.2919006347656,
+        348.1256408691406,
+        517.384033203125
+      ]
+    },
+    {
+      "text": "H",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        376.460205078125,
+        506.2919006347656,
+        386.2066650390625,
+        517.384033203125
+      ]
+    },
+    {
+      "text": "Read data",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        190.02000427246094,
+        524.0518188476562,
+        232.21324157714844,
+        535.1439208984375
+      ]
+    },
+    {
+      "text": "↓",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        265.560791015625,
+        524.0518188476562,
+        273.1058654785156,
+        535.1439208984375
+      ]
+    },
+    {
+      "text": "H",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        302.52056884765625,
+        524.0518188476562,
+        312.27606201171875,
+        535.1439208984375
+      ]
+    },
+    {
+      "text": "L",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        339.4663391113281,
+        524.0518188476562,
+        348.1095886230469,
+        535.1439208984375
+      ]
+    },
+    {
+      "text": "H",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        376.442138671875,
+        524.0518188476562,
+        386.1976318359375,
+        535.1439208984375
+      ]
+    },
+    {
+      "text": "Note",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        551.0548706054688,
+        76.54900360107422,
+        562.14697265625
+      ]
+    },
+    {
+      "text": "(1) ↓ stands for falling edge of signal",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        561.0458984375,
+        199.6524200439453,
+        573.48388671875
+      ]
+    },
+    {
+      "text": "H stands for HIGH in signal",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.00168228149414,
+        573.9148559570312,
+        177.05331420898438,
+        585.0069580078125
+      ]
+    },
+    {
+      "text": "L stands for LOW in signal",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.00168228149414,
+        585.377685546875,
+        173.84486389160156,
+        596.4697875976562
+      ]
+    },
+    {
+      "text": "In order to match the operating frequency of display RAM with that of the microprocessor, some pipeline",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        608.4564819335938,
+        541.3570556640625,
+        620.6113891601562
+      ]
+    },
+    {
+      "text": "processing is internally performed which requires the insertion of a dummy read before the first actual display",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        621.116455078125,
+        541.4132690429688,
+        633.2713623046875
+      ]
+    },
+    {
+      "text": "data read. This is shown in Figure 8-1.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        633.7763671875,
+        226.33624267578125,
+        645.931396484375
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        84.29972839355469,
+        64.83599853515625,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "FUNCTIONAL BLOCK DESCRIPTIONS",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        77.0999984741211,
+        84.46772766113281,
+        300.09356689453125,
+        97.7517318725586
+      ]
+    },
+    {
+      "text": "8.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        113.09971618652344,
+        73.83599853515625,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "MCU Interface selection",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        113.26771545410156,
+        215.58236694335938,
+        126.55171966552734
+      ]
+    },
+    {
+      "text": "8.1.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        333.77972412109375,
+        81.33599853515625,
+        347.2317199707031
+      ]
+    },
+    {
+      "text": "MCU Parallel 6800-series Interface",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        93.5999984741211,
+        333.9477233886719,
+        280.585205078125,
+        347.2317199707031
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_015_001",
+      "caption": "Figure 8-1.",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_015_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_015_001.json",
+      "vision_result": {
+        "figure_id": "Table 8-2",
+        "figure_type": "chart",
+        "title": "6800接口的控制引脚",
+        "protocol": "6800并行接口",
+        "signals": [
+          {
+            "name": "E",
+            "description": "数据锁存信号，在CS#为低时有效，数据在E信号的下降沿锁存"
+          },
+          {
+            "name": "R/W#",
+            "description": "读写控制，低电平表示写操作，高电平表示读操作"
+          },
+          {
+            "name": "CS#",
+            "description": "片选信号，低电平有效"
+          },
+          {
+            "name": "D/C#",
+            "description": "数据/命令选择，低电平表示命令读写，高电平表示数据读写"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "6800并行接口控制信号的真值表，定义了四种操作模式的信号状态组合",
+        "sequence": [
+          {
+            "operation": "写命令",
+            "E": "下降沿",
+            "R/W#": "L",
+            "CS#": "L",
+            "D/C#": "L"
+          },
+          {
+            "operation": "读状态",
+            "E": "下降沿",
+            "R/W#": "H",
+            "CS#": "L",
+            "D/C#": "L"
+          },
+          {
+            "operation": "写数据",
+            "E": "下降沿",
+            "R/W#": "L",
+            "CS#": "L",
+            "D/C#": "H"
+          },
+          {
+            "operation": "读数据",
+            "E": "下降沿",
+            "R/W#": "H",
+            "CS#": "L",
+            "D/C#": "H"
+          }
+        ],
+        "key_values": {
+          "E_falling_edge_note": "↓表示信号下降沿",
+          "H_note": "H表示信号高电平",
+          "L_note": "L表示信号低电平"
+        },
+        "semantic_description": "该表格是SSD1306 OLED驱动芯片的6800系列并行接口控制引脚真值表。表格定义了四种基本操作（写命令、读状态、写数据、读数据）所需的控制信号状态。所有操作都需要CS#为低电平（片选有效），E信号提供下降沿用于数据锁存。R/W#区分读写方向（低写高读），D/C#区分命令/数据类型（低命令高数据）。该接口使用8位双向数据总线D[7:0]传输实际数据。表格下方注释说明了符号含义：↓为下降沿、H为高电平、L为低电平。文档还提到为了匹配显示RAM与微处理器的操作频率，内部进行了流水线处理，需要在首次实际显示数据读取前插入一个虚拟读操作。",
+        "raw_visible_text": [
+          "Table 8-2 : Control pins of 6800 interface",
+          "Function",
+          "E",
+          "R/W#",
+          "CS#",
+          "D/C#",
+          "Write command",
+          "↓",
+          "L",
+          "L",
+          "L",
+          "Read status",
+          "↓",
+          "H",
+          "L",
+          "L",
+          "Write data",
+          "↓",
+          "L",
+          "L",
+          "H",
+          "Read data",
+          "↓",
+          "H",
+          "L",
+          "H",
+          "Note",
+          "(1) ↓ stands for falling edge of signal",
+          "H stands for HIGH in signal",
+          "L stands for LOW in signal",
+          "In order to match the operating frequency of display RAM with that of the microprocessor, some pipeline processing is internally performed which requires the insertion of a dummy read before the first actual display data read. This is shown in Figure 8-1."
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "P 15/59\nSep 2007\n\nSolomon Systech\n\n8\nFUNCTIONAL BLOCK DESCRIPTIONS\n8.1\nMCU Interface selection\nSSD1306 MCU interface consist of 8 data pins and 5 control pins.  The pin assignment at different interface\nmode is summarized in Table 8-1. Different MCU mode can be set by hardware selection on BS[2:0] pins\n(please refer to  Table 7-1 for BS[2:0] setting).\n\nTable 8-1 : MCU interface assignment under different bus interface mode\nData/Command Interface\nControl Signal\nPin Name\nBus\nInterface\nD7\nD6\nD5\nD4\nD3\nD2\nD1\nD0\nE\nR/W# CS#\nD/C#\nRES#\n8-bit 8080\nD[7:0]\nRD#\nWR#\nCS#\nD/C#\nRES#\n8-bit 6800\nD[7:0]\nE\nR/W#\nCS#\nD/C#\nRES#\n3-wire SPI\nTie LOW\nNC\nSDIN\nSCLK Tie LOW\nCS#\nTie LOW RES#\n4-wire SPI\nTie LOW\nNC\nSDIN\nSCLK Tie LOW\nCS#\nD/C#\nRES#\nI2C\nTie LOW\nSDAOUT SDAIN SCL\nTie LOW\nSA0\nRES#\n\n8.1.1\nMCU Parallel 6800-series Interface\nThe parallel interface consists of 8 bi-directional data pins (D[7:0]), R/W#, D/C#, E  and CS#.\n\nA LOW in R/W# indicates WRITE operation and HIGH in R/W# indicates READ operation.\nA LOW in D/C# indicates COMMAND read/write and HIGH in D/C# indicates DATA read/write.\nThe E input serves as data latch signal while CS# is LOW.  Data is latched at the falling edge of E signal.\n\nTable 8-2 : Control pins of 6800 interface\nFunction\nE\nR/W#\nCS#\nD/C#\nWrite command\n↓\nL\nL\nL\nRead status\n↓\nH\nL\nL\nWrite data\n↓\nL\nL\nH\nRead data\n↓\nH\nL\nH\n\nNote\n(1) ↓ stands for falling edge of signal\nH stands for HIGH in signal\nL stands for LOW in signal\n\nIn order to match the operating frequency of display RAM with that of the microprocessor, some pipeline\nprocessing is internally performed which requires the insertion of a dummy read before the first actual display\ndata read. This is shown in Figure 8-1.\n\n#### Figure 8-1.\n",
+  "warnings": [],
+  "needs_review": false
+}

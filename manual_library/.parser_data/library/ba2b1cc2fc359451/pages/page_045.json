@@ -1,0 +1,468 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 45,
+  "page_label": "45/59",
+  "section": {
+    "id": "",
+    "title": "10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.2  Graphic Acceleration Command",
+      "10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)"
+    ],
+    "level": 3
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 33,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 45/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_004",
+      "text": "This command consists of 6 consecutive bytes to set up the continuous vertical scroll parameters and\ndetermines the scrolling start page, end page, scrolling speed and vertical scrolling offset.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 11,
+      "end_line": 12
+    },
+    {
+      "id": "text_005",
+      "text": "The bytes B[2:0], C[2:0] and D[2:0] of command 29h/2Ah are for the setting of the continuous horizontal\nscrolling.  The byte E[5:0] is for the setting of the continuous vertical scrolling offset. All these bytes together\nare for the setting of continuous diagonal (horizontal + vertical) scrolling. If the vertical scrolling offset byte\nE[5:0] is set to zero, then only horizontal scrolling is  performed (like command 26/27h).",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 17
+    },
+    {
+      "id": "text_006",
+      "text": "Before issuing this command the scroll must be deactivated (2Eh). Otherwise, RAM content may be\ncorrupted. The following figure (Figure 10-10 ) show the example of using the continuous vertical and\nhorizontal scroll:",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 20,
+      "end_line": 22
+    },
+    {
+      "id": "text_007",
+      "text": "Figure 10-10 : Continuous Vertical and Horizontal scrolling setup example",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 28,
+      "end_line": 28
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 45/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        400.6154479980469,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "This command consists of 6 consecutive bytes to set up the continuous vertical scroll parameters and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        101.8164291381836,
+        541.4218139648438,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "determines the scrolling start page, end page, scrolling speed and vertical scrolling offset.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        114.41048431396484,
+        450.6722717285156,
+        126.56534576416016
+      ]
+    },
+    {
+      "text": "The bytes B[2:0], C[2:0] and D[2:0] of command 29h/2Ah are for the setting of the continuous horizontal",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        139.73031616210938,
+        541.3449096679688,
+        151.88516235351562
+      ]
+    },
+    {
+      "text": "scrolling.  The byte E[5:0] is for the setting of the continuous vertical scrolling offset. All these bytes together",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        152.32437133789062,
+        541.5845336914062,
+        164.47921752929688
+      ]
+    },
+    {
+      "text": "are for the setting of continuous diagonal (horizontal + vertical) scrolling. If the vertical scrolling offset byte",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        164.98428344726562,
+        541.3801879882812,
+        177.13912963867188
+      ]
+    },
+    {
+      "text": "E[5:0] is set to zero, then only horizontal scrolling is  performed (like command 26/27h).",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        177.64419555664062,
+        451.3221740722656,
+        189.79904174804688
+      ]
+    },
+    {
+      "text": "Before issuing this command the scroll must be deactivated (2Eh). Otherwise, RAM content may be",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        215.49221801757812,
+        497.91912841796875,
+        227.64706420898438
+      ]
+    },
+    {
+      "text": "corrupted. The following figure (Figure 10-10 ) show the example of using the continuous vertical and",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        228.15213012695312,
+        508.2812805175781,
+        240.33139038085938
+      ]
+    },
+    {
+      "text": "horizontal scroll:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.00244140625,
+        240.83645629882812,
+        134.4100799560547,
+        252.99130249023438
+      ]
+    },
+    {
+      "text": "Figure 10-10 : Continuous Vertical and Horizontal scrolling setup example",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        136.91549682617188,
+        318.0858459472656,
+        458.1026611328125,
+        329.177978515625
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        400.6154479980469,
+        85.7517318725586
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_045_001",
+      "caption": "Figure 10-10 ) show the example of using the continuous vertical and",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_045_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_045_001.json",
+      "vision_result": {
+        "figure_id": "Figure 10-10",
+        "figure_type": "screenshot",
+        "title": "Continuous Vertical and Horizontal scrolling setup example",
+        "protocol": "SSD1306 显示控制器命令协议",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "连续垂直和水平滚动设置示例",
+        "sequence": [
+          {
+            "step": 1,
+            "description": "发送命令 29h（垂直和向右水平滚动）"
+          },
+          {
+            "step": 2,
+            "description": "发送虚拟字节 00h"
+          },
+          {
+            "step": 3,
+            "description": "设置起始页地址为 PAGE0（00h）"
+          },
+          {
+            "step": 4,
+            "description": "设置滚动步进时间间隔为 6 帧（00h）"
+          },
+          {
+            "step": 5,
+            "description": "设置结束页地址为 PAGE7（07h）"
+          },
+          {
+            "step": 6,
+            "description": "设置垂直滚动偏移为 1 行（01h）"
+          },
+          {
+            "step": 7,
+            "description": "发送命令 2Fh 激活滚动"
+          }
+        ],
+        "key_values": {
+          "command_setup": "29h/2Ah",
+          "command_activate": "2Fh",
+          "command_deactivate": "2Eh",
+          "dummy_byte": "00h",
+          "start_page_address": "PAGE0 (00h)",
+          "end_page_address": "PAGE7 (07h)",
+          "time_interval": "6 frames",
+          "vertical_scrolling_offset": "1 row (01h)",
+          "top_fixed_area_rows": "0 (POR)",
+          "scroll_area_rows": "64 (POR)",
+          "horizontal_scroll_direction": "right",
+          "total_consecutive_bytes": 6
+        },
+        "semantic_description": "本图展示了 SSD1306 OLED 控制器中连续垂直和水平滚动（对角线滚动）的设置示例。左侧显示滚动开始前的原始画面，中间显示滚动开始后的画面快照，右侧提供完整的示例代码和参数说明。示例实现了全屏对角线滚动效果：水平方向每 6 帧向右移动 1 列，同时垂直方向每 6 帧向上移动 1 行。图中标注了滚动区域的关键参数：顶部固定区域行数为 0（上电复位值），滚动区域行数为 64（上电复位值），起始页地址和结束页地址定义了滚动范围。示例代码展示了 6 个连续字节的完整配置序列，最后通过 2Fh 命令激活滚动。",
+        "raw_visible_text": [
+          "Display before scrolling start",
+          "Display snap shot after scrolling start",
+          "Start page address / No. of rows in top fixed area =0 (POR)",
+          "No. of rows in scroll area =64 (POR)",
+          "End page address",
+          "Example 1 : Full screen diagonal scrolling (horizontal right side scrolling with 1 column shift plus vertical scrolling with 1 row up) in every 6 frames.",
+          "Sample code",
+          "29h // Vertical and right horizontal scroll",
+          "00h // Dummy byte",
+          "00h // Define PAGE0 as start page address",
+          "00h // Set time interval between each scroll step as 6 frames",
+          "07h // Define PAGE7 as end page address",
+          "01h // Set vertical scrolling offset as 1 row",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_045_002",
+      "caption": "Figure 10-10 : Continuous Vertical and Horizontal scrolling setup example",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_045_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_045_002.json",
+      "vision_result": {
+        "figure_id": "Figure 10-10",
+        "figure_type": "screenshot",
+        "title": "Continuous Vertical and Horizontal scrolling setup example",
+        "protocol": "SSD1306 显示控制器命令协议",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "连续垂直和水平滚动设置示例",
+        "sequence": [
+          {
+            "step": 1,
+            "description": "发送命令 29h（垂直和向右水平滚动）"
+          },
+          {
+            "step": 2,
+            "description": "发送虚拟字节 00h"
+          },
+          {
+            "step": 3,
+            "description": "设置起始页地址为 PAGE0（00h）"
+          },
+          {
+            "step": 4,
+            "description": "设置滚动步进时间间隔为 6 帧（00h）"
+          },
+          {
+            "step": 5,
+            "description": "设置结束页地址为 PAGE7（07h）"
+          },
+          {
+            "step": 6,
+            "description": "设置垂直滚动偏移为 1 行（01h）"
+          },
+          {
+            "step": 7,
+            "description": "发送命令 2Fh 激活滚动"
+          }
+        ],
+        "key_values": {
+          "command_setup": "29h/2Ah",
+          "command_activate": "2Fh",
+          "command_deactivate": "2Eh",
+          "dummy_byte": "00h",
+          "start_page_address": "PAGE0 (00h)",
+          "end_page_address": "PAGE7 (07h)",
+          "time_interval": "6 frames",
+          "vertical_scrolling_offset": "1 row (01h)",
+          "top_fixed_area_rows": "0 (POR)",
+          "scroll_area_rows": "64 (POR)",
+          "horizontal_scroll_direction": "right",
+          "total_consecutive_bytes": 6
+        },
+        "semantic_description": "本图展示了 SSD1306 OLED 控制器中连续垂直和水平滚动（对角线滚动）的设置示例。左侧显示滚动开始前的原始画面，中间显示滚动开始后的画面快照，右侧提供完整的示例代码和参数说明。示例实现了全屏对角线滚动效果：水平方向每 6 帧向右移动 1 列，同时垂直方向每 6 帧向上移动 1 行。图中标注了滚动区域的关键参数：顶部固定区域行数为 0（上电复位值），滚动区域行数为 64（上电复位值），起始页地址和结束页地址定义了滚动范围。示例代码展示了 6 个连续字节的完整配置序列，最后通过 2Fh 命令激活滚动。",
+        "raw_visible_text": [
+          "Display before scrolling start",
+          "Display snap shot after scrolling start",
+          "Start page address / No. of rows in top fixed area =0 (POR)",
+          "No. of rows in scroll area =64 (POR)",
+          "End page address",
+          "Example 1 : Full screen diagonal scrolling (horizontal right side scrolling with 1 column shift plus vertical scrolling with 1 row up) in every 6 frames.",
+          "Sample code",
+          "29h // Vertical and right horizontal scroll",
+          "00h // Dummy byte",
+          "00h // Define PAGE0 as start page address",
+          "00h // Set time interval between each scroll step as 6 frames",
+          "07h // Define PAGE7 as end page address",
+          "01h // Set vertical scrolling offset as 1 row",
+          "2Fh // Activate scrolling",
+          "SOLOMON SYSTECH"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "P 45/59\nSep 2007\n\nSolomon Systech\n\n10.2.2 Continuous Vertical and Horizontal Scroll Setup (29h/2Ah)\n\nThis command consists of 6 consecutive bytes to set up the continuous vertical scroll parameters and\ndetermines the scrolling start page, end page, scrolling speed and vertical scrolling offset.\n\nThe bytes B[2:0], C[2:0] and D[2:0] of command 29h/2Ah are for the setting of the continuous horizontal\nscrolling.  The byte E[5:0] is for the setting of the continuous vertical scrolling offset. All these bytes together\nare for the setting of continuous diagonal (horizontal + vertical) scrolling. If the vertical scrolling offset byte\nE[5:0] is set to zero, then only horizontal scrolling is  performed (like command 26/27h).\n\nBefore issuing this command the scroll must be deactivated (2Eh). Otherwise, RAM content may be\ncorrupted. The following figure (Figure 10-10 ) show the example of using the continuous vertical and\nhorizontal scroll:\n\nFigure 10-10 : Continuous Vertical and Horizontal scrolling setup example\n\n#### Figure 10-10 ) show the example of using the continuous vertical and\n\n#### Figure 10-10 : Continuous Vertical and Horizontal scrolling setup example\n",
+  "warnings": [],
+  "needs_review": false
+}

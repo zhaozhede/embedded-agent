@@ -1,0 +1,120 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "source_file": {
+    "filename": "original.pdf",
+    "sha256": "",
+    "size_bytes": 1730720,
+    "page_count": 25
+  },
+  "document": {
+    "title": "TFT LCD MODULE ",
+    "version": "",
+    "vendor": "",
+    "language": "zh-CN"
+  },
+  "sections": [],
+  "pages": [
+    {
+      "page": 1,
+      "json_path": "pages/page_001.json"
+    },
+    {
+      "page": 2,
+      "json_path": "pages/page_002.json"
+    },
+    {
+      "page": 3,
+      "json_path": "pages/page_003.json"
+    },
+    {
+      "page": 4,
+      "json_path": "pages/page_004.json"
+    },
+    {
+      "page": 5,
+      "json_path": "pages/page_005.json"
+    },
+    {
+      "page": 6,
+      "json_path": "pages/page_006.json"
+    },
+    {
+      "page": 7,
+      "json_path": "pages/page_007.json"
+    },
+    {
+      "page": 8,
+      "json_path": "pages/page_008.json"
+    },
+    {
+      "page": 9,
+      "json_path": "pages/page_009.json"
+    },
+    {
+      "page": 10,
+      "json_path": "pages/page_010.json"
+    },
+    {
+      "page": 11,
+      "json_path": "pages/page_011.json"
+    },
+    {
+      "page": 12,
+      "json_path": "pages/page_012.json"
+    },
+    {
+      "page": 13,
+      "json_path": "pages/page_013.json"
+    },
+    {
+      "page": 14,
+      "json_path": "pages/page_014.json"
+    },
+    {
+      "page": 15,
+      "json_path": "pages/page_015.json"
+    },
+    {
+      "page": 16,
+      "json_path": "pages/page_016.json"
+    },
+    {
+      "page": 17,
+      "json_path": "pages/page_017.json"
+    },
+    {
+      "page": 18,
+      "json_path": "pages/page_018.json"
+    },
+    {
+      "page": 19,
+      "json_path": "pages/page_019.json"
+    },
+    {
+      "page": 20,
+      "json_path": "pages/page_020.json"
+    },
+    {
+      "page": 21,
+      "json_path": "pages/page_021.json"
+    },
+    {
+      "page": 22,
+      "json_path": "pages/page_022.json"
+    },
+    {
+      "page": 23,
+      "json_path": "pages/page_023.json"
+    },
+    {
+      "page": 24,
+      "json_path": "pages/page_024.json"
+    },
+    {
+      "page": 25,
+      "json_path": "pages/page_025.json"
+    }
+  ],
+  "figures": [],
+  "warnings": []
+}

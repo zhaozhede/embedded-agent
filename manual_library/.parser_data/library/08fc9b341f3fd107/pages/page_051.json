@@ -1,0 +1,1101 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 51,
+  "page_label": "51/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "raw_line_count": 19,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 0
+    },
+    {
+      "id": "text_002",
+      "text": "图 4-5. 波形图 1\n图 4-6 中黄色为命令 0x03 读取 Slave 的数据，红色为地址寄存器 0x00。绿色区域\nMISO 为 SPI 缓冲区的数据。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 4
+    },
+    {
+      "id": "text_003",
+      "text": "图 4-6. 波形图 2\n图 4-7 中黄色为命令 0x04 读取 Slave 的状态寄存器，绿色区域 MISO 为 Slave 的状态\n寄存器数值。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 6,
+      "end_line": 8
+    },
+    {
+      "id": "text_004",
+      "text": "图 4-7 波形图 3\n图 4-8 中黄色为命令 0x01 向 Slave 的状态寄存器写入数据，紫色区域为写入 Slave 状\n态寄存器的数值。\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 10,
+      "end_line": 14
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "图 4-5. 波形图 1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        301.239013671875,
+        221.07603454589844,
+        368.26202392578125,
+        233.676025390625
+      ]
+    },
+    {
+      "text": "图 4-6 中黄色为命令 0x03 读取 Slave 的数据，红色为地址寄存器 0x00。绿色区域",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        241.83700561523438,
+        525.3779907226562,
+        257.23699951171875
+      ]
+    },
+    {
+      "text": "MISO 为 SPI 缓冲区的数据。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        259.7560119628906,
+        268.9460144042969,
+        275.156005859375
+      ]
+    },
+    {
+      "text": "图 4-6. 波形图 2",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        301.239013671875,
+        457.30499267578125,
+        368.26202392578125,
+        469.9049987792969
+      ]
+    },
+    {
+      "text": "图 4-7 中黄色为命令 0x04 读取 Slave 的状态寄存器，绿色区域 MISO 为 Slave 的状态",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        478.0660095214844,
+        537.885009765625,
+        493.46600341796875
+      ]
+    },
+    {
+      "text": "寄存器数值。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        495.9849853515625,
+        194.91600036621094,
+        511.3849792480469
+      ]
+    },
+    {
+      "text": "图 4-7 波形图 3",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        302.489990234375,
+        714.7450561523438,
+        367.0110168457031,
+        727.3450317382812
+      ]
+    },
+    {
+      "text": "图 4-8 中黄色为命令 0x01 向 Slave 的状态寄存器写入数据，紫色区域为写入 Slave 状",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        735.5060424804688,
+        538.2149658203125,
+        750.906005859375
+      ]
+    },
+    {
+      "text": "态寄存器的数值。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        753.425048828125,
+        216.91600036621094,
+        768.8250122070312
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "42 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "08fc9b341f3fd107_figure_051_001",
+      "caption": "图 4-5. 波形图 1",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_051_001.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_051_001.json",
+      "vision_result": {
+        "figure_id": "图 4-5",
+        "figure_type": "waveform",
+        "title": "波形图 1",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "output",
+            "description": "SPI 时钟信号"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "input",
+            "description": "主设备输入从设备输出"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "output",
+            "description": "主设备输出从设备输入"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "output",
+            "description": "SPI 使能信号（片选）"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI 读取 Slave 数据操作",
+        "sequence": [
+          {
+            "phase": "command",
+            "signal": "MOSI",
+            "value": "0x03",
+            "color": "yellow",
+            "description": "读取 Slave 数据的命令"
+          },
+          {
+            "phase": "address",
+            "signal": "MOSI",
+            "value": "0x00",
+            "color": "red",
+            "description": "地址寄存器 0x00"
+          },
+          {
+            "phase": "data",
+            "signal": "MISO",
+            "value": "SPI 缓冲区数据序列",
+            "color": "green",
+            "description": "SPI 缓冲区的数据，依次为 0x02, 0x01, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x0B, 0x0A, 0x09, 0x00, 0x0F, 0x0E, 0x0D, 0x0C, 0x14, 0x13, 0x12, 0x11, 0x10, 0x18, 0x17, 0x16, 0x15, 0x1B, 0x1A, 0x19"
+          }
+        ],
+        "key_values": {
+          "command_byte": "0x03",
+          "address_register": "0x00",
+          "mosi_data_sequence": [
+            "0x02",
+            "0x01",
+            "0x08",
+            "0x07",
+            "0x06",
+            "0x05",
+            "0x04",
+            "0x03",
+            "0x0B",
+            "0x0A",
+            "0x09",
+            "0x00",
+            "0x0F",
+            "0x0E",
+            "0x0D",
+            "0x0C",
+            "0x14",
+            "0x13",
+            "0x12",
+            "0x11",
+            "0x10",
+            "0x18",
+            "0x17",
+            "0x16",
+            "0x15",
+            "0x1B",
+            "0x1A",
+            "0x19"
+          ],
+          "miso_data": "0xFF 序列（持续高电平/未有效数据）"
+        },
+        "semantic_description": "该波形图展示了 SPI 主设备向从设备发送读取命令的完整时序。ENABLE 信号拉低选中从设备后，MOSI 线首先发送命令字节 0x03（黄色区域），随后发送地址寄存器 0x00（红色区域）。之后绿色区域为连续的数据传输阶段，MOSI 持续发送数据序列，而 MISO 在该图中显示为持续的 0xFF（高电平），表示从设备尚未返回有效数据或该图主要展示 MOSI 发送时序。CLOCK 提供同步时钟，数据在时钟边沿采样。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0x02",
+          "0x01",
+          "0x08",
+          "0x07",
+          "0x06",
+          "0x05",
+          "0x04",
+          "0x03",
+          "0x0B",
+          "0x0A",
+          "0x09",
+          "0x00",
+          "0x0F",
+          "0x0E",
+          "0x0D",
+          "0x0C",
+          "0x14",
+          "0x13",
+          "0x12",
+          "0x11",
+          "0x10",
+          "0x18",
+          "0x17",
+          "0x16",
+          "0x15",
+          "0x1B",
+          "0x1A",
+          "0x19"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "MISO 信号数据",
+            "reason": "波形显示为持续的 0xFF，但文本描述提到绿色区域 MISO 为 SPI 缓冲区的数据，与图中 MISO 实际显示不符，可能存在图文对应关系需要结合图 4-6 理解"
+          },
+          {
+            "item": "部分 MOSI 数据字节",
+            "reason": "绿色区域末尾部分数据因图像分辨率限制，部分数值识别可能存在误差"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_051_002",
+      "caption": "图 4-6 中黄色为命令 0x03 读取 Slave 的数据，红色为地址寄存器 0x00。绿色区域",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_051_002.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_051_002.json",
+      "vision_result": {
+        "figure_id": "图 4-5",
+        "figure_type": "waveform",
+        "title": "波形图 1",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "output",
+            "description": "SPI 时钟信号"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "input",
+            "description": "主设备输入从设备输出"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "output",
+            "description": "主设备输出从设备输入"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "output",
+            "description": "SPI 使能信号（片选）"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI 读取 Slave 数据操作",
+        "sequence": [
+          {
+            "phase": "command",
+            "signal": "MOSI",
+            "value": "0x03",
+            "color": "yellow",
+            "description": "读取 Slave 数据的命令"
+          },
+          {
+            "phase": "address",
+            "signal": "MOSI",
+            "value": "0x00",
+            "color": "red",
+            "description": "地址寄存器 0x00"
+          },
+          {
+            "phase": "data",
+            "signal": "MISO",
+            "value": "SPI 缓冲区数据序列",
+            "color": "green",
+            "description": "SPI 缓冲区的数据，依次为 0x02, 0x01, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x0B, 0x0A, 0x09, 0x00, 0x0F, 0x0E, 0x0D, 0x0C, 0x14, 0x13, 0x12, 0x11, 0x10, 0x18, 0x17, 0x16, 0x15, 0x1B, 0x1A, 0x19"
+          }
+        ],
+        "key_values": {
+          "command_byte": "0x03",
+          "address_register": "0x00",
+          "mosi_data_sequence": [
+            "0x02",
+            "0x01",
+            "0x08",
+            "0x07",
+            "0x06",
+            "0x05",
+            "0x04",
+            "0x03",
+            "0x0B",
+            "0x0A",
+            "0x09",
+            "0x00",
+            "0x0F",
+            "0x0E",
+            "0x0D",
+            "0x0C",
+            "0x14",
+            "0x13",
+            "0x12",
+            "0x11",
+            "0x10",
+            "0x18",
+            "0x17",
+            "0x16",
+            "0x15",
+            "0x1B",
+            "0x1A",
+            "0x19"
+          ],
+          "miso_data": "0xFF 序列（持续高电平/未有效数据）"
+        },
+        "semantic_description": "该波形图展示了 SPI 主设备向从设备发送读取命令的完整时序。ENABLE 信号拉低选中从设备后，MOSI 线首先发送命令字节 0x03（黄色区域），随后发送地址寄存器 0x00（红色区域）。之后绿色区域为连续的数据传输阶段，MOSI 持续发送数据序列，而 MISO 在该图中显示为持续的 0xFF（高电平），表示从设备尚未返回有效数据或该图主要展示 MOSI 发送时序。CLOCK 提供同步时钟，数据在时钟边沿采样。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0x02",
+          "0x01",
+          "0x08",
+          "0x07",
+          "0x06",
+          "0x05",
+          "0x04",
+          "0x03",
+          "0x0B",
+          "0x0A",
+          "0x09",
+          "0x00",
+          "0x0F",
+          "0x0E",
+          "0x0D",
+          "0x0C",
+          "0x14",
+          "0x13",
+          "0x12",
+          "0x11",
+          "0x10",
+          "0x18",
+          "0x17",
+          "0x16",
+          "0x15",
+          "0x1B",
+          "0x1A",
+          "0x19"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "MISO 信号数据",
+            "reason": "波形显示为持续的 0xFF，但文本描述提到绿色区域 MISO 为 SPI 缓冲区的数据，与图中 MISO 实际显示不符，可能存在图文对应关系需要结合图 4-6 理解"
+          },
+          {
+            "item": "部分 MOSI 数据字节",
+            "reason": "绿色区域末尾部分数据因图像分辨率限制，部分数值识别可能存在误差"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_051_003",
+      "caption": "图 4-6. 波形图 2",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_051_003.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_051_003.json",
+      "vision_result": {
+        "figure_id": "图 4-5",
+        "figure_type": "waveform",
+        "title": "波形图 1",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "output",
+            "description": "SPI 时钟信号"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "input",
+            "description": "主设备输入从设备输出"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "output",
+            "description": "主设备输出从设备输入"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "output",
+            "description": "SPI 使能信号（片选）"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI 读取 Slave 数据操作",
+        "sequence": [
+          {
+            "phase": "command",
+            "signal": "MOSI",
+            "value": "0x03",
+            "color": "yellow",
+            "description": "读取 Slave 数据的命令"
+          },
+          {
+            "phase": "address",
+            "signal": "MOSI",
+            "value": "0x00",
+            "color": "red",
+            "description": "地址寄存器 0x00"
+          },
+          {
+            "phase": "data",
+            "signal": "MISO",
+            "value": "SPI 缓冲区数据序列",
+            "color": "green",
+            "description": "SPI 缓冲区的数据，依次为 0x02, 0x01, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x0B, 0x0A, 0x09, 0x00, 0x0F, 0x0E, 0x0D, 0x0C, 0x14, 0x13, 0x12, 0x11, 0x10, 0x18, 0x17, 0x16, 0x15, 0x1B, 0x1A, 0x19"
+          }
+        ],
+        "key_values": {
+          "command_byte": "0x03",
+          "address_register": "0x00",
+          "mosi_data_sequence": [
+            "0x02",
+            "0x01",
+            "0x08",
+            "0x07",
+            "0x06",
+            "0x05",
+            "0x04",
+            "0x03",
+            "0x0B",
+            "0x0A",
+            "0x09",
+            "0x00",
+            "0x0F",
+            "0x0E",
+            "0x0D",
+            "0x0C",
+            "0x14",
+            "0x13",
+            "0x12",
+            "0x11",
+            "0x10",
+            "0x18",
+            "0x17",
+            "0x16",
+            "0x15",
+            "0x1B",
+            "0x1A",
+            "0x19"
+          ],
+          "miso_data": "0xFF 序列（持续高电平/未有效数据）"
+        },
+        "semantic_description": "该波形图展示了 SPI 主设备向从设备发送读取命令的完整时序。ENABLE 信号拉低选中从设备后，MOSI 线首先发送命令字节 0x03（黄色区域），随后发送地址寄存器 0x00（红色区域）。之后绿色区域为连续的数据传输阶段，MOSI 持续发送数据序列，而 MISO 在该图中显示为持续的 0xFF（高电平），表示从设备尚未返回有效数据或该图主要展示 MOSI 发送时序。CLOCK 提供同步时钟，数据在时钟边沿采样。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0x02",
+          "0x01",
+          "0x08",
+          "0x07",
+          "0x06",
+          "0x05",
+          "0x04",
+          "0x03",
+          "0x0B",
+          "0x0A",
+          "0x09",
+          "0x00",
+          "0x0F",
+          "0x0E",
+          "0x0D",
+          "0x0C",
+          "0x14",
+          "0x13",
+          "0x12",
+          "0x11",
+          "0x10",
+          "0x18",
+          "0x17",
+          "0x16",
+          "0x15",
+          "0x1B",
+          "0x1A",
+          "0x19"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "MISO 信号数据",
+            "reason": "波形显示为持续的 0xFF，但文本描述提到绿色区域 MISO 为 SPI 缓冲区的数据，与图中 MISO 实际显示不符，可能存在图文对应关系需要结合图 4-6 理解"
+          },
+          {
+            "item": "部分 MOSI 数据字节",
+            "reason": "绿色区域末尾部分数据因图像分辨率限制，部分数值识别可能存在误差"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_051_004",
+      "caption": "图 4-7 中黄色为命令 0x04 读取 Slave 的状态寄存器，绿色区域 MISO 为 Slave 的状态",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_051_004.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_051_004.json",
+      "vision_result": {
+        "figure_id": "图 4-5",
+        "figure_type": "waveform",
+        "title": "波形图 1",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "output",
+            "description": "SPI 时钟信号"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "input",
+            "description": "主设备输入从设备输出"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "output",
+            "description": "主设备输出从设备输入"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "output",
+            "description": "SPI 使能信号（片选）"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI 读取 Slave 数据操作",
+        "sequence": [
+          {
+            "phase": "command",
+            "signal": "MOSI",
+            "value": "0x03",
+            "color": "yellow",
+            "description": "读取 Slave 数据的命令"
+          },
+          {
+            "phase": "address",
+            "signal": "MOSI",
+            "value": "0x00",
+            "color": "red",
+            "description": "地址寄存器 0x00"
+          },
+          {
+            "phase": "data",
+            "signal": "MISO",
+            "value": "SPI 缓冲区数据序列",
+            "color": "green",
+            "description": "SPI 缓冲区的数据，依次为 0x02, 0x01, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x0B, 0x0A, 0x09, 0x00, 0x0F, 0x0E, 0x0D, 0x0C, 0x14, 0x13, 0x12, 0x11, 0x10, 0x18, 0x17, 0x16, 0x15, 0x1B, 0x1A, 0x19"
+          }
+        ],
+        "key_values": {
+          "command_byte": "0x03",
+          "address_register": "0x00",
+          "mosi_data_sequence": [
+            "0x02",
+            "0x01",
+            "0x08",
+            "0x07",
+            "0x06",
+            "0x05",
+            "0x04",
+            "0x03",
+            "0x0B",
+            "0x0A",
+            "0x09",
+            "0x00",
+            "0x0F",
+            "0x0E",
+            "0x0D",
+            "0x0C",
+            "0x14",
+            "0x13",
+            "0x12",
+            "0x11",
+            "0x10",
+            "0x18",
+            "0x17",
+            "0x16",
+            "0x15",
+            "0x1B",
+            "0x1A",
+            "0x19"
+          ],
+          "miso_data": "0xFF 序列（持续高电平/未有效数据）"
+        },
+        "semantic_description": "该波形图展示了 SPI 主设备向从设备发送读取命令的完整时序。ENABLE 信号拉低选中从设备后，MOSI 线首先发送命令字节 0x03（黄色区域），随后发送地址寄存器 0x00（红色区域）。之后绿色区域为连续的数据传输阶段，MOSI 持续发送数据序列，而 MISO 在该图中显示为持续的 0xFF（高电平），表示从设备尚未返回有效数据或该图主要展示 MOSI 发送时序。CLOCK 提供同步时钟，数据在时钟边沿采样。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0x02",
+          "0x01",
+          "0x08",
+          "0x07",
+          "0x06",
+          "0x05",
+          "0x04",
+          "0x03",
+          "0x0B",
+          "0x0A",
+          "0x09",
+          "0x00",
+          "0x0F",
+          "0x0E",
+          "0x0D",
+          "0x0C",
+          "0x14",
+          "0x13",
+          "0x12",
+          "0x11",
+          "0x10",
+          "0x18",
+          "0x17",
+          "0x16",
+          "0x15",
+          "0x1B",
+          "0x1A",
+          "0x19"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "MISO 信号数据",
+            "reason": "波形显示为持续的 0xFF，但文本描述提到绿色区域 MISO 为 SPI 缓冲区的数据，与图中 MISO 实际显示不符，可能存在图文对应关系需要结合图 4-6 理解"
+          },
+          {
+            "item": "部分 MOSI 数据字节",
+            "reason": "绿色区域末尾部分数据因图像分辨率限制，部分数值识别可能存在误差"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_051_005",
+      "caption": "图 4-7 波形图 3",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_051_005.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_051_005.json",
+      "vision_result": {
+        "figure_id": "图 4-5",
+        "figure_type": "waveform",
+        "title": "波形图 1",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "output",
+            "description": "SPI 时钟信号"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "input",
+            "description": "主设备输入从设备输出"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "output",
+            "description": "主设备输出从设备输入"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "output",
+            "description": "SPI 使能信号（片选）"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI 读取 Slave 数据操作",
+        "sequence": [
+          {
+            "phase": "command",
+            "signal": "MOSI",
+            "value": "0x03",
+            "color": "yellow",
+            "description": "读取 Slave 数据的命令"
+          },
+          {
+            "phase": "address",
+            "signal": "MOSI",
+            "value": "0x00",
+            "color": "red",
+            "description": "地址寄存器 0x00"
+          },
+          {
+            "phase": "data",
+            "signal": "MISO",
+            "value": "SPI 缓冲区数据序列",
+            "color": "green",
+            "description": "SPI 缓冲区的数据，依次为 0x02, 0x01, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x0B, 0x0A, 0x09, 0x00, 0x0F, 0x0E, 0x0D, 0x0C, 0x14, 0x13, 0x12, 0x11, 0x10, 0x18, 0x17, 0x16, 0x15, 0x1B, 0x1A, 0x19"
+          }
+        ],
+        "key_values": {
+          "command_byte": "0x03",
+          "address_register": "0x00",
+          "mosi_data_sequence": [
+            "0x02",
+            "0x01",
+            "0x08",
+            "0x07",
+            "0x06",
+            "0x05",
+            "0x04",
+            "0x03",
+            "0x0B",
+            "0x0A",
+            "0x09",
+            "0x00",
+            "0x0F",
+            "0x0E",
+            "0x0D",
+            "0x0C",
+            "0x14",
+            "0x13",
+            "0x12",
+            "0x11",
+            "0x10",
+            "0x18",
+            "0x17",
+            "0x16",
+            "0x15",
+            "0x1B",
+            "0x1A",
+            "0x19"
+          ],
+          "miso_data": "0xFF 序列（持续高电平/未有效数据）"
+        },
+        "semantic_description": "该波形图展示了 SPI 主设备向从设备发送读取命令的完整时序。ENABLE 信号拉低选中从设备后，MOSI 线首先发送命令字节 0x03（黄色区域），随后发送地址寄存器 0x00（红色区域）。之后绿色区域为连续的数据传输阶段，MOSI 持续发送数据序列，而 MISO 在该图中显示为持续的 0xFF（高电平），表示从设备尚未返回有效数据或该图主要展示 MOSI 发送时序。CLOCK 提供同步时钟，数据在时钟边沿采样。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0x02",
+          "0x01",
+          "0x08",
+          "0x07",
+          "0x06",
+          "0x05",
+          "0x04",
+          "0x03",
+          "0x0B",
+          "0x0A",
+          "0x09",
+          "0x00",
+          "0x0F",
+          "0x0E",
+          "0x0D",
+          "0x0C",
+          "0x14",
+          "0x13",
+          "0x12",
+          "0x11",
+          "0x10",
+          "0x18",
+          "0x17",
+          "0x16",
+          "0x15",
+          "0x1B",
+          "0x1A",
+          "0x19"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "MISO 信号数据",
+            "reason": "波形显示为持续的 0xFF，但文本描述提到绿色区域 MISO 为 SPI 缓冲区的数据，与图中 MISO 实际显示不符，可能存在图文对应关系需要结合图 4-6 理解"
+          },
+          {
+            "item": "部分 MOSI 数据字节",
+            "reason": "绿色区域末尾部分数据因图像分辨率限制，部分数值识别可能存在误差"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    },
+    {
+      "figure_id": "08fc9b341f3fd107_figure_051_006",
+      "caption": "图 4-8 中黄色为命令 0x01 向 Slave 的状态寄存器写入数据，紫色区域为写入 Slave 状",
+      "image_path": "figures/images/08fc9b341f3fd107_figure_051_006.png",
+      "json_path": "figures/json/08fc9b341f3fd107_figure_051_006.json",
+      "vision_result": {
+        "figure_id": "图 4-5",
+        "figure_type": "waveform",
+        "title": "波形图 1",
+        "protocol": "SPI",
+        "signals": [
+          {
+            "name": "0 - CLOCK",
+            "direction": "output",
+            "description": "SPI 时钟信号"
+          },
+          {
+            "name": "1 - MISO",
+            "direction": "input",
+            "description": "主设备输入从设备输出"
+          },
+          {
+            "name": "2 - MOSI",
+            "direction": "output",
+            "description": "主设备输出从设备输入"
+          },
+          {
+            "name": "3 - ENABLE",
+            "direction": "output",
+            "description": "SPI 使能信号（片选）"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "SPI 读取 Slave 数据操作",
+        "sequence": [
+          {
+            "phase": "command",
+            "signal": "MOSI",
+            "value": "0x03",
+            "color": "yellow",
+            "description": "读取 Slave 数据的命令"
+          },
+          {
+            "phase": "address",
+            "signal": "MOSI",
+            "value": "0x00",
+            "color": "red",
+            "description": "地址寄存器 0x00"
+          },
+          {
+            "phase": "data",
+            "signal": "MISO",
+            "value": "SPI 缓冲区数据序列",
+            "color": "green",
+            "description": "SPI 缓冲区的数据，依次为 0x02, 0x01, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x0B, 0x0A, 0x09, 0x00, 0x0F, 0x0E, 0x0D, 0x0C, 0x14, 0x13, 0x12, 0x11, 0x10, 0x18, 0x17, 0x16, 0x15, 0x1B, 0x1A, 0x19"
+          }
+        ],
+        "key_values": {
+          "command_byte": "0x03",
+          "address_register": "0x00",
+          "mosi_data_sequence": [
+            "0x02",
+            "0x01",
+            "0x08",
+            "0x07",
+            "0x06",
+            "0x05",
+            "0x04",
+            "0x03",
+            "0x0B",
+            "0x0A",
+            "0x09",
+            "0x00",
+            "0x0F",
+            "0x0E",
+            "0x0D",
+            "0x0C",
+            "0x14",
+            "0x13",
+            "0x12",
+            "0x11",
+            "0x10",
+            "0x18",
+            "0x17",
+            "0x16",
+            "0x15",
+            "0x1B",
+            "0x1A",
+            "0x19"
+          ],
+          "miso_data": "0xFF 序列（持续高电平/未有效数据）"
+        },
+        "semantic_description": "该波形图展示了 SPI 主设备向从设备发送读取命令的完整时序。ENABLE 信号拉低选中从设备后，MOSI 线首先发送命令字节 0x03（黄色区域），随后发送地址寄存器 0x00（红色区域）。之后绿色区域为连续的数据传输阶段，MOSI 持续发送数据序列，而 MISO 在该图中显示为持续的 0xFF（高电平），表示从设备尚未返回有效数据或该图主要展示 MOSI 发送时序。CLOCK 提供同步时钟，数据在时钟边沿采样。",
+        "raw_visible_text": [
+          "0 - CLOCK",
+          "1 - MISO",
+          "2 - MOSI",
+          "3 - ENABLE",
+          "0xFF",
+          "0x02",
+          "0x01",
+          "0x08",
+          "0x07",
+          "0x06",
+          "0x05",
+          "0x04",
+          "0x03",
+          "0x0B",
+          "0x0A",
+          "0x09",
+          "0x00",
+          "0x0F",
+          "0x0E",
+          "0x0D",
+          "0x0C",
+          "0x14",
+          "0x13",
+          "0x12",
+          "0x11",
+          "0x10",
+          "0x18",
+          "0x17",
+          "0x16",
+          "0x15",
+          "0x1B",
+          "0x1A",
+          "0x19"
+        ],
+        "uncertain_parts": [
+          {
+            "item": "MISO 信号数据",
+            "reason": "波形显示为持续的 0xFF，但文本描述提到绿色区域 MISO 为 SPI 缓冲区的数据，与图中 MISO 实际显示不符，可能存在图文对应关系需要结合图 4-6 理解"
+          },
+          {
+            "item": "部分 MOSI 数据字节",
+            "reason": "绿色区域末尾部分数据因图像分辨率限制，部分数值识别可能存在误差"
+          }
+        ],
+        "confidence": 0.85,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "4. SPI 模块使用说明\n\n图 4-5. 波形图 1\n图 4-6 中黄色为命令 0x03 读取 Slave 的数据，红色为地址寄存器 0x00。绿色区域\nMISO 为 SPI 缓冲区的数据。\n\n图 4-6. 波形图 2\n图 4-7 中黄色为命令 0x04 读取 Slave 的状态寄存器，绿色区域 MISO 为 Slave 的状态\n寄存器数值。\n\n图 4-7 波形图 3\n图 4-8 中黄色为命令 0x01 向 Slave 的状态寄存器写入数据，紫色区域为写入 Slave 状\n态寄存器的数值。\nEspressif\n/\n\n#### 图 4-5. 波形图 1\n\n#### 图 4-6 中黄色为命令 0x03 读取 Slave 的数据，红色为地址寄存器 0x00。绿色区域\n\n#### 图 4-6. 波形图 2\n\n#### 图 4-7 中黄色为命令 0x04 读取 Slave 的状态寄存器，绿色区域 MISO 为 Slave 的状态\n\n#### 图 4-7 波形图 3\n\n#### 图 4-8 中黄色为命令 0x01 向 Slave 的状态寄存器写入数据，紫色区域为写入 Slave 状\n",
+  "warnings": [],
+  "needs_review": false
+}

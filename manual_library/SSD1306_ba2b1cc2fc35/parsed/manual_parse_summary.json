@@ -1,0 +1,20 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/parsed/parse_report.json"
+  },
+  "result": {
+    "figures": 104,
+    "page_ocr_pages": 0,
+    "parsed_pages": 59,
+    "total_pages": 59,
+    "vision_pages": 70
+  },
+  "sha256": "ba2b1cc2fc3594513130b4758ce44798bdf46f4cccb86da99e58c2daec3a6e95",
+  "source_pdf": "/home/zhao/ai_code/embedded-agent/manual_library/SSD1306_ba2b1cc2fc35/source/original.pdf"
+}

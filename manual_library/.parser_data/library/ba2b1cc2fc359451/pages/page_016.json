@@ -1,0 +1,668 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 16,
+  "page_label": "16/59",
+  "section": {
+    "id": "",
+    "title": "8.1.2 MCU Parallel 8080-series Interface ",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.1 MCU Interface selection ",
+      "8.1.2 MCU Parallel 8080-series Interface "
+    ],
+    "level": 3
+  },
+  "page_type": "table",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 53,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 16/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "Figure 8-1 : Data read back procedure - insertion of dummy read\nN\nn\nn+1\nn+2\nR/W#\nE\nDatabus\nWrite column\naddress\nRead 1st  data\nDummy read",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 20
+    },
+    {
+      "id": "text_003",
+      "text": "8.1.2\nMCU Parallel 8080-series Interface\nThe parallel interface consists of 8 bi-directional data pins (D[7:0]), RD#, WR#, D/C# and CS#.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 25,
+      "end_line": 27
+    },
+    {
+      "id": "text_004",
+      "text": "A LOW in D/C# indicates COMMAND read/write and HIGH in D/C# indicates DATA read/write.\nA rising edge of RD# input serves as a data READ latch signal while CS# is kept LOW.\nA rising edge of WR# input serves as a data/command WRITE latch signal while CS# is kept LOW.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 29,
+      "end_line": 31
+    },
+    {
+      "id": "text_005",
+      "text": "Figure 8-2 : Example of Write procedure in 8080 parallel interface mode\nCS#\nWR#\nD[7:0]\nD/C#\nRD#\nhigh\nlow",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 33,
+      "end_line": 40
+    },
+    {
+      "id": "text_006",
+      "text": "Figure 8-3 : Example of Read procedure in 8080 parallel interface mode\nCS#\nWR#\nD[7:0]\nD/C#\nRD#\nhigh\nlow",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 43,
+      "end_line": 50
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 16/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Figure 8-1 : Data read back procedure - insertion of dummy read",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        156.95550537109375,
+        72.3760757446289,
+        438.0655822753906,
+        83.46821594238281
+      ]
+    },
+    {
+      "text": "N",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        171.1199951171875,
+        206.7480010986328,
+        177.5487518310547,
+        216.60252380371094
+      ]
+    },
+    {
+      "text": "n",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        307.67999267578125,
+        206.7480010986328,
+        312.1320495605469,
+        216.60252380371094
+      ]
+    },
+    {
+      "text": "n+1",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        370.739990234375,
+        206.7480010986328,
+        384.6731262207031,
+        216.60252380371094
+      ]
+    },
+    {
+      "text": "n+2",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        438.4200134277344,
+        206.7480010986328,
+        452.3531494140625,
+        216.60252380371094
+      ]
+    },
+    {
+      "text": "R/W#",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        101.04000091552734,
+        99.0479965209961,
+        122.41250610351562,
+        108.90250396728516
+      ]
+    },
+    {
+      "text": "E",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        104.04067993164062,
+        152.93177795410156,
+        109.48108673095703,
+        162.7863006591797
+      ]
+    },
+    {
+      "text": "Databus",
+      "size": 8.903050422668457,
+      "is_bold": false,
+      "bbox": [
+        92.40302276611328,
+        208.00843811035156,
+        121.74559020996094,
+        217.8629608154297
+      ]
+    },
+    {
+      "text": "Write column",
+      "size": 7.451499938964844,
+      "is_bold": false,
+      "bbox": [
+        153.5399932861328,
+        230.1212158203125,
+        194.6965789794922,
+        238.36903381347656
+      ]
+    },
+    {
+      "text": "address",
+      "size": 7.451499938964844,
+      "is_bold": false,
+      "bbox": [
+        163.01943969726562,
+        239.0023193359375,
+        185.4779815673828,
+        247.25013732910156
+      ]
+    },
+    {
+      "text": "Read 1st  data",
+      "size": 7.451499938964844,
+      "is_bold": false,
+      "bbox": [
+        288.42095947265625,
+        234.44256591796875,
+        332.0039978027344,
+        242.6903839111328
+      ]
+    },
+    {
+      "text": "Dummy read",
+      "size": 7.451499938964844,
+      "is_bold": false,
+      "bbox": [
+        222.42250061035156,
+        234.44256591796875,
+        261.5848693847656,
+        242.6903839111328
+      ]
+    },
+    {
+      "text": "Read 2nd  data",
+      "size": 7.451499938964844,
+      "is_bold": false,
+      "bbox": [
+        354.9396057128906,
+        234.44256591796875,
+        401.0938415527344,
+        242.6903839111328
+      ]
+    },
+    {
+      "text": "Read 3rd  data",
+      "size": 7.451499938964844,
+      "is_bold": false,
+      "bbox": [
+        426.82550048828125,
+        234.44256591796875,
+        471.42218017578125,
+        242.6903839111328
+      ]
+    },
+    {
+      "text": "8.1.2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        272.87969970703125,
+        81.33599853515625,
+        286.3316955566406
+      ]
+    },
+    {
+      "text": "MCU Parallel 8080-series Interface",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        93.5999984741211,
+        273.0476989746094,
+        280.585205078125,
+        286.3316955566406
+      ]
+    },
+    {
+      "text": "The parallel interface consists of 8 bi-directional data pins (D[7:0]), RD#, WR#, D/C# and CS#.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        289.7365417480469,
+        493.28009033203125,
+        301.8913879394531
+      ]
+    },
+    {
+      "text": "A LOW in D/C# indicates COMMAND read/write and HIGH in D/C# indicates DATA read/write.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        314.9905090332031,
+        492.83197021484375,
+        327.1453552246094
+      ]
+    },
+    {
+      "text": "A rising edge of RD# input serves as a data READ latch signal while CS# is kept LOW.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        327.65045166015625,
+        450.3526916503906,
+        339.8052978515625
+      ]
+    },
+    {
+      "text": "A rising edge of WR# input serves as a data/command WRITE latch signal while CS# is kept LOW.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.999969482421875,
+        340.2445068359375,
+        504.10308837890625,
+        352.39935302734375
+      ]
+    },
+    {
+      "text": "Figure 8-2 : Example of Write procedure in 8080 parallel interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        141.4199981689453,
+        371.5918884277344,
+        453.5443420410156,
+        382.68402099609375
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 9.540346145629883,
+      "is_bold": false,
+      "bbox": [
+        93.72000122070312,
+        391.6911926269531,
+        110.06427001953125,
+        402.26239013671875
+      ]
+    },
+    {
+      "text": "WR#",
+      "size": 9.540346145629883,
+      "is_bold": false,
+      "bbox": [
+        94.2632827758789,
+        419.9478759765625,
+        114.32857513427734,
+        430.5190734863281
+      ]
+    },
+    {
+      "text": "D[7:0]",
+      "size": 9.540346145629883,
+      "is_bold": false,
+      "bbox": [
+        93.72000122070312,
+        448.5674133300781,
+        119.03036499023438,
+        459.13861083984375
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 9.540346145629883,
+      "is_bold": false,
+      "bbox": [
+        94.1393814086914,
+        485.2275695800781,
+        114.74700164794922,
+        495.79876708984375
+      ]
+    },
+    {
+      "text": "RD#",
+      "size": 9.540346145629883,
+      "is_bold": false,
+      "bbox": [
+        93.77719116210938,
+        520.5030517578125,
+        111.74178314208984,
+        531.0742797851562
+      ]
+    },
+    {
+      "text": "high",
+      "size": 7.132846832275391,
+      "is_bold": false,
+      "bbox": [
+        150.17999267578125,
+        513.4784545898438,
+        162.79904174804688,
+        521.3818359375
+      ]
+    },
+    {
+      "text": "low",
+      "size": 7.132846832275391,
+      "is_bold": false,
+      "bbox": [
+        151.14202880859375,
+        535.8607788085938,
+        161.8085174560547,
+        543.76416015625
+      ]
+    },
+    {
+      "text": "Figure 8-3 : Example of Read procedure in 8080 parallel interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        142.8563232421875,
+        563.7753295898438,
+        452.22772216796875,
+        574.867431640625
+      ]
+    },
+    {
+      "text": "CS#",
+      "size": 9.818891525268555,
+      "is_bold": false,
+      "bbox": [
+        87.30000305175781,
+        583.9425659179688,
+        104.15564727783203,
+        594.7977905273438
+      ]
+    },
+    {
+      "text": "WR#",
+      "size": 9.818891525268555,
+      "is_bold": false,
+      "bbox": [
+        88.26351928710938,
+        715.823486328125,
+        108.96142578125,
+        726.6787109375
+      ]
+    },
+    {
+      "text": "D[7:0]",
+      "size": 9.818891525268555,
+      "is_bold": false,
+      "bbox": [
+        87.30000305175781,
+        642.3275146484375,
+        113.42801666259766,
+        653.1827392578125
+      ]
+    },
+    {
+      "text": "D/C#",
+      "size": 9.818891525268555,
+      "is_bold": false,
+      "bbox": [
+        87.7817611694336,
+        680.0021362304688,
+        109.02042388916016,
+        690.8573608398438
+      ]
+    },
+    {
+      "text": "RD#",
+      "size": 9.818891525268555,
+      "is_bold": false,
+      "bbox": [
+        87.47697448730469,
+        612.9193115234375,
+        106.00991821289062,
+        623.7745361328125
+      ]
+    },
+    {
+      "text": "high",
+      "size": 7.341343402862549,
+      "is_bold": false,
+      "bbox": [
+        145.55999755859375,
+        709.087158203125,
+        158.5926055908203,
+        717.2033081054688
+      ]
+    },
+    {
+      "text": "low",
+      "size": 7.341343402862549,
+      "is_bold": false,
+      "bbox": [
+        146.581787109375,
+        732.0060424804688,
+        157.59063720703125,
+        740.1221923828125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "Figure 8-1 : Data read back procedure - insertion of dummy read",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        156.95550537109375,
+        72.3760757446289,
+        438.0655822753906,
+        83.46821594238281
+      ]
+    },
+    {
+      "text": "8.1.2",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        272.87969970703125,
+        81.33599853515625,
+        286.3316955566406
+      ]
+    },
+    {
+      "text": "MCU Parallel 8080-series Interface",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        93.5999984741211,
+        273.0476989746094,
+        280.585205078125,
+        286.3316955566406
+      ]
+    },
+    {
+      "text": "Figure 8-2 : Example of Write procedure in 8080 parallel interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        141.4199981689453,
+        371.5918884277344,
+        453.5443420410156,
+        382.68402099609375
+      ]
+    },
+    {
+      "text": "Figure 8-3 : Example of Read procedure in 8080 parallel interface mode",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        142.8563232421875,
+        563.7753295898438,
+        452.22772216796875,
+        574.867431640625
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "Read 2nd",
+          "data"
+        ],
+        [
+          "Read 3rd",
+          "data"
+        ]
+      ],
+      "start_line": 21,
+      "end_line": 22
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_016_001",
+      "caption": "Figure 8-1 : Data read back procedure - insertion of dummy read",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_016_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_016_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_016_001",
+        "figure_type": "other",
+        "title": "Figure 8-1 : Data read back procedure - insertion of dummy read",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_016_002",
+      "caption": "Figure 8-2 : Example of Write procedure in 8080 parallel interface mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_016_002.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_016_002.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_016_002",
+        "figure_type": "other",
+        "title": "Figure 8-2 : Example of Write procedure in 8080 parallel interface mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    },
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_016_003",
+      "caption": "Figure 8-3 : Example of Read procedure in 8080 parallel interface mode",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_016_003.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_016_003.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_016_003",
+        "figure_type": "other",
+        "title": "Figure 8-3 : Example of Read procedure in 8080 parallel interface mode",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 16/59\nRev 1.0\nSSD1306\n\nFigure 8-1 : Data read back procedure - insertion of dummy read\nN\nn\nn+1\nn+2\nR/W#\nE\nDatabus\nWrite column\naddress\nRead 1st  data\nDummy read\n\n8.1.2\nMCU Parallel 8080-series Interface\nThe parallel interface consists of 8 bi-directional data pins (D[7:0]), RD#, WR#, D/C# and CS#.\n\nA LOW in D/C# indicates COMMAND read/write and HIGH in D/C# indicates DATA read/write.\nA rising edge of RD# input serves as a data READ latch signal while CS# is kept LOW.\nA rising edge of WR# input serves as a data/command WRITE latch signal while CS# is kept LOW.\n\nFigure 8-2 : Example of Write procedure in 8080 parallel interface mode\nCS#\nWR#\nD[7:0]\nD/C#\nRD#\nhigh\nlow\n\nFigure 8-3 : Example of Read procedure in 8080 parallel interface mode\nCS#\nWR#\nD[7:0]\nD/C#\nRD#\nhigh\nlow\n\n| Read 2nd | data |\n| --- | --- |\n| Read 3rd | data |\n\n#### Figure 8-1 : Data read back procedure - insertion of dummy read\n\n#### Figure 8-2 : Example of Write procedure in 8080 parallel interface mode\n\n#### Figure 8-3 : Example of Read procedure in 8080 parallel interface mode\n",
+  "warnings": [],
+  "needs_review": false
+}

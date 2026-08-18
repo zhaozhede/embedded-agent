@@ -1,0 +1,283 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 11,
+  "page_label": "11/59",
+  "section": {
+    "id": "",
+    "title": "6.1 SSD1306TR1 pin assignment",
+    "path": [
+      "6 PIN ARRANGEMENT",
+      "6.1 SSD1306TR1 pin assignment"
+    ],
+    "level": 2
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 68,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 11/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "6\nPIN ARRANGEMENT\n6.1\nSSD1306TR1 pin assignment",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 12
+    },
+    {
+      "id": "text_004",
+      "text": "Figure 6-1 : SSD1306TR1 Pin Assignment",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 15,
+      "end_line": 15
+    },
+    {
+      "id": "text_005",
+      "text": "Note:\n(1) COM sequence (Split) is under command setting: DAh, 12h",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 51,
+      "end_line": 52
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 11/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "6",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        63.33599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "PIN ARRANGEMENT",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        75.5999984741211,
+        72.46772766113281,
+        198.8400421142578,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "6.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        101.09971618652344,
+        72.33599853515625,
+        114.55171966552734
+      ]
+    },
+    {
+      "text": "SSD1306TR1 pin assignment",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        82.80000305175781,
+        101.26771545410156,
+        234.5196533203125,
+        114.55171966552734
+      ]
+    },
+    {
+      "text": "Figure 6-1 : SSD1306TR1 Pin Assignment",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        206.70480346679688,
+        146.95999145507812,
+        388.33837890625,
+        158.05213928222656
+      ]
+    },
+    {
+      "text": "Note:",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        566.5879516601562,
+        78.77444458007812,
+        577.6800537109375
+      ]
+    },
+    {
+      "text": "(1) COM sequence (Split) is under command setting: DAh, 12h",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        576.5859375,
+        306.9158630371094,
+        589.02392578125
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "6",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        72.29972839355469,
+        63.33599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "PIN ARRANGEMENT",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        75.5999984741211,
+        72.46772766113281,
+        198.8400421142578,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "6.1",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        101.09971618652344,
+        72.33599853515625,
+        114.55171966552734
+      ]
+    },
+    {
+      "text": "SSD1306TR1 pin assignment",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        82.80000305175781,
+        101.26771545410156,
+        234.5196533203125,
+        114.55171966552734
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_011_001",
+      "caption": "Figure 6-1 : SSD1306TR1 Pin Assignment",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_011_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_011_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_011_001",
+        "figure_type": "other",
+        "title": "Figure 6-1 : SSD1306TR1 Pin Assignment",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 11/59\nSep 2007\n\nSolomon Systech\n\n6\nPIN ARRANGEMENT\n6.1\nSSD1306TR1 pin assignment\n\nFigure 6-1 : SSD1306TR1 Pin Assignment\n\nNote:\n(1) COM sequence (Split) is under command setting: DAh, 12h\n\n#### Figure 6-1 : SSD1306TR1 Pin Assignment\n",
+  "warnings": [],
+  "needs_review": false
+}

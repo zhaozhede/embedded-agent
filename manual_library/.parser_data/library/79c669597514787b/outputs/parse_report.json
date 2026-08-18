@@ -1,0 +1,53 @@
+{
+  "status": "parsed",
+  "total_pages": 26,
+  "parsed_pages": 26,
+  "failed_pages": [],
+  "vision_used_pages": [
+    8,
+    12,
+    13,
+    22,
+    23,
+    24
+  ],
+  "figure_vision_pages": [
+    8,
+    12,
+    13
+  ],
+  "page_ocr_pages": [
+    8,
+    12,
+    22,
+    23,
+    24
+  ],
+  "page_ocr_skipped_pages": [],
+  "low_quality_pages": [
+    8,
+    12,
+    22,
+    23,
+    24
+  ],
+  "image_pages": [
+    8,
+    12,
+    22,
+    23,
+    24
+  ],
+  "warnings": [],
+  "cleanup": {
+    "removed_repeated_marginalia_lines": 92
+  },
+  "cost": {
+    "vision_calls": 8,
+    "figure_vision_calls": 3,
+    "page_ocr_calls": 5,
+    "text_model_calls": 0,
+    "estimated_tokens": 0
+  },
+  "duration_seconds": 0
+}

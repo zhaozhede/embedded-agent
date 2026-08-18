@@ -1,0 +1,545 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 24,
+  "page_label": "24/59",
+  "section": {
+    "id": "",
+    "title": "8.6 Segment Drivers / Common Drivers",
+    "path": [
+      "8  FUNCTIONAL BLOCK DESCRIPTIONS",
+      "8.6 Segment Drivers / Common Drivers"
+    ],
+    "level": 2
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 67,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "Sep 2007\nP 24/59\nRev 1.0\nSSD1306",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 4,
+      "end_line": 7
+    },
+    {
+      "id": "text_002",
+      "text": "8.6\nSegment Drivers / Common Drivers\nSegment drivers deliver 128 current sources to drive the OLED panel. The driving current can be adjusted\nfrom 0 to 100uA with 256 steps. Common drivers generate voltage-scanning pulses.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 12
+    },
+    {
+      "id": "text_003",
+      "text": "The segment driving waveform is divided into three phases:\n1. In phase 1, the OLED pixel charges of previous image are discharged in order to prepare for next\nimage content display.\n2. In phase 2, the OLED pixel is driven to the targeted voltage. The pixel is driven to attain the",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 14,
+      "end_line": 17
+    },
+    {
+      "id": "text_004",
+      "text": "to charge up the capacitor to reach the desired voltage.\n3. In phase 3, the OLED driver switches to use current source to drive the OLED pixels and this is the\ncurrent drive stage.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 20,
+      "end_line": 22
+    },
+    {
+      "id": "text_005",
+      "text": "Figure 8-12 : Segment Output Waveform in three phases",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 24,
+      "end_line": 24
+    },
+    {
+      "id": "text_006",
+      "text": "After finishing phase 3, the driver IC will go back to phase 1 to display the next row image data.  This three-\nstep cycle is run continuously to refresh image display on OLED panel.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 37,
+      "end_line": 38
+    },
+    {
+      "id": "text_007",
+      "text": "In phase 3, if the length of current drive pulse width is set to 50, after finishing 50 DCLKs in current drive\nphase, the driver IC will go back to phase 1 for next row display.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 41,
+      "end_line": 42
+    },
+    {
+      "id": "text_008",
+      "text": "Segment\nVSS\nPhase:   1 2                      3\nTime",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 63,
+      "end_line": 66
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        63.96120071411133,
+        789.7537841796875,
+        133.25155639648438,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        357.4815979003906,
+        789.7537841796875,
+        391.6807556152344,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "P 24/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        398.76458740234375,
+        789.7537841796875,
+        428.52685546875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        438.369384765625,
+        789.7537841796875,
+        468.1236572265625,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        476.5830993652344,
+        789.7537841796875,
+        515.217529296875,
+        798.6594848632812
+      ]
+    },
+    {
+      "text": "8.6",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Segment Drivers / Common Drivers",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        271.30322265625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Segment drivers deliver 128 current sources to drive the OLED panel. The driving current can be adjusted",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        541.4360961914062,
+        101.3113784790039
+      ]
+    },
+    {
+      "text": "from 0 to 100uA with 256 steps. Common drivers generate voltage-scanning pulses.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        53.99998474121094,
+        101.8164291381836,
+        427.2254638671875,
+        113.9712905883789
+      ]
+    },
+    {
+      "text": "The segment driving waveform is divided into three phases:",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        125.9365463256836,
+        323.4337463378906,
+        138.09140014648438
+      ]
+    },
+    {
+      "text": "1. In phase 1, the OLED pixel charges of previous image are discharged in order to prepare for next",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.9962158203125,
+        138.3768768310547,
+        541.3823852539062,
+        150.68545532226562
+      ]
+    },
+    {
+      "text": "image content display.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99244689941406,
+        151.19052124023438,
+        192.1042022705078,
+        163.34536743164062
+      ]
+    },
+    {
+      "text": "2. In phase 2, the OLED pixel is driven to the targeted voltage. The pixel is driven to attain the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        71.99623107910156,
+        163.6967010498047,
+        541.396728515625,
+        176.00527954101562
+      ]
+    },
+    {
+      "text": "corresponding voltage level from VSS.  The period of phase 2 can be programmed in length from 1 to",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.99244689941406,
+        176.44448852539062,
+        541.3811645507812,
+        189.25601196289062
+      ]
+    },
+    {
+      "text": "15 DCLKs.  If the capacitance value of the pixel of OLED panel is larger, a longer period is required",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.9989013671875,
+        189.11642456054688,
+        541.3722534179688,
+        201.27127075195312
+      ]
+    },
+    {
+      "text": "to charge up the capacitor to reach the desired voltage.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.9989013671875,
+        201.77633666992188,
+        332.9401550292969,
+        213.93118286132812
+      ]
+    },
+    {
+      "text": "3. In phase 3, the OLED driver switches to use current source to drive the OLED pixels and this is the",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        72.002685546875,
+        214.21665954589844,
+        541.3281860351562,
+        226.52523803710938
+      ]
+    },
+    {
+      "text": "current drive stage.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        89.9989013671875,
+        227.03030395507812,
+        180.1117401123047,
+        239.18515014648438
+      ]
+    },
+    {
+      "text": "Figure 8-12 : Segment Output Waveform in three phases",
+      "size": 10.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        175.1983184814453,
+        257.1769714355469,
+        419.8414306640625,
+        268.26910400390625
+      ]
+    },
+    {
+      "text": "After finishing phase 3, the driver IC will go back to phase 1 to display the next row image data.  This three-",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        412.5565185546875,
+        531.8142700195312,
+        424.71136474609375
+      ]
+    },
+    {
+      "text": "step cycle is run continuously to refresh image display on OLED panel.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        425.15057373046875,
+        371.48773193359375,
+        437.305419921875
+      ]
+    },
+    {
+      "text": "In phase 3, if the length of current drive pulse width is set to 50, after finishing 50 DCLKs in current drive",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        463.06451416015625,
+        541.3416748046875,
+        475.2193603515625
+      ]
+    },
+    {
+      "text": "phase, the driver IC will go back to phase 1 for next row display.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        475.7244567871094,
+        342.44024658203125,
+        487.8793029785156
+      ]
+    },
+    {
+      "text": "Segment",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        101.4000015258789,
+        303.68951416015625,
+        133.33595275878906,
+        312.52337646484375
+      ]
+    },
+    {
+      "text": "VSS",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        105.5999984741211,
+        355.7965393066406,
+        125.84970092773438,
+        368.5960388183594
+      ]
+    },
+    {
+      "text": "Phase:   1 2                      3",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        144.05999755859375,
+        375.9295349121094,
+        230.79359436035156,
+        384.7633972167969
+      ]
+    },
+    {
+      "text": "Time",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        422.760009765625,
+        369.8606872558594,
+        444.03240966796875,
+        379.8236999511719
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "8.6",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        73.83599853515625,
+        85.7517318725586
+      ]
+    },
+    {
+      "text": "Segment Drivers / Common Drivers",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        84.30000305175781,
+        72.46772766113281,
+        271.30322265625,
+        85.7517318725586
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "corresponding voltage level from VSS.",
+          "The period of phase 2 can be programmed in length from 1 to"
+        ],
+        [
+          "15 DCLKs.",
+          "If the capacitance value of the pixel of OLED panel is larger, a longer period is required"
+        ]
+      ],
+      "start_line": 18,
+      "end_line": 19
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_024_001",
+      "caption": "Figure 8-12 : Segment Output Waveform in three phases",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_024_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_024_001.json",
+      "vision_result": {
+        "figure_id": "Figure 8-12",
+        "figure_type": "waveform",
+        "title": "Segment Output Waveform in three phases",
+        "protocol": "",
+        "signals": [
+          {
+            "signal_name": "Segment",
+            "direction": "output",
+            "description": "段驱动器输出信号"
+          }
+        ],
+        "modules": [],
+        "connections": [],
+        "operation": "OLED像素三段式驱动波形",
+        "sequence": [
+          {
+            "phase": "Phase 1",
+            "name": "放电阶段",
+            "description": "OLED像素中前一幅图像的电荷被释放，为下一幅图像内容显示做准备",
+            "signal_level": "高电平（维持）",
+            "duration": "未明确指定"
+          },
+          {
+            "phase": "Phase 2",
+            "name": "电压驱动/预充电阶段",
+            "description": "OLED像素被驱动至目标电压，从VSS开始达到相应电压电平",
+            "signal_level": "从高电平快速下降至VSS，然后上升",
+            "duration": "1 至 15 DCLK，可编程",
+            "programmable": true,
+            "programmable_range": "1-15 DCLK"
+          },
+          {
+            "phase": "Phase 3",
+            "name": "电流驱动阶段",
+            "description": "OLED驱动器切换为使用电流源驱动OLED像素",
+            "signal_level": "高电平（稳定输出）",
+            "duration": "可编程，例如可设置为50 DCLK"
+          }
+        ],
+        "key_values": {
+          "VSS": "参考地电压/低电平基准",
+          "current_adjustment_range": "0 至 100uA",
+          "current_adjustment_steps": "256 级",
+          "segment_current_sources": "128 路",
+          "phase_2_duration_range": "1-15 DCLK",
+          "phase_3_example_pulse_width": "50 DCLK"
+        },
+        "semantic_description": "该波形图展示了SSD1306 OLED驱动IC的段驱动器（Segment Driver）输出信号在三段式驱动周期中的电压变化。纵轴为Segment输出电压，横轴为时间。波形起始为高电平，在Phase 1阶段保持高电平（放电阶段）；随后进入Phase 2，信号快速下拉至VSS电平，然后迅速上升恢复至高电平（电压驱动/预充电阶段），此阶段持续时间可编程为1-15个DCLK；之后进入Phase 3，信号维持稳定的高电平（电流驱动阶段），该阶段持续时间也可编程。完成Phase 3后，驱动IC返回Phase 1以显示下一行图像数据，形成连续循环刷新。波形图中用虚线框标注了Phase 1和Phase 2的过渡区域，以及Phase 2和Phase 3的过渡点。",
+        "raw_visible_text": [
+          "8.6 Segment Drivers / Common Drivers",
+          "Segment drivers deliver 128 current sources to drive the OLED panel. The driving current can be adjusted from 0 to 100uA with 256 steps. Common drivers generate voltage-scanning pulses.",
+          "The segment driving waveform is divided into three phases:",
+          "1. In phase 1, the OLED pixel charges of previous image are discharged in order to prepare for next image content display.",
+          "2. In phase 2, the OLED pixel is driven to the targeted voltage. The pixel is driven to attain the corresponding voltage level from VSS. The period of phase 2 can be programmed in length from 1 to 15 DCLKs. If the capacitance value of the pixel of OLED panel is larger, a longer period is required to charge up the capacitor to reach the desired voltage.",
+          "3. In phase 3, the OLED driver switches to use current source to drive the OLED pixels and this is the current drive stage.",
+          "Figure 8-12 : Segment Output Waveform in three phases",
+          "Segment",
+          "VSS",
+          "Phase: 1 2",
+          "3",
+          "Time",
+          "After finishing phase 3, the driver IC will go back to phase 1 to display the next row image data. This three-step cycle is run continuously to refresh image display on OLED panel.",
+          "In phase 3, if the length of current drive pulse width is set to 50, after finishing 50 DCLKs in current drive phase, the driver IC will go back to phase 1 for next row display.",
+          "Solomon Systech",
+          "Sep 2007",
+          "P 24/59",
+          "Rev 1.0",
+          "SSD1306"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.95,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "Sep 2007\nP 24/59\nRev 1.0\nSSD1306\n\n8.6\nSegment Drivers / Common Drivers\nSegment drivers deliver 128 current sources to drive the OLED panel. The driving current can be adjusted\nfrom 0 to 100uA with 256 steps. Common drivers generate voltage-scanning pulses.\n\nThe segment driving waveform is divided into three phases:\n1. In phase 1, the OLED pixel charges of previous image are discharged in order to prepare for next\nimage content display.\n2. In phase 2, the OLED pixel is driven to the targeted voltage. The pixel is driven to attain the\n\nto charge up the capacitor to reach the desired voltage.\n3. In phase 3, the OLED driver switches to use current source to drive the OLED pixels and this is the\ncurrent drive stage.\n\nFigure 8-12 : Segment Output Waveform in three phases\n\nAfter finishing phase 3, the driver IC will go back to phase 1 to display the next row image data.  This three-\nstep cycle is run continuously to refresh image display on OLED panel.\n\nIn phase 3, if the length of current drive pulse width is set to 50, after finishing 50 DCLKs in current drive\nphase, the driver IC will go back to phase 1 for next row display.\n\nSegment\nVSS\nPhase:   1 2                      3\nTime\n\n| corresponding voltage level from VSS. | The period of phase 2 can be programmed in length from 1 to |\n| --- | --- |\n| 15 DCLKs. | If the capacitance value of the pixel of OLED panel is larger, a longer period is required |\n\n#### Figure 8-12 : Segment Output Waveform in three phases\n",
+  "warnings": [],
+  "needs_review": false
+}

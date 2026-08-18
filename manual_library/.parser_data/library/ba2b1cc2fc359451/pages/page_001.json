@@ -1,0 +1,311 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 1,
+  "page_label": "1/59",
+  "section": {
+    "id": "",
+    "title": "",
+    "path": [],
+    "level": 0
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 49,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "SEMICONDUCTOR TECHNICAL DATA",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 1
+    },
+    {
+      "id": "text_002",
+      "text": "This document contains information on a new product. Specifications and information herein are subject to change without\nnotice.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 3,
+      "end_line": 4
+    },
+    {
+      "id": "text_003",
+      "text": "http://www.solomon-systech.com\nSSD1306\nRev 1.0\nP 1/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 6,
+      "end_line": 10
+    },
+    {
+      "id": "text_004",
+      "text": "Copyright © 2007 Solomon Systech Limited",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 12,
+      "end_line": 12
+    },
+    {
+      "id": "text_005",
+      "text": "Advance Information",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 32,
+      "end_line": 32
+    },
+    {
+      "id": "text_006",
+      "text": "128 x 64 Dot Matrix\nOLED/PLED Segment/Common Driver with Controller",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 46,
+      "end_line": 48
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SOLOMON SYSTECH",
+      "size": 13.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        29.227800369262695,
+        204.06971740722656,
+        44.8294792175293
+      ]
+    },
+    {
+      "text": "SEMICONDUCTOR TECHNICAL DATA",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        45.23966979980469,
+        273.6600036621094,
+        58.69166946411133
+      ]
+    },
+    {
+      "text": "This document contains information on a new product. Specifications and information herein are subject to change without",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        59.400001525878906,
+        754.1695556640625,
+        455.4129638671875,
+        763.00341796875
+      ]
+    },
+    {
+      "text": "notice.",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        59.4000244140625,
+        763.4103393554688,
+        82.94342041015625,
+        772.2442016601562
+      ]
+    },
+    {
+      "text": "http://www.solomon-systech.com",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        59.4000244140625,
+        781.836181640625,
+        178.5893096923828,
+        790.7418823242188
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        58.49828338623047,
+        792.0984497070312,
+        94.90463256835938,
+        801.004150390625
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        131.3955841064453,
+        792.0984497070312,
+        161.14419555664062,
+        801.004150390625
+      ]
+    },
+    {
+      "text": "P 1/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        174.58489990234375,
+        792.0984497070312,
+        199.89984130859375,
+        801.004150390625
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        210.5794677734375,
+        792.0984497070312,
+        246.99618530273438,
+        801.004150390625
+      ]
+    },
+    {
+      "text": "Copyright © 2007 Solomon Systech Limited",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        308.93463134765625,
+        791.6036987304688,
+        473.86529541015625,
+        801.3712158203125
+      ]
+    },
+    {
+      "text": "Advance Information",
+      "size": 22.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        198.77999877929688,
+        360.89990234375,
+        397.66644287109375,
+        385.2760314941406
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 28.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        242.63999938964844,
+        207.8338623046875,
+        356.9560241699219,
+        238.8520050048828
+      ]
+    },
+    {
+      "text": "128 x 64 Dot Matrix",
+      "size": 18.0,
+      "is_bold": true,
+      "bbox": [
+        219.3000030517578,
+        424.7217102050781,
+        377.76837158203125,
+        444.647705078125
+      ]
+    },
+    {
+      "text": "OLED/PLED Segment/Common Driver with Controller",
+      "size": 18.0,
+      "is_bold": true,
+      "bbox": [
+        81.36599731445312,
+        445.4217224121094,
+        520.2545166015625,
+        465.34771728515625
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "SOLOMON SYSTECH",
+      "size": 13.979999542236328,
+      "is_bold": true,
+      "bbox": [
+        54.0,
+        29.227800369262695,
+        204.06971740722656,
+        44.8294792175293
+      ]
+    },
+    {
+      "text": "Advance Information",
+      "size": 22.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        198.77999877929688,
+        360.89990234375,
+        397.66644287109375,
+        385.2760314941406
+      ]
+    },
+    {
+      "text": "SSD1306",
+      "size": 28.020000457763672,
+      "is_bold": true,
+      "bbox": [
+        242.63999938964844,
+        207.8338623046875,
+        356.9560241699219,
+        238.8520050048828
+      ]
+    },
+    {
+      "text": "128 x 64 Dot Matrix",
+      "size": 18.0,
+      "is_bold": true,
+      "bbox": [
+        219.3000030517578,
+        424.7217102050781,
+        377.76837158203125,
+        444.647705078125
+      ]
+    },
+    {
+      "text": "OLED/PLED Segment/Common Driver with Controller",
+      "size": 18.0,
+      "is_bold": true,
+      "bbox": [
+        81.36599731445312,
+        445.4217224121094,
+        520.2545166015625,
+        465.34771728515625
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "SEMICONDUCTOR TECHNICAL DATA\n\nThis document contains information on a new product. Specifications and information herein are subject to change without\nnotice.\n\nhttp://www.solomon-systech.com\nSSD1306\nRev 1.0\nP 1/59\nSep 2007\n\nCopyright © 2007 Solomon Systech Limited\n\nAdvance Information\n\n128 x 64 Dot Matrix\nOLED/PLED Segment/Common Driver with Controller\n",
+  "warnings": [],
+  "needs_review": false
+}

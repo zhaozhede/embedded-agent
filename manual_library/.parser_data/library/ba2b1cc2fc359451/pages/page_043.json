@@ -1,0 +1,340 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 43,
+  "page_label": "43/59",
+  "section": {
+    "id": "",
+    "title": "10.1.21  Status register Read",
+    "path": [
+      "10  COMMAND DESCRIPTIONS ",
+      "10.1 Fundamental Command",
+      "10.1.21  Status register Read"
+    ],
+    "level": 3
+  },
+  "page_type": "diagram",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 22,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 43/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "10.1.19  Set VCOMH  Deselect Level (DBh)\nThis command adjusts the VCOMH regulator output.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 10
+    },
+    {
+      "id": "text_004",
+      "text": "10.1.20 NOP (E3h)\nNo Operation Command",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 13,
+      "end_line": 14
+    },
+    {
+      "id": "text_005",
+      "text": "parallel interface waveform). It allows the MCU to monitor the internal status of the chip. No status read is\nprovided for serial mode.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 19,
+      "end_line": 20
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0719757080078,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 43/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        172.849853515625,
+        792.0337524414062,
+        202.60646057128906,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.6875762939453,
+        792.0337524414062,
+        246.8810577392578,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "10.1.19  Set VCOMH  Deselect Level (DBh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        267.86883544921875,
+        86.1760482788086
+      ]
+    },
+    {
+      "text": "This command adjusts the VCOMH regulator output.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        89.1565170288086,
+        282.4914245605469,
+        101.95601654052734
+      ]
+    },
+    {
+      "text": "10.1.20 NOP (E3h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        137.8796844482422,
+        159.00961303710938,
+        151.33168029785156
+      ]
+    },
+    {
+      "text": "No Operation Command",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        154.73654174804688,
+        165.52383422851562,
+        166.89138793945312
+      ]
+    },
+    {
+      "text": "10.1.21  Status register Read",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        202.2596893310547,
+        209.04483032226562,
+        215.71168518066406
+      ]
+    },
+    {
+      "text": "This command is issued by setting D/C# ON LOW during a data read (See Figure 13-1 to  Figure 13-2 for",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.0,
+        219.11654663085938,
+        541.3638305664062,
+        231.27139282226562
+      ]
+    },
+    {
+      "text": "parallel interface waveform). It allows the MCU to monitor the internal status of the chip. No status read is",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.004486083984375,
+        231.77645874023438,
+        541.3868408203125,
+        243.93130493164062
+      ]
+    },
+    {
+      "text": "provided for serial mode.",
+      "size": 10.979999542236328,
+      "is_bold": false,
+      "bbox": [
+        54.004486083984375,
+        244.43637084960938,
+        167.9790802001953,
+        256.5912170410156
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "10.1.19  Set VCOMH  Deselect Level (DBh)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        72.29972839355469,
+        267.86883544921875,
+        86.1760482788086
+      ]
+    },
+    {
+      "text": "10.1.20 NOP (E3h)",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        137.8796844482422,
+        159.00961303710938,
+        151.33168029785156
+      ]
+    },
+    {
+      "text": "10.1.21  Status register Read",
+      "size": 12.0,
+      "is_bold": true,
+      "bbox": [
+        55.5,
+        202.2596893310547,
+        209.04483032226562,
+        215.71168518066406
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "id": "table_001",
+      "rows": [
+        [
+          "10.1.21",
+          "Status register Read"
+        ],
+        [
+          "This command is issued by setting D/C# ON LOW during a data read (See Figure 13-1 to",
+          "Figure 13-2 for"
+        ]
+      ],
+      "start_line": 17,
+      "end_line": 18
+    }
+  ],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_043_001",
+      "caption": "Figure 13-1 to  Figure 13-2 for",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_043_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_043_001.json",
+      "vision_result": {
+        "figure_id": "",
+        "figure_type": "screenshot",
+        "title": "SSD1306 命令描述页 - VCOMH取消选择电平、NOP及状态寄存器读取",
+        "protocol": "",
+        "signals": [],
+        "modules": [],
+        "connections": [],
+        "operation": "",
+        "sequence": [],
+        "key_values": {
+          "命令1_编号": "10.1.19",
+          "命令1_名称": "Set VCOMH Deselect Level",
+          "命令1_操作码": "DBh",
+          "命令1_功能": "调整VCOMH稳压器输出",
+          "命令2_编号": "10.1.20",
+          "命令2_名称": "NOP",
+          "命令2_操作码": "E3h",
+          "命令2_功能": "无操作命令",
+          "命令3_编号": "10.1.21",
+          "命令3_名称": "Status register Read",
+          "命令3_功能": "通过在读数据期间将D/C#置低来发出该命令，允许MCU监控芯片内部状态",
+          "命令3_限制": "串行模式不提供状态读取",
+          "文档型号": "SSD1306",
+          "版本": "Rev 1.0",
+          "页码": "P 43/59",
+          "日期": "Sep 2007",
+          "制造商": "Solomon Systech"
+        },
+        "semantic_description": "本页为SSD1306 OLED驱动芯片的技术手册第43页，包含三个命令的简要描述。10.1.19节描述设置VCOMH取消选择电平命令(DBh)，用于调整VCOMH稳压器输出电压。10.1.20节为NOP空操作命令(E3h)。10.1.21节为状态寄存器读取命令，说明该命令仅在并行接口模式下通过将D/C#信号置为低电平来触发，使MCU能够读取芯片内部状态，而串行模式不支持此功能。页面底部包含文档标识信息。",
+        "raw_visible_text": [
+          "10.1.19  Set VCOMH Deselect Level (DBh)",
+          "This command adjusts the VCOMH regulator output.",
+          "10.1.20  NOP (E3h)",
+          "No Operation Command",
+          "10.1.21  Status register Read",
+          "This command is issued by setting D/C# ON LOW during a data read (See Figure 13-1 to Figure 13-2 for parallel interface waveform). It allows the MCU to monitor the internal status of the chip. No status read is provided for serial mode.",
+          "SSD1306",
+          "Rev 1.0",
+          "P 43/59",
+          "Sep 2007",
+          "Solomon Systech"
+        ],
+        "uncertain_parts": [],
+        "confidence": 0.98,
+        "status": "parsed"
+      }
+    }
+  ],
+  "markdown": "P 43/59\nSep 2007\n\nSolomon Systech\n\n10.1.19  Set VCOMH  Deselect Level (DBh)\nThis command adjusts the VCOMH regulator output.\n\n10.1.20 NOP (E3h)\nNo Operation Command\n\nparallel interface waveform). It allows the MCU to monitor the internal status of the chip. No status read is\nprovided for serial mode.\n\n| 10.1.21 | Status register Read |\n| --- | --- |\n| This command is issued by setting D/C# ON LOW during a data read (See Figure 13-1 to | Figure 13-2 for |\n\n#### Figure 13-1 to  Figure 13-2 for\n",
+  "warnings": [],
+  "needs_review": false
+}

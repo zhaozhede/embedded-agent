@@ -1,0 +1,99 @@
+{
+  "figure_id": "Table 8-2",
+  "figure_type": "chart",
+  "title": "6800接口的控制引脚",
+  "protocol": "6800并行接口",
+  "signals": [
+    {
+      "name": "E",
+      "description": "数据锁存信号，在CS#为低时有效，数据在E信号的下降沿锁存"
+    },
+    {
+      "name": "R/W#",
+      "description": "读写控制，低电平表示写操作，高电平表示读操作"
+    },
+    {
+      "name": "CS#",
+      "description": "片选信号，低电平有效"
+    },
+    {
+      "name": "D/C#",
+      "description": "数据/命令选择，低电平表示命令读写，高电平表示数据读写"
+    }
+  ],
+  "modules": [],
+  "connections": [],
+  "operation": "6800并行接口控制信号的真值表，定义了四种操作模式的信号状态组合",
+  "sequence": [
+    {
+      "operation": "写命令",
+      "E": "下降沿",
+      "R/W#": "L",
+      "CS#": "L",
+      "D/C#": "L"
+    },
+    {
+      "operation": "读状态",
+      "E": "下降沿",
+      "R/W#": "H",
+      "CS#": "L",
+      "D/C#": "L"
+    },
+    {
+      "operation": "写数据",
+      "E": "下降沿",
+      "R/W#": "L",
+      "CS#": "L",
+      "D/C#": "H"
+    },
+    {
+      "operation": "读数据",
+      "E": "下降沿",
+      "R/W#": "H",
+      "CS#": "L",
+      "D/C#": "H"
+    }
+  ],
+  "key_values": {
+    "E_falling_edge_note": "↓表示信号下降沿",
+    "H_note": "H表示信号高电平",
+    "L_note": "L表示信号低电平"
+  },
+  "semantic_description": "该表格是SSD1306 OLED驱动芯片的6800系列并行接口控制引脚真值表。表格定义了四种基本操作（写命令、读状态、写数据、读数据）所需的控制信号状态。所有操作都需要CS#为低电平（片选有效），E信号提供下降沿用于数据锁存。R/W#区分读写方向（低写高读），D/C#区分命令/数据类型（低命令高数据）。该接口使用8位双向数据总线D[7:0]传输实际数据。表格下方注释说明了符号含义：↓为下降沿、H为高电平、L为低电平。文档还提到为了匹配显示RAM与微处理器的操作频率，内部进行了流水线处理，需要在首次实际显示数据读取前插入一个虚拟读操作。",
+  "raw_visible_text": [
+    "Table 8-2 : Control pins of 6800 interface",
+    "Function",
+    "E",
+    "R/W#",
+    "CS#",
+    "D/C#",
+    "Write command",
+    "↓",
+    "L",
+    "L",
+    "L",
+    "Read status",
+    "↓",
+    "H",
+    "L",
+    "L",
+    "Write data",
+    "↓",
+    "L",
+    "L",
+    "H",
+    "Read data",
+    "↓",
+    "H",
+    "L",
+    "H",
+    "Note",
+    "(1) ↓ stands for falling edge of signal",
+    "H stands for HIGH in signal",
+    "L stands for LOW in signal",
+    "In order to match the operating frequency of display RAM with that of the microprocessor, some pipeline processing is internally performed which requires the insertion of a dummy read before the first actual display data read. This is shown in Figure 8-1."
+  ],
+  "uncertain_parts": [],
+  "confidence": 0.98,
+  "status": "parsed"
+}

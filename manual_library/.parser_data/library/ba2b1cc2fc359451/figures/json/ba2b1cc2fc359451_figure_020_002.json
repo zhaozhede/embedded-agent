@@ -1,0 +1,161 @@
+{
+  "figure_id": "Figure 8-7",
+  "figure_type": "timing_diagram",
+  "title": "I²C-bus data format",
+  "protocol": "I²C",
+  "signals": [
+    {
+      "name": "SDA",
+      "description": "串行数据线",
+      "direction": "bidirectional",
+      "phases": [
+        {
+          "phase": "起始条件",
+          "state": "S",
+          "description": "SCL高电平时SDA从高到低跳变"
+        },
+        {
+          "phase": "从机地址",
+          "state": "0111100/0111101",
+          "bits": 7,
+          "description": "SSD1306从机地址"
+        },
+        {
+          "phase": "R/W#",
+          "state": "0",
+          "bits": 1,
+          "description": "写模式选择位，逻辑0"
+        },
+        {
+          "phase": "ACK",
+          "state": "ACK",
+          "bits": 1,
+          "description": "从机应答信号"
+        },
+        {
+          "phase": "控制字节或数据字节",
+          "state": "variable",
+          "description": "Co、D/C#位及后续数据"
+        },
+        {
+          "phase": "停止条件",
+          "state": "P",
+          "description": "SCL高电平时SDA从低到高跳变"
+        }
+      ]
+    },
+    {
+      "name": "SCL",
+      "description": "串行时钟线",
+      "direction": "input_from_master"
+    }
+  ],
+  "modules": [],
+  "connections": [],
+  "operation": "I²C总线写数据操作",
+  "sequence": [
+    {
+      "step": 1,
+      "name": "起始条件",
+      "description": "主设备发起通信，SCL保持高电平时SDA从高电平拉低到低电平"
+    },
+    {
+      "step": 2,
+      "name": "从机地址传输",
+      "description": "发送7位从机地址011110X，最后一位SA0由D/C引脚电平决定：SA0=LOW时为0111100(0x3C)，SA0=HIGH时为0111101(0x3D)"
+    },
+    {
+      "step": 3,
+      "name": "读写选择位",
+      "description": "R/W#位设为逻辑0，建立写模式"
+    },
+    {
+      "step": 4,
+      "name": "应答位",
+      "description": "从机接收到一个字节（含从机地址和R/W#位）后，在应答时钟脉冲高电平期间将SDA拉低产生ACK"
+    },
+    {
+      "step": 5,
+      "name": "控制字节/数据字节传输",
+      "description": "可发送m≥0个控制字节或数据字节。控制字节由Co位、D/C#位和六个0组成",
+      "sub_steps": [
+        {
+          "condition": "Co=0",
+          "result": "后续只传输数据字节"
+        },
+        {
+          "condition": "D/C#=0",
+          "result": "后续数据字节定义为命令"
+        },
+        {
+          "condition": "D/C#=1",
+          "result": "后续数据字节定义为数据，存入GDDRAM，列地址指针自动加1"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "name": "应答位",
+      "description": "每接收到一个控制字节或数据字节后产生应答位"
+    },
+    {
+      "step": 7,
+      "name": "停止条件",
+      "description": "SCL保持高电平时SDA从低电平拉到高电平，结束写模式"
+    }
+  ],
+  "key_values": {
+    "SSD1306_slave_address_SA0_LOW": "0b0111100 (0x3C)",
+    "SSD1306_slave_address_SA0_HIGH": "0b0111101 (0x3D)",
+    "R/W#_write_mode": "0",
+    "control_byte_format": "Co D/C# 0 0 0 0 0 0",
+    "Co_continuation_bit": "Co=0表示后续仅数据字节",
+    "D/C#_command_mode": "D/C#=0表示后续为命令",
+    "D/C#_data_mode": "D/C#=1表示后续为GDDRAM数据",
+    "data_byte_range_m": "m ≥ 0 words",
+    "data_byte_range_n": "n ≥ 0 bytes"
+  },
+  "semantic_description": "本图为SSD1306 OLED驱动器的I²C总线写数据时序图，展示了完整的写模式数据格式。通信由主设备发起起始条件开始，随后发送7位从机地址（011110X，X由SA0引脚决定）和1位写选择位（R/W#=0）。从机应答后，进入控制字节/数据字节传输阶段。控制字节包含Co（连续位）和D/C#（数据/命令选择位）以及6个固定为0的位。当Co=0时，后续只传输数据字节；D/C#位决定后续字节是命令（0）还是写入GDDRAM的显示数据（1）。每传输一个字节都有应答确认，最后由主设备发送停止条件结束通信。图中还展示了字节内MSB到LSB的传输顺序。",
+  "raw_visible_text": [
+    "8.1.5.1 I²C-bus Write data",
+    "The I²C-bus interface gives access to write data and command into the device. Please refer to Figure 8-7 for the write mode of I²C-bus in chronological order.",
+    "Figure 8-7 : I²C-bus data format",
+    "Note:",
+    "Co – Continuation bit",
+    "D/C# – Data / Command Selection bit",
+    "ACK – Acknowledgement",
+    "SA0 – Slave address bit",
+    "R/W# – Read / Write Selection bit",
+    "S – Start Condition / P – Stop Condition",
+    "Write mode",
+    "S 0 1 1 1 1 0 R/W# ACK Co D/C# Control byte ACK Data byte ACK Co D/C# Control byte ACK Data byte ACK P",
+    "Slave Address",
+    "m ≥ 0 words",
+    "1 byte",
+    "n ≥ 0 bytes",
+    "MSB ...................LSB",
+    "0 1 1 1 1 0 SA0 R/W#",
+    "SSD1306",
+    "Slave Address",
+    "Co D/C# 0 0 0 0 0 0 ACK",
+    "Control byte",
+    "8.1.5.2 Write mode for I²C",
+    "1) The master device initiates the data communication by a start condition. The definition of the start condition is shown in Figure 8-8. The start condition is established by pulling the SDA from HIGH to LOW while the SCL stays HIGH.",
+    "2) The slave address is following the start condition for recognition use. For the SSD1306, the slave address is either “b0111100” or “b0111101” by changing the SA0 to LOW or HIGH (D/C pin acts as SA0).",
+    "3) The write mode is established by setting the R/W# bit to logic “0”.",
+    "4) An acknowledgement signal will be generated after receiving one byte of data, including the slave address and the R/W# bit. Please refer to the Figure 8-9 for the graphical representation of the acknowledgement signal. The acknowledge bit is defined as the SDA line is pulled down during the HIGH period of the acknowledgement related clock pulse.",
+    "5) After the transmission of the slave address, either the control byte or the data byte may be sent across the SDA. A control byte mainly consists of Co and D/C# bits following by six “0”’s.",
+    "a. If the Co bit is set as logic “0”, the transmission of the following information will contain data bytes only.",
+    "b. The D/C# bit determines the next data byte is acted as a command or a data. If the D/C# bit is set to logic “0”, it defines the following data byte as a command. If the D/C# bit is set to logic “1”, it defines the following data byte as a data which will be stored at the GDDRAM. The GDDRAM column address pointer will be increased by one automatically after each data write.",
+    "6) Acknowledge bit will be generated after receiving each control byte or data byte.",
+    "7) The write mode will be finished when a stop condition is applied. The stop condition is also defined in Figure 8-8. The stop condition is established by pulling the “SDA in” from LOW to HIGH while the “SCL” stays HIGH.",
+    "Solomon Systech",
+    "Sep 2007",
+    "P 20/59",
+    "Rev 1.0",
+    "SSD1306"
+  ],
+  "uncertain_parts": [],
+  "confidence": 0.98,
+  "status": "parsed"
+}

@@ -1,0 +1,62 @@
+{
+  "bytes": 1730720,
+  "chunk_count": 45,
+  "created_at": "2026-05-18T16:03:10Z",
+  "error": "",
+  "filename": "ZJY091I0400WG01.pdf",
+  "manual_id": "ZJY091I0400WG01_a7398cbb8dbd",
+  "parse_report": {
+    "cleanup": {
+      "removed_repeated_marginalia_lines": 89
+    },
+    "cost": {
+      "estimated_tokens": 0,
+      "figure_vision_calls": 0,
+      "page_ocr_calls": 4,
+      "text_model_calls": 0,
+      "vision_calls": 4
+    },
+    "duration_seconds": 0,
+    "failed_pages": [],
+    "figure_vision_pages": [],
+    "image_pages": [
+      8,
+      14
+    ],
+    "low_quality_pages": [
+      8,
+      14
+    ],
+    "page_ocr_pages": [
+      2,
+      8,
+      14,
+      21
+    ],
+    "page_ocr_skipped_pages": [],
+    "parsed_pages": 25,
+    "status": "parsed",
+    "total_pages": 25,
+    "vision_used_pages": [
+      2,
+      8,
+      14,
+      21
+    ],
+    "warnings": []
+  },
+  "parsed_at": "2026-05-18T16:30:56Z",
+  "parsed_output_dir": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed",
+  "parsed_outputs": {
+    "chunks.jsonl": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/chunks.jsonl",
+    "document.json": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.json",
+    "document.md": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.md",
+    "document.pdf_like.md": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/document.pdf_like.md",
+    "manifest.json": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/manifest.json",
+    "parse_report.json": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/parsed/parse_report.json"
+  },
+  "sha256": "a7398cbb8dbd8885d842629cc434b4ff188a4cf1557d26312e115ce7218eb3dd",
+  "source_path": "/home/zhao/ai_code/embedded-agent/manual_library/ZJY091I0400WG01_a7398cbb8dbd/source/original.pdf",
+  "status": "parsed",
+  "updated_at": "2026-05-18T16:30:56Z"
+}

@@ -1,0 +1,239 @@
+{
+  "doc_id": "ba2b1cc2fc359451",
+  "page": 9,
+  "page_label": "9/59",
+  "section": {
+    "id": "",
+    "title": "5  DIE PAD FLOOR PLAN",
+    "path": [
+      "5  DIE PAD FLOOR PLAN"
+    ],
+    "level": 1
+  },
+  "page_type": "text",
+  "needs_vision": false,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 63,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "P 9/59\nSep 2007",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 2,
+      "end_line": 5
+    },
+    {
+      "id": "text_002",
+      "text": "Solomon Systech",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 7,
+      "end_line": 7
+    },
+    {
+      "id": "text_003",
+      "text": "Figure 5-2 : SSD1306Z alignment mark dimensions",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 9,
+      "end_line": 9
+    },
+    {
+      "id": "text_004",
+      "text": "T shape",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 21,
+      "end_line": 21
+    },
+    {
+      "id": "text_005",
+      "text": "+ shape",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 36,
+      "end_line": 36
+    },
+    {
+      "id": "text_006",
+      "text": "Circle",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 51,
+      "end_line": 51
+    },
+    {
+      "id": "text_007",
+      "text": "*All units are in um",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 59,
+      "end_line": 59
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "SSD1306",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        56.459999084472656,
+        792.0337524414062,
+        92.86634826660156,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Rev 1.0",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        133.3233642578125,
+        792.0337524414062,
+        163.0823974609375,
+        800.939453125
+      ]
+    },
+    {
+      "text": "P 9/59",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        175.08750915527344,
+        792.0337524414062,
+        200.4112548828125,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Sep 2007",
+      "size": 7.980000019073486,
+      "is_bold": false,
+      "bbox": [
+        212.7116241455078,
+        792.0337524414062,
+        246.91551208496094,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Solomon Systech",
+      "size": 7.980000019073486,
+      "is_bold": true,
+      "bbox": [
+        472.38555908203125,
+        792.0337524414062,
+        539.502197265625,
+        800.939453125
+      ]
+    },
+    {
+      "text": "Figure 5-2 : SSD1306Z alignment mark dimensions",
+      "size": 9.0,
+      "is_bold": true,
+      "bbox": [
+        197.82000732421875,
+        72.32072448730469,
+        397.0404052734375,
+        82.28372192382812
+      ]
+    },
+    {
+      "text": "T shape",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        367.20001220703125,
+        189.32669067382812,
+        401.1407165527344,
+        200.41883850097656
+      ]
+    },
+    {
+      "text": "+ shape",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        367.20001220703125,
+        361.6908874511719,
+        400.6457824707031,
+        372.78302001953125
+      ]
+    },
+    {
+      "text": "Circle",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        367.20001220703125,
+        534.115234375,
+        394.1337890625,
+        545.2073364257812
+      ]
+    },
+    {
+      "text": "*All units are in um",
+      "size": 10.020000457763672,
+      "is_bold": false,
+      "bbox": [
+        367.20001220703125,
+        626.0587768554688,
+        449.65283203125,
+        637.15087890625
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [
+    {
+      "figure_id": "ba2b1cc2fc359451_figure_009_001",
+      "caption": "Figure 5-2 : SSD1306Z alignment mark dimensions",
+      "image_path": "figures/images/ba2b1cc2fc359451_figure_009_001.png",
+      "json_path": "figures/json/ba2b1cc2fc359451_figure_009_001.json",
+      "vision_result": {
+        "figure_id": "ba2b1cc2fc359451_figure_009_001",
+        "figure_type": "other",
+        "title": "Figure 5-2 : SSD1306Z alignment mark dimensions",
+        "status": "parsed",
+        "semantic_description": ""
+      }
+    }
+  ],
+  "markdown": "P 9/59\nSep 2007\n\nSolomon Systech\n\nFigure 5-2 : SSD1306Z alignment mark dimensions\n\nT shape\n\n+ shape\n\nCircle\n\n*All units are in um\n\n#### Figure 5-2 : SSD1306Z alignment mark dimensions\n",
+  "warnings": [],
+  "needs_review": false
+}

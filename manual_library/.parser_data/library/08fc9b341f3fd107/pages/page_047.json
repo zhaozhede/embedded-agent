@@ -1,0 +1,512 @@
+{
+  "doc_id": "08fc9b341f3fd107",
+  "page": 47,
+  "page_label": "47/116",
+  "section": {
+    "id": "",
+    "title": "SPI_Test 示例说明",
+    "path": [
+      "SPI 模块使用说明",
+      "SPI 接口说明",
+      "SPI_Test 示例说明"
+    ],
+    "level": 3
+  },
+  "page_type": "code",
+  "needs_vision": false,
+  "raw_line_count": 42,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "4. SPI 模块使用说明\nspiData.addrLen = 0;\nspiData.data = sendData;\nspiData.dataLen = 4;\nos_memset(sendData, 0, sizeof(sendData));\nSPIMasterRecvData(SpiNum_HSPI, &spiData);\nos_printf(\" Recv Slave data[0x%08x]\\r\\n\", sendData[0]);\n#endif\n}\nspi_slave_test\n从机使用的 SPI 缓冲区从 W8 开始，程序首先配置 SPI 模式，初始化 GPIO，然后接收\n主机写入的数据，向 SPI 缓冲区装载数据，等待主机来读取。最后是修改状态寄存器\n的值。",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 12
+    },
+    {
+      "id": "text_002",
+      "text": "SpiAttr hSpiAttr;\nhSpiAttr.bitOrder = SpiBitOrder_MSBFirst;\nhSpiAttr.speed = 0;\nhSpiAttr.mode = SpiMode_Slave;\nhSpiAttr.subMode = SpiSubMode_0;\n// Init HSPI GPIO\nWRITE_PERI_REG(PERIPHS_IO_MUX, 0x105);\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDI_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTMS_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, 2);//configure io to\nspi mode\nos_printf(\"\\r\\n ============= spi init slave\n=============\\r\\n\");\nSPIInit(SpiNum_HSPI, &hSpiAttr);",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 16,
+      "end_line": 33
+    },
+    {
+      "id": "text_003",
+      "text": "// Set spi interrupt information.\nEspressif\n/",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 35,
+      "end_line": 37
+    }
+  ],
+  "styled_blocks": [
+    {
+      "text": "4. SPI 模块使用说明",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        452.4219970703125,
+        34.016029357910156,
+        541.1419677734375,
+        48.016029357910156
+      ]
+    },
+    {
+      "text": "spiData.addrLen = 0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        74.00202178955078,
+        275.88201904296875,
+        85.25202178955078
+      ]
+    },
+    {
+      "text": "spiData.data = sendData;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        93.20197296142578,
+        299.88604736328125,
+        104.45197296142578
+      ]
+    },
+    {
+      "text": "spiData.dataLen = 4;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        112.40198516845703,
+        275.88201904296875,
+        123.65198516845703
+      ]
+    },
+    {
+      "text": "os_memset(sendData, 0, sizeof(sendData));",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        131.60198974609375,
+        401.9031677246094,
+        142.85198974609375
+      ]
+    },
+    {
+      "text": "SPIMasterRecvData(SpiNum_HSPI, &spiData);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        150.802001953125,
+        401.9031677246094,
+        162.052001953125
+      ]
+    },
+    {
+      "text": "os_printf(\" Recv Slave data[0x%08x]\\r\\n\", sendData[0]);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        170.00201416015625,
+        485.9172668457031,
+        181.25201416015625
+      ]
+    },
+    {
+      "text": "#endif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        189.20196533203125,
+        167.86399841308594,
+        200.45196533203125
+      ]
+    },
+    {
+      "text": "}",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        227.60198974609375,
+        137.8590087890625,
+        238.85198974609375
+      ]
+    },
+    {
+      "text": "spi_slave_test",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        248.86898803710938,
+        200.4490203857422,
+        261.9809875488281
+      ]
+    },
+    {
+      "text": "从机使用的 SPI 缓冲区从 W8 开始，程序首先配置 SPI 模式，初始化 GPIO，然后接收",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        268.8999938964844,
+        540.635009765625,
+        284.29998779296875
+      ]
+    },
+    {
+      "text": "主机写入的数据，向 SPI 缓冲区装载数据，等待主机来读取。最后是修改状态寄存器",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        286.8190002441406,
+        533.2760009765625,
+        302.218994140625
+      ]
+    },
+    {
+      "text": "的值。",
+      "size": 11.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        304.7380065917969,
+        161.91600036621094,
+        320.13800048828125
+      ]
+    },
+    {
+      "text": "void ICACHE_FLASH_ATTR spi_slave_test()",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        329.739990234375,
+        365.8971252441406,
+        340.989990234375
+      ]
+    },
+    {
+      "text": "{",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        348.94000244140625,
+        137.8590087890625,
+        360.19000244140625
+      ]
+    },
+    {
+      "text": "// SPI initialization configuration, speed = 0 in slave mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        368.1399841308594,
+        515.9223022460938,
+        379.3899841308594
+      ]
+    },
+    {
+      "text": "SpiAttr hSpiAttr;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        387.3399963378906,
+        257.8789978027344,
+        398.5899963378906
+      ]
+    },
+    {
+      "text": "hSpiAttr.bitOrder = SpiBitOrder_MSBFirst;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        406.53997802734375,
+        401.9031677246094,
+        417.78997802734375
+      ]
+    },
+    {
+      "text": "hSpiAttr.speed = 0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        425.739990234375,
+        269.8810119628906,
+        436.989990234375
+      ]
+    },
+    {
+      "text": "hSpiAttr.mode = SpiMode_Slave;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        444.94000244140625,
+        335.89208984375,
+        456.19000244140625
+      ]
+    },
+    {
+      "text": "hSpiAttr.subMode = SpiSubMode_0;",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        464.1399841308594,
+        347.89410400390625,
+        475.3899841308594
+      ]
+    },
+    {
+      "text": "// Init HSPI GPIO",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        502.53997802734375,
+        257.8789978027344,
+        513.7899780273438
+      ]
+    },
+    {
+      "text": "WRITE_PERI_REG(PERIPHS_IO_MUX, 0x105);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        521.739990234375,
+        383.900146484375,
+        532.989990234375
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDI_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        540.9400024414062,
+        509.9212951660156,
+        552.1900024414062
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        554.1399536132812,
+        179.86599731445312,
+        565.3899536132812
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        573.3400268554688,
+        509.9212951660156,
+        584.5900268554688
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        586.5399780273438,
+        179.86599731445312,
+        597.7899780273438
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTMS_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        605.739990234375,
+        509.9212951660156,
+        616.989990234375
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        618.9400024414062,
+        179.86599731445312,
+        630.1900024414062
+      ]
+    },
+    {
+      "text": "PIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, 2);//configure io to",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        638.1400146484375,
+        509.9212951660156,
+        649.3900146484375
+      ]
+    },
+    {
+      "text": "spi mode",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        651.3400268554688,
+        179.86599731445312,
+        662.5900268554688
+      ]
+    },
+    {
+      "text": "os_printf(\"\\r\\n ============= spi init slave",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        689.739990234375,
+        419.90618896484375,
+        700.989990234375
+      ]
+    },
+    {
+      "text": "=============\\r\\n\");",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        702.9400024414062,
+        251.87799072265625,
+        714.1900024414062
+      ]
+    },
+    {
+      "text": "SPIInit(SpiNum_HSPI, &hSpiAttr);",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        722.1400146484375,
+        347.89410400390625,
+        733.3900146484375
+      ]
+    },
+    {
+      "text": "// Set spi interrupt information.",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        125.85800170898438,
+        760.5404052734375,
+        353.8951110839844,
+        771.7904052734375
+      ]
+    },
+    {
+      "text": "Espressif",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        53.858299255371094,
+        800.341796875,
+        95.33830261230469,
+        812.1417846679688
+      ]
+    },
+    {
+      "text": "/",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        293.05499267578125,
+        797.8417358398438,
+        296.3849792480469,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "38 102",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        281.93499755859375,
+        797.8417358398438,
+        313.06500244140625,
+        809.6417236328125
+      ]
+    },
+    {
+      "text": "反馈文档意见",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        267.5,
+        809.9317016601562,
+        327.5,
+        823.9317016601562
+      ]
+    },
+    {
+      "text": "2020.10",
+      "size": 10.0,
+      "is_bold": false,
+      "bbox": [
+        505.00201416015625,
+        800.341796875,
+        543.9220581054688,
+        812.1417846679688
+      ]
+    }
+  ],
+  "heading_candidates": [],
+  "tables": [],
+  "code_blocks": [
+    {
+      "id": "code_001",
+      "text": "void ICACHE_FLASH_ATTR spi_slave_test() \n{ \n    // SPI initialization configuration, speed = 0 in slave mode ",
+      "start_line": 13,
+      "end_line": 15
+    }
+  ],
+  "figures": [],
+  "markdown": "4. SPI 模块使用说明\nspiData.addrLen = 0;\nspiData.data = sendData;\nspiData.dataLen = 4;\nos_memset(sendData, 0, sizeof(sendData));\nSPIMasterRecvData(SpiNum_HSPI, &spiData);\nos_printf(\" Recv Slave data[0x%08x]\\r\\n\", sendData[0]);\n#endif\n}\nspi_slave_test\n从机使用的 SPI 缓冲区从 W8 开始，程序首先配置 SPI 模式，初始化 GPIO，然后接收\n主机写入的数据，向 SPI 缓冲区装载数据，等待主机来读取。最后是修改状态寄存器\n的值。\n\nSpiAttr hSpiAttr;\nhSpiAttr.bitOrder = SpiBitOrder_MSBFirst;\nhSpiAttr.speed = 0;\nhSpiAttr.mode = SpiMode_Slave;\nhSpiAttr.subMode = SpiSubMode_0;\n// Init HSPI GPIO\nWRITE_PERI_REG(PERIPHS_IO_MUX, 0x105);\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDI_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTCK_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTMS_U, 2);//configure io to\nspi mode\nPIN_FUNC_SELECT(PERIPHS_IO_MUX_MTDO_U, 2);//configure io to\nspi mode\nos_printf(\"\\r\\n ============= spi init slave\n=============\\r\\n\");\nSPIInit(SpiNum_HSPI, &hSpiAttr);\n\n// Set spi interrupt information.\nEspressif\n/\n\n```c\nvoid ICACHE_FLASH_ATTR spi_slave_test() \n{ \n    // SPI initialization configuration, speed = 0 in slave mode \n```\n",
+  "warnings": [],
+  "needs_review": false
+}

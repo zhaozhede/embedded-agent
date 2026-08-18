@@ -1,0 +1,352 @@
+{
+  "doc_id": "a7398cbb8dbd8885",
+  "page": 1,
+  "page_label": "1/25",
+  "section": {
+    "id": "",
+    "title": "Part Name:OLED Display Module",
+    "path": [
+      "Part Name:OLED Display Module"
+    ],
+    "level": 1
+  },
+  "page_type": "mixed",
+  "needs_vision": true,
+  "needs_page_ocr": false,
+  "page_ocr_reason": "",
+  "page_ocr_result": {},
+  "raw_line_count": 26,
+  "text_blocks": [
+    {
+      "id": "text_001",
+      "text": "https://oled-zjy.taobao.com\nProduct Specification\nPart Name:\nOLED Display Module\nCustomer Part ID:\nZhong JingYuan ID:\nZJY091I0400WG01\nVer:\nA\nCustomer:\nApproved by\nFrom: Zhong JingYuan technology Co.,Ltd.\nApproved by\nNotes:\n1. Please contact Zhong JingYuan technology Co.,Ltd. before assigning your product based on this\nmodule specification\n2. The information contained herein is presented merely to indicate the characteristics and\nperformance\nof our products.\nNo responsibility is assumed by Zhong JingYuan technology Co.,Ltd. for any\nintellectual property claims or other problems that may result from application based on the module\ndescribed herein.",
+      "bbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "start_line": 0,
+      "end_line": 25
+    }
+  ],
+  "text_layer_blocks": [],
+  "styled_blocks": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "ZHENG ZHOU ZHONG JING YUAN TECHNOLOGY CO.,LTD",
+      "size": 14.050000190734863,
+      "is_bold": false,
+      "bbox": [
+        183.60000610351562,
+        73.40859985351562,
+        504.99371337890625,
+        89.36940002441406
+      ]
+    },
+    {
+      "text": "TEL：18601955397",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        416.2799987792969,
+        93.07345581054688,
+        500.8222351074219,
+        103.68020629882812
+      ]
+    },
+    {
+      "text": "1",
+      "size": 9.0,
+      "is_bold": false,
+      "bbox": [
+        299.15899658203125,
+        767.8159790039062,
+        303.7129821777344,
+        779.8579711914062
+      ]
+    },
+    {
+      "text": "https://oled-zjy.taobao.com",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        778.6873168945312,
+        190.60977172851562,
+        792.6693725585938
+      ]
+    },
+    {
+      "text": "Product Specification",
+      "size": 24.0,
+      "is_bold": true,
+      "bbox": [
+        192.0,
+        148.03399658203125,
+        402.73919677734375,
+        181.34600830078125
+      ]
+    },
+    {
+      "text": "Part Name:",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.27999877929688,
+        211.20530700683594,
+        213.2969970703125,
+        232.54640197753906
+      ]
+    },
+    {
+      "text": "OLED Display Module",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        272.2799987792969,
+        211.0777130126953,
+        422.5073547363281,
+        234.2371063232422
+      ]
+    },
+    {
+      "text": "Customer Part ID:",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.27999877929688,
+        231.24429321289062,
+        255.17819213867188,
+        252.58538818359375
+      ]
+    },
+    {
+      "text": "Zhong JingYuan ID:",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        140.27999877929688,
+        251.28529357910156,
+        262.1371765136719,
+        272.62640380859375
+      ]
+    },
+    {
+      "text": "ZJY091I0400WG01",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        280.20001220703125,
+        251.28529357910156,
+        401.6662292480469,
+        272.62640380859375
+      ]
+    },
+    {
+      "text": "Ver:",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        135.95899963378906,
+        271.20428466796875,
+        161.93775939941406,
+        292.54541015625
+      ]
+    },
+    {
+      "text": "A",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        178.0800018310547,
+        271.20428466796875,
+        187.29910278320312,
+        292.54541015625
+      ]
+    },
+    {
+      "text": "Customer:",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        125.4000015258789,
+        305.52532958984375,
+        192.5360870361328,
+        326.8664245605469
+      ]
+    },
+    {
+      "text": "Approved by",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        130.67999267578125,
+        341.04827880859375,
+        184.7229461669922,
+        355.0303955078125
+      ]
+    },
+    {
+      "text": "From: Zhong JingYuan technology Co.,Ltd.",
+      "size": 15.949999809265137,
+      "is_bold": false,
+      "bbox": [
+        125.4000015258789,
+        472.0853271484375,
+        395.69647216796875,
+        493.4264221191406
+      ]
+    },
+    {
+      "text": "Approved by",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        130.67999267578125,
+        511.4472961425781,
+        184.7229461669922,
+        525.4293823242188
+      ]
+    },
+    {
+      "text": "Notes:",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        72.0,
+        594.1282958984375,
+        99.748046875,
+        608.1103515625
+      ]
+    },
+    {
+      "text": "1. Please contact Zhong JingYuan technology Co.,Ltd. before assigning your product based on this",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        82.44000244140625,
+        609.7283325195312,
+        495.1252136230469,
+        623.7103881835938
+      ]
+    },
+    {
+      "text": "module specification",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        625.3283081054688,
+        181.40322875976562,
+        639.3103637695312
+      ]
+    },
+    {
+      "text": "2. The information contained herein is presented merely to indicate the characteristics and",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        82.44000244140625,
+        640.9283447265625,
+        525.3256225585938,
+        654.910400390625
+      ]
+    },
+    {
+      "text": "performance",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        100.44000244140625,
+        656.5283203125,
+        155.67050170898438,
+        670.5103759765625
+      ]
+    },
+    {
+      "text": "of our products.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        672.1282958984375,
+        161.51083374023438,
+        686.1103515625
+      ]
+    },
+    {
+      "text": "No responsibility is assumed by Zhong JingYuan technology Co.,Ltd. for any",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        171.95899963378906,
+        672.1282958984375,
+        489.76324462890625,
+        686.1103515625
+      ]
+    },
+    {
+      "text": "intellectual property claims or other problems that may result from application based on the module",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        687.7283325195312,
+        521.1923828125,
+        701.7103881835938
+      ]
+    },
+    {
+      "text": "described herein.",
+      "size": 10.449999809265137,
+      "is_bold": false,
+      "bbox": [
+        93.0,
+        703.3283081054688,
+        166.91128540039062,
+        717.3103637695312
+      ]
+    }
+  ],
+  "heading_candidates": [
+    {
+      "text": "郑州中景园电子技术有限公司",
+      "size": 21.950000762939453,
+      "is_bold": false,
+      "bbox": [
+        196.5590057373047,
+        45.8560791015625,
+        483.5858154296875,
+        67.80607604980469
+      ]
+    },
+    {
+      "text": "Product Specification",
+      "size": 24.0,
+      "is_bold": true,
+      "bbox": [
+        192.0,
+        148.03399658203125,
+        402.73919677734375,
+        181.34600830078125
+      ]
+    }
+  ],
+  "tables": [],
+  "code_blocks": [],
+  "figures": [],
+  "markdown": "https://oled-zjy.taobao.com\nProduct Specification\nPart Name:\nOLED Display Module\nCustomer Part ID:\nZhong JingYuan ID:\nZJY091I0400WG01\nVer:\nA\nCustomer:\nApproved by\nFrom: Zhong JingYuan technology Co.,Ltd.\nApproved by\nNotes:\n1. Please contact Zhong JingYuan technology Co.,Ltd. before assigning your product based on this\nmodule specification\n2. The information contained herein is presented merely to indicate the characteristics and\nperformance\nof our products.\nNo responsibility is assumed by Zhong JingYuan technology Co.,Ltd. for any\nintellectual property claims or other problems that may result from application based on the module\ndescribed herein.\n",
+  "warnings": [],
+  "needs_review": false
+}
